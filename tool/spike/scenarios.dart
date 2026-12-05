@@ -1,0 +1,300 @@
+// THROWAWAY SPIKE (phase 1): three scripted scenarios plus two checks.
+// Placeholder numbers only (see placeholders.dart).
+
+import 'dart:io';
+
+import 'ecology.dart';
+import 'placeholders.dart';
+
+const _k = Placeholders();
+
+String _f(double v, [int w = 6]) => v.toStringAsFixed(1).padLeft(w);
+String _pct(double v) => '${(v * 100).toStringAsFixed(0)}%'.padLeft(4);
+
+void _line([String s = '']) => stdout.writeln(s);
+
+/// One trace row per population: size, food received, fit, reach and the
+/// causes of this tick's change.
+void _row(World w, Population p) {
+  final b = p.breakdown;
+  final d = p.derived;
+  if (d == null) {
+    _line(
+      '    ${p.species.name.padRight(8)} @${w.regions[p.region].name.padRight(7)}'
+      ' P=${_f(p.size)}  (arrived this tick)',
+    );
+    return;
+  }
+  final causes = <String>[
+    if (b.births > 0.05) '+${b.births.toStringAsFixed(1)} births',
+    if (b.starvation > 0.05) '-${b.starvation.toStringAsFixed(1)} hunger',
+    if (b.cold > 0.05) '-${b.cold.toStringAsFixed(1)} cold',
+    if (b.heat > 0.05) '-${b.heat.toStringAsFixed(1)} heat',
+    if (b.natural > 0.05) '-${b.natural.toStringAsFixed(1)} natural',
+    if (b.migrationOut > 0.05) '-${b.migrationOut.toStringAsFixed(1)} left',
+    if (b.migrationIn > 0.05) '+${b.migrationIn.toStringAsFixed(1)} arrived',
+    if (b.transitLoss > 0.05)
+      '(${b.transitLoss.toStringAsFixed(1)} lost en route)',
+  ];
+  _line(
+    '    ${p.species.name.padRight(8)} @${w.regions[p.region].name.padRight(7)}'
+    ' P=${_f(p.size)}  fed ${_pct(p.sigma)}  fit ${_pct(d.fit)}'
+    '  reach ${_pct(d.reach)}  | ${causes.join(', ')}',
+  );
+}
+
+void _regionRow(World w, int ri) {
+  final r = w.regions[ri];
+  _line(
+    '  ${r.name.padRight(7)} T${w.tEff(r) >= 0 ? '+' : ''}${w.tEff(r)} '
+    'H${r.h} F${r.f}  stock ${_f(r.stock)} / ${_f(r.capacity(w.k), 0)}',
+  );
+}
+
+void _snapshot(World w, {bool regions = true}) {
+  _line('t=${w.tick}');
+  for (var ri = 0; ri < w.regions.length; ri++) {
+    if (regions) _regionRow(w, ri);
+    for (final p in w.inRegion(ri)) {
+      _row(w, p);
+    }
+  }
+}
+
+/// (a) Growth → competition → crash.
+///
+/// Two species start small in a rich basin. Grazer is plain; Hardy has
+/// Strength 1 and Efficiency 1 (more upkeep, bigger share, lower need).
+/// The stock is a buffer: both boom on it, overshoot what regrowth can
+/// carry, drain it, and crash. Afterwards the stronger, leaner species
+/// keeps more of a smaller pie.
+World scenarioA({ReachModel model = ReachModel.gatherCost}) {
+  final w = World(
+    regions: [
+      Region('Basin', t: 0, h: 0, f: 5),
+      Region('Ridge', t: 0, h: 1, f: 2),
+    ],
+    routes: [Route(0, 1, cost: 1)],
+    k: _k,
+    reachModel: model,
+  );
+  final grazer = Species(1, 'Grazer');
+  final hardy = Species(2, 'Hardy', strength: 1, efficiency: 1);
+  w.place(grazer, 0, 5);
+  w.place(hardy, 0, 5);
+  return w;
+}
+
+void runA() {
+  _line('=== Scenario (a): growth -> competition -> crash ===');
+  final w = scenarioA();
+  final grazer = w.populations[0].species;
+  final hardy = w.populations[1].species;
+  const marks = {1, 40, 70, 90, 100, 110, 120, 140, 160, 200, 300, 800};
+  var peak = 0.0;
+  var peakTick = 0;
+  var trough = double.infinity;
+  var troughTick = 0;
+  for (var t = 0; t <= 800; t++) {
+    w.step();
+    if (marks.contains(w.tick)) _snapshot(w);
+    final total = w.totalOf(grazer) + w.totalOf(hardy);
+    if (total > peak) {
+      peak = total;
+      peakTick = w.tick;
+    }
+    if (w.tick > peakTick && peakTick > 0 && total < trough) {
+      trough = total;
+      troughTick = w.tick;
+    }
+  }
+  _line(
+    '  peak ${_f(peak)} at t=$peakTick; trough after peak ${_f(trough)}'
+    ' at t=$troughTick; at t=800 Grazer ${_f(w.totalOf(grazer))},'
+    ' Hardy ${_f(w.totalOf(hardy))}',
+  );
+  _line();
+}
+
+/// (b) A climate shift reverses an advantage.
+///
+/// A warm shelf (T +1) and a cold tundra (T −1), one route apart. Sunward
+/// carries Heat resistance 2, Frostward Cold resistance 2; otherwise equal.
+/// Each starts at home. At t=400 an ice age sets the global climate to −2:
+/// the shelf turns cold (T_eff −1) and the tundra freezes (−3). Sunward's
+/// genes become dead upkeep and it now suffers cold; Frostward walks into
+/// the shelf and takes it over.
+void runB() {
+  _line('=== Scenario (b): a climate shift reverses an advantage ===');
+  final w = World(
+    regions: [
+      Region('Shelf', t: 1, h: 0, f: 4),
+      Region('Tundra', t: -1, h: 0, f: 3),
+    ],
+    routes: [Route(0, 1, cost: 1)],
+    k: _k,
+  );
+  final sun = Species(1, 'Sunward', heat: 2);
+  final frost = Species(2, 'Frostward', cold: 2);
+  w.place(sun, 0, 20);
+  w.place(frost, 1, 20);
+  const marks = {1, 150, 399, 400, 401, 450, 550, 700, 1000};
+  for (var t = 0; t <= 1000; t++) {
+    w.step();
+    if (w.tick == 400) {
+      w.globalClimate = -2;
+      _line(
+        '  >>> t=400 ice age: global climate -2 '
+        '(Shelf T_eff +1 -> -1, Tundra -1 -> -3)',
+      );
+    }
+    if (marks.contains(w.tick)) {
+      _snapshot(w);
+      final shelf = w.inRegion(0).toList();
+      final shelfTotal = shelf.fold(0.0, (s, p) => s + p.size);
+      final sunShelf = shelf
+          .where((p) => p.species.id == sun.id)
+          .fold(0.0, (s, p) => s + p.size);
+      _line(
+        '    Shelf held by Sunward ${_pct(shelfTotal == 0 ? 0 : sunShelf / shelfTotal)}'
+        ' | totals: Sunward ${_f(w.totalOf(sun))}  Frostward ${_f(w.totalOf(frost))}',
+      );
+    }
+  }
+  _line();
+}
+
+/// (c) Mobility pays off, or not, depending on terrain.
+///
+/// Two species start in the first of four regions in a line. Strider has
+/// Mobility 2 (more upkeep); Squat has Mobility 0. The same pair is run on
+/// an open map (Terrain 0, cheap routes) and a rugged map (Terrain 2,
+/// costly routes).
+World scenarioC({
+  required bool rugged,
+  ReachModel model = ReachModel.gatherCost,
+}) {
+  final h = rugged ? 2 : 0;
+  final cost = rugged ? 2 : 1;
+  final w = World(
+    regions: [for (var i = 0; i < 4; i++) Region('R$i', t: 0, h: h, f: 3)],
+    routes: [for (var i = 0; i < 3; i++) Route(i, i + 1, cost: cost)],
+    k: _k,
+    reachModel: model,
+  );
+  w.place(Species(1, 'Strider', mobility: 2), 0, 10);
+  w.place(Species(2, 'Squat'), 0, 10);
+  return w;
+}
+
+({double strider, double squat, int striderFar, int squatFar}) _runC(
+  World w,
+  int ticks, {
+  bool print = false,
+}) {
+  final strider = w.populations[0].species;
+  final squat = w.populations[1].species;
+  var striderFar = -1;
+  var squatFar = -1;
+  for (var t = 0; t <= ticks; t++) {
+    w.step();
+    if (print && {1, 100, 200, 400, 800, 1200}.contains(w.tick)) {
+      _snapshot(w, regions: false);
+    }
+    for (final p in w.populations) {
+      if (p.region == 3 && p.size >= w.k.pColony) {
+        if (p.species.id == strider.id && striderFar < 0) striderFar = w.tick;
+        if (p.species.id == squat.id && squatFar < 0) squatFar = w.tick;
+      }
+    }
+  }
+  return (
+    strider: w.totalOf(strider),
+    squat: w.totalOf(squat),
+    striderFar: striderFar,
+    squatFar: squatFar,
+  );
+}
+
+void runC() {
+  _line('=== Scenario (c): mobility pays off, or not, by terrain ===');
+  for (final rugged in [false, true]) {
+    _line(
+      '--- ${rugged ? 'RUGGED map: Terrain 2, route cost 2' : 'OPEN map: Terrain 0, route cost 1'} ---',
+    );
+    final r = _runC(scenarioC(rugged: rugged), 1200, print: true);
+    _line(
+      '  t=1200 totals: Strider ${_f(r.strider)}  Squat ${_f(r.squat)};'
+      ' first settled R3: Strider t=${r.striderFar}, Squat t=${r.squatFar}',
+    );
+  }
+  _line();
+}
+
+/// Reach model comparison on scenario (c): does terrain hurt in the right
+/// direction? Also runs one immobile species alone, where the rejected model
+/// rewards rough terrain.
+void runReachComparison() {
+  _line('=== Check: reach as gather cost (spec) vs reach as stock share ===');
+  for (final model in ReachModel.values) {
+    final open = _runC(scenarioC(rugged: false, model: model), 1200);
+    final rugged = _runC(scenarioC(rugged: true, model: model), 1200);
+    final aloneOpen = _alone(rugged: false, model: model);
+    final aloneRugged = _alone(rugged: true, model: model);
+    _line(
+      '  ${model.name.padRight(10)} pair open: Strider ${_f(open.strider)}'
+      ' Squat ${_f(open.squat)} | pair rugged: Strider ${_f(rugged.strider)}'
+      ' Squat ${_f(rugged.squat)} | Squat alone open ${_f(aloneOpen)}'
+      ' rugged ${_f(aloneRugged)}',
+    );
+  }
+  _line();
+}
+
+double _alone({required bool rugged, required ReachModel model}) {
+  final w = scenarioC(rugged: rugged, model: model);
+  final squat = w.populations[1].species;
+  w.populations.removeAt(0);
+  for (var t = 0; t < 1200; t++) {
+    w.step();
+  }
+  return w.totalOf(squat);
+}
+
+/// Determinism and simultaneity: same inputs give the same bits; the order
+/// species are stored in gives no advantage.
+void runChecks() {
+  _line('=== Check: determinism and order independence ===');
+  final a1 = scenarioA();
+  final a2 = scenarioA();
+  final swapped = scenarioA();
+  final reversed = swapped.populations.reversed.toList();
+  swapped.populations
+    ..clear()
+    ..addAll(reversed);
+  for (var t = 0; t < 800; t++) {
+    a1.step();
+    a2.step();
+    swapped.step();
+  }
+  _line(
+    '  same seed twice, identical state: '
+    '${a1.fingerprint() == a2.fingerprint()}',
+  );
+  _line(
+    '  species stored in reverse order, identical state: '
+    '${a1.fingerprint() == swapped.fingerprint()}',
+  );
+  _line('  food and population books balanced every tick (else it throws)');
+  final timed = scenarioC(rugged: true);
+  final watch = Stopwatch()..start();
+  for (var t = 0; t < 10000; t++) {
+    timed.step();
+  }
+  watch.stop();
+  _line(
+    '  speed: ${(watch.elapsedMicroseconds / 10000).toStringAsFixed(1)}'
+    ' us per tick (4 regions, 2 species, JIT)',
+  );
+  _line();
+}
