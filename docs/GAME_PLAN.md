@@ -1,7 +1,7 @@
 ---
 type: game-plan
 project: Evolution Inc
-status: core (G0), systems (G1) and content (G2) approved, 2026-12-05 — phase 3 next
+status: core (G0), systems (G1), content (G2) and UX/UI (G3) approved, 2026-12-05 — phase 4 next
 version: 0.2
 updated: 2026-12-05
 owner: Team lead (main session)
@@ -610,7 +610,7 @@ A **content validation test** fails on missing references, cycles, unreachable g
 | 7. Merge and close | Sync with `main`, re-run checks, merge, clean up; one run-log entry per run (`docs/log/YYYY-MM.md`); spec status updated | Every phase |
 | 8. Report | A short report to Julia at each founder gate | Gates |
 
-**Founder gates** (Julia approves): **G0** core ✅ · **G1** systems ✅ · **G2** content ✅ · **G3** UX/UI · **G6** playable · **G9** release. Gates G4, G5, G7 and G8 are run by the team lead and reported.
+**Founder gates** (Julia approves): **G0** core ✅ · **G1** systems ✅ · **G2** content ✅ · **G3** UX/UI ✅ · **G6** playable · **G9** release. Gates G4, G5, G7 and G8 are run by the team lead and reported.
 
 **Reviews of design documents** work like code review: a second person, at most 3 rounds, then open findings go to the gate as action items.
 
@@ -792,7 +792,7 @@ flowchart LR
   G1 --> P2[P2 Content]
   P2 --> G2{"G2 content ✅"}
   G2 --> P3[P3 UX/UI]
-  P3 --> G3{G3 Julia}
+  P3 --> G3{"G3 UX/UI ✅"}
   G3 --> P4[P4 Feature specs]
   P4 --> P5[P5 Engine]
   P5 --> P6[P6 Client]

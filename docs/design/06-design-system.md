@@ -1,7 +1,7 @@
 ---
 type: design
 document: D3.3 design system
-status: in review (for G3)
+status: approved v1 (G3, Julia, 2026-12-05)
 owner: Designer (phase 3, in the main session at Julia's request)
 date: 2026-12-05
 inputs:
