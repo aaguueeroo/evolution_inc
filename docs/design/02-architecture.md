@@ -81,6 +81,7 @@ lib/
   app/                         Flutter, no widgets. Depends on sim.
     game_controller.dart       GameController (ChangeNotifier-free: ValueNotifiers)
     tick_scheduler.dart        TickScheduler over a TickSource (Ticker in prod, fake in tests)
+    platform.dart              SeedSource and Clock interfaces + production implementations
     persistence/               SaveRepository, LeaderboardRepository, SettingsRepository
                                (interfaces + file / shared_preferences implementations),
                                SaveMigrator
@@ -116,7 +117,7 @@ flowchart LR
 
 - `ui` and `game` may import `sim/sim.dart` for **types** (Snapshot, Command, SimEvent, ids) and `app` for the controller. They never import `sim/state`, `sim/systems` or `sim/rules`.
 - `ui` and `game` never import each other. The map tells the UI what was tapped through a `SelectionController` in `app`.
-- Only `app/persistence` touches files; only `app/content` touches the asset bundle; only `app/tick_scheduler` touches time.
+- Only `app/persistence` touches files; only `app/content` touches the asset bundle; only `app/tick_scheduler` and `app/platform` touch time and system randomness, each behind an interface.
 
 ## 3. Class diagrams
 
@@ -168,7 +169,7 @@ classDiagram
   class OriginDef {
     +OriginId id
     +RegionFilter startRule
-    +TraitId biasTrait
+    +TraitId traitBias
     +AbilityDef ability
   }
   class AbilityDef {
@@ -184,7 +185,7 @@ classDiagram
   }
   class DevSpeedAbility {
     +List~TraitId~ traits
-    +double factor
+    +int percent
   }
   class TraitDef {
     +TraitId id
@@ -299,8 +300,13 @@ classDiagram
     +int seed
     +OriginId origin
     +RngStreams rng
-    +List~Command~ commandLog
+    +List~LoggedCommand~ commandLog
     +List~LogEntry~ log
+  }
+  class DeckRecord {
+    +EventId event
+    +int drawn
+    +int availableFrom
   }
   class WorldState {
     +List~RegionState~ regions
@@ -392,6 +398,7 @@ classDiagram
   RunState *-- "2" RivalSlot
   RunState *-- ScoreCard
   RunState *-- RngStreams
+  RunState *-- "*" DeckRecord
   WorldState *-- "7" RegionState
   WorldState *-- "8..12" RouteState
   Species *-- "0..7" Population
@@ -414,7 +421,7 @@ classDiagram
     +newRun(ContentCatalog, NewRunParams) Simulation
     +fromSave(ContentCatalog, Map json) Simulation
     +replay(ContentCatalog, NewRunParams, List~LoggedCommand~) Simulation
-    +submit(Command)
+    +submit(Command) StepResult
     +step() StepResult
     +Snapshot snapshot
     +preview(GeneId) GenePreview
@@ -448,6 +455,14 @@ classDiagram
   class StepResult {
     +Snapshot snapshot
     +List~SimEvent~ events
+  }
+  class SeedSource {
+    <<interface>>
+    +nextSeed() int
+  }
+  class Clock {
+    <<interface>>
+    +now() DateTime
   }
   class GameController {
     +ValueListenable~Snapshot~ snapshot
@@ -483,8 +498,8 @@ classDiagram
   Simulation *-- RunState
   Simulation --> ContentCatalog
   Simulation *-- Pipeline
-  Pipeline o-- "16" SimSystem
-  SimSystem <|.. CommandSystem
+  Simulation *-- CommandSystem
+  Pipeline o-- "15" SimSystem
   CommandSystem ..> PlayerSide : only access
   SimSystem ..> TickContext
   Simulation ..> StepResult
@@ -494,6 +509,8 @@ classDiagram
   GameController --> SaveRepository
   GameController --> LeaderboardRepository
   GameController --> ContentRepository
+  GameController --> SeedSource
+  GameController --> Clock
 ```
 
 ## 4. Relation table
@@ -514,6 +531,7 @@ classDiagram
 | Species → OriginDef / RivalDef | Reference by id | 1 | Player → origin; rival → rival def. |
 | GeneProgress → GeneDef or TraitDef | Reference by id (`GeneTarget` sealed) | 1 | Player develops genes; rivals develop traits. |
 | PlayerState → Offer | Composition | 0..1 | One pending offer at most. |
+| RunState → DeckRecord | Composition | one per deck event | Draw count and cooldown end (spec EVT-2); saved. |
 | SocietyState | Composition | 0..1 | Player only; exists from stage `society`. |
 | EventInstance → EventDef, target | Reference by id | 1; 0..1 region or route | Phase per spec §8.4. |
 | Snapshot → everything | Copy | — | Immutable; built from RunState after each tick; shares nothing mutable. |
@@ -537,11 +555,14 @@ final class Simulation {
   static Simulation replay(ContentCatalog content, NewRunParams params,
       List<LoggedCommand> log, {required int untilTick});
 
-  /// Queues a command for the next tick boundary. Never throws for invalid
-  /// commands: rejections come back as CommandRejected events.
-  void submit(Command command);
+  /// Applies a command at once, between ticks, in any run status (spec CMD),
+  /// logs it with the tick about to run, and returns the new snapshot and
+  /// the events it caused. Never throws for invalid commands: rejections
+  /// come back as CommandRejected events.
+  StepResult submit(Command command);
 
-  /// Advances one tick (no-op while awaiting placement or ended).
+  /// Advances one tick while running; changes nothing before placement or
+  /// after the end.
   StepResult step();
 
   Snapshot get snapshot;                 // latest, immutable
@@ -550,7 +571,7 @@ final class Simulation {
 }
 ```
 
-- `PlaceLife` is special: while `awaiting_placement` the app calls `submit(PlaceLife(r))` then `step()`; that first step applies it and runs tick 0.
+- There is no command queue: every moment between two `step()` calls is a tick boundary, so `submit` applies the command right there (spec CMD; team-lead decision OI-26). A gene bought while paused is developing at once; `PlaceLife` sets the run running and the next `step()` runs tick 0; `EndRun` ends the run immediately. `replay` applies each logged command just before the tick it was logged with. Because nothing ever waits, a save never holds pending commands.
 - `preview` computes, for every region, fit, reach, need and the equilibrium-size change with and without the gene, using `rules/` (no state change, no RNG). The gene detail's "helps in 3 regions, hurts in 1" comes from here, so widgets never compute rules.
 
 ### 6.2 No command can edit the world
@@ -561,11 +582,11 @@ final class Simulation {
 Rejection? apply(Command command, PlayerSide side, ContentCatalog content);
 ```
 
-`PlayerSide` exposes only: read access to the player species, player state and run status; `placeLife`, `startDevelopment`, `startDrop`, `spendEp`, `answerOffer`, `endRun`. It holds no reference to `WorldState`, `EventInstance` or rivals. A command therefore **cannot** change a dial, stock, route or event; the test in §15 checks it anyway by applying every command kind and comparing `WorldState` before and after.
+`PlayerSide` exposes only: read access to the player species, player state and run status; `placeLife`, `startDevelopment`, `startDrop`, `spendEp`, `answerOffer`, `endRun`. It holds no reference to `WorldState`, `EventInstance` or rivals. A command therefore **cannot** change a dial, stock, route or event; the test in §15 checks it anyway by submitting every command kind and comparing `WorldState` right before and right after the `submit` (no tick in between).
 
 ### 6.3 Pipeline
 
-`Pipeline` holds the systems in the fixed order of spec §7.1: `CommandSystem` (T0), `EpochBoundarySystem` (B1–B9; delegates to `EventSystem`, `ClimateSystem`, `RivalSystem`, `OfferSystem`), `GeneSystem` (T1), `EnvironmentSystem` (T2), `FoodSystem` (T3), `DeriveSystem` (T4), `PredationSystem` (T5), `CompetitionSystem` (T6), `GrowthSystem` (T7), `MigrationSystem` (T8), `EpSystem` (T9), `SocietySystem` (T10), `StageSystem` (T11), `OfferExpirySystem` (T12), `EndSystem` (T13), `ReportSystem` (T14). Each system:
+`Pipeline` holds the 15 systems of `step()` in the fixed order of spec §7.1 (`CommandSystem` is not among them: `submit` calls it between ticks): `EpochBoundarySystem` (B1–B9; delegates to `EventSystem`, `ClimateSystem`, `RivalSystem`, `OfferSystem`), `GeneSystem` (T1), `EnvironmentSystem` (T2), `FoodSystem` (T3), `DeriveSystem` (T4), `PredationSystem` (T5), `CompetitionSystem` (T6), `GrowthSystem` (T7), `MigrationSystem` (T8), `EpSystem` (T9), `SocietySystem` (T10), `StageSystem` (T11), `OfferExpirySystem` (T12), `EndSystem` (T13), `ReportSystem` (T14). Each system:
 
 - reads `TickContext` (state, content, this tick's `DerivedTable` and `Allocation`),
 - writes only the state it owns (table below) and pushes `SimEvent`s to the context's sink,
@@ -573,8 +594,8 @@ Rejection? apply(Command command, PlayerSide side, ContentCatalog content);
 
 | System | Owns (writes) |
 |---|---|
-| CommandSystem | via `PlayerSide` only |
-| EventSystem, ClimateSystem | `RunState.events`, base dials and route state, stocks (one-shot effects), populations (one-shot losses) |
+| CommandSystem (called by `submit`) | via `PlayerSide` only |
+| EventSystem, ClimateSystem | `RunState.events`, `RunState.deck`, base dials and route state, stocks (one-shot effects), populations (one-shot losses) |
 | RivalSystem | rival species, `RivalSlot`s |
 | OfferSystem | `PlayerState.offer`, rival progress |
 | GeneSystem | `GeneProgress`, `owned`, `baseLevels` (rivals), `revealed` |
@@ -582,10 +603,10 @@ Rejection? apply(Command command, PlayerSide side, ContentCatalog content);
 | DeriveSystem, PredationSystem | `DerivedTable` (tick-local) |
 | CompetitionSystem | `Allocation` (tick-local), `RegionState.stock` (consumption) |
 | GrowthSystem | `Population.size` (births, deaths) |
-| MigrationSystem | populations (flows, founding, removal, `settled`) |
+| MigrationSystem | populations (flows, founding, removal, `settled`); reads each region's water level and each population's `rate` |
 | EpSystem | `PlayerState.ep` |
 | SocietySystem | `SocietyState` |
-| StageSystem | `RunState.stage`, EP bonus |
+| StageSystem | `RunState.stage`, EP bonus, `ScoreCard.civilizationReached`, `SocietyState.status = civilized` (STAGE-3) |
 | EndSystem | `ScoreCard`, `status`, `outcome` |
 | ReportSystem | `Population.reportedSize/pending`, `RunState.log` |
 
@@ -606,7 +627,8 @@ enum RejectionReason {
 }
 ```
 
-- Serialized as `{"type": "buy_gene", "gene": "thick_hide"}`; logged as `{"tick": 412, "command": {...}}`.
+- Serialized as `{"type": "buy_gene", "gene": "thick_hide"}`; logged as `{"tick": 412, "command": {...}}`, where `tick` is the tick about to run when it was submitted.
+- `AnswerOffer(accept: true)` re-checks GENE-4 conditions 2–5 and can be rejected with `alreadyHas`, `needsParent`, `stageLocked` or `traitMaxed`; the offer is then withdrawn (spec OFFER-2).
 - **Not commands:** starting a run (`Simulation.newRun`: its parameters are the log header), pause, resume and speed (app scheduler, §13). Plan §6.3 listed them; spec §5.17 and OI-07 give the reason.
 
 ## 8. SimEvents and cause tags
@@ -636,7 +658,7 @@ final class Cause { final CauseKind kind; final double amount; final String? ref
 | `GeneDropStarted` | gene, ticks | GENE-7 |
 | `GeneDropped` | gene | GENE-7 |
 | `OfferMade` | gene, drawback, expiresAt | OFFER-1 |
-| `OfferResolved` | gene, result (`accepted`, `rejected`, `expired`) | OFFER-2 |
+| `OfferResolved` | gene, result (`accepted`, `rejected`, `expired`, `withdrawn`) | OFFER-2 |
 | `EpBonus` | amount, reason (`stage`, `colony`), ref | EP-2 |
 | `EventWarned` | instance, event, target, startsAtEpoch | EVT-3 |
 | `EventStarted` | instance, event, target | EVT-4 |
@@ -672,7 +694,7 @@ final class Snapshot {
   final List<RouteView> routes;
   final List<SpeciesView> species;  // player first
   final List<GeneView> genes;       // every tree node with display status
-  final OfferView? offer;
+  final OfferView? offer;          // includes acceptable + blockedBy (OFFER-2 re-check)
   final SocietyView? society;
   final StageProgressView stageProgress; // checklist toward the next stage
   final List<EventView> events;     // warned and active, with targets and ends
@@ -695,6 +717,7 @@ final class PopulationView {
   final double size, sizeLastTick;
   final bool settled;
   final double fed, fit, reach;     // σ, φ, α
+  final double rate;                // net growth per unit last tick (GROW-3)
   final FedBand fedBand;            // thriving, atCapacity, starving: relative to σ* (OI-11)
   final int stressHeat, stressCold;
   final double upkeepPerCapita, need, needFromGenes;
@@ -729,12 +752,13 @@ Interpolation: the snapshot carries `sizeLastTick` and the previous stock, so Fl
 | D1 | One seed per run (32-bit unsigned). Four named streams (`climate`, `events`, `offers`, `rivals`), each a `Xoshiro128ss` (32-bit, serializable state of 4 words), seeded by SplitMix32 from `(seed, streamIndex)`. A system draws only from its own stream, so adding a draw in one system never shifts another's sequence. | Code review; determinism test |
 | D2 | Random draws only at run start and at epoch boundaries (spec §7.2). The ecology draws none. | Spec; test that counts draws per tick |
 | D3 | `nextDouble()` = top 24 bits / 2²⁴; `uniformInt(n)` by rejection sampling (unbiased); `weightedPick` walks weights in content order. | Unit tests with known vectors |
-| D4 | Fixed pipeline order; canonical iteration (region order, species index, content order). No iteration over hash-ordered collections; no ordering by `hashCode`. | Order-independence test (stored order shuffled) |
+| D4 | Fixed pipeline order; canonical iteration (region order, species index, content order). Every sort has a **total** comparator (Dart's `List.sort` is not stable) whose last key is the index, reached only between otherwise identical entries; sums of more than two per-population terms are added in ascending order of value; shared totals are applied once (spec §7.2). No iteration over hash-ordered collections; no ordering by `hashCode`. | Relabel test (§15) |
 | D5 | Arithmetic: `+ − × ÷`, `sqrt`, `min`, `max`, `clamp`, `floor`, `ceil`, comparisons. **No `pow`, `exp`, `log`, trigonometry** (they come from the platform math library and may differ between iOS, Android, macOS and CI). | Purity test (`dart:math` only with `show sqrt, min, max`) |
 | D6 | No wall clock (`DateTime.now`), no unseeded `Random`, no `async`, no isolates, no I/O inside `lib/sim`. | Purity test |
-| D7 | Commands only at tick boundaries; the log records `(tick, command)`; rejected commands are logged too (they are inputs). | Replay test |
-| D8 | Doubles serialize with Dart's shortest round-trip representation, so save → load is exact. NaN and infinity are never stored (asserted at save). | Save/resume test |
+| D7 | Commands are applied between ticks by `submit`, never inside `step()`; the log records `(tick about to run, command)`; rejected commands are logged too (they are inputs). | Replay test |
+| D8 | Doubles serialize with Dart's shortest round-trip representation, so save → load is exact. NaN and infinity are never stored (asserted at save): every division by a total is guarded (spec EP-1, SOC-2: a zero total means "no change"). The water level `λ` may be infinite inside a tick but is never stored. | Save/resume test; extinction-tick test |
 | D9 | Content is identified by `contentVersion` (semver, in `balance.json`) and `contentHash` (FNV-1a 64 of the seven files' bytes in fixed order). | Snapshot and save carry both |
+| D10 | Durations are integers computed with integer arithmetic (`ceilDiv`, spec GENE-5), never `ceil` of a float product. | Unit test |
 
 What determinism does **not** promise: identical runs across engine versions or content versions (a balance patch changes runs; saves still resume, §11.3).
 
@@ -754,6 +778,7 @@ One slot: `<app documents>/saves/current_run.json`, written atomically (write `c
   "seed": 3141592653,
   "origin": "fire",
   "tick": 734,
+  "ticksPerEpoch": 60,
   "rng": { "climate": [1, 2, 3, 4], "events": [5, 6, 7, 8], "offers": [9, 10, 11, 12], "rivals": [13, 14, 15, 16] },
   "run": { "status": "running", "stage": "complex_life", "outcome": null },
   "world": {
@@ -771,15 +796,16 @@ One slot: `<app documents>/saves/current_run.json`, written atomically (write `c
   ],
   "player": { "ep": 41.5, "revealed": ["thick_hide", "long_stride"], "regionsEverSettled": ["ember_flats"], "offer": null },
   "society": null,
-  "events": [ { "event": "ice_age", "target": { "kind": "world" }, "startEpoch": 9, "endEpoch": 12, "phase": "warned" } ],
+  "events": [ { "event": "ice_age", "target": { "kind": "world" }, "startEpoch": 13, "endEpoch": 16, "phase": "warned" } ],
+  "deck": [ { "event": "drought", "drawn": 2, "availableFrom": 14 }, { "event": "bloom", "drawn": 0, "availableFrom": 0 } ],
   "rivals": [ { "rival": "glass_grazers", "status": "present", "arrivesAt": 6, "nextThinkEpoch": 9 } ],
   "score": { "peakPopulation": 140.2, "epochsSurvived": 12, "maxStage": "complex_life", "civilizationReached": false },
-  "log": [ { "tick": 700, "event": { "type": "event_warned", "event": "ice_age", "startsAtEpoch": 9 } } ],
+  "log": [ { "tick": 720, "event": { "type": "event_warned", "event": "ice_age", "startsAtEpoch": 13 } } ],
   "commandLog": [ { "tick": 0, "command": { "type": "place_life", "region": "ember_flats" } } ]
 }
 ```
 
-Example values are illustrative, not content. The state is small (well under 50 KB).
+Example values are illustrative, not content: tick 734 with 60 ticks per epoch is epoch 12, so the ice age warned at the boundary of epoch 12 starts at 13. `ticksPerEpoch` is stored only to detect a time-constant change on load (§11.3). `deck` holds every deck event's draw count and the epoch its cooldown ends (spec EVT-2). There is no pending-command field: commands are applied when submitted (§6.1). The state is small (well under 50 KB).
 
 ### 11.2 Schema versions
 
@@ -790,7 +816,7 @@ Example values are illustrative, not content. The state is small (well under 50 
 | Saved vs. installed content | On load |
 |---|---|
 | Same `contentHash` | Resume exactly. |
-| Same major `contentVersion`, different hash (balance patch) | Resume with the new numbers. Ids are stable, so every reference resolves. The run is no longer replayable from its log; it still continues correctly from its state. |
+| Same major `contentVersion`, different hash (balance patch) | Resume with the new numbers. Ids are stable, so every reference resolves. The run is no longer replayable from its log; it still continues correctly from its state. Changing `TICKS_PER_EPOCH` or `EPOCHS_PER_ERA` is a **major** change (V-17), because epoch indices in the save would change meaning; if a save's `ticksPerEpoch` differs anyway, it is treated as the next row. |
 | Different major, or an id no longer exists | Cannot resume: the app tells the player the run was made by an older version, records a leaderboard entry from the saved `score` (tier from END-4 with the species alive), and clears the slot. |
 
 ## 12. Content loading and validation
@@ -821,8 +847,9 @@ Example values are illustrative, not content. The state is small (well under 50 
 ### 13.2 GameController
 
 - Owns the `Simulation`, the `TickScheduler`, the repositories (injected interfaces).
-- `newRun(origin, seed?)`: picks a seed if none (from `Random.secure()` in the app layer, never in `sim`), creates the simulation, publishes its first snapshot (`awaiting_placement`).
-- `submit(command)`: forwards to the simulation. While paused, a command is applied at the next tick boundary (when the player resumes) — except `PlaceLife` and `EndRun`, which the controller follows with one immediate `step()` so placement and ending feel instant.
+- `newRun(origin, seed?)`: picks a seed if none from the injected `SeedSource` (production: `Random.secure()`; tests: a fixed sequence), creates the simulation, publishes its first snapshot (`awaiting_placement`).
+- `submit(command)`: forwards to `Simulation.submit`, which applies it at once whether the clock runs or is paused (team-lead decision OI-26), then publishes the returned snapshot and events. A gene bought while paused shows as developing at once.
+- Time: wall-clock dates (leaderboard `endedAt`) come from the injected `Clock`. With `SeedSource`, `Clock`, `TickSource` and the repositories injected, the controller is fully testable without real time or randomness.
 - After each batch of steps: publishes the last snapshot once, then the events in order.
 - Autosave: on `EpochStarted` and on `AppLifecycleState.paused`/`inactive` (the controller listens through an injected lifecycle source). Run end: writes the leaderboard entry, clears the save.
 
@@ -843,7 +870,7 @@ Example values are illustrative, not content. The state is small (well under 50 
 | Store | Interface | Implementation | Contents |
 |---|---|---|---|
 | Save slot | `SaveRepository` | JSON file in app documents (`path_provider`), atomic write | §11 |
-| Leaderboard | `LeaderboardRepository` | JSON file `leaderboard.json` with `schemaVersion`; top `LEADERBOARD_SIZE` entries by score | score, tier, maxStage, epochsSurvived, peakPopulation, origin, seed, contentVersion, endedAt (date from the app layer) |
+| Leaderboard | `LeaderboardRepository` | JSON file `leaderboard.json` with `schemaVersion`; top `LEADERBOARD_SIZE` entries by score | score, tier, maxStage, epochsSurvived, peakPopulation, origin, seed, contentVersion, endedAt (from the injected `Clock`) |
 | Settings | `SettingsRepository` | `shared_preferences` | language, reduce motion, haptics, tutorial done |
 
 Each interface has an in-memory fake for tests. Stored files carry a `schemaVersion` and are read by migrators, so files from older versions keep loading.
@@ -856,16 +883,18 @@ Each interface has an in-memory fake for tests. Stored files carry a `schemaVers
 | Layers | Scans `lib/ui` and `lib/game`: they import `sim/sim.dart` only, never `sim/state`, `sim/systems`, `sim/rules`; `ui` and `game` don't import each other. |
 | Determinism | Two runs from the same inputs with a scripted command log: identical `toSave()` JSON and identical event lists after an era. |
 | Replay | A run's save equals `Simulation.replay` of its command log at the same tick. |
-| Order independence | A test hook shuffles stored species and population order before each tick; results identical (spec §7.2). |
+| Relabel (order gives no advantage) | Run the same world twice with the species' indices permuted (player stays the player; rivals swap indices, and in a fixture run two non-player species swap): each species' state is identical bit for bit at every tick, compared by species id, not index (spec §7.2). Shuffling stored order is not enough: the code sorts before it iterates. |
 | Conservation | Food books per region and population books per species balance every tick within 1e-9 relative (spec FOOD, MIG). |
-| No command edits the world | Every command kind applied in every run status: `WorldState` JSON unchanged. |
+| No command edits the world | Every command kind submitted in every run status, clock running or paused: `WorldState` JSON identical right before and right after `submit`. |
+| No NaN | A run that dies out (including through a one-shot event at a boundary) saves without NaN or infinity. |
+| Deck history | Save in the middle of a cooldown, load, continue: the same draws as an uninterrupted run (covered by save → load → continue with a fixture that uses `maxCount` and `cooldownEpochs`). |
 | Life only by placement | Before `PlaceLife`, `step()` changes nothing; no population exists. |
 | Save → load → continue | Save at tick N, load, run M ticks: equals an uninterrupted N + M run. |
 | Explainability (E8) | Over a batch of seeded runs, every population change ≥ 10% between reports has a `PopulationChanged` whose causes sum to the change. |
 | Content | `assets/data/` passes V-01..V-19; each rule has a failing fixture. |
 | Scenarios | The spike's three dynamics as scenario tests on fixture content (fixtures are test inputs, not balance). |
 | Benchmark | A full headless era < 1 s on a laptop; average step < 2 ms (budget §16). |
-| Controller (`test/app/`) | With a fake `TickSource` and fake repositories: speed changes, pause, autosave on epoch and lifecycle, one snapshot notification per batch. |
+| Controller (`test/app/`) | With a fake `TickSource`, `SeedSource`, `Clock` and fake repositories: speed changes, pause, commands while paused take effect at once, autosave on epoch and lifecycle, one snapshot notification per batch. |
 
 ## 16. Performance budget
 
