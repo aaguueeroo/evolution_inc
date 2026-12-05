@@ -48,6 +48,7 @@ Status after review round 1 (2026-12-05): the team lead decided every team-lead 
 | OI-27 | Can a deck event be drawn or warned at the last boundary? | Never draw or warn a deck event that cannot start before the era ends | Decided — team lead, 2026-12-05 |
 | OI-28 | Can the trickle exemption (MIG-6) feed a predator? | Closed by the growth-based migration fix; documented | Decided — team lead, 2026-12-05 |
 | OI-29 | What does "worse in crowded regions" mean in practice? | "Worse in regions at capacity"; noted in the spec for phase 2 | Decided — team lead, 2026-12-05 |
+| OI-30 | Founder cap is per flow, not per destination | Keep; phase 5 scenario test for simultaneous founding | Team lead → phase 5 |
 
 ## Details
 
@@ -197,3 +198,7 @@ The MIG-6 exemption keeps a sub-`P_MIN` population alive while migrants keep arr
 
 Every food-limited population settles at the same fed ratio σ*, so crowding (claims over available food) is about `1 / σ*` in every region at capacity, whatever its size. A crowding-scaled plague therefore hits every settled region about equally and spares regions still growing. Noted in spec COMP-5 for phase 2.
 
+
+### OI-30 — Founder cap per flow, not per destination (phase 5)
+
+Final review, round 3: two source regions or two species founding the same empty region in one tick each get the full founder cap (11.9 founders where one cap allows about 7 in the reviewer's hub test). Harmless there, since the founders were fully fed the next tick. **Decided — team lead, 2026-12-05:** keep the per-flow cap; phase 5 adds a scenario test for simultaneous founding, and the cap is split across flows only if that test shows harm.

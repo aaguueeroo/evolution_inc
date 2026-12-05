@@ -131,7 +131,7 @@ Layer: **content** (fixed during a run), **slow** (dials and routes: change at e
 | `tick` | Run | int | 0..`ERA_TICKS` | tick | fast | pipeline | everything |
 | `events` | Run | list of EventInstance | — | epoch | slow | EVT | ENV-1, GROW-2 |
 | `rivals` (schedule) | Run | per rival: state §8.7 | — | epoch | slow | RIV | RIV |
-| `rng` | Run | named streams: `climate`, `events`, `offers`, and one per rival (keyed by rival id) | — | — | record | every random draw | — |
+| `rng` | Run | named streams: `climate`, `events`, `offers`, and one per rival (keyed by rival id; seeded from the name `rival:<id>`) | — | — | record | every random draw | — |
 | `deck` | Run | per deck event: `{drawn, availableFrom}` | `drawn` ≥ 0; epoch | — | record | EVT-2 | EVT-2 |
 | `peakPopulation` | ScoreCard | double | ≥ 0 | pop | record | END-1 | END-2 |
 | `epochsSurvived` | ScoreCard | int | 0..`EPOCHS_PER_ERA` (whole epochs lived through) | epoch | record | END-1 | END-2 |
@@ -433,7 +433,7 @@ gap_n  = ( rate_x(n) − rate_x(r) ) / K_BIRTH − MIG_MARGIN  >  0
 flow_n = P · K_MIG · push · (1 + K_MOB · L(mobility)) · gap_n · M_migration · (sporeRate if spore path, else 1)
 ```
 
-If `Σ flow_n > MIG_MAX_SHARE · P`, every flow is scaled down to that total. `P` is the size after GROW. A flow toward a region where `x` has no population and every claim was met is also capped at `α · spare(n) / u` units: never more founders than the unclaimed food there can feed.
+If `Σ flow_n > MIG_MAX_SHARE · P`, every flow is scaled down to that total. `P` is the size after GROW. A flow toward a region where `x` has no population and every claim was met is also capped at `α · spare(n) / u` units, so one flow never sends more founders than the unclaimed food there can feed. The cap is per flow: two flows founding the same empty region in one tick can together exceed it (harmless in review tests, since the founders are fully fed next tick; a phase 5 scenario test covers it, OI-30).
 
 **Flows fade at rest, when the flow gain is below 1.** A population at equilibrium has `rate = 0`, so between settled regions every gap is negative and nothing moves (no permanent arrows, no transit deaths: spike check `rest`). Getting there without bouncing needs a modest flow gain. Near rest, two regions of one species at `P* ± x` see growth `r ≈ ∓(K_NATURAL + K_STARVE) · x / P*` (each region's food is fixed within the tick, so `σ ≈ σ* · P* / P`), so one tick of flow closes the gap by
 
@@ -442,7 +442,7 @@ MIG_GAIN = 2 · K_MIG · (1 + K_MOB · maxLevel(mobility)) · (1 − σ*) · (K_
 σ*       = (K_NATURAL + K_STARVE) / (K_BIRTH + K_STARVE)        (push ≈ 1 − σ* at fit 1)
 ```
 
-times `x`. Below 1, regions approach rest without overshooting. From 1, a flow overshoots and reverses; past about 2 the linear overshoot grows each tick and only `MIG_MAX_SHARE` bounds it, unless the `MIG_MARGIN` dead zone absorbs it near rest. Spike check `stability` (two regions, one region emptied by a shock): gains 0.35 to 2.35 settle after one reversal; gain 3.5 with `MIG_MARGIN = 0`, and gain 5.9 capped at `MIG_MAX_SHARE = 0.2`, reverse every tick for the rest of the run with heavy transit losses. Content warns at `MIG_GAIN ≥ 1` (V-15); thermal stress raises push, so stay clear of the bound. With the spike's placeholders `MIG_GAIN` is 0.35 (0.88 at Mobility 3). A region held by another species is invaded exactly when a newcomer would grow there, i.e. when the newcomer is the better competitor. This is the plan's "toward neighbors with better fit and free food" (I-07), measured in growth so that a difference in reach or fit that the residents have already absorbed does not keep pulling migrants forever (spike F4, F10).
+times `x`. Below 1, regions approach rest without overshooting. From 1, a flow overshoots and reverses; past about 2 the linear overshoot grows each tick and only `MIG_MAX_SHARE` bounds it, unless the `MIG_MARGIN` dead zone absorbs it near rest. Spike check `stability` (two regions, one region emptied by a shock): gains 0.35 to 2.35 settle after one reversal; gain 3.5 with `MIG_MARGIN = 0`, and gain 5.9 capped at `MIG_MAX_SHARE = 0.2`, reverse every tick for the rest of the run with heavy transit losses. Content warns at `MIG_GAIN ≥ 1` (V-15), where the worst case also multiplies by `M_MIG_MAX`, the largest product of migration modifiers one species can hold at once. Thermal stress raises push and the effective gain (review round 3: 0.95 became 1.60 at stress 1, fit 0.65), so phase 2 aims for `MIG_GAIN ≤ 0.6`. With the spike's placeholders `MIG_GAIN` is 0.35 (0.88 at Mobility 3). A region held by another species is invaded exactly when a newcomer would grow there, i.e. when the newcomer is the better competitor. This is the plan's "toward neighbors with better fit and free food" (I-07), measured in growth so that a difference in reach or fit that the residents have already absorbed does not keep pulling migrants forever (spike F4, F10).
 
 **MIG-4 Founding:** a flow toward a region where `x` has no population is cancelled if it is below `P_FOUND` **or if `rate_x(n) ≤ 0`**: migrants found a colony only where they would grow. A dying species therefore does not seed hopeless colonies just because they decline more slowly than its collapsing home.
 

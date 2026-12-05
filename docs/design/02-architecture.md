@@ -757,7 +757,7 @@ Interpolation: the snapshot carries `sizeLastTick` and the previous stock, so Fl
 
 | # | Rule | Enforced by |
 |---|---|---|
-| D1 | One seed per run (32-bit unsigned). Named streams, each a `Xoshiro128ss` (32-bit, serializable state of 4 words): `climate`, `events`, `offers`, and **one per rival**. Each is seeded by SplitMix32 from `(seed, FNV-1a 32 of its name)`; a rival's stream is named by its rival id, so its randomness never depends on its index or on the other rival. A system draws only from its own stream, so adding a draw in one system never shifts another's sequence. | Code review; determinism test; relabel test |
+| D1 | One seed per run (32-bit unsigned). Named streams, each a `Xoshiro128ss` (32-bit, serializable state of 4 words): `climate`, `events`, `offers`, and **one per rival**. Each is seeded by SplitMix32 from `(seed, FNV-1a 32 of its name)`; a rival's stream is named `rival:<id>` (the prefix keeps a rival id such as `events` from colliding with a system stream), so its randomness never depends on its index or on the other rival. A system draws only from its own stream, so adding a draw in one system never shifts another's sequence. | Code review; determinism test; relabel test |
 | D2 | Random draws only at run start and at epoch boundaries (spec §7.2). The ecology draws none. | Spec; test that counts draws per tick |
 | D3 | `nextDouble()` = top 24 bits / 2²⁴; `uniformInt(n)` by rejection sampling (unbiased); `weightedPick` walks weights in content order. | Unit tests with known vectors |
 | D4 | Fixed pipeline order; canonical iteration (region order, species index, content order). Every sort has a **total** comparator (Dart's `List.sort` is not stable) whose last key is the index, reached only between otherwise identical entries; sums of more than two per-population terms are added in ascending order of value; shared totals are applied once (spec §7.2). No iteration over hash-ordered collections; no ordering by `hashCode`. | Relabel test (§15) |
@@ -824,7 +824,7 @@ Example values are illustrative, not content: tick 734 with 60 ticks per epoch i
 | Saved vs. installed content | On load |
 |---|---|
 | Same `contentHash` | Resume exactly. |
-| Any content version: a deck event, or a rival, without a saved record | A missing deck record loads as `{drawn: 0, availableFrom: 0}`; a missing rival stream is seeded from `(seed, rival id)` as at run start. Records for ids that no longer exist only occur across a major version (next rows). |
+| Any content version: a deck event, or a rival, without a saved record | A missing deck record loads as `{drawn: 0, availableFrom: 0}`; a missing rival stream is seeded from `(seed, "rival:<id>")` as at run start. Records for ids that no longer exist only occur across a major version (next rows). |
 | Same major `contentVersion`, different hash (balance patch) | Resume with the new numbers. Ids are stable, so every reference resolves. The run is no longer replayable from its log; it still continues correctly from its state. Changing `TICKS_PER_EPOCH` or `EPOCHS_PER_ERA` is a **major** change (V-17), because epoch indices in the save would change meaning; if a save's `ticksPerEpoch` differs anyway, it is treated as the next row. |
 | Different major, or an id no longer exists | Cannot resume: the app tells the player the run was made by an older version, records a leaderboard entry from the saved `score` (tier from END-4 with the species alive), and clears the slot. |
 
