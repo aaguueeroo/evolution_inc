@@ -87,7 +87,7 @@ The literal reading ("share of the food it can get to") makes a lone species on 
 | Same, cold-adapted species itself stressed (Cold 1) | 26.6 left at t = 450 | 10.7 left at t = 450 |
 | **Fed but shrinking**: fully fed, losing more to cold than it gives birth to, next to an empty mild region | Never leaves; dies in place (4.1 at t = 150, 0 at t = 600) | Moves and settles the mild region (98.8) |
 
-**The trade-off.** The core wording is simpler and already lets climate shifts redistribute species. Adding stress (1) makes climate refugees move about twice as fast, which makes climate shifts more visible on the map, and (2) removes a trap where a well-fed population freezes to death next to a better region, which players would read as a bug ("why didn't they move?", pillar P2). It costs one changed sentence in the core rule and no new parameter. At rest it changes nothing: flows fade either way.
+**The trade-off.** The core wording is simpler and already lets climate shifts redistribute species. Adding stress (1) makes climate refugees move faster (table above), which makes climate shifts more visible on the map, and (2) removes a trap where a well-fed population freezes to death next to a better region, which players would read as a bug ("why didn't they move?", pillar P2). It costs one changed sentence in the core rule and no new parameter. At rest it changes nothing: flows fade either way.
 
 **Recommendation: hunger or stress.** If Julia keeps the core wording, MIG-1 changes one line and the fed-but-shrinking case becomes a known behavior for the tutorial and the "Why?" UI to explain.
 
