@@ -1,7 +1,7 @@
 ---
 type: design
 document: D1.4 spike report
-status: draft (review round 1 applied)
+status: draft (review rounds 1–3 applied)
 owner: Game Systems Designer
 date: 2026-12-05
 inputs:
@@ -23,12 +23,12 @@ A throwaway, pure-Dart, headless spike of the ecological core, written to find o
 | Gather share and water-filling competition, with the water level (COMP-1..4) | Private food and spores (origin abilities) |
 | Fit, reach, upkeep, weight, need (DER-1..6, DER-8) | Global climate as an event (the spike sets `G` directly) |
 | Births and deaths with cause breakdowns, realized growth per unit (GROW-1..3) | |
-| Migration toward the growth a migrant would get, founding, clean-up (MIG-1..6); both push rules of OI-06 | |
+| Migration toward the growth a migrant would get (fed from the water level or the unclaimed food), founder cap, founding only where growth is positive, clean-up (MIG-1..6); both push rules of OI-06; flow stability (`MIG_GAIN`) | |
 | Two species; deterministic; books checked every tick; relabel check | |
 
 ```
 tool/spike/
-  main.dart          dart run tool/spike/main.dart [a|b|c|push|rest|reach|checks]
+  main.dart          dart run tool/spike/main.dart [a|b|c|push|rest|stability|reach|checks]
   placeholders.dart  every constant, labeled PLACEHOLDER
   ecology.dart       the model (~540 lines)
   scenarios.dart     the scenarios, traces and checks
@@ -88,9 +88,10 @@ t=399  Shelf  T+1  Sunward   P=113.6 fed 73% fit 100%
 t=401  Shelf  T-1  Sunward   P=111.0 fed 73% fit  65% | +2.7 births, -3.0 hunger, -1.1 cold
                    Frostward P= 13.7 (arrived this tick)
        Tundra T-3  Frostward P= 67.5 fed 73% fit  65% | -0.9 cold, -15.8 left (2.1 lost en route)
-t=450  Shelf  T-1  Sunward   P=  4.1 fed 51% fit  65%
-                   Frostward P=103.7 fed 78% fit 100% | +4.0 births   Shelf held by Sunward 4%
-t=550  Shelf  T-1  Frostward P=115.3                    totals: Sunward 0.0, Frostward 197.4
+t=450  Shelf  T-1  Sunward   P= 11.3 fed 51% fit  65% | -0.6 hunger, -0.1 cold
+                   Frostward P= 98.6 fed 79% fit 100% | +3.9 births   Shelf held by Sunward 10%
+       Tundra T-3  Frostward P= 63.6 fed 100%           (no hopeless Sunward colony here: MIG-4)
+t=550  Shelf  T-1  Frostward P=115.4                    totals: Sunward 0.0, Frostward 197.9
 ```
 
 The genes that won the shelf became dead upkeep plus a cold penalty; the cold-adapted species moved in at once and held the region within about 50 ticks.
@@ -124,7 +125,8 @@ On open ground Mobility buys a head start (Strider reaches the far region first,
 | **F8** | **The ecology settles fast.** Every scenario reaches rest within 300–400 ticks; a climate takeover completes within about 50–150 ticks. | All traces. | Input for phase 2: events, the climate schedule, rivals and the player's genes must keep the world moving after the first third of an era; thermal genes must develop within about one epoch, or a warned ice age cannot be answered in time (OI-18). |
 | **F9** | **Determinism holds, and an index gives a species no advantage.** Shuffling the stored order proves nothing (the code sorts before it iterates); the meaningful check gives species other indices. | Same inputs twice: identical state. Scenario (a) with the two species' indices swapped: each species identical **bit for bit at every tick** (largest relative difference 0). Two identical species with swapped indices mirror bit for bit. Food and population books balanced every tick. | Spec §7.2 #3: total comparators with the index last, ascending-value sums, shared totals applied once (the spike subtracts consumption once and sorts the split by ratio, claim, weight, then index). Architecture §15: the relabel test. |
 | **F10** | **Flows must compare what a migrant would actually get.** The first rule compared `fit × reach × free food`; at rest the free-food share is the same everywhere while fit and reach differ, and reach was counted twice (it is already in σ). Result: permanent one-way flows and transit deaths between settled regions (review round 1 measured 0.29% / 0.83% / 1.28% of a rough region's population leaving every tick forever next to open ground, for terrain 1 / 2 / 3, 3–10% below its size without the route). | Now (check `rest`): open region next to rough terrain 1 / 2 / 3: the last migrant moves at t = 110 / 122 / 129; after t = 2000 nothing is sent and nothing dies en route; the rough region holds exactly its no-route size (74.1, 49.4, 24.7). Scenario (a): no migrant after t = 400. | Spec MIG-2, MIG-3: home and destination are compared by net growth per unit (residents: what they got; newcomers: the same rules for one unit fed at the region's water level). At rest every growth is 0, so every flow stops. |
-| **F11** | **What the stress term in the push really changes (OI-06).** Both push rules let the better-adapted species take over after a climate shift; adding stress makes it faster. The core rule fails in one case: a population that is fully fed but shrinking (`K_NATURAL + K_STRESS·s > K_BIRTH·φ`) has no hunger, so it never leaves and dies in place. | Check `push`. (b), Frostward Cold 2: Sunward left at t = 450: 12.0 (stress) vs 18.3 (hunger only); both 0 by t = 550. Frostward Cold 1 (stress 2 in the tundra): 10.7 vs 26.6 at t = 450; both 0 by t = 550. **Fed but shrinking** (a frozen, food-rich region next to an empty mild one): with stress, the species moves and settles the mild region (98.8 at t = 600); hunger only: it stays fed at 100%, shrinks to 4.1 by t = 150 and dies out without ever leaving. | OI-06 rewritten for Julia around these two effects. |
+| **F12** | **Migration must not chase last tick's numbers too hard, and must not found colonies it cannot feed.** (i) Flows react to last tick's growth, so a high flow constant overshoots, reverses and can bounce forever with transit deaths (review round 2). (ii) A dying species seeded colonies where it could not live, because "declining more slowly" beat its collapsing home (round 1 trace: 7.9 Sunward in the frozen tundra at fit 5%). (iii) The estimate for an empty region ignored how much food was left: 9.9 units could move into a region holding 0.2 food and flow back. | (i) Check `stability`, two regions, one emptied by a shock: `MIG_GAIN` 0.35 (placeholders), 1.17, 1.76 and 2.35 settle after one reversal with nothing moving later; 3.52 (`K_MIG` 3, `MIG_MAX_SHARE` 1, `MIG_MARGIN` 0) reverses 795 times in 1,500 ticks, 10,414 sent and 1,358 lost in the last 500; 5.87 (`K_MIG` 5, max 0.2) reverses 1,465 times. (ii) Trace (b) at t = 450: no Sunward in the tundra any more. (iii) Rule change only (no spike scenario reproduces the review's case; scenarios a–c are unchanged by it). | MIG-3: `MIG_GAIN` with a V-15 warning at ≥ 1 ("flows fade at rest" holds below it; up to about 2 the `MIG_MARGIN` dead zone still absorbs one overshoot); founders capped at what the unclaimed food can feed. MIG-4: found only where the estimated growth is positive. MIG-2: newcomers in a region where every claim was met are fed from the unclaimed food. |
+| **F11** | **What the stress term in the push really changes (OI-06).** Both push rules let the better-adapted species take over after a climate shift; adding stress makes it faster. The core rule fails in one case: a population that is fully fed but shrinking (`K_NATURAL + K_STRESS·s > K_BIRTH·φ`) has no hunger, so it never leaves and dies in place. | Check `push` (after round 3's founding rule). (b), Frostward Cold 2: Sunward left at t = 450: 11.3 (stress) vs 18.3 (hunger only); both 0 by t = 550. Frostward Cold 1 (stress 2 in the tundra): 7.1 vs 26.8 at t = 450; both 0 by t = 550. **Fed but shrinking** (a frozen, food-rich region next to an empty mild one): with stress, the species moves and settles the mild region (98.8 at t = 600); hunger only: it stays fed at 100%, shrinks to 4.1 by t = 150 and dies out without ever leaving. | OI-06 rewritten for Julia around these two effects. |
 
 ## 5. What the spike does not prove
 

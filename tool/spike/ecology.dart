@@ -42,6 +42,9 @@ final class Region {
   /// weight a newcomer would get. Infinite when every claim was met.
   double level = double.infinity;
 
+  /// This tick's gatherable food nobody claimed (0 when claims exceeded it).
+  double spare = 0;
+
   double capacity(Placeholders k) => k.kCap * f;
 }
 
@@ -322,6 +325,7 @@ final class World {
       r.stock = (r.stock + grown).clamp(0.0, cap);
       ledger.regrowth += r.stock - before;
       r.level = double.infinity;
+      r.spare = k.gatherShare * r.stock;
 
       final local = inRegion(ri).toList();
       if (local.isEmpty) continue;
@@ -339,7 +343,8 @@ final class World {
         weights.add(d.weight);
       }
       // COMP-1: only a share of the standing stock can be gathered per tick.
-      final result = split(k.gatherShare * r.stock, caps, weights);
+      final available = k.gatherShare * r.stock;
+      final result = split(available, caps, weights);
       r.level = result.level;
       var taken = 0.0;
       for (var i = 0; i < local.length; i++) {
@@ -355,6 +360,8 @@ final class World {
       // COMP-4: one subtraction of the total, not one per population.
       r.stock -= taken;
       ledger.gathered += taken;
+      final left = available - taken;
+      r.spare = r.level == double.infinity && left > 0 ? left : 0;
       if (r.stock < 0) r.stock = 0;
     }
 
@@ -406,14 +413,15 @@ final class World {
 
   /// MIG-2: the net growth per unit a member of [s] gets, or would get, in
   /// region [r] this tick. Residents: what they actually got. Newcomers: the
-  /// same rules for one unit, fed from the region's water level.
+  /// same rules for one unit, fed from the region's water level, or from the
+  /// food nobody claimed when every claim was met.
   double rateFor(Species s, int r) {
     final resident = find(s, r);
     if (resident != null && resident.derived != null) return resident.rate;
     final region = regions[r];
     final d = derive(s, region, 1);
     final perUnit = region.level == double.infinity
-        ? double.infinity
+        ? region.spare * d.reach / d.upkeep
         : region.level * d.weight * d.reach / d.upkeep;
     final fed = perUnit >= 1 ? 1.0 : perUnit;
     return k.kBirth * fed * d.fit -
@@ -459,9 +467,20 @@ final class World {
       final rate = base * totalGain;
       final scale = rate > k.migMaxShare ? k.migMaxShare / rate : 1.0;
       for (final o in options) {
-        final sent = p.size * base * o.gain * scale;
-        // MIG-4: too few migrants to found a colony stay home.
-        if (find(p.species, o.to) == null && sent < k.pFound) continue;
+        var sent = p.size * base * o.gain * scale;
+        if (find(p.species, o.to) == null) {
+          final dest = regions[o.to];
+          // MIG-3: never send more founders than the unclaimed food there
+          // can feed (when every claim there was met).
+          if (dest.level == double.infinity) {
+            final dd = derive(p.species, dest, 1);
+            final room = dest.spare * dd.reach / dd.upkeep;
+            if (sent > room) sent = room;
+          }
+          // MIG-4: too few migrants, or a place where they would still
+          // decline, founds nothing: they stay home.
+          if (sent < k.pFound || rateFor(p.species, o.to) <= 0) continue;
+        }
         flows.add((from: p, to: o.to, sent: sent, arrive: sent * o.survive));
       }
     }

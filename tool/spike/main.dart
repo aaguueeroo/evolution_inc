@@ -1,7 +1,7 @@
 // THROWAWAY SPIKE (phase 1). Run from the repo root:
 //
 //   dart run tool/spike/main.dart          # every scenario and check
-//   dart run tool/spike/main.dart a        # a, b, c, push, rest, reach, checks
+//   dart run tool/spike/main.dart a        # a, b, c, push, rest, stability, reach, checks
 //
 // Placeholder numbers only. Findings: docs/design/01a-spike-report.md.
 
@@ -14,6 +14,7 @@ void main(List<String> args) {
     'c': runC,
     'push': runPush,
     'rest': runRest,
+    'stability': runOscillation,
     'reach': runReachComparison,
     'checks': runChecks,
   };

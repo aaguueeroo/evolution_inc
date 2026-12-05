@@ -365,6 +365,89 @@ void runC() {
   _line();
 }
 
+/// MIG_GAIN (spec MIG-3, V-15): how far one tick of migration moves two
+/// regions' growth gap, as a share of the gap. Below 1 flows approach rest
+/// without overshooting; from 1 they overshoot and reverse; from about 2
+/// they never settle (bounded only by MIG_MAX_SHARE).
+double migGain(Placeholders k, {int maxMobility = 0}) {
+  final sigmaStar = (k.kNatural + k.kStarve) / (k.kBirth + k.kStarve);
+  return 2 *
+      k.kMig *
+      (1 + k.kMob * maxMobility) *
+      (1 - sigmaStar) *
+      (k.kNatural + k.kStarve) /
+      k.kBirth;
+}
+
+/// Stability: two open regions, one species at rest; then a shock empties
+/// one region and migration refills it. Counts how often the net flow
+/// reverses and what still moves (and dies en route) long after.
+void runOscillation() {
+  _line('=== Check: migration stability after a shock (MIG_GAIN, V-15) ===');
+  const configs = [
+    (kMig: 0.3, maxShare: 0.2, margin: 0.05, label: 'placeholders'),
+    (kMig: 1.0, maxShare: 0.2, margin: 0.05, label: 'K_MIG 1'),
+    (kMig: 1.5, maxShare: 0.2, margin: 0.05, label: 'K_MIG 1.5'),
+    (kMig: 2.0, maxShare: 0.2, margin: 0.05, label: 'K_MIG 2'),
+    (kMig: 3.0, maxShare: 1.0, margin: 0.0, label: 'K_MIG 3, max 1, margin 0'),
+    (kMig: 5.0, maxShare: 0.2, margin: 0.05, label: 'K_MIG 5'),
+  ];
+  for (final c in configs) {
+    final k = Placeholders(
+      kMig: c.kMig,
+      migMaxShare: c.maxShare,
+      migMargin: c.margin,
+    );
+    final w = World(
+      regions: [
+        Region('West', t: 0, h: 0, f: 3),
+        Region('East', t: 0, h: 0, f: 3),
+      ],
+      routes: [Route(0, 1, cost: 1)],
+      k: k,
+    );
+    final s = Species(1, 'Plain');
+    w.place(s, 0, 10);
+    w.place(s, 1, 10);
+    for (var t = 0; t < 1500; t++) {
+      w.step();
+    }
+    w.find(s, 1)!.size = 1.5;
+    var reversals = 0;
+    var lastSign = 0;
+    var lastMove = 0;
+    var movedLate = 0.0;
+    var lostLate = 0.0;
+    for (var t = 0; t < 1500; t++) {
+      final books = w.step();
+      final west = w.find(s, 0)?.breakdown;
+      final east = w.find(s, 1)?.breakdown;
+      final net = (west?.migrationOut ?? 0) - (east?.migrationOut ?? 0);
+      final sign = net > 1e-9 ? 1 : (net < -1e-9 ? -1 : 0);
+      if (sign != 0) {
+        if (lastSign != 0 && sign != lastSign) reversals++;
+        lastSign = sign;
+        lastMove = t + 1;
+      }
+      if (t >= 1000) {
+        movedLate += books.migrated;
+        lostLate += books.transitLoss;
+      }
+    }
+    _line(
+      '  ${c.label.padRight(26)} MIG_GAIN ${migGain(k).toStringAsFixed(2)}:'
+      ' $reversals reversals; last migrant ${lastMove}t after the shock;'
+      ' sent in ticks 1000-1500 ${movedLate.toStringAsFixed(1)},'
+      ' lost en route ${lostLate.toStringAsFixed(1)}',
+    );
+  }
+  _line(
+    '  (placeholders with Mobility 3: MIG_GAIN'
+    ' ${migGain(_k, maxMobility: 3).toStringAsFixed(2)})',
+  );
+  _line();
+}
+
 /// Reach model comparison on scenario (c): does terrain hurt in the right
 /// direction? Also runs one immobile species alone, where the rejected model
 /// rewards rough terrain.

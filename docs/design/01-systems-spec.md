@@ -113,7 +113,8 @@ Layer: **content** (fixed during a run), **slow** (dials and routes: change at e
 | `a` (gathered) | Population | double | 0..c | food/tick | derived (tick-local) | COMP-2 | COMP-3/4 |
 | `σ` (fed ratio) | Population | double | 0..1 | — | derived (tick-local) | COMP-3 | GROW, MIG-1, SOC-2, snapshot |
 | `λ` (water level) | Region | double | ≥ 0 or ∞ | food/(pop·tick) per unit weight | derived (tick-local) | COMP-2 | MIG-2 |
-| `rate` (net growth per unit) | Population | double | −1..`K_BIRTH` | 1/tick | derived (tick-local) | GROW-3 | MIG-2, MIG-3 |
+| `spare` (unclaimed food) | Region | double | ≥ 0 | food/tick | derived (tick-local) | COMP-2 (`A − Σ a` when every claim was met, else 0) | MIG-2, MIG-3 |
+| `rate` (net growth per unit) | Population | double | −1..`K_BIRTH · M_births` | 1/tick | derived (tick-local) | GROW-3 | MIG-2, MIG-3 |
 | `χ` (crowding) | Region | double | 0..`CROWDING_CAP` | — | derived (tick-local) | COMP-5 | EVT-4 (plague) |
 | `h` (harshness) | Population | int | ≥ 0 | level | derived | DER-9 | EP-1 |
 | `kills` | Population | double | 0..P | pop/tick | derived (tick-local) | PRED-2 | GROW-2 |
@@ -130,7 +131,7 @@ Layer: **content** (fixed during a run), **slow** (dials and routes: change at e
 | `tick` | Run | int | 0..`ERA_TICKS` | tick | fast | pipeline | everything |
 | `events` | Run | list of EventInstance | — | epoch | slow | EVT | ENV-1, GROW-2 |
 | `rivals` (schedule) | Run | per rival: state §8.7 | — | epoch | slow | RIV | RIV |
-| `rng` | Run | 4 named streams | — | — | record | every random draw | — |
+| `rng` | Run | named streams: `climate`, `events`, `offers`, and one per rival (keyed by rival id) | — | — | record | every random draw | — |
 | `deck` | Run | per deck event: `{drawn, availableFrom}` | `drawn` ≥ 0; epoch | — | record | EVT-2 | EVT-2 |
 | `peakPopulation` | ScoreCard | double | ≥ 0 | pop | record | END-1 | END-2 |
 | `epochsSurvived` | ScoreCard | int | 0..`EPOCHS_PER_ERA` (whole epochs lived through) | epoch | record | END-1 | END-2 |
@@ -174,7 +175,7 @@ All live in `balance.json` unless the "File" column says otherwise. Ranges are *
 | `K_INT` | per level | ≥ 0 | Reach gained per Intelligence level | DER-4 | `k_int` |
 | `REACH_MIN` | — | 0 < v ≤ 1 | Lowest reach | DER-4 | `α_min` |
 | `K_STR` | per level | ≥ 0 | Weight gained per Strength level | DER-5 | `k_str` |
-| `K_BIRTH` | 1/tick | 0..1 | Births per pop when fed and fit | GROW-1 | `k_birth` |
+| `K_BIRTH` | 1/tick | 0 < v ≤ 1 | Births per pop when fed and fit (MIG-3 divides by it) | GROW-1 | `k_birth` |
 | `K_NATURAL` | 1/tick | 0..1 | Natural deaths per pop | GROW-2 | `k_natural` |
 | `K_STRESS` | 1/(tick·level) | 0..1 | Deaths per pop per stress level | GROW-2 | `k_stress` |
 | `K_STARVE` | 1/tick | 0..1 | Deaths per pop at zero food | GROW-2 | `k_starve` |
@@ -364,7 +365,7 @@ if Σ c_i ≤ A:  a_i = c_i
 else:          a_i = min(c_i, λ · w_i), with λ chosen so that Σ a_i = A
 ```
 
-Algorithm: sort populations by `c_i / w_i` ascending, ties by species index; walk the list giving each `min(c_i, remaining · w_i / remaining weight)`; once one cannot be satisfied, every remaining population gets `remaining · w_j / remaining weight`. The result is unique, so the order populations are stored in cannot change it (spike check).
+Algorithm: sort populations by `c_i / w_i` ascending, then by claim `c_i`, then by weight `w_i`, then by species index (a total order that reaches the index only between identical entries, §7.2); walk the list giving each `min(c_i, remaining · w_i / remaining weight)`; once one cannot be satisfied, every remaining population gets `remaining · w_j / remaining weight`, and `λ = remaining / remaining weight` at that point. If every claim was met, `λ = ∞` and `spare = A − Σ a` (the gatherable food nobody claimed); otherwise `spare = 0`. The result is unique, so the order populations are stored in cannot change it (spike check).
 
 **COMP-3 Fed ratio:** `σ_i = clamp( (α_i · a_i + priv_i + prey_i) / N_i , 0, 1 )`; `σ_i = 1` if `N_i = 0`.
 
@@ -405,7 +406,7 @@ Edge (informative, spike F5): with these laws a food-limited population settles 
 
 All flows are planned from the state after GROW and applied together (MIG-6).
 
-**MIG-1 Push:** `push = 1 − σ · φ`. Hungry **or thermally stressed** populations leave. **Pending Julia (OI-06):** the approved core says "hungry populations migrate" (`push = 1 − σ`). With the migration rule below, both versions let a better-adapted species take over after a climate shift; the stress term makes it faster (warm species left at t = 450: 12.0 vs 18.3; 10.7 vs 26.6 in a harsher case), and it is the only way out for a population that is fully fed but shrinking because `K_NATURAL + K_STRESS·s > K_BIRTH·φ` (it never leaves under the core rule and dies in place; spike check `push`). Switching rules changes this one line.
+**MIG-1 Push:** `push = 1 − σ · φ`. Hungry **or thermally stressed** populations leave. **Pending Julia (OI-06):** the approved core says "hungry populations migrate" (`push = 1 − σ`). With the migration rule below, both versions let a better-adapted species take over after a climate shift; the stress term makes it faster (warm species left at t = 450: 11.3 vs 18.3; 7.1 vs 26.8 in a harsher case), and it is the only way out for a population that is fully fed but shrinking because `K_NATURAL + K_STRESS·s > K_BIRTH·φ` (it never leaves under the core rule and dies in place; spike check `push`). Switching rules changes this one line.
 
 **MIG-2 Growth a migrant would get.** Migration compares what one unit of species `x` actually gets at home with what it would get at each destination, in the unit that decides survival: net growth per tick.
 
@@ -415,7 +416,7 @@ All flows are planned from the state after GROW and applied together (MIG-6).
 ```
 w1     = φ · (1 + K_STR · L(strength))                 (DER-3, DER-5 for one unit)
 priv1  = u · shareOfNeed where x's private-food ability applies, else 0
-σe     = 1                                              if every claim in n was met (λ(n) = ∞)
+σe     = min(1, (α · spare(n) + priv1) / u)            if every claim in n was met (λ(n) = ∞)
        = min(1, (α · λ(n) · w1 + priv1) / u)            otherwise (λ(n): the water level of COMP-2)
 rate   = K_BIRTH · σe · φ · M_births
        − K_NATURAL − K_STRESS · s · M_stress_deaths
@@ -423,7 +424,7 @@ rate   = K_BIRTH · σe · φ · M_births
        − pred1 − event1
 ```
 
-`pred1 = min(PRED_MAX_SHARE, K_PRED · Q · e1 / (Σ e_j + PRED_HALF))` when a predator other than `x` lives in `n` (`e1`: PRED-1 for one unit); `event1`: the per-tick `population_loss` fractions active in `n` (× `χ(n)` when crowding-scaled). A predator newcomer counts no prey food (conservative). `φ`, `α`, `u`, `s` are DER-1..4 for `x`'s genes and `n`'s effective dials. Fit, reach, upkeep and competition all enter once, through `σe` and `φ`.
+In a region where every claim was met, the newcomer is fed from the food nobody claimed: an empty region full of food gives `σe = 1`, an empty region holding almost nothing gives almost nothing. `pred1 = min(PRED_MAX_SHARE, K_PRED · Q · e1 / (Σ e_j + PRED_HALF))` when a predator other than `x` lives in `n` (`e1`: PRED-1 for one unit); `event1`: the per-tick `population_loss` fractions active in `n` (× `χ(n)` when crowding-scaled). A predator newcomer counts no prey food (conservative). `φ`, `α`, `u`, `s` are DER-1..4 for `x`'s genes and `n`'s effective dials. Fit, reach, upkeep and competition all enter once, through `σe` and `φ`.
 
 **MIG-3 Flows.** Destinations: neighbors over routes with `open_eff`; with the **Spores** ability also neighbors over closed routes and regions two routes away (any state), at `× sporeRate`. Each destination region counts once, by its best path: an open route (normal rate), else a closed route (spores), else a two-route path (spores; the cheapest by summed cost, ties by content order of the first route). For each destination with
 
@@ -432,9 +433,18 @@ gap_n  = ( rate_x(n) − rate_x(r) ) / K_BIRTH − MIG_MARGIN  >  0
 flow_n = P · K_MIG · push · (1 + K_MOB · L(mobility)) · gap_n · M_migration · (sporeRate if spore path, else 1)
 ```
 
-If `Σ flow_n > MIG_MAX_SHARE · P`, every flow is scaled down to that total. `P` is the size after GROW. **Flows fade at rest:** a population at equilibrium has `rate = 0`, so between settled regions every gap is negative and nothing moves (no permanent arrows, no transit deaths: spike check `rest`). A region held by another species is invaded exactly when a newcomer would grow there, i.e. when the newcomer is the better competitor. This is the plan's "toward neighbors with better fit and free food" (I-07), measured in growth so that a difference in reach or fit that the residents have already absorbed does not keep pulling migrants forever (spike F4, F10).
+If `Σ flow_n > MIG_MAX_SHARE · P`, every flow is scaled down to that total. `P` is the size after GROW. A flow toward a region where `x` has no population and every claim was met is also capped at `α · spare(n) / u` units: never more founders than the unclaimed food there can feed.
 
-**MIG-4 Founding:** a flow toward a region where `x` has no population is cancelled if it is below `P_FOUND`.
+**Flows fade at rest, when the flow gain is below 1.** A population at equilibrium has `rate = 0`, so between settled regions every gap is negative and nothing moves (no permanent arrows, no transit deaths: spike check `rest`). Getting there without bouncing needs a modest flow gain. Near rest, two regions of one species at `P* ± x` see growth `r ≈ ∓(K_NATURAL + K_STARVE) · x / P*` (each region's food is fixed within the tick, so `σ ≈ σ* · P* / P`), so one tick of flow closes the gap by
+
+```
+MIG_GAIN = 2 · K_MIG · (1 + K_MOB · maxLevel(mobility)) · (1 − σ*) · (K_NATURAL + K_STARVE) / K_BIRTH
+σ*       = (K_NATURAL + K_STARVE) / (K_BIRTH + K_STARVE)        (push ≈ 1 − σ* at fit 1)
+```
+
+times `x`. Below 1, regions approach rest without overshooting. From 1, a flow overshoots and reverses; past about 2 the linear overshoot grows each tick and only `MIG_MAX_SHARE` bounds it, unless the `MIG_MARGIN` dead zone absorbs it near rest. Spike check `stability` (two regions, one region emptied by a shock): gains 0.35 to 2.35 settle after one reversal; gain 3.5 with `MIG_MARGIN = 0`, and gain 5.9 capped at `MIG_MAX_SHARE = 0.2`, reverse every tick for the rest of the run with heavy transit losses. Content warns at `MIG_GAIN ≥ 1` (V-15); thermal stress raises push, so stay clear of the bound. With the spike's placeholders `MIG_GAIN` is 0.35 (0.88 at Mobility 3). A region held by another species is invaded exactly when a newcomer would grow there, i.e. when the newcomer is the better competitor. This is the plan's "toward neighbors with better fit and free food" (I-07), measured in growth so that a difference in reach or fit that the residents have already absorbed does not keep pulling migrants forever (spike F4, F10).
+
+**MIG-4 Founding:** a flow toward a region where `x` has no population is cancelled if it is below `P_FOUND` **or if `rate_x(n) ≤ 0`**: migrants found a colony only where they would grow. A dying species therefore does not seed hopeless colonies just because they decline more slowly than its collapsing home.
 
 **MIG-5 Transit:** `costEff = max(0, routeCost + H_eff(n) − L(mobility))`; arrivals `= flow / (1 + K_TRANSIT · costEff · M_transit_loss)`; the rest is lost (cause `transit`). For a two-route spore path, `routeCost` is the sum of the chosen path's two costs (MIG-3).
 
@@ -513,7 +523,7 @@ Modifier keys (closed): `upkeep` (DER-1), `births` (GROW-1), `starvation` (GROW-
 | `timed_modifier` | `key`, `factor`, `epochs` | Species modifier for `epochs` epochs (GENE-9 keys) |
 | `population_loss` | `fraction` | Every player population loses `fraction` at once (cause `mutation`) |
 
-**OFFER-4 Rivals** (C10): at each epoch boundary `e ≥ 1`, each present rival, with probability `K_FREE` (stream `rivals`), starts developing +1 in a uniformly chosen trait from its `ai.traits` that stays below its max counting levels already developing, over `RIVAL_DEV_TICKS`. No drawback. On completion `RivalEvolved(cause: free_mutation)`.
+**OFFER-4 Rivals** (C10): at each epoch boundary `e ≥ 1`, each present rival, with probability `K_FREE` (that rival's own stream), starts developing +1 in a uniformly chosen trait from its `ai.traits` that stays below its max counting levels already developing, over `RIVAL_DEV_TICKS`. No drawback. On completion `RivalEvolved(cause: free_mutation)`.
 
 ### 5.10 EP — Evolution Points
 
@@ -581,9 +591,9 @@ Weight `= base · byStage[stage] · byBand[band(e)]`, with `band(e)` early / mid
 
 **RIV-1 Warning:** at boundary `e`, a rival not yet scheduled is scheduled for `e + 1` (emit `RivalWarned`) when `(e + 1 ≥ arrival.minEpoch and stage ≥ arrival.minStage) or e + 1 ≥ arrival.maxEpoch`. Rival arrivals are announced like events (§3.4).
 
-**RIV-2 Arrival** (its boundary): among regions passing `entry` filter, choose the one with the highest per-unit `φ · α` for the rival (ties: stream `rivals`, uniform); place `startPopulation`; emit `RivalArrived`. If the filter matches none (cannot happen with valid content), use every region.
+**RIV-2 Arrival** (its boundary): among regions passing `entry` filter, read on the state before any rival arrives at this boundary (two rivals arriving together do not see each other), choose the one with the highest per-unit `φ · α` for the rival (ties: that rival's own stream, uniform); place `startPopulation`; emit `RivalArrived`. If the filter matches none (cannot happen with valid content), use every region.
 
-**RIV-3 Rival AI** (every `ai.thinkEveryEpochs` epochs after arrival, if the rival has nothing developing), stream `rivals`:
+**RIV-3 Rival AI** (every `ai.thinkEveryEpochs` epochs after arrival, if the rival has nothing developing), that rival's own stream:
 
 ```
 V(levels) = Σ_r  P_r · φ_r · α_r · (1 + K_STR · L(strength)) / u_r          (competitive strength per need)
@@ -661,13 +671,13 @@ A species that reached Society and then died out is **Extinct** (its stage still
 
 ### 5.16 RUN — starting a run
 
-**RUN-1 New run** from `(content, origin, seed)`: build regions (dials from content, stock full) and routes; seed the four RNG streams; resolve schedules (ENV-3); create the player species (`baseLevels` = origin bias, nothing owned); reveal root genes; `ep = EP_START`; `stage = cells`; `status = awaiting_placement`; `tick = 0`.
+**RUN-1 New run** from `(content, origin, seed)`: build regions (dials from content, stock full) and routes; seed the RNG streams (`climate`, `events`, `offers`, one per rival; architecture §10); resolve schedules (ENV-3); create the player species (`baseLevels` = origin bias, nothing owned); reveal root genes; `ep = EP_START`; `stage = cells`; `status = awaiting_placement`; `tick = 0`.
 
 **RUN-2 Placement:** `PlaceLife(region)` is valid only while `awaiting_placement` and when the region passes the origin's `startRule` (a region filter on base dials). It creates the player population with `P_START` (`LifePlaced`, cause `placement`) and sets `status = running`; the next `step()` runs tick 0. The origin "gives a start region" (§2.2) by restricting the choice; the player picks among the matching regions (P3). Content rule V-05 guarantees at least one.
 
 ### 5.17 CMD — commands
 
-Commands are applied **between ticks, as soon as they are submitted**, in every run status and whether or not the clock is paused, in submission order, each validated against the state at that moment. So a gene bought while paused shows as developing at once (team-lead decision, OI-26). The command log records each command with the tick about to run, and replay applies it at the same point, before that tick. Nothing waits in a queue, so there is no queue to save. A rejected command changes nothing and emits `CommandRejected(command, reason)`. **No command can change a dial, a stock, a route or an event** (C09): command handlers get no access to world state (`02-architecture.md` §6.2); the test compares world state right before and right after each command.
+Commands are applied **between ticks, as soon as they are submitted**, in every run status and whether or not the clock is paused, in submission order, each validated against the state at that moment. So a gene bought while paused shows as developing at once (team-lead decision, OI-26). The command log records each command with the tick about to run, and replay applies it at the same point, before that tick. Nothing waits in a queue, so there is no queue to save. A rejected command changes nothing, except that a rejected acceptance withdraws the offer (OFFER-2), and emits `CommandRejected(command, reason)`. **No command can change a dial, a stock, a route or an event** (C09): command handlers get no access to world state (`02-architecture.md` §6.2); the test compares world state right before and right after each command.
 
 | Command | Valid when | Effect | Reasons |
 |---|---|---|---|
