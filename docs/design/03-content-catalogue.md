@@ -1,12 +1,12 @@
 ---
 type: design
 document: D2.1 content catalogue
-status: draft (for review: Game Systems Designer for rules, writer for names)
+status: in review (round 1 fixes applied, for G2)
 owner: Game Content Designer
 date: 2026-12-05
 inputs:
   - docs/GAME_PLAN.md §2 (approved core, as refined at G1), §4.2 (volumes), §4.3 (targets), §8 phase 2
-  - docs/design/01-systems-spec.md, 02-architecture.md, schemas/ (V-01..V-19), 01a-spike-report.md (approved G1)
+  - docs/design/01-systems-spec.md v1.1, 02-architecture.md v1.1, schemas/ (V-01..V-19), 01a-spike-report.md (approved G1; CR-01..03 applied after the phase 2 review)
   - docs/design/open-issues.md (OI-11, OI-18, OI-21, OI-29 in particular)
   - wiki/docs/ (elemental origins, genetics, mutation–environment worksheet, P04, P16, failure pressures), sketches D1 and D2
 data: assets/data/world.json, origins.json, traits.json, genes.json, events.json, rivals.json, balance.json (contentVersion 0.1.0)
@@ -17,7 +17,7 @@ evidence: docs/design/04-balance-report.md, tool/balance/
 
 This is the readable view of `assets/data/*.json`. **The JSON is the source of truth**: if a number here disagrees with the data, the data wins and this page is out of date. Every number is a balance v1 value, set with the evidence in `04-balance-report.md` and open to tuning in phase 7.
 
-All names, descriptions, flavor, good when / bad when and warning texts are in the JSON as `{en, es}` (OI-12). This page shows English names with their Spanish name, and English texts only; the Spanish (Spain, informal *tú*) is in the data for the writer's review.
+All names, descriptions, flavor, good when / bad when and warning texts are in the JSON as `{en, es}` (OI-12). This page shows English names with their Spanish name, and English texts only; the Spanish (Spain, informal *tú*) is in the data, reviewed by the writer in round 1. The terminology both languages keep is in §15.
 
 ## Contents
 
@@ -35,6 +35,7 @@ All names, descriptions, flavor, good when / bad when and warning texts are in t
 12. [Why it is built this way](#12-why-it-is-built-this-way)
 13. [Notes for reviewers](#13-notes-for-reviewers)
 14. [Input for phase 3: tutorial beats](#14-input-for-phase-3-tutorial-beats)
+15. [Glossary EN ↔ ES](#15-glossary-en--es)
 
 ---
 
@@ -52,7 +53,7 @@ All names, descriptions, flavor, good when / bad when and warning texts are in t
 | Stages | 4 | 4 (fixed by the spec) | — |
 | Tutorial steps | ~6 | phase 3 (writer); 6 beats proposed in §14 as input | — |
 
-`dart run tool/balance/check_content.dart` validates the seven files against the schemas and V-01..V-19: **0 errors, 0 warnings**. What it cannot check is listed in the balance report §2.
+`dart run tool/balance/check_content.dart` validates the seven files against the schemas and V-01..V-19, plus the writer's length limits (names ≤ 20 characters, good when / bad when ≤ 60, flavor ≤ 90, descriptions ≤ 120, warnings ≤ 110): **0 errors, 0 warnings**. What it cannot check is listed in the balance report §2.
 
 ## 2. The world
 
@@ -63,11 +64,11 @@ Cold north at the top, hot south at the bottom of a portrait map. Every region i
 | Id | Name (EN / ES) | T | H | F | Map (x, y) | Role |
 |---|---|---|---|---|---|---|
 | `pale_crown` | Pale Crown / Corona Pálida | −2 Frozen | 1 Broken | 2 | 0.32, 0.10 | Frozen gate to the north-east. Needs Cold resistance 2 to live comfortably (1 to survive). Entry of the Pale Drifters. |
-| `chill_drift` | Chill Drift / Deriva Gélida | −1 Cold | 0 Open | 4 | 0.76, 0.20 | A rich, isolated cold plain: reachable at the start only through the Pale Crown (cold resistance) or by Air's Windseed; the Land Bridge opens it to the basin around epoch 8. |
+| `chill_drift` | Chill Drift / Estepa Escarchada | −1 Cold | 0 Open | 4 | 0.76, 0.20 | A rich, isolated cold plain: reachable at the start only through the Pale Crown (cold resistance) or by Air's Windseed; the Land Bridge opens it to the basin around epoch 8. |
 | `folded_ridges` | Folded Ridges / Crestas Plegadas | 0 Mild | 2 Rugged | 4 | 0.22, 0.42 | Rich but hard to reach (reach 50% at Mobility 0). Earth's home: Rock Feeding works here. |
 | `brimming_basin` | Brimming Basin / Cuenca Rebosante | 0 Mild | 0 Open | 5 | 0.60, 0.46 | The hub: richest region, five routes, contested by both rivals. Water's home; Air may start here too. |
 | `cinder_terraces` | Cinder Terraces / Terrazas de Ceniza | +1 Hot | 1 Broken | 3 | 0.52, 0.74 | Hot, broken. Fire's home; the Cinder Stalkers' usual entry. |
-| `glare_flats` | Glare Flats / Llanos del Resplandor | 0 Mild | 0 Open | 3 | 0.80, 0.72 | Mild, open and poor: an Air start. Cut from the basin by the Great Flood. |
+| `glare_flats` | Glare Flats / Llanos Cegadores | 0 Mild | 0 Open | 3 | 0.80, 0.72 | Mild, open and poor: an Air start. Cut from the basin by the Great Flood. |
 | `furnace_spires` | Furnace Spires / Agujas del Horno | +2 Scorching | 3 Extreme | 2 | 0.24, 0.80 | Extreme on both dials: only Heat resistance 2 + Mobility 3 (or Earth's Rock Feeding) make it worth holding. |
 
 Total base Food 23 (capacity 2,300). One plain species with the right thermal level holds about 577 individuals across the world (balance report §3.1).
@@ -108,10 +109,10 @@ The schedule gives every era the same story shape (calm start, a cold middle, a 
 
 | Origin | Start regions (rule) | Bias | Ability | Parameters |
 |---|---|---|---|---|
-| **Air** / Aire | Chill Drift, Brimming Basin, Glare Flats (`terrain ≤ 0`) | Mobility +1 | **Windseed** / Semilla de viento (`spores`): migrants cross closed routes and reach regions two routes away | `sporeRate` 0.4 |
-| **Fire** / Fuego | Cinder Terraces, Furnace Spires (`temperature ≥ +1`) | Heat resistance +1 | **Heat Feeding** / Nutrición térmica (`private_food`): heat covers part of need where it is hot | `temperature` ≥ +1, `shareOfNeed` 0.2 |
-| **Earth** / Tierra | Folded Ridges, Furnace Spires (`terrain ≥ 2`) | Strength +1 | **Rock Feeding** / Nutrición pétrea (`private_food`): rock covers part of need on rugged ground | `terrain` ≥ 2, `shareOfNeed` 0.4 |
-| **Water** / Agua | Brimming Basin, Folded Ridges (`temperature = 0`, `food ≥ 4`) | Efficiency +1 | **Fluid Shape** / Forma fluida (`dev_speed`): Heat and Cold resistance genes develop and drop twice as fast | `percent` 50 |
+| **Air** / Aire | Chill Drift, Brimming Basin, Glare Flats (`terrain ≤ 0`) | Mobility +1 | **Windseed** / Semilla de Viento (`spores`): migrants cross closed routes and reach regions two routes away | `sporeRate` 0.4 |
+| **Fire** / Fuego | Cinder Terraces, Furnace Spires (`temperature ≥ +1`) | Heat resistance +1 | **Heat Feeding** / Sustento de Calor (`private_food`): heat covers part of need where it is hot | `temperature` ≥ +1, `shareOfNeed` 0.2 |
+| **Earth** / Tierra | Folded Ridges, Furnace Spires (`terrain ≥ 2`) | Strength +1 | **Rock Feeding** / Sustento de Roca (`private_food`): rock covers part of need on rugged ground | `terrain` ≥ 2, `shareOfNeed` 0.4 |
+| **Water** / Agua | Brimming Basin, Folded Ridges (`temperature = 0`, `food ≥ 4`) | Efficiency +1 | **Fluid Shape** / Forma Fluida (`dev_speed`): Heat and Cold resistance genes develop and drop twice as fast | `percent` 50 |
 
 Each origin's context, in one line:
 
@@ -120,9 +121,9 @@ Each origin's context, in one line:
 | Air | The map is cut: it settles Chill Drift before the Land Bridge, crosses the Great Flood, and re-seeds regions two routes away after a disaster. Starting in the Drift gives the highest peak population of any start. | It has no food bonus; from the Drift its first gene goes to Cold resistance and the Pale Drifters enter next door; from the basin it shares the hub with Water and both rivals. |
 | Fire | It is hot: its start needs no gene, and its food bonus covers 20% of need in two regions (five during the Warm Pulse). | The Long Winter switches Heat Feeding off everywhere but the spires, its home is small and broken (reach 75%), and the Cinder Stalkers enter there. |
 | Earth | It holds rugged ground: Rock Feeding (40% of need) works there whatever the climate, and its Strength bias answers rivals and the predator. | Its home reaches only half its food until it buys Mobility, and only two regions feed it. |
-| Water | The climate turns: thermal genes arrive in 20–30 ticks, so it can answer a warned event late and drop the gene as soon as it passes. | Its home is the hub both rivals converge on, and the basin gives no harsh-places EP. |
+| Water | The climate turns: thermal genes arrive in 20–25 ticks, so it can answer a warned event late and drop the gene as soon as it passes. | Its home is the hub both rivals converge on, and the basin gives no harsh-places EP. |
 
-`shareOfNeed` stays below the equilibrium fed ratio σ* (0.73, or 0.58 with Cooperation 2 and Common Larder): at `shareOfNeed ≥ σ*` a population would grow without limit (balance report §3.6).
+`shareOfNeed` stays below the normal fed level σ* (0.733, or 0.558 at the lowest, with Cooperation 2, Thrift Cells and Common Larder): at `shareOfNeed ≥ σ*` a population would grow without limit. The checker enforces `shareOfNeed` < σ*_min − 0.1 = 0.458 (CR-03; balance report §3.7).
 
 ## 4. Traits
 
@@ -148,91 +149,93 @@ Upkeep per capita is `0.1 × (1 + Σ upkeep × level) / (1 + 0.15 × Efficiency)
 | Gene (EN / ES) | Tier | Requires | Gate | Cost | Dev | Effect | Upkeep |
 |---|---|---|---|---|---|---|---|
 | Ember Skin / Piel de Brasa | 1 | — | Cells | 25 | 40 | Heat resistance +1 | 0.08 |
-| Heat Vents / Respiraderos Térmicos | 2 | Ember Skin | Cells | 50 | 50 | Heat resistance +1 | 0.08 |
-| Furnace Core / Núcleo de Horno | 3 | Heat Vents | Complex life | 80 | 60 | Heat resistance +1 | 0.08 |
-| Frost Lattice / Retícula de Escarcha | 1 | — | Cells | 25 | 40 | Cold resistance +1 | 0.08 |
-| Ice Mantle / Manto de Hielo | 2 | Frost Lattice | Cells | 50 | 50 | Cold resistance +1 | 0.08 |
-| Still Heart / Corazón Quieto | 3 | Ice Mantle | Complex life | 80 | 60 | Cold resistance +1 | 0.08 |
+| Heat Vents / Chimeneas de Calor | 2 | Ember Skin | Cells | 50 | 45 | Heat resistance +1 | 0.08 |
+| Furnace Core / Núcleo de Horno | 3 | Heat Vents | Complex life | 80 | 50 | Heat resistance +1 | 0.08 |
+| Frost Lattice / Malla de Escarcha | 1 | — | Cells | 25 | 40 | Cold resistance +1 | 0.08 |
+| Ice Mantle / Manto de Hielo | 2 | Frost Lattice | Cells | 50 | 45 | Cold resistance +1 | 0.08 |
+| Glacier Core / Núcleo de Glaciar | 3 | Ice Mantle | Complex life | 80 | 50 | Cold resistance +1 | 0.08 |
 | Slow Burn / Combustión Lenta | 1 | — | Cells | 25 | 45 | Efficiency +1; births ×0.9 | 0.10 |
 | Thrift Cells / Células Ahorradoras | 2 | Slow Burn | Cells | 50 | 60 | Efficiency +1; hunger deaths ×0.9 | 0.10 |
 | Quiet Metabolism / Metabolismo Callado | 3 | Thrift Cells | Complex life | 80 | 75 | Efficiency +1 | 0.10 |
-| **Tempered Hide** / Piel Templada (combination) | 2 | Ember Skin + Frost Lattice | Cells | 50 | 60 | Stress deaths ×0.5 | 0.06 |
+| **Tempered Hide** / Piel Curtida (combination) | 2 | Ember Skin + Frost Lattice | Cells | 50 | 60 | Stress deaths ×0.5 | 0.06 |
 
 | Gene | Good when | Bad when |
 |---|---|---|
-| Ember Skin | Your populations live in Hot or Scorching regions, or a warm period is coming. | You live in Mild or cold regions, or an ice age is coming: upkeep with no use. |
-| Heat Vents | Scorching regions, or Hot ones during a warm period. | One level already cancels all the heat you face. |
-| Furnace Core | Scorching regions during a warm period: the only answer to heat +3. | Almost anywhere else. |
-| Frost Lattice | Cold or Frozen regions, or an ice age is coming. | Mild or hot regions, or a warm period. |
-| Ice Mantle | Frozen regions, or Cold ones during an ice age. | One level already cancels all the cold you face. |
-| Still Heart | The Pale Crown during an ice age: the only answer to cold −3. | Almost anywhere else. |
-| Slow Burn | Regions full and food is the limit. | You need to grow fast (10% fewer births). |
-| Thrift Cells | Crowded or contested regions. | Food is plentiful: nothing until regions fill. |
-| Quiet Metabolism | Late, carrying many genes. | A lean species: little upkeep to cut. |
-| Tempered Hide | Climate swings, or a shift catches you one level short: half the deaths from heat and cold. | Mild, stable times. Permanent, and it pins your first Heat and Cold levels: three upkeeps stay. |
+| Ember Skin | Heat hurts you, or the Warm Pulse is coming. | Heat doesn't hurt you, or the Long Winter is coming. |
+| Heat Vents | Heat still hurts you, or the Warm Pulse is coming. | Heat no longer hurts you, or the Long Winter is coming. |
+| Furnace Core | The Furnace Spires during the Warm Pulse. | Anywhere else: heat this high is rare. |
+| Frost Lattice | Cold hurts you, or the Long Winter is coming. | Cold doesn't hurt you, or the Warm Pulse is coming. |
+| Ice Mantle | Cold still hurts you, or the Long Winter is coming. | Cold no longer hurts you, or the Warm Pulse is coming. |
+| Glacier Core | The Pale Crown during the Long Winter. | Anywhere else: cold this deep is rare. |
+| Slow Burn | Your regions are at capacity: the same food feeds more. | You need to grow fast: early on, or after a crash. |
+| Thrift Cells | Your regions are at capacity or shared with a rival. | Food to spare: until your regions fill up, it only costs. |
+| Quiet Metabolism | You carry many genes: the more upkeep, the more it saves. | You carry few genes: it barely pays for itself. |
+| Tempered Hide | Heat and cold keep catching you one level short. | Stable times, when neither heat nor cold hurts you. |
 
-Flavor (EN): Ember Skin "A glassy outer film that sheds heat before it can cook what is inside." · Heat Vents "Channels that carry heat out through the body like smoke through stone." · Furnace Core "Life that runs hotter than its surroundings and no longer notices the fire." · Frost Lattice "A scaffold of crystal that keeps fluids moving below freezing." · Ice Mantle "A shell of slow ice that the cold has to wear through before it reaches anything alive." · Still Heart "Life that can almost stop through the coldest night and start again at dawn." · Slow Burn "It burns its food slowly and wastes almost nothing, at the price of slower growth." · Thrift Cells "Small stores that carry each body through the lean ticks." · Quiet Metabolism "Every reaction tuned down to a murmur." · Tempered Hide "Heat-glass and frost-crystal grown into one layer that bends with every change of weather."
+Flavor (EN): Ember Skin "A glassy outer film that sheds heat before it can cook what is inside." · Heat Vents "Channels that carry heat out through the body like smoke through stone." · Furnace Core "Life that runs hotter than its surroundings and no longer notices the fire." · Frost Lattice "A scaffold of crystal that keeps fluids moving below freezing." · Ice Mantle "A shell of slow ice that the cold has to wear through before it reaches anything alive." · Glacier Core "Life that can almost stop through the coldest night and start again at dawn." · Slow Burn "It burns its food slowly and wastes almost nothing, at the price of slower growth." · Thrift Cells "Small stores that carry each body through lean times." · Quiet Metabolism "Every reaction tuned down to a murmur." · Tempered Hide "Heat-glass and frost-crystal grown into one layer that bends with every change of weather."
 
 ### 5.2 Body / Cuerpo — moving, reaching and holding ground
 
 | Gene (EN / ES) | Tier | Requires | Gate | Cost | Dev | Effect | Upkeep |
 |---|---|---|---|---|---|---|---|
-| Drift Cilia / Cilios Errantes | 1 | — | Cells | 25 | 45 | Mobility +1 | 0.08 |
-| Stride Frame / Armazón Zancudo | 2 | Drift Cilia | Cells | 50 | 60 | Mobility +1; transit losses ×0.8 | 0.08 |
+| Rowing Cilia / Cilios Remeros | 1 | — | Cells | 25 | 45 | Mobility +1 | 0.08 |
+| Stride Frame / Armazón Zancudo | 2 | Rowing Cilia | Cells | 50 | 60 | Mobility +1; transit losses ×0.8 | 0.08 |
 | Cliff Grip / Agarre de Risco | 3 | Stride Frame | Complex life | 80 | 75 | Mobility +1 | 0.08 |
 | Stone Sinew / Tendón de Piedra | 1 | — | Cells | 25 | 45 | Strength +1 | 0.12 |
 | Basalt Bulk / Masa de Basalto | 2 | Stone Sinew | Cells | 55 | 60 | Strength +1; births ×0.92 | 0.12 |
-| Crag Plates / Placas de Risco | 3 | Basalt Bulk | Complex life | 88 | 75 | Strength +1 | 0.12 |
+| Crag Plates / Placas de Peñasco | 3 | Basalt Bulk | Complex life | 88 | 75 | Strength +1 | 0.12 |
 | **Trail Song** / Canto de Senda (combination) | 3 | Stride Frame + Signal Glow | Complex life | 96 | 90 | Migration ×1.25; transit losses ×0.6 | 0.10 |
 
 | Gene | Good when | Bad when |
 |---|---|---|
-| Drift Cilia | Broken or rugged regions, costly routes, spreading fast. | Open, connected regions; a wider spread strains cohesion. |
-| Stride Frame | Rugged ground and costly routes. | Open lowlands. |
-| Cliff Grip | Extreme terrain (the Furnace Spires). | Anywhere you already reach all the food. |
-| Stone Sinew | Another species shares your regions; defense against the predator. | You are alone: weight only counts against others. |
-| Basalt Bulk | Contested or hunted regions. | Uncontested regions, or regrowing after a loss (8% fewer births). |
-| Crag Plates | Facing a strong rival or the predator head-on. | Dead weight once your rivals are gone. |
-| Trail Song | Spreading, settling again after a disaster, escaping a climate shift. | Building a society (spread lowers cohesion). Permanent, and it pins Stride Frame and Signal Glow. |
+| Rowing Cilia | Low reach on rough terrain, or you need to spread fast. | Reach is already full, or your society must stay compact. |
+| Stride Frame | Reach still low, or you lose many on the way. | Reach is already full: it only spreads you thinner. |
+| Cliff Grip | Extreme terrain, like the Furnace Spires. | Reach is already full everywhere you live. |
+| Stone Sinew | A rival shares your regions, or the predator hunts you. | No rival near you: no one to push aside. |
+| Basalt Bulk | Regions shared with a rival or hunted by the predator. | No rival near you, or you need to regrow after a crash. |
+| Crag Plates | A strong rival or the predator where you want to stay. | No rival near you: it's dead weight. |
+| Trail Song | You want to spread wide, or resettle after a disaster. | You're aiming for a society: spreading lowers cohesion. |
 
-Flavor (EN): Drift Cilia "Fine threads that row through dust and silt." · Stride Frame "Light jointed struts that carry the body over broken ground." · Cliff Grip "Hooked edges that hold to sheer rock." · Stone Sinew "Mineral fibers that push others aside at the feeding grounds." · Basalt Bulk "Dense bodies that hold their place and are slow to replace." · Crag Plates "Overlapping plates of grown stone." · Trail Song "Groups on the move call to each other, and the way stays open behind them."
+Flavor (EN): Rowing Cilia "Fine threads that row through dust and silt." · Stride Frame "Light jointed struts that carry the body over broken ground." · Cliff Grip "Hooked edges that hold to sheer rock." · Stone Sinew "Mineral fibers that push others aside at the feeding grounds." · Basalt Bulk "Dense bodies that hold their place and are slow to replace." · Crag Plates "Overlapping plates of grown stone." · Trail Song "Groups on the move call to each other, and the way stays open behind them."
 
 ### 5.3 Mind / Mente — thinking, sharing and staying together
 
 | Gene (EN / ES) | Tier | Requires | Gate | Cost | Dev | Effect | Upkeep |
 |---|---|---|---|---|---|---|---|
 | Spark Nodes / Nodos de Chispa | 1 | — | Cells | 25 | 45 | Intelligence +1 | 0.14 |
-| Echo Lattice / Retícula de Eco | 2 | Spark Nodes | Cells | 55 | 60 | Intelligence +1 | 0.14 |
+| Echo Loops / Bucles de Eco | 2 | Spark Nodes | Cells | 55 | 60 | Intelligence +1 | 0.14 |
 | Kin Bonds / Lazos de Clan | 2 | Spark Nodes | Cells | 50 | 60 | Cooperation +1 | 0.08 |
 | Signal Glow / Destello de Señal | 2 | Spark Nodes | Cells | 50 | 60 | Communication +1 | 0.10 |
-| Thought Web / Red de Pensamiento | 3 | Echo Lattice | Complex life | 112 | 75 | Intelligence +1 (completes Intelligence 3) | 0.14 |
+| Thought Web / Red de Pensamiento | 3 | Echo Loops | Complex life | 112 | 75 | Intelligence +1 (completes Intelligence 3) | 0.14 |
 | Rooted Kin / Clan Arraigado | 3 | Kin Bonds | Complex life | 80 | 75 | Cooperation +1; migration ×0.85 | 0.08 |
 | **Common Larder** / Despensa Común (combination) | 3 | Thrift Cells + Kin Bonds | Complex life | 96 | 90 | Hunger deaths ×0.75; cohesion gain ×1.25 | 0.10 |
 | Chorus / Coro | 4 | Signal Glow | Society | 110 | 90 | Communication +1; knowledge ×1.15 | 0.10 |
-| Far Mind / Mente Lejana | 4 | Thought Web | Society | 132 | 90 | Intelligence +1; knowledge ×1.2 | 0.14 |
+| Far Mind / Mente Perenne | 4 | Thought Web | Society | 132 | 90 | Intelligence +1; knowledge ×1.2 | 0.14 |
 
 | Gene | Good when | Bad when |
 |---|---|---|
-| Spark Nodes | The first step towards a society; a little reach on rough ground. | You need numbers now: costliest upkeep for little until a society. |
-| Echo Lattice | On the road to a society, with food to spare. | Regions at capacity or under threat. |
-| Kin Bonds | Regions at capacity: 20% fewer hunger deaths; needed for a society. | Food is plentiful. |
-| Signal Glow | Needed for a society: cohesion and knowledge. | Before a society it does nothing for survival. |
-| Thought Web | Completes Intelligence 3: the society forms. | Your populations are already struggling. |
-| Rooted Kin | A society losing cohesion: more cohesion, fewer hunger deaths, a species that stops scattering. | A climate shift or a predator: you leave threatened regions 15% more slowly. |
-| Common Larder | A large society over many regions. | Plentiful food, no society near. Permanent, and it pins Thrift Cells and Kin Bonds. |
-| Chorus | A society racing to Civilization. | Shrinking populations: late, costly upkeep. |
-| Far Mind | A stable, cohesive society: the fastest knowledge. | Hard times: the highest upkeep of all. |
+| Spark Nodes | You're aiming for a society: this is the first step. | You need to grow fast: it costs a lot and gives little yet. |
+| Echo Loops | You're aiming for a society and have food to spare. | Your regions are at capacity or under threat. |
+| Kin Bonds | Your regions are at capacity or you're aiming for a society. | Food to spare: little hunger to save. |
+| Signal Glow | You're aiming for a society, or yours needs cohesion. | No society in sight: it does nothing for survival. |
+| Thought Web | You have Cooperation and Communication: a society forms. | Your populations are already struggling: heavy upkeep. |
+| Rooted Kin | Your society is losing cohesion and keeps scattering. | A climate shift or the predator: you'll flee more slowly. |
+| Common Larder | A large society spread over many regions. | Food to spare, or no society in sight. |
+| Chorus | Your society is racing to Civilization. | Your populations are shrinking: costly upkeep for no food. |
+| Far Mind | Your society is stable and cohesive: the fastest knowledge. | Hard times: the highest upkeep of any level. |
 
-Flavor (EN): Spark Nodes "Tiny charged knots that remember where the food was." · Echo Lattice "Signals that bounce inside the body until they become a plan." · Kin Bonds "Neighbors share what they gather." · Signal Glow "Pulses of light that pass news from group to group." · Thought Web "Many small minds wired into one wide one." · Rooted Kin "Groups that stay together and stay put." · Common Larder "Stores kept for the group, not for the one who gathered them." · Chorus "Every group sings what it has learned until all of them know it." · Far Mind "Thought that outlives the thinker."
+Flavor (EN): Spark Nodes "Tiny charged knots that remember where the food was." · Echo Loops "Signals that bounce inside the body until they become a plan." · Kin Bonds "Neighbors share what they gather." · Signal Glow "Pulses of light that pass news from group to group." · Thought Web "Many small minds wired into one wide one." · Rooted Kin "Groups that stay together and stay put." · Common Larder "Stores kept for the group, not for the one who gathered them." · Chorus "Every group sings what it has learned until all of them know it." · Far Mind "Thought that outlives the thinker."
 
 ### 5.4 Tree rules this catalogue follows
 
 - **Every trait level is reachable** (V-12) and no trait has more genes than levels (V-08). The **last gene of each biased trait is a leaf** (Furnace Core, Cliff Grip, Crag Plates, Quiet Metabolism): the biased origin already has that level, can never buy that gene (V-08 reports it for information), and loses nothing it would need, because no other gene requires it.
 - **Combination genes take tier-1 or tier-2 parents** every origin can buy, so no origin is locked out of a combination.
-- **The society path** (Spark Nodes → Echo Lattice → Thought Web, plus Kin Bonds and Signal Glow) costs 292 EP at base, about 600–700 EP at the growth multiplier a player has when buying it. Thought Web is gated at Complex life, so Society cannot come before stage 2.
+- **Combination genes are permanent and pin their parents** (GENE-7). Good when / bad when no longer say so: the gene sheet adds a "Permanent" line built from the data, naming the genes it locks (OI-32).
+- **Good when / bad when carry no numbers** and describe the player's situation, not absolute levels, because origins start with +1 in one trait. The gene sheet shows each effect with its number, generated from the data (OI-31).
+- **The society path** (Spark Nodes → Echo Loops → Thought Web, plus Kin Bonds and Signal Glow) costs 292 EP at base, about 600–700 EP at the growth multiplier a player has when buying it. Thought Web is gated at Complex life, so Society cannot come before stage 2.
 - **Cohesion can be prepared before the society forms:** Rooted Kin and Common Larder are tier 3 (Complex life). Only the knowledge genes (Chorus, Far Mind) wait for Society. This came out of balancing: with the cohesion genes behind the Society gate, every wide society fell apart the moment it formed (balance report §4.2).
-- **Thermal genes develop within one epoch** (40, 50, 60 ticks; 20, 25, 30 for Water): a warned Long Winter can always be answered (OI-18). The checker warns if one ever takes longer.
-- **Side modifiers** sit on 8 of the 23 trait genes, each a trade-off in its own right (Slow Burn, Basalt Bulk, Rooted Kin) or a reason to pick one path over another (Stride Frame, Thrift Cells, Chorus, Far Mind). The largest product of migration modifiers one species can hold is 1.25 (Trail Song), which keeps `MIG_GAIN` at 0.557 (≤ 0.6, V-15).
+- **Thermal genes develop well within one epoch** (40, 45, 50 ticks; 20, 23, 25 for Water): a gene bought at a one-epoch warning is ready with at least 10 ticks to spare, so a warned Long Winter can always be answered (OI-18; review round 1 cut tiers 2 and 3 from 50 and 60). The checker warns if one ever takes longer.
+- **Side modifiers** sit on 8 of the 23 trait genes, each a trade-off in its own right (Slow Burn, Basalt Bulk, Rooted Kin) or a reason to pick one path over another (Stride Frame, Thrift Cells, Chorus, Far Mind). The largest product of migration modifiers one species can hold is 1.25 (Trail Song); with `K_MIG` 0.15 the `MIG_GAIN` worst case, stress included, is 0.591 (aim ≤ 0.6, V-15).
 
 ## 6. Events and climate
 
@@ -240,10 +243,10 @@ Flavor (EN): Spark Nodes "Tiny charged knots that remember where the food was." 
 
 | Event (EN / ES) | Target | Duration | Effect | Warned | Text (EN) |
 |---|---|---|---|---|---|
-| Long Winter / Largo Invierno | world | 4 epochs | Global climate −1 | yes | "A long winter starts next epoch: every region one step colder for four epochs." |
-| Warm Pulse / Pulso Cálido | world | 3 epochs | Global climate +1 | yes | "A warm pulse starts next epoch: every region one step hotter for three epochs." |
-| Land Bridge / Puente de Tierra | `drift_basin` | instant | Route opens for good | yes | "Next epoch the channel closes and a land bridge joins Chill Drift to Brimming Basin." |
-| Great Flood / Gran Crecida | `basin_flats` | 4 epochs | Route closed | yes | "Next epoch a flood cuts the road between Brimming Basin and Glare Flats for four epochs." |
+| Long Winter / Largo Invierno | world | 4 epochs | Global climate −1 | yes | "The Long Winter starts next epoch: every region one step colder for four epochs." |
+| Warm Pulse / Pulso Cálido | world | 3 epochs | Global climate +1 | yes | "The Warm Pulse starts next epoch: every region one step hotter for three epochs." |
+| Land Bridge / Puente de Tierra | `drift_basin` | instant | Route opens for good | yes | "Next epoch the channel closes and the Land Bridge joins Chill Drift to Brimming Basin." |
+| Great Flood / Gran Crecida | `basin_flats` | 4 epochs | Route closed | yes | "Next epoch the Great Flood closes the route between Brimming Basin and Glare Flats for four epochs." |
 
 ### 6.2 Deck (drawn with 50% chance per epoch from epoch 3; weight = base × stage × era band)
 
@@ -251,21 +254,21 @@ Flavor (EN): Spark Nodes "Tiny charged knots that remember where the food was." 
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Drought / Sequía | food | a region with Food ≥ 3, inhabited | 2 | Food −2 (temporary; extra stock spoils) | yes | 3 | 0.5, 1, 1, 1 | 0.8, 1, 1.2 | 3 | 3 | 3 |
 | Mineral Bloom / Floración Mineral | food | a region with Food ≤ 4 | 2 | Food +2 (temporary) | no | 2.5 | 1, 1, 1, 1 | 1.2, 1, 0.7 | 3 | 3 | 2 |
-| Eruption / Erupción | disaster | a region with T ≥ 0 and Terrain ≥ 1 | 1 | 25% of every population there at once; stock ×0.3; Temperature +1 for the epoch | yes | 2 | 0.3, 1, 1, 1 | 0.6, 1, 1.4 | 5 | 2 | 4 |
+| Eruption / Erupción | disaster | an inhabited region with T ≥ 0 and Terrain ≥ 1 | 1 | 25% of every population there at once; stock ×0.3; Temperature +1 for the epoch | yes | 2 | 0.3, 1, 1, 1 | 0.6, 1, 1.4 | 5 | 2 | 4 |
 | Blight / Plaga | disease | an inhabited region | 1 | 0.4% per tick × crowding (about 30% over the epoch at capacity) | yes | 2 | 0, 1, 1.3, 1.3 | 0.5, 1, 1.3 | 6 | 2 | 5 |
 | Uplift / Levantamiento | disaster | a region with Terrain ≤ 2 | instant | Terrain +1 for good | yes | 1 | 1, 1, 1, 1 | 0.8, 1, 1 | 4 | 2 | 6 |
-| Skyfall / Lluvia de Fuego | cosmic | every region | instant | 20% of every population; stock ×0.5 | yes | 1.5 | 0, 0.5, 1, 1 | 0, 0, 1 | 16 | 1 | 0 |
+| Burning Hail / Granizo Ardiente | cosmic | every region | instant | 20% of every population; stock ×0.5 | yes | 1.5 | 0, 0.5, 1, 1 | 0, 0, 1 | 17 | 1 | 0 |
 
-Each deck event changes what a player does next: a Drought warning is a reason to buy Thrift Cells or accept losing a region; an Uplift turns a region into Earth country and makes Mobility worth its upkeep; a Blight punishes regions at capacity, so a player may welcome a smaller population; a Mineral Bloom (unwarned, the only good surprise) invites a quick colony. The harshest events sit late (Skyfall only in the last band; Eruption and Blight weighted up), as plan §3.4 asks. The first epochs carry only food events and the rare Uplift, so a new player meets the deck gently (E4).
+Each deck event changes what a player does next: a Drought warning is a reason to buy Thrift Cells or accept losing a region; an Uplift turns a region into Earth country and makes Mobility worth its upkeep; a Blight punishes regions at capacity, so a player may welcome a smaller population; a Mineral Bloom (unwarned, the only good surprise) invites a quick colony. The harshest events sit late (Burning Hail only in the last band, from epoch 17; Eruption and Blight weighted up), as plan §3.4 asks. The first epochs carry only food events and the rare Uplift, so a new player meets the deck gently (E4).
 
 The **local climate shift** (OI-16) is a rule, not a deck event: every 3 epochs, one region's Temperature or Food moves one step, at most one from normal, with a 70% pull back.
 
 ## 7. Rivals
 
-| | **Pale Drifters** / Errantes Pálidos (competitor) | **Cinder Stalkers** / Acechadores de Ceniza (predator) |
+| | **Pale Drifters** / Errantes Pálidos (competitor) | **Cinder Stalkers** / Cazadores de Ceniza (predator) |
 |---|---|---|
 | Arrival | Epoch 6 at the earliest, once the player reaches Complex life; epoch 9 at the latest | Epoch 10 at the earliest, once the player reaches Complex life; epoch 13 at the latest |
-| Entry filter | Temperature ≤ −1 and Terrain ≥ 1 → the Pale Crown | Temperature ≥ 0 and Terrain ≥ 1 → usually Cinder Terraces (best fit × reach); the Ridges or Spires if shifts or the winter move the dials |
+| Entry filter (normal dials, CR-02) | Temperature ≤ −1 and Terrain ≥ 1 → the Pale Crown | Temperature ≥ 0 and Terrain ≥ 1 → Folded Ridges, Cinder Terraces or Furnace Spires; it enters the one where it fits best right now (fit × reach under the current dials), usually Cinder Terraces |
 | Start population | 20 | 15 |
 | Base levels | Cold resistance 2, Mobility 1, Intelligence 1 | Heat resistance 2, Mobility 1, Intelligence 1 |
 | AI (RIV-3) | every 3 epochs, noise 0.05, traits: Cold resistance, Mobility, Heat resistance | every 3 epochs, noise 0.05, traits: Heat resistance, Mobility, Cold resistance |
@@ -287,14 +290,14 @@ The competitor arrives first (one rival at a time to learn) and the predator lan
 
 | Drawback (EN / ES) | Kind | Effect | Weight |
 |---|---|---|---|
-| Heavy copy / Copia pesada | upkeep surcharge | The gene costs double upkeep while kept; dropping it clears the surcharge | 3 |
-| Sluggish spawning / Desove lento | timed modifier | Births ×0.8 for 3 epochs | 2 |
+| Heavy gene / Gen pesado | upkeep surcharge | The gene costs double upkeep while kept; if it can be dropped, dropping it ends the surcharge (combination genes and pinned parents can't be dropped) | 3 |
+| Slow births / Natalidad baja | timed modifier | Births ×0.8 for 3 epochs | 2 |
 | Brittle phase / Fase frágil | timed modifier | Stress deaths ×1.5 for 3 epochs | 2 |
 | Lean phase / Fase de escasez | timed modifier | Hunger deaths ×1.3 for 3 epochs | 2 |
-| Mutation toll / Peaje mutante | population loss | Every player population −15% at once | 2 |
-| Easy prey / Presa fácil | timed modifier | Predation ×1.4 for 4 epochs | 1 |
+| Mutation toll / Merma por mutación | population loss | Every player population −15% at once | 2 |
+| Greedy cells / Células voraces | timed modifier | Upkeep ×1.2 for 3 epochs | 1 |
 
-No drawback touches migration, so `M_MIG_MAX` stays at 1.25. Each drawback reads differently in context: Easy prey is nothing before the Stalkers arrive, Brittle phase is nothing in a mild calm, Mutation toll hurts most just before a stage check. Rivals get free mutations at the same rate, with no drawback (OFFER-4).
+No drawback touches migration, so `M_MIG_MAX` stays at 1.25. Every drawback bites from the moment it is accepted: review round 1 replaced Easy prey (predation ×1.4), which did nothing before the Stalkers arrived at epoch 10 or later. Each still reads differently in context: Brittle phase is nothing in a mild calm, Greedy cells hurts most at capacity, Mutation toll hurts most just before a stage check. Rivals get free mutations at the same rate, with no drawback (OFFER-4).
 
 ## 9. Economy: EP, costs and pacing
 
@@ -322,9 +325,9 @@ A competent run earns about 1,500 EP over the era and spends it on about 15 gene
 | `P_COMPLEX`, `COMPLEX_REGIONS` | 350, 2 (core) | Complex life at about epoch 3.5 for any policy, random included (E4) |
 | `SOC_INT`, `SOC_COOP`, `SOC_COMM` | 3, 1, 1 (core) | Society |
 | `C_START` | 0.65 | Cohesion when the society forms |
-| `C_BASE` | 0.5 | Cohesion target before genes and pressures |
+| `C_BASE` | 0.38 | Cohesion target before genes and pressures (was 0.5 before CR-01) |
 | `K_COH_COOP`, `K_COH_COMM` | 0.12, 0.08 per level | Social genes raise the target |
-| `K_COH_HUNGER` | 0.4 | At capacity (hunger ≈ 0.27–0.42, CR-01) this costs 0.11–0.17 |
+| `K_COH_HUNGER` | 0.6 | Hunger counts only the shortfall below each population's normal fed level (CR-01, GROW-4): a society at capacity pays nothing; populations at half their normal level cost 0.3 |
 | `K_COH_SPREAD`, `SPREAD_FREE` | 0.06 per region, 3 | A 7-region society loses 0.24 |
 | `K_COH_RATE` | 0.02/tick | Cohesion closes 2% of the gap to its target per tick |
 | `C_MIN` | 0.5 | Knowledge grows only at or above it |
@@ -332,7 +335,7 @@ A competent run earns about 1,500 EP over the era and spends it on about 15 gene
 | `W_EPOCH`, `W_PEAK` | 10 per epoch, 5 per √pop | Rank runs within a stage |
 | `W_STAGE` | 0 / 1,500 / 3,000 / 4,500 | Stage first (OI-02): each step (1,500) exceeds the most epochs and peak can add (1,228 with the V-15 peak bound) |
 
-What a society has to hold together, at capacity and with no famine: Cooperation 1 + Communication 1 keeps 4 settled regions cohesive (target 0.52); 5 regions need Cooperation 2 or Communication 2 (0.54–0.55); 6–7 regions need both (0.57 and 0.51), and Common Larder adds the margin a drought or a rival eats (0.59 at 7 regions). Spreading wide raises population, EP and knowledge (knowledge grows with √P) but costs cohesion: that is the society stage's main decision, and Mobility, thermal genes and Rooted Kin are how a player steers it (the player never controls migration directly).
+What a society has to hold together, at capacity and with no famine (target = 0.38 + 0.12 × Cooperation + 0.08 × Communication, ×1.25 with Common Larder, − 0.06 per settled region beyond 3): Cooperation 1 + Communication 1 keeps 4 settled regions cohesive (0.52); 5 regions need Cooperation 2 (0.58) or Communication 2 (0.54); 6–7 regions need both (0.60 and 0.54), and Common Larder adds the margin a drought or a rival eats (0.64 at 7 regions). Famine now costs more than before (0.6 per unit of hunger instead of 0.4), so a society that outgrows its food loses cohesion fast. Spreading wide raises population, EP and knowledge (knowledge grows with √P) but costs cohesion: that is the society stage's main decision, and Mobility, thermal genes and Rooted Kin are how a player steers it (the player never controls migration directly).
 
 Typical scores: Survivor ≈ 1,860 (Complex life + 24 epochs + peak), Society ≈ 3,360, Civilization ≈ 4,860. Within Civilization runs, peak population spreads scores by about ±15.
 
@@ -350,7 +353,7 @@ Typical scores: Survivor ≈ 1,860 (Complex life + 24 epochs + peak), Society �
 | `K_BIRTH`, `K_NATURAL`, `K_STARVE` | 0.025, 0.005, 0.05 | Doubling in about 35 ticks; σ* = 0.733 (as in the spike, on a 0.5× clock) |
 | `K_COOP` | 0.2 | Cooperation 1 at capacity: +1% net (it pays its own upkeep) |
 | `K_PRED`, `PRED_HALF`, `PRED_MAX_SHARE`, `K_DEF`, `K_PREY_FOOD` | 0.03, 100, 0.02, 0.5, 1.5 | The predator takes 0.5–1% of its prey per tick; Strength 2 cuts that by a third; prey covers 10–20% of its need |
-| `K_MIG`, `K_MOB`, `MIG_MARGIN`, `MIG_MAX_SHARE`, `K_TRANSIT` | 0.2, 0.3, 0.05, 0.15, 0.15 | `MIG_GAIN` 0.557 at Mobility 3 with Trail Song (aim ≤ 0.6) |
+| `K_MIG`, `K_MOB`, `MIG_MARGIN`, `MIG_MAX_SHARE`, `K_TRANSIT` | 0.15, 0.3, 0.05, 0.15, 0.15 | `MIG_GAIN` worst case 0.591 (stress 1, Mobility 3, Trail Song; aim ≤ 0.6, V-15). `K_MIG` was 0.2 before review round 1 (worst case 0.79) |
 | `P_START`, `P_FOUND`, `P_MIN`, `P_COLONY` | 10, 0.5, 1, 10 | Spike values |
 | `CROWDING_CAP`, `REPORT_THRESHOLD` | 3, 0.1 | Blight math; E8 |
 | `SHIFT_*`, `DECK_*`, `BAND_EDGES`, `RIVAL_DEV_TICKS`, `OFFER_TTL_TICKS` | 3 epochs, 0.5, 0.7, 1; epoch 3, 0.5; 0.33, 0.67; 60; 30 | §2.3, §6, §7, §8 |
@@ -368,14 +371,13 @@ Typical scores: Survivor ≈ 1,860 (Complex life + 24 epochs + peak), Society �
 
 ## 13. Notes for reviewers
 
-**Game Systems Designer (rules).** Two change requests are open in `change-log.md`:
+**Review round 1 (2026-12-05), applied.**
 
-- **CR-01: cohesion's hunger term reads at-capacity populations as hungry.** SOC-2 measures `1 − σ`. Every population at capacity sits at σ* (0.733), so a healthy species always carries 0.27 "hunger", and Cooperation and Common Larder lower σ* (to 0.61), which *raises* that hunger while they raise cohesion. Content compensates (`C_BASE` 0.5, `K_COH_HUNGER` 0.4), but the "Why?" UI would show "−hunger" on a thriving society. Recommendation: measure the shortfall below σ*, `max(0, σ* − σ) / σ*`, the fed band of OI-11. Not blocking.
-- **CR-02: rival entry filters read effective dials, V-14 checks base dials.** A local shift or the Long Winter can leave an entry filter matching no region, and RIV-2's "cannot happen with valid content" is then false (it happened in balancing with Temperature ≤ −2). Content now uses filters that survive any shift (both add a Terrain bound). Recommendation: V-14 checks the filter against every dial value reachable by shifts and scheduled climate, or RIV-2 keeps its fallback and drops the "cannot happen" remark. Not blocking.
+- **Game Systems Designer (rules):** CR-01 (cohesion counts hunger only below the normal fed level), CR-02 (start rules and rival entry filters read normal dials) and CR-03 (private-food bound) are accepted and in spec v1.1; the content follows them (`C_BASE` 0.38, `K_COH_HUNGER` 0.6). Also fixed: the Heavy gene text no longer promises a drop that doesn't always exist; `K_MIG` 0.2 → 0.15; tier-2/3 thermal genes 45/50 ticks; Easy prey replaced by Greedy cells; Burning Hail from epoch 17; Eruption only on inhabited regions. Combination genes pinning their parents is intended (GENE-7).
+- **Writer (texts):** every good when / bad when rewritten to ≤ 60 characters in both languages, without numbers and relative to the player's situation; renames (Glacier Core, Rowing Cilia, Echo Loops, Burning Hail, Heavy gene, Slow births, and Spanish names that clashed with game words or other names); descriptions and warnings shortened and aligned with the events' names; no Spanish text genders the reader. Terminology in §15.
+- **Re-measured:** balance report v1.1 (competent 94% Civilization, random 0.3%, origins 90–98%).
 
-Two things to check: the three combination genes pinning their parents (GENE-7 `required_by`) is intended as the "permanent" cost, and the texts say so. And Water's ability does not cover Tempered Hide (it raises no thermal trait), as GENE-5 says.
-
-**Writer (names).** Every name, flavor, good when / bad when, warning and description is in the JSON in EN and ES (Spain, informal *tú*; "la especie" is feminine, hence "Estás sola en tus regiones"). Please check: the region names; the ability names (Windseed / Semilla de viento, Heat Feeding / Nutrición térmica, Rock Feeding / Nutrición pétrea, Fluid Shape / Forma fluida), which phase 2 named and which UI copy will show often; and whether good when / bad when fit the gene detail sheet in phase 3 (some exceed 140 characters).
+**Left for G2 (Julia):** how hard Civilization should be (balance report §5.1–5.2) and how dangerous survival should feel (§5.3). Phase 3 inputs from the review are OI-31 to OI-37.
 
 ## 14. Input for phase 3: tutorial beats
 
@@ -387,3 +389,45 @@ Plan §4.2 asks for about 6 tutorial steps; the writer and designer own them in 
 4. **Complex life** (about minute 4). Tier 3 opens; the society path begins.
 5. **A warning.** The Long Winter is announced one epoch ahead: buy a Cold level now, drop it when it ends.
 6. **Society and cohesion.** Spread costs cohesion; social genes and staying compact restore it; knowledge fills only while cohesion holds.
+
+## 15. Glossary EN ↔ ES
+
+The writer's terminology (review round 1). Same concept, same word, every time, in every text of the game.
+
+| EN | ES | Note |
+|---|---|---|
+| region | región | |
+| route | ruta | Never "road" or "camino". |
+| population | población | |
+| species | especie | Feminine, but never let it gender the reader (*tú*). |
+| gene / level | gen / nivel | |
+| upkeep | mantenimiento | |
+| Food (the dial) / food | Alimento / alimento | Never "comida". |
+| reach | alcance | |
+| at capacity | al límite | Same as the fed band (OI-11). Not "full" or "crowded". |
+| shared with a rival / contested | compartida con un rival / disputado | |
+| food to spare | sobra alimento | |
+| hunger deaths | muertes por hambre | |
+| deaths from heat and cold | muertes por calor y frío | |
+| births | nacimientos | |
+| crash (population) | desplome | |
+| migration / losses on the way | migración / pérdidas por el camino | |
+| climate shift | cambio de clima | |
+| develop / drop | desarrollarse / descartar | |
+| permanent | permanente | |
+| epoch / era | época / era | "Época" only for the game's unit. |
+| step, for Temperature | grado | |
+| step, for Food and Terrain | punto | |
+| Frozen, Cold, Mild, Hot, Scorching | Helado, Frío, Templado, Cálido, Abrasador | |
+| Open, Broken, Rugged, Extreme | Abierto, Quebrado, Escarpado, Extremo | |
+| rough terrain | terreno abrupto | Generic, for Broken or worse. |
+| Heat resistance, Cold resistance, Mobility, Efficiency, Strength, Intelligence, Cooperation, Communication | Resistencia al calor, Resistencia al frío, Movilidad, Eficiencia, Fuerza, Inteligencia, Cooperación, Comunicación | Capitalized as stats. |
+| Cells, Complex life, Society, Civilization | Células, Vida compleja, Sociedad, Civilización | |
+| cohesion / knowledge | cohesión / conocimiento | |
+| the predator / rival | el depredador / rival | One predator: always "the predator". |
+| Long Winter, Warm Pulse, Land Bridge, Great Flood | Largo Invierno, Pulso Cálido, Puente de Tierra, Gran Crecida | Never "ice age" or "warm period". |
+| the whole world | el mundo entero | Never "todo el mundo", which means "everybody". |
+
+Fixed phrases for good when / bad when: at capacity / al límite; food to spare / sobra alimento; you're aiming for a society / buscas una sociedad; no society in sight / ninguna sociedad a la vista; you need to grow fast / necesitas crecer rápido; no rival near you / ningún rival cerca; reach is already full / tu alcance ya es total; heat (cold) hurts you / el calor (el frío) te daña.
+
+Capitalization: names in both languages (origins, abilities, regions, genes, trees, events, rivals); trait names as stats; drawbacks in sentence case; English capitalizes dial labels ("Hot or Scorching regions"), Spanish lowercases them as adjectives ("regiones cálidas") and capitalizes a label only as a noun ("por encima de Templado"). Spanish percentages: "20 %" with a non-breaking space.
