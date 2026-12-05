@@ -19,12 +19,12 @@ Status after review round 1 (2026-12-05): the team lead decided every team-lead 
 
 | ID | Question | Answer (or recommendation, while open) | Status |
 |---|---|---|---|
-| OI-01 | Does reaching Civilization end the run? | Recommended: no; celebrate, offer "End the era now" or "Keep going"; continuing adds epochs survived | **Open — Julia (G1)** |
-| OI-02 | How should the score rank advancement against longevity, and what tier does a species get that reached Society and then died out? | Recommended: stage dominates (a higher stage always outranks a lower one); epochs and peak population rank runs within a stage. Society-then-extinct is tier Extinct, its stage still scores | **Open — Julia (G1)** |
+| OI-01 | Does reaching Civilization end the run? | No: celebrate, offer "End the era now" or "Keep going"; continuing adds epochs survived | Decided — Julia (G1), 2026-12-05 |
+| OI-02 | How should the score rank advancement against longevity, and what tier does a species get that reached Society and then died out? | Stage first: a higher stage always outranks a lower one; epochs and peak population rank runs within a stage. Society-then-extinct is tier Extinct, its stage still scores | Decided — Julia (G1), 2026-12-05 |
 | OI-03 | EP from population uses `sqrt` instead of `log10` | Accepted (determinism across devices) | Decided — team lead, 2026-12-05 |
 | OI-04 | Competition gains a gather share (`GATHER_SHARE`) | Accepted (spike F1) | Decided — team lead, 2026-12-05 |
 | OI-05 | Reach means "food costs 1/α to gather here", not "share of the stock it can reach" | Accepted (spike F3) | Decided — team lead, 2026-12-05 |
-| OI-06 | Should thermal stress, not only hunger, make populations migrate? (core rule §2.3: "hungry populations migrate") | Recommended: yes, push = 1 − fed × fit. Trade-off in the details: faster climate takeovers, and the only way out for a fed but shrinking population | **Open — Julia (G1)** |
+| OI-06 | Should thermal stress, not only hunger, make populations migrate? (core rule §2.3: "hungry populations migrate") | Yes: hungry or stressed populations migrate (push = 1 − fed × fit). The approved core rule now reads "hungry or stressed populations migrate" | Decided — Julia (G1), 2026-12-05 |
 | OI-07 | Pause, resume and speed are app controls, not simulation commands | Accepted | Decided — team lead, 2026-12-05 |
 | OI-08 | Pipeline order differs from plan §3.7 | Accepted (spec §7.1, as revised in round 1) | Decided — team lead, 2026-12-05 |
 | OI-09 | Rivals raise trait levels directly (no trees, no EP) | Accepted | Decided — team lead, 2026-12-05 |
@@ -54,6 +54,8 @@ Status after review round 1 (2026-12-05): the team lead decided every team-lead 
 
 ### OI-01 — Does reaching Civilization end the run? (Julia)
 
+**Decided by Julia at G1 (2026-12-05): the recommendation below.**
+
 **Context.** The core says a run ends at extinction, at era end, or when the player ends it (§2.6), and that Civilization is "recorded as reached even if the species later dies out" (§3.5). It does not say whether Civilization itself ends the run.
 
 **Options.** (a) Civilization ends the run as a victory. (b) The run continues to era end; the player may end it.
@@ -61,6 +63,8 @@ Status after review round 1 (2026-12-05): the team lead decided every team-lead 
 **Recommendation: (b), with a moment.** Show a celebration with two choices, "End the era now" and "Keep going". Continuing adds epochs survived (score) and keeps the era a complete story; ending early is always allowed. It needs no new end condition (the core's three stay as they are).
 
 ### OI-02 — Score: advancement vs. longevity; the Society-then-extinct tier (Julia)
+
+**Decided by Julia at G1 (2026-12-05): the recommendation below.**
 
 **Context.** Score = epochs survived + stage reached + peak population, weights set in phase 2 (D-16). The weights decide a philosophy: can a long-lived Survivor outrank a short-lived Society? C24 names both "civilization advancement and longevity".
 
@@ -79,6 +83,8 @@ Without it, a region whose stock was drained stays at zero forever (spike F1). I
 The literal reading ("share of the food it can get to") makes a lone species on rough terrain *better* off (spike F3). As a gather cost it always hurts, scales carrying capacity with reach, and reads clearly: "Reach 60%: food costs 1.7× to gather here". The writer and designer phrase it in phase 3.
 
 ### OI-06 — Should thermal stress also make populations migrate? (Julia)
+
+**Decided by Julia at G1 (2026-12-05): the recommendation below.**
 
 **Context.** The core rule (§2.3) ends with "hungry populations migrate to neighboring regions" (push = 1 − fed). The spec recommends "hungry **or** thermally stressed populations migrate" (push = 1 − fed × fit). Round 1 of the review showed that the first report overstated the case: the run that "stayed stuck" was stuck because of a founding minimum, since fixed (spike F4). With today's migration rule (move toward faster growth, spike F10), the evidence is (spike F11, check `push`):
 

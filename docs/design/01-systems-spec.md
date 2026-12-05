@@ -1,7 +1,7 @@
 ---
 type: design
 document: D1.1 systems spec
-status: draft (review rounds 1–3 applied)
+status: approved v1 (G1, Julia, 2026-12-05)
 owner: Game Systems Designer
 date: 2026-12-05
 inputs:
@@ -406,7 +406,7 @@ Edge (informative, spike F5): with these laws a food-limited population settles 
 
 All flows are planned from the state after GROW and applied together (MIG-6).
 
-**MIG-1 Push:** `push = 1 − σ · φ`. Hungry **or thermally stressed** populations leave. **Pending Julia (OI-06):** the approved core says "hungry populations migrate" (`push = 1 − σ`). With the migration rule below, both versions let a better-adapted species take over after a climate shift; the stress term makes it faster (warm species left at t = 450: 11.3 vs 18.3; 7.1 vs 26.8 in a harsher case), and it is the only way out for a population that is fully fed but shrinking because `K_NATURAL + K_STRESS·s > K_BIRTH·φ` (it never leaves under the core rule and dies in place; spike check `push`). Switching rules changes this one line.
+**MIG-1 Push:** `push = 1 − σ · φ`. Hungry **or thermally stressed** populations leave. **Decided by Julia at G1 (OI-06):** the core rule now reads "hungry or stressed populations migrate"; before, it said "hungry populations migrate" (`push = 1 − σ`). With the migration rule below, both versions let a better-adapted species take over after a climate shift; the stress term makes it faster (warm species left at t = 450: 11.3 vs 18.3; 7.1 vs 26.8 in a harsher case), and it is the only way out for a population that is fully fed but shrinking because `K_NATURAL + K_STRESS·s > K_BIRTH·φ` (it never leaves under the core rule and dies in place; spike check `push`). Switching rules changes this one line.
 
 **MIG-2 Growth a migrant would get.** Migration compares what one unit of species `x` actually gets at home with what it would get at each destination, in the unit that decides survival: net growth per tick.
 
@@ -647,7 +647,7 @@ On entry: `StageReached(stage)`, `EP_STAGE` bonus (EP-2), genes with that stage 
 
 **END-1 Records:** `peakPopulation = max(peakPopulation, P_total)` at the end of every tick. `epochsSurvived` counts whole epochs lived through: `+1` at each boundary `e ≥ 1` reached with the player alive, and `+1` when the run ends at era end (the last epoch completed). A full era scores `EPOCHS_PER_ERA`; an extinction or `EndRun` mid-epoch does not count that epoch.
 
-**END-2 Score:** `score = floor( W_EPOCH · epochsSurvived + W_STAGE[maxStage] + W_PEAK · sqrt(peakPopulation) )`. How the weights rank longevity against advancement is OI-02 (Julia).
+**END-2 Score:** `score = floor( W_EPOCH · epochsSurvived + W_STAGE[maxStage] + W_PEAK · sqrt(peakPopulation) )`. **Stage first** (OI-02, decided by Julia at G1): the weights must make a higher stage always outrank a lower one, so each `W_STAGE` step exceeds the most `W_EPOCH · epochsSurvived + W_PEAK · sqrt(peakPopulation)` can add (V-15); epochs and peak population rank runs within a stage.
 
 **END-3 End conditions** (checked at the end of each tick, in this order):
 
@@ -667,7 +667,7 @@ On entry: `StageReached(stage)`, `EP_STAGE` bonus (EP-2), genes with that stage 
 | no | yes | yes | Society |
 | no | yes | no | Survivor |
 
-A species that reached Society and then died out is **Extinct** (its stage still scores). OI-02 asks Julia to confirm this tier; OI-01 asks whether reaching Civilization ends the run (recommended: no).
+A species that reached Society and then died out is **Extinct** (its stage still scores). Confirmed by Julia at G1 (OI-02). Reaching Civilization does **not** end the run (OI-01, Julia at G1): the app celebrates and offers "End the era now" (an `EndRun` command) or "Keep going"; continuing adds epochs survived.
 
 ### 5.16 RUN — starting a run
 
@@ -970,13 +970,13 @@ stateDiagram-v2
 | C21 | Genetics = capabilities; culture = their use | Genes only; society measures cohesion and knowledge | Culture **later** (C34) |
 | C22 | Civilization definition | SOC-3/4: knowledge beyond lifetimes (K accumulates), coordination (C ≥ C_MIN), autonomy (Intelligence) | Implemented |
 | C23 | Civilization without sexual reproduction | One growth rule (GROW); no reproduction modes | Implemented |
-| C24 | Survive and prosper; civilization and longevity leaderboard | END-2/4; local leaderboard (architecture §14) | Implemented (score philosophy: OI-02, Julia) |
+| C24 | Survive and prosper; civilization and longevity leaderboard | END-2/4; local leaderboard (architecture §14) | Implemented (stage first: OI-02, decided by Julia at G1) |
 | C25 | Minimum population matters | STAGE-1 (`P_COMPLEX`, `COMPLEX_REGIONS`); MIG-4/6 (`P_FOUND`, `P_MIN`) | Implemented (species recognition later) |
 | C26 | Portrait offline GUI sim; era ~20 min; score; local leaderboard | §3 pacing; END; architecture | Implemented |
 | C27 | 7 regions, 3 dials, routes; autonomous world; warnings; no editing | ENV, EVT-3, CMD; V-01, V-13 | Implemented |
 | C28 | One gene set; 6 traits + 2 social; every level costs upkeep | GENE-1, DER-1; V-06, V-10 | Implemented |
 | C29 | Origin: start region, +1 trait, one ability; none stronger | RUN-2, GENE-8; "no origin stronger" checked by batch (E6) | Implemented |
-| C30 | Fit → food share → growth/decline → migration; every change has a cause | DER → COMP → GROW → MIG; CAUSE-1/2 | Implemented; whether stress also triggers migration ("hungry populations migrate") is OI-06, Julia |
+| C30 | Fit → food share → growth/decline → migration; every change has a cause | DER → COMP → GROW → MIG; CAUSE-1/2 | Implemented; stress also triggers migration (OI-06, decided by Julia at G1) |
 | C31 | EP from population with harsh bonus; ~25 genes in 3 trees; hidden; development; drops; free mutations | EP-1/2; GENE; OFFER | Implemented |
 | C32 | Two AI rivals mid-game; one preys | RIV; PRED | Implemented |
 | C33 | Four stages | STAGE; SOC | Implemented |
@@ -992,7 +992,7 @@ Every deviation stays inside the approved core. Each has an open issue so the te
 |---|---|---|---|---|
 | 1 | Competition: proportional split by weight, capped by need (§3.6 I-04) | Same, plus only `GATHER_SHARE` of the standing stock can be gathered per tick (COMP-1) | Without it, a crashed region never recovers: survivors eat every tick's regrowth and the stock stays at zero (spike F1) | OI-04 |
 | 2 | Reach = "share of food a population can get to" (§3.3) | Reach = share of gathered food that feeds it; claims are `need / α` (DER-4, DER-8) | The literal reading rewards rough terrain for a lone species (spike F3) | OI-05 |
-| 3 | "Hungry populations migrate" (§2.3) | Push = `1 − σ·φ`: hungry or thermally stressed (MIG-1) | Under the core rule a species that is fully fed but shrinking from stress never leaves and dies in place; with stress, climate refugees also move faster. Both rules let the better-adapted species take over after a shift (spike check `push`). Pending Julia | OI-06 (Julia) |
+| 3 | "Hungry populations migrate" (§2.3) | Push = `1 − σ·φ`: hungry or thermally stressed (MIG-1) | Under the core rule a species that is fully fed but shrinking from stress never leaves and dies in place; with stress, climate refugees also move faster. Both rules let the better-adapted species take over after a shift (spike check `push`). Approved | OI-06 (Julia, G1) |
 | 4 | "Outflow toward neighbors with better fit and free food, scaled by mobility and route cost" (I-07) | Flow ∝ push × mobility × the growth a migrant would gain (MIG-2, MIG-3) | Comparing fit and free food separately kept permanent one-way flows and transit deaths between settled regions that differ in reach or fit; comparing growth makes every flow fade at rest, as long as `MIG_GAIN` < 1 (spike F4, F10, F12) | team lead (review round 1) |
 | 5 | — | `P_FOUND`, the "received migrants" exemption, founding only where a migrant would grow, and a founder cap from the unclaimed food (MIG-3, MIG-4, MIG-6) | Lets a trickle found a colony without spawning dust populations, hopeless colonies of a dying species, or founders a region cannot feed (spike F4, F12) | team lead (review rounds 1, 3) |
 | 6 | Route `cost` 1..3 used by migration (§3.1) | Route cost (plus terrain above Mobility) means **transit deaths**, a new death cause `transit` (MIG-5) | Makes the cost visible and explainable ("3 lost on the way") and gives Mobility a second use; flows fading at rest mean no permanent transit deaths | — |

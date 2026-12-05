@@ -1,7 +1,7 @@
 ---
 type: design
 document: D1.4 spike report
-status: draft (review rounds 1–3 applied)
+status: approved v1 (G1, Julia, 2026-12-05)
 owner: Game Systems Designer
 date: 2026-12-05
 inputs:
