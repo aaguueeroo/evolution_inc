@@ -66,10 +66,10 @@
       "id": "glare_flats",
       "name": { "en": "Glare Flats", "es": "Llanos del Resplandor" },
       "description": {
-        "en": "Hot, open salt flats that shimmer at noon. Easy to cross, hard to shelter in.",
-        "es": "Salinas cálidas y abiertas que reverberan a mediodía. Fáciles de cruzar, difíciles para resguardarse."
+        "en": "Open salt flats, mild by day and bare by night. Easy to cross, hard to shelter in.",
+        "es": "Salinas abiertas, templadas de día y desnudas de noche. Fáciles de cruzar, difíciles para resguardarse."
       },
-      "temperature": 1,
+      "temperature": 0,
       "terrain": 0,
       "food": 3,
       "layout": { "x": 0.8, "y": 0.72 }

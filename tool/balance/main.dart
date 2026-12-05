@@ -39,6 +39,7 @@ final class Options {
   bool rivals = false, offers = false, events = false;
   String? policy, origin;
   String build = 'auto';
+  String? start;
   final Map<String, num> overrides = {};
 }
 
@@ -62,6 +63,8 @@ Options parse(List<String> args) {
         o.origin = args[++i];
       case '--build':
         o.build = args[++i];
+      case '--start':
+        o.start = args[++i];
       case '--set':
         final kv = args[++i].split('=');
         o.overrides[kv[0]] = num.parse(kv[1]);
@@ -87,6 +90,9 @@ RunRecord runOne(Content c, String origin, String policy, int seed, Options o,
     originId: origin,
     seed: seed,
     policy: makePolicy(policy, build ?? o.build),
+    startRegion: o.start == null
+        ? null
+        : c.regions.indexWhere((r) => r.id == o.start),
     withRivals: o.rivals,
     withOffers: o.offers,
     withEvents: o.events,

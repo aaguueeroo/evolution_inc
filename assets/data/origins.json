@@ -9,7 +9,7 @@
         "en": "Life that rides the wind as drifting seeds. It settles where others cannot follow.",
         "es": "Vida que viaja con el viento como semillas a la deriva. Se asienta donde otros no pueden seguirla."
       },
-      "startRule": { "terrain": { "max": 0 }, "food": { "max": 4 } },
+      "startRule": { "terrain": { "max": 0 } },
       "traitBias": "mobility",
       "ability": {
         "id": "windseed",
@@ -58,11 +58,11 @@
         "kind": "private_food",
         "dial": "terrain",
         "min": 2,
-        "shareOfNeed": 0.35,
+        "shareOfNeed": 0.4,
         "name": { "en": "Rock Feeding", "es": "Nutrición pétrea" },
         "description": {
-          "en": "On Rugged or Extreme terrain, rock covers 35% of your need, without touching the region's food.",
-          "es": "En terreno escarpado o extremo, la roca cubre el 35% de lo que necesitas, sin tocar el alimento de la región."
+          "en": "On Rugged or Extreme terrain, rock covers 40% of your need, without touching the region's food.",
+          "es": "En terreno escarpado o extremo, la roca cubre el 40% de lo que necesitas, sin tocar el alimento de la región."
         }
       }
     },
