@@ -47,8 +47,8 @@
           "$ref": "common.schema.json#/$defs/localizedText"
         },
         "startRule": {
-          "description": "Regions the player may place life in with this origin (on base dials at the start of the era).",
-          "$ref": "common.schema.json#/$defs/regionFilter"
+          "description": "Regions the player may place life in with this origin, read on the regions' normal dials (spec RUN-2, CR-02).",
+          "$ref": "common.schema.json#/$defs/dialFilter"
         },
         "traitBias": {
           "description": "The trait that starts at level 1 (+1, approved core).",

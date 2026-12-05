@@ -11,11 +11,20 @@
     "localizedText": {
       "description": "A text in every supported language (V-16).",
       "type": "object",
-      "required": ["en", "es"],
+      "required": [
+        "en",
+        "es"
+      ],
       "additionalProperties": false,
       "properties": {
-        "en": { "type": "string", "minLength": 1 },
-        "es": { "type": "string", "minLength": 1 }
+        "en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "es": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "traitId": {
@@ -31,30 +40,89 @@
         "communication"
       ]
     },
-    "originId": { "enum": ["air", "fire", "earth", "water"] },
-    "stageId": { "enum": ["cells", "complex_life", "society", "civilization"] },
-    "dial": { "enum": ["temperature", "terrain", "food"] },
+    "originId": {
+      "enum": [
+        "air",
+        "fire",
+        "earth",
+        "water"
+      ]
+    },
+    "stageId": {
+      "enum": [
+        "cells",
+        "complex_life",
+        "society",
+        "civilization"
+      ]
+    },
+    "dial": {
+      "enum": [
+        "temperature",
+        "terrain",
+        "food"
+      ]
+    },
     "intRange": {
       "description": "Inclusive bounds on an effective dial; at least one bound.",
       "type": "object",
       "minProperties": 1,
       "additionalProperties": false,
       "properties": {
-        "min": { "type": "integer", "minimum": -4, "maximum": 5 },
-        "max": { "type": "integer", "minimum": -4, "maximum": 5 }
+        "min": {
+          "type": "integer",
+          "minimum": -4,
+          "maximum": 5
+        },
+        "max": {
+          "type": "integer",
+          "minimum": -4,
+          "maximum": 5
+        }
       }
     },
-    "regionFilter": {
-      "description": "Region filter (spec EVT-1). Every present field must hold; an empty filter matches every region.",
+    "dialFields": {
+      "description": "The three dial bounds shared by dialFilter and regionFilter (not used on its own).",
       "type": "object",
-      "additionalProperties": false,
       "properties": {
-        "temperature": { "$ref": "#/$defs/intRange" },
-        "terrain": { "$ref": "#/$defs/intRange" },
-        "food": { "$ref": "#/$defs/intRange" },
-        "occupiedByPlayer": { "type": "boolean" },
-        "occupied": { "type": "boolean" }
+        "temperature": {
+          "$ref": "#/$defs/intRange"
+        },
+        "terrain": {
+          "$ref": "#/$defs/intRange"
+        },
+        "food": {
+          "$ref": "#/$defs/intRange"
+        }
       }
+    },
+    "dialFilter": {
+      "description": "Dial-only filter for origin start rules and rival entry filters. Read on the region's normal dials from world.json, which never change during a run (spec EVT-1, RIV-2, RUN-2; CR-02). An empty filter matches every region.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/dialFields"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "regionFilter": {
+      "description": "Event target filter (spec EVT-1): dial bounds on effective dials at that boundary, plus occupancy. Every present field must hold; an empty filter matches every region.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/dialFields"
+        }
+      ],
+      "properties": {
+        "occupiedByPlayer": {
+          "type": "boolean"
+        },
+        "occupied": {
+          "type": "boolean"
+        }
+      },
+      "unevaluatedProperties": false
     },
     "modifierKey": {
       "description": "Closed list of terms a modifier may scale (spec GENE-9).",
@@ -74,19 +142,37 @@
       "type": "number",
       "minimum": 0.5,
       "maximum": 1.5,
-      "not": { "const": 1 }
+      "not": {
+        "const": 1
+      }
     },
-    "probability": { "type": "number", "minimum": 0, "maximum": 1 },
+    "probability": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
     "share": {
       "description": "A share strictly between 0 and 1.",
       "type": "number",
       "exclusiveMinimum": 0,
       "exclusiveMaximum": 1
     },
-    "positive": { "type": "number", "exclusiveMinimum": 0 },
-    "nonNegative": { "type": "number", "minimum": 0 },
-    "positiveInt": { "type": "integer", "minimum": 1 },
-    "nonNegativeInt": { "type": "integer", "minimum": 0 },
+    "positive": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "nonNegative": {
+      "type": "number",
+      "minimum": 0
+    },
+    "positiveInt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "nonNegativeInt": {
+      "type": "integer",
+      "minimum": 0
+    },
     "schemaRef": {
       "description": "Path to this file's schema, for editors.",
       "type": "string"

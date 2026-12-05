@@ -85,8 +85,8 @@
           }
         },
         "entry": {
-          "description": "Regions it may enter; it picks the one that fits it best (spec RIV-2).",
-          "$ref": "common.schema.json#/$defs/regionFilter"
+          "description": "The rival's habitat, read on the regions' normal dials; it enters the matching region that fits it best now (spec RIV-2, CR-02).",
+          "$ref": "common.schema.json#/$defs/dialFilter"
         },
         "startPopulation": {
           "description": "Must be >= P_MIN (V-14) or the rival dies on arrival.",
