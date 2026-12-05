@@ -1,7 +1,7 @@
 ---
 type: design
 document: D1.4 spike report
-status: draft
+status: draft (review round 1 applied)
 owner: Game Systems Designer
 date: 2026-12-05
 inputs:
@@ -11,7 +11,7 @@ inputs:
 
 # Ecology spike report
 
-A throwaway, pure-Dart, headless spike of the ecological core, written to find out whether the rules in plan §3 produce the three dynamics phase 1 must show, and what breaks. It drove four changes to the rules (F1, F3, F4) that the spec now contains.
+A throwaway, pure-Dart, headless spike of the ecological core, written to find out whether the rules in plan §3 produce the three dynamics phase 1 must show, and what breaks. It drove the rule changes in spec §10 rows 1–5 (F1, F3, F4, F10).
 
 **Every number below comes from placeholder constants** (`tool/spike/placeholders.dart`), chosen only to make the dynamics visible. None is a balance value.
 
@@ -20,21 +20,21 @@ A throwaway, pure-Dart, headless spike of the ecological core, written to find o
 | Covered (spec rules) | Not covered (not needed to show the three dynamics) |
 |---|---|
 | Food stock with logistic regrowth and a floor (FOOD-1, FOOD-3) | Predation, events, genes and EP, offers, rivals' AI, society, stages, score |
-| Gather share and water-filling competition (COMP-1..4) | Private food and spores (origin abilities) |
+| Gather share and water-filling competition, with the water level (COMP-1..4) | Private food and spores (origin abilities) |
 | Fit, reach, upkeep, weight, need (DER-1..6, DER-8) | Global climate as an event (the spike sets `G` directly) |
-| Births and deaths with cause breakdowns (GROW-1..3) | |
-| Gradient migration over routes, founding, clean-up (MIG-1..6) | |
-| Two species; deterministic, order-independent, books checked every tick | |
+| Births and deaths with cause breakdowns, realized growth per unit (GROW-1..3) | |
+| Migration toward the growth a migrant would get, founding, clean-up (MIG-1..6); both push rules of OI-06 | |
+| Two species; deterministic; books checked every tick; relabel check | |
 
 ```
 tool/spike/
-  main.dart          entry point: dart run tool/spike/main.dart [a|b|c|reach|checks]
+  main.dart          dart run tool/spike/main.dart [a|b|c|push|rest|reach|checks]
   placeholders.dart  every constant, labeled PLACEHOLDER
-  ecology.dart       the model (~450 lines)
+  ecology.dart       the model (~540 lines)
   scenarios.dart     the scenarios, traces and checks
 ```
 
-Run time: the whole set (about 12,000 ticks across all scenarios) runs in under 0.4 s including VM start-up; one tick of 4 regions × 2 species takes about 2.3 µs (JIT, laptop). The 2 ms step budget is not a concern.
+Run time: everything (about 30,000 ticks) runs in 0.4 s including VM start-up; one tick of 4 regions × 2 species takes about 2 µs (JIT, laptop). The 2 ms step budget is not a concern.
 
 ## 2. Placeholder values used
 
@@ -46,7 +46,7 @@ Run time: the whole set (about 12,000 ticks across all scenarios) runs in under 
 | `GATHER_SHARE` | 0.12 | `K_STARVE` | 0.10 |
 | `U0` | 0.1 | `K_MIG` | 0.3 |
 | `upkeepPerLevel` (all traits) | 0.08 | `K_MOB` | 0.5 |
-| `K_EFF` | 0.25 | `MIG_MARGIN` | 0.05 |
+| `K_EFF` | 0.25 | `MIG_MARGIN` | 0.05 (of `K_BIRTH`) |
 | `K_T` | 0.35 | `MIG_MAX_SHARE` | 0.2 |
 | `FIT_MIN` | 0.05 | `K_TRANSIT` | 0.15 |
 | `T_EFF_LIMIT` | 3 | `P_FOUND` | 0.5 |
@@ -65,16 +65,17 @@ Two species start with 5 each in a rich basin (Food 5) with a poorer ridge next 
 ```
 t=90    Basin stock 280.3/500  Grazer P=170.6 fed 100% | +8.2 births, -1.6 natural
                                Hardy  P=170.6 fed 100% | +8.2 births, -1.6 natural
-t=100   Basin stock 182.1/500  Grazer P=143.1 fed  60% | +4.5 births, -6.0 hunger, -1.5 natural, -3.5 left
-                               Hardy  P=210.9 fed  81% | +8.5 births, -4.0 hunger, -2.1 natural, -2.4 left
-        Ridge stock 190.5/200  Grazer P= 27.1 fed 100% | +2.7 arrived   (reach 75%: rougher terrain)
-t=140   Basin stock 103.6/500  Grazer P= 41.0 fed  52% | +1.1 births, -2.0 hunger
-                               Hardy  P=181.7 fed  70% | +6.4 births, -5.4 hunger
-t=300   Basin stock  88.6/500  Hardy  P=178.8 fed  73%   (Grazer gone from both regions)
-peak 394.0 at t=117; trough 229.9 at t=281 (-42%); Grazer extinct, Hardy 230.5
+t=100   Basin stock 182.1/500  Grazer P= 92.3 fed  65% | +3.4 births, -3.6 hunger, -10.6 left (2.5 lost en route)
+                               Hardy  P=223.3 fed  88% | +9.7 births, -2.7 hunger, -2.6 left
+        Ridge stock 175.9/200  Grazer P= 77.3 fed 100% | +8.2 arrived   (reach 75%: rougher terrain)
+t=120   Basin stock 122.6/500  Grazer P= 30.2 fed  52% | -1.5 hunger
+                               Hardy  P=232.3 fed  70% | +8.1 births, -7.1 hunger
+t=300   Basin stock  88.6/500  Hardy  P=177.6 fed  73%   (Grazer gone from both regions)
+        Ridge stock  35.5/200  Hardy  P= 53.2 fed  73%   (no flows: nothing moves after t=400)
+peak 433.8 at t=108; trough 230.1 at t=282 (-47%); Grazer extinct, Hardy 230.7
 ```
 
-Growth while the stock is a buffer (σ = 100%), the buffer drained past what regrowth can carry, competition by weight and need (Hardy is better fed at the same stock), migration to the ridge, a 42% crash, and competitive exclusion of the weaker species.
+Growth while the stock is a buffer (σ = 100%), the buffer drained past what regrowth can carry, competition by weight and need (Hardy is better fed from the same stock), escape to the ridge, a 47% crash, competitive exclusion of the weaker species, then rest: no migrant moves after t = 400.
 
 ### (b) A climate shift reverses an advantage
 
@@ -85,49 +86,51 @@ t=399  Shelf  T+1  Sunward   P=113.6 fed 73% fit 100%
        Tundra T-1  Frostward P= 85.2 fed 73% fit 100%   Shelf held by Sunward 100%
 >>> t=400 ice age
 t=401  Shelf  T-1  Sunward   P=111.0 fed 73% fit  65% | +2.7 births, -3.0 hunger, -1.1 cold
-                   Frostward P=  1.0 (arrived this tick)
-       Tundra T-3  Frostward P= 82.1 fed 73% fit  65% | -0.9 cold, -1.1 left
-t=450  Shelf  T-1  Sunward   P= 31.9 fed 56% fit  65% | -1.5 hunger, -0.3 cold
-                   Frostward P= 76.3 fed 87% fit 100% | +3.2 births, +0.4 arrived
-                                                        Shelf held by Sunward 29%
-t=550  Shelf  T-1  Frostward P=116.2                    Shelf held by Sunward 0%
-       totals: Sunward 0.0, Frostward 182.4
+                   Frostward P= 13.7 (arrived this tick)
+       Tundra T-3  Frostward P= 67.5 fed 73% fit  65% | -0.9 cold, -15.8 left (2.1 lost en route)
+t=450  Shelf  T-1  Sunward   P=  4.1 fed 51% fit  65%
+                   Frostward P=103.7 fed 78% fit 100% | +4.0 births   Shelf held by Sunward 4%
+t=550  Shelf  T-1  Frostward P=115.3                    totals: Sunward 0.0, Frostward 197.4
 ```
 
-The same genes that won the shelf became dead upkeep plus a cold penalty; the cold-adapted species walked in and took the region in about 150 ticks.
+The genes that won the shelf became dead upkeep plus a cold penalty; the cold-adapted species moved in at once and held the region within about 50 ticks.
 
 ### (c) Mobility pays off, or not, depending on terrain
 
 Four regions in a line. *Strider* has Mobility 2 (more upkeep); *Squat* has Mobility 0. Both start with 10 in the first region. The same pair runs on an open map (Terrain 0, route cost 1) and on a rugged map (Terrain 2, route cost 2).
 
 ```
-OPEN map,   t=1200: Squat R0 98.8, R1 98.8, R2 98.8 | Strider R3 85.2
-            totals: Strider 85.2, Squat 296.5; Strider settled the far region first (t=111)
-RUGGED map, t=100:  Squat  @R0 P=5.7  fed 43% reach 50% | -0.3 hunger
-                    Strider@R1 P=103.7 fed 87% reach 100% | -3.6 left (0.8 lost en route)
-            t=1200: Strider 85.2 in each of R0..R3 = 340.8; Squat 0.0
+OPEN map,   t=100:  Strider @R2 P=218.4 fed 93% (spread first)  | Squat @R0 P=107.6
+            t=400:  Squat holds R0-R2; R3 Strider 20.8 vs Squat 75.0 (Squat invading)
+            t=1200: Squat 98.8 in each region = 395.3; Strider 0.0
+RUGGED map, t=100:  Squat  @R1 P=1.5  fed 49% reach 50% | -0.4 left (0.1 lost en route)
+                    Strider@R1 P=110.3 fed 85% reach 100%
+            t=1200: Strider 85.2 in each region = 340.8; Squat 0.0
 ```
 
-On open ground Mobility is only upkeep: the cheaper species wins three regions of four. On rugged ground it doubles the food each unit can use and cuts transit losses: the mobile species takes everything.
+On open ground Mobility buys a head start (Strider reaches the far region first, t = 101) but is only upkeep after that: the cheaper species invades and excludes it everywhere. On rugged ground Mobility doubles the food each unit can use and cuts transit losses: the mobile species takes everything.
 
 ## 4. Findings
 
 | # | Finding | Evidence | What changed |
 |---|---|---|---|
 | **F1** | **A crashed region never recovered.** With every population able to eat the whole stock, the survivors of a crash eat each tick's regrowth, so the stock stays at zero for the rest of the era (a permanent trap). | First run of (a), before the fix: `Basin stock 0.0/500` from t = 220 to t = 800, Hardy held at 12.7 by floor regrowth. | Spec COMP-1: only `GATHER_SHARE` of the standing stock can be gathered per tick. After it: crash, then a stable recovery (trace above). |
-| **F2** | **Where populations are food-limited, every region settles at the same share of its capacity**, set only by `GATHER_SHARE`, `K_REGROW / K_CAP` and `REGROW_FLOOR`. Genes decide how many live there, not how full the food bar ends. | Basin 88.6/500, Ridge 35.4/200, Shelf 70.9/400: all 0.177, matching the closed form in spec FOOD (x* = 0.177 for these placeholders). | Formula in spec FOOD; content warning V-15 (x* ≥ 0.15). Sweep of `GATHER_SHARE` 0.05 → 0.15 (K_BIRTH 0.05): the crash in (a) goes from none (337 → 336) to mild (397 → 377), clear (391 → 230) and deep (418 → 100, region left over-grazed). |
+| **F2** | **Where populations are food-limited, every region settles at the same share of its capacity**, set only by `GATHER_SHARE`, `K_REGROW / K_CAP` and `REGROW_FLOOR`. Genes decide how many live there, not how full the food bar ends. | Basin 88.6/500, Ridge 35.4/200, Shelf 70.9/400: all 0.177, matching the closed form in spec FOOD. | Formula in spec FOOD; content warning V-15 (x* ≥ 0.15). A sweep of `GATHER_SHARE` 0.05 → 0.15 (first migration rule) took the crash in (a) from none to deep (418 → 100, region left over-grazed). |
 | **F3** | **Reach read as "a share of the stock it can take" rewards rough terrain** for a lone species: it under-grazes and settles at a better point of the regrowth curve. Read as "food costs 1/α to gather", it hurts monotonically. | Squat alone, open vs. rugged: stock-share model 395.3 → **628.7**; gather-cost model 395.3 → **197.6** (exactly half at α = 0.5). | Spec DER-4, DER-8: reach is a gather cost. |
-| **F4** | **Migration needed three fixes.** (i) A fixed outflow at equilibrium circulates forever between regions and bleeds populations through transit losses. (ii) Hunger alone never moves a thermally stressed population, because its low fertility keeps it fed. (iii) An invasion flow of 0.85 per tick was cancelled every tick by a founding minimum of 1. | (i) Squat alone on the rugged map: 49.4 with the first rule (fixed outflow, hunger push) vs. 197.6 after the fixes. (ii) Before the fix, scenario (b) ended with the shelf held 100% by Sunward and Frostward stuck in the frozen tundra at fit 65%, fed 91%. (iii) The same run, after (ii) alone. | Spec MIG-1 (push = 1 − σφ), MIG-3 (flow ∝ attractiveness gap), MIG-4 and MIG-6 (`P_FOUND` ≤ `P_MIN`; a population receiving migrants is not removed). |
-| **F5** | **At capacity, a population is always partly hungry.** With the growth law of plan §3.6, σ settles at (K_NATURAL + K_STARVE) / (K_BIRTH + K_STARVE) = 0.73 here: "hunger" deaths never stop. | Every equilibrium row: `fed 72–75%, -hunger`. | Spec GROW note; OI-11: the UI must say "at capacity", not "starving". |
-| **F6** | **Incumbents have an edge.** A region held by one species is invaded only when it looks better by `MIG_MARGIN`; so a mobile species that arrives first keeps a far region even where it is less efficient. | Open map: Strider holds R3 forever (85.2) although Squat wins every shared region. | Kept (it makes spreading early matter); OI-21 asks to watch it in the batch runs. |
-| **F7** | **Share and need genes are invisible while food is plentiful.** Grazer and Hardy are identical until the stock binds (t ≈ 95). | Scenario (a), t = 1..90. | Input for phase 3: the gene preview should talk about "when food runs short". |
-| **F8** | **The ecology settles fast.** Every scenario reaches equilibrium within 300–400 ticks; a climate reversal completes in about 150 ticks. | All traces. | Input for phase 2: events, the climate schedule, rivals and the player's genes must keep the world moving after the first third of an era; and thermal genes must develop within about one epoch, or a warned ice age cannot be answered in time (OI-18). |
-| **F9** | **Determinism and simultaneity hold.** | Same inputs twice: identical state. Species stored in reverse order: identical state. Food and population books balanced every tick (the spike throws otherwise). | Contract in architecture §10; same checks become production tests. |
+| **F4** | **The first migration rule moved organisms forever.** (i) A fixed outflow at equilibrium circulated between regions and bled populations through transit losses. (ii) The founding minimum was too blunt: an invasion flow of 0.85 per tick was cancelled every tick by `P_MIN` = 1. | (i) Squat alone on the rugged map: 49.4 with the first rule vs. 197.6 now. (ii) The first runs of (b) left the shelf held 100% by Sunward after the ice age; the flow toward the shelf existed but never founded a population. | MIG-4 and MIG-6: `P_FOUND` ≤ `P_MIN`, and a population receiving migrants is not removed. (i) led to F10. **Correction (review round 1):** the first report also blamed the hunger-only push for (b) staying stuck. That was wrong: (ii) was the cause; see F11 for what the push rule really changes. |
+| **F5** | **At capacity, a population is always partly hungry.** With the growth law of plan §3.6, σ settles at (K_NATURAL + K_STARVE) / (K_BIRTH + K_STARVE) = 0.73 here: "hunger" deaths never stop. | Every equilibrium row: `fed 72–75%, -hunger`. | Spec GROW note; OI-11: the snapshot gives a fed band so the UI says "at capacity", not "starving". |
+| **F6** | **Incumbents have no lasting edge any more.** With the first rule, a mobile species that arrived first kept a far region forever although it was less efficient. Comparing growth (F10) lets the better competitor invade exactly when its newcomers would grow there. | Open map: before, Strider held R3 forever (85.2); now Squat invades R3 (75.0 vs 20.8 at t = 400) and excludes Strider by t = 800. | OI-21 premise changed: `MIG_MARGIN` now only filters negligible gaps. Mobility still buys a head start. |
+| **F7** | **Share and need genes are invisible while food is plentiful.** Grazer and Hardy are identical until the stock binds (t ≈ 90). | Scenario (a), t = 1..90. | Input for phase 3: the gene preview should talk about "when food runs short". |
+| **F8** | **The ecology settles fast.** Every scenario reaches rest within 300–400 ticks; a climate takeover completes within about 50–150 ticks. | All traces. | Input for phase 2: events, the climate schedule, rivals and the player's genes must keep the world moving after the first third of an era; thermal genes must develop within about one epoch, or a warned ice age cannot be answered in time (OI-18). |
+| **F9** | **Determinism holds, and an index gives a species no advantage.** Shuffling the stored order proves nothing (the code sorts before it iterates); the meaningful check gives species other indices. | Same inputs twice: identical state. Scenario (a) with the two species' indices swapped: each species identical **bit for bit at every tick** (largest relative difference 0). Two identical species with swapped indices mirror bit for bit. Food and population books balanced every tick. | Spec §7.2 #3: total comparators with the index last, ascending-value sums, shared totals applied once (the spike subtracts consumption once and sorts the split by ratio, claim, weight, then index). Architecture §15: the relabel test. |
+| **F10** | **Flows must compare what a migrant would actually get.** The first rule compared `fit × reach × free food`; at rest the free-food share is the same everywhere while fit and reach differ, and reach was counted twice (it is already in σ). Result: permanent one-way flows and transit deaths between settled regions (review round 1 measured 0.29% / 0.83% / 1.28% of a rough region's population leaving every tick forever next to open ground, for terrain 1 / 2 / 3, 3–10% below its size without the route). | Now (check `rest`): open region next to rough terrain 1 / 2 / 3: the last migrant moves at t = 110 / 122 / 129; after t = 2000 nothing is sent and nothing dies en route; the rough region holds exactly its no-route size (74.1, 49.4, 24.7). Scenario (a): no migrant after t = 400. | Spec MIG-2, MIG-3: home and destination are compared by net growth per unit (residents: what they got; newcomers: the same rules for one unit fed at the region's water level). At rest every growth is 0, so every flow stops. |
+| **F11** | **What the stress term in the push really changes (OI-06).** Both push rules let the better-adapted species take over after a climate shift; adding stress makes it faster. The core rule fails in one case: a population that is fully fed but shrinking (`K_NATURAL + K_STRESS·s > K_BIRTH·φ`) has no hunger, so it never leaves and dies in place. | Check `push`. (b), Frostward Cold 2: Sunward left at t = 450: 12.0 (stress) vs 18.3 (hunger only); both 0 by t = 550. Frostward Cold 1 (stress 2 in the tundra): 10.7 vs 26.6 at t = 450; both 0 by t = 550. **Fed but shrinking** (a frozen, food-rich region next to an empty mild one): with stress, the species moves and settles the mild region (98.8 at t = 600); hunger only: it stays fed at 100%, shrinks to 4.1 by t = 150 and dies out without ever leaving. | OI-06 rewritten for Julia around these two effects. |
 
 ## 5. What the spike does not prove
 
 - **Balance.** The placeholders were tuned for visibility. Phase 2 sets real values; the batch simulator (phase 5) measures E3, E5–E7.
-- **The rest of the pipeline.** Predation, events, genes, society and rivals are specified (spec §5) but not spiked; their rules are simple decision tables with no feedback loop as sensitive as food and migration.
-- **Feel.** Whether a 150-tick reversal reads well at 1× is a phase 3 and playtest question.
+- **The rest of the pipeline.** Predation, events, genes, society and rivals are specified (spec §5) but not spiked; their rules are simple decision tables with no feedback loop as sensitive as food and migration. The predation-trickle case (a predator fed by a perpetual trickle of prey) is closed by F10's rule on paper (spec MIG edges), not by a spike run.
+- **Relabeling with three species.** The spike has two species per region, where every two-term sum is exact; spec §7.2 adds ascending-value sums for three. The production relabel test covers it.
+- **Feel.** Whether a 50-tick takeover reads well at 1× is a phase 3 and playtest question.
 
 The spike stays in `tool/spike/` as evidence for this report; it is not imported by anything and can be deleted after G1.
