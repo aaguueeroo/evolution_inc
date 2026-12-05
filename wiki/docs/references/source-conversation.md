@@ -77,6 +77,10 @@ Gate G1 in the same Claude Code session (2026-12-05). The user approved the phas
 
 Gate G2 in the same Claude Code session (2026-12-05). The user approved the phase 2 content and chose to keep the current difficulty and gentle survival, deciding both in phase 7 playtests.
 
+## U9
+
+Gate G3 in the same Claude Code session (2026-12-05). The user approved the phase 3 UX/UI design and kept the dark-only theme for the MVP.
+
 ## Related pages
 
 - [Original diagrams and interpretation guide](diagrams.md)

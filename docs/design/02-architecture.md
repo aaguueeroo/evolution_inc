@@ -704,7 +704,7 @@ final class Snapshot {
   final List<RouteView> routes;
   final List<SpeciesView> species;  // player first
   final List<GeneView> genes;       // every tree node with display status
-  final OfferView? offer;          // includes acceptable + blockedBy (OFFER-2 re-check)
+  final OfferView? offer;          // gene, drawback, expiresAt, ticksLeft, acceptable + blockedBy (OFFER-2 re-check), preview (CR-04)
   final SocietyView? society;
   final StageProgressView stageProgress; // checklist toward the next stage
   final List<EventView> events;     // warned and active, with targets and ends
@@ -742,6 +742,23 @@ final class GeneView {
   final RejectionReason? blockedBy; // first failing GENE-4 condition
   final double? cost;
   final double progress;            // 0..1 while developing or dropping
+  final int? ticksLeft;             // while developing or dropping (CR-04)
+  final int? devTicks;              // if bought now, with origin speed-ups (CR-04)
+  final GenePreview? preview;       // revealed genes not yet owned (CR-04)
+}
+
+/// CR-04 (phase 3): what a gene would do to the player's populations if it were
+/// expressed now. Computed by the simulation (PREVIEW-1), never by widgets.
+final class GenePreview {
+  final int helped, unchanged, hurt; // player populations whose growth rate rises, stays, falls
+  final List<RegionId> helpedRegions, hurtRegions;
+}
+
+/// CR-04: one per start region while awaiting placement.
+final class StartRegionView {
+  final RegionId region;
+  final double fit, reach;          // for the chosen origin, at its starting levels
+  final int stressHeat, stressCold;
 }
 
 final class SocietyView {
@@ -750,6 +767,8 @@ final class SocietyView {
   final List<Cause> cohesionTerms;  // base, cooperation, communication, hunger below normal (SOC-2), spread
 }
 ```
+
+**PREVIEW-1 (CR-04).** For a revealed gene the player doesn't own (and the offered gene), the simulation applies the gene's level and modifiers to a copy of each player population's derived values (fit, reach, need, modifiers) and recomputes the growth rate GROW-3 would give with last tick's food share scaled by the change in need. A population is *helped* if the rate rises by more than `PREVIEW_EPS` (engineering limit, `sim/limits.dart`), *hurt* if it falls by more, *unchanged* otherwise. Deterministic, read-only, never stored in the save; computed when the snapshot is built, so its cost is bounded by 26 genes × 7 populations.
 
 Interpolation: the snapshot carries `sizeLastTick` and the previous stock, so Flame can animate between ticks without keeping history.
 

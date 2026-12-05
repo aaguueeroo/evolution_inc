@@ -12,7 +12,7 @@
       "temperature": -2,
       "terrain": 1,
       "food": 2,
-      "layout": { "x": 0.32, "y": 0.1 }
+      "layout": { "x": 0.0, "y": 0.0 }
     },
     {
       "id": "chill_drift",
@@ -24,7 +24,7 @@
       "temperature": -1,
       "terrain": 0,
       "food": 4,
-      "layout": { "x": 0.76, "y": 0.2 }
+      "layout": { "x": 1.0, "y": 0.1 }
     },
     {
       "id": "folded_ridges",
@@ -36,7 +36,7 @@
       "temperature": 0,
       "terrain": 2,
       "food": 4,
-      "layout": { "x": 0.22, "y": 0.42 }
+      "layout": { "x": 0.0, "y": 0.46 }
     },
     {
       "id": "brimming_basin",
@@ -48,7 +48,7 @@
       "temperature": 0,
       "terrain": 0,
       "food": 5,
-      "layout": { "x": 0.6, "y": 0.46 }
+      "layout": { "x": 0.5, "y": 0.34 }
     },
     {
       "id": "cinder_terraces",
@@ -60,7 +60,7 @@
       "temperature": 1,
       "terrain": 1,
       "food": 3,
-      "layout": { "x": 0.52, "y": 0.74 }
+      "layout": { "x": 0.5, "y": 0.74 }
     },
     {
       "id": "glare_flats",
@@ -72,7 +72,7 @@
       "temperature": 0,
       "terrain": 0,
       "food": 3,
-      "layout": { "x": 0.8, "y": 0.72 }
+      "layout": { "x": 1.0, "y": 0.56 }
     },
     {
       "id": "furnace_spires",
@@ -84,7 +84,7 @@
       "temperature": 2,
       "terrain": 3,
       "food": 2,
-      "layout": { "x": 0.24, "y": 0.8 }
+      "layout": { "x": 0.0, "y": 0.92 }
     }
   ],
   "routes": [

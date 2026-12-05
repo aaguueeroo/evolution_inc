@@ -27,6 +27,7 @@ The order below follows the retrieved conversation, oldest to newest. Source IDs
 | L18 | U6 | CONFIRMED; MVP core | Reduced mobile core approved (C26–C34); production follows [docs/GAME_PLAN.md](../../../docs/GAME_PLAN.md) | Q01–Q24 answered for the MVP in the plan's §5: items marked J are confirmed; items marked TL stay PROPOSED until gate G1. The long-term questions stay open |
 | L19 | U7 | CONFIRMED; gate G1 | Systems design approved; C35 (stressed populations migrate too), C36 (civilization does not end the run), C37 (stage-first score) | C30's migration clause refined by C35, old wording kept; team-lead decisions in the systems spec stand. See `docs/design/open-issues.md` OI-01, OI-02, OI-06 |
 | L20 | U8 | CONFIRMED; gate G2 | Content approved (7 regions, 4 origins, 26 genes, 10 events, 2 rivals, EN + ES). Difficulty stays as balanced and survival stays gentle until phase 7 playtests | `docs/design/open-issues.md` OI-38, OI-39; catalogue and balance report approved |
+| L21 | U9 | CONFIRMED; gate G3 | UX/UI approved: portrait, dark only, map as the only place with sheets over it, circles for the player and triangles for rivals, pause for decisions (setting), English and Spanish copy | `docs/design/05`–`07`, mockups; OI-40; CR-04 (fit preview) and CR-05 (map grid) accepted by the team lead |
 
 ## Superseded or narrowed interpretations
 

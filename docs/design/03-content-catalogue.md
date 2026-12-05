@@ -59,17 +59,17 @@ All names, descriptions, flavor, good when / bad when and warning texts are in t
 
 ### 2.1 Regions
 
-Cold north at the top, hot south at the bottom of a portrait map. Every region is a different answer to "which genes live well here?".
+Cold north at the top, hot south at the bottom of a portrait map, on a three-column grid so no two regions overlap on a 375 pt phone (map positions set in phase 3, CR-05; UX/UI spec §4). Every region is a different answer to "which genes live well here?".
 
 | Id | Name (EN / ES) | T | H | F | Map (x, y) | Role |
 |---|---|---|---|---|---|---|
-| `pale_crown` | Pale Crown / Corona Pálida | −2 Frozen | 1 Broken | 2 | 0.32, 0.10 | Frozen gate to the north-east. Needs Cold resistance 2 to live comfortably (1 to survive). Entry of the Pale Drifters. |
-| `chill_drift` | Chill Drift / Estepa Escarchada | −1 Cold | 0 Open | 4 | 0.76, 0.20 | A rich, isolated cold plain: reachable at the start only through the Pale Crown (cold resistance) or by Air's Windseed; the Land Bridge opens it to the basin around epoch 8. |
-| `folded_ridges` | Folded Ridges / Crestas Plegadas | 0 Mild | 2 Rugged | 4 | 0.22, 0.42 | Rich but hard to reach (reach 50% at Mobility 0). Earth's home: Rock Feeding works here. |
-| `brimming_basin` | Brimming Basin / Cuenca Rebosante | 0 Mild | 0 Open | 5 | 0.60, 0.46 | The hub: richest region, five routes, contested by both rivals. Water's home; Air may start here too. |
-| `cinder_terraces` | Cinder Terraces / Terrazas de Ceniza | +1 Hot | 1 Broken | 3 | 0.52, 0.74 | Hot, broken. Fire's home; the Cinder Stalkers' usual entry. |
-| `glare_flats` | Glare Flats / Llanos Cegadores | 0 Mild | 0 Open | 3 | 0.80, 0.72 | Mild, open and poor: an Air start. Cut from the basin by the Great Flood. |
-| `furnace_spires` | Furnace Spires / Agujas del Horno | +2 Scorching | 3 Extreme | 2 | 0.24, 0.80 | Extreme on both dials: only Heat resistance 2 + Mobility 3 (or Earth's Rock Feeding) make it worth holding. |
+| `pale_crown` | Pale Crown / Corona Pálida | −2 Frozen | 1 Broken | 2 | 0.0, 0.0 | Frozen gate to the north-east. Needs Cold resistance 2 to live comfortably (1 to survive). Entry of the Pale Drifters. |
+| `chill_drift` | Chill Drift / Estepa Escarchada | −1 Cold | 0 Open | 4 | 1.0, 0.1 | A rich, isolated cold plain: reachable at the start only through the Pale Crown (cold resistance) or by Air's Windseed; the Land Bridge opens it to the basin around epoch 8. |
+| `folded_ridges` | Folded Ridges / Crestas Plegadas | 0 Mild | 2 Rugged | 4 | 0.0, 0.46 | Rich but hard to reach (reach 50% at Mobility 0). Earth's home: Rock Feeding works here. |
+| `brimming_basin` | Brimming Basin / Cuenca Rebosante | 0 Mild | 0 Open | 5 | 0.5, 0.34 | The hub: richest region, five routes, contested by both rivals. Water's home; Air may start here too. |
+| `cinder_terraces` | Cinder Terraces / Terrazas de Ceniza | +1 Hot | 1 Broken | 3 | 0.5, 0.74 | Hot, broken. Fire's home; the Cinder Stalkers' usual entry. |
+| `glare_flats` | Glare Flats / Llanos Cegadores | 0 Mild | 0 Open | 3 | 1.0, 0.56 | Mild, open and poor: an Air start. Cut from the basin by the Great Flood. |
+| `furnace_spires` | Furnace Spires / Agujas del Horno | +2 Scorching | 3 Extreme | 2 | 0.0, 0.92 | Extreme on both dials: only Heat resistance 2 + Mobility 3 (or Earth's Rock Feeding) make it worth holding. |
 
 Total base Food 23 (capacity 2,300). One plain species with the right thermal level holds about 577 individuals across the world (balance report §3.1).
 
