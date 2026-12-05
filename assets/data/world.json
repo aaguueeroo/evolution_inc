@@ -23,7 +23,7 @@
       },
       "temperature": -1,
       "terrain": 0,
-      "food": 3,
+      "food": 4,
       "layout": { "x": 0.76, "y": 0.2 }
     },
     {
@@ -59,7 +59,7 @@
       },
       "temperature": 1,
       "terrain": 1,
-      "food": 4,
+      "food": 3,
       "layout": { "x": 0.52, "y": 0.74 }
     },
     {

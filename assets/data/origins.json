@@ -36,11 +36,11 @@
         "kind": "private_food",
         "dial": "temperature",
         "min": 1,
-        "shareOfNeed": 0.3,
+        "shareOfNeed": 0.2,
         "name": { "en": "Heat Feeding", "es": "Nutrición térmica" },
         "description": {
-          "en": "In Hot or Scorching regions, heat covers 30% of your need, without touching the region's food. It stops working where the climate cools.",
-          "es": "En regiones cálidas o abrasadoras, el calor cubre el 30% de lo que necesitas, sin tocar el alimento de la región. Deja de funcionar donde el clima se enfría."
+          "en": "In Hot or Scorching regions, heat covers 20% of your need, without touching the region's food. It stops working where the climate cools.",
+          "es": "En regiones cálidas o abrasadoras, el calor cubre el 20% de lo que necesitas, sin tocar el alimento de la región. Deja de funcionar donde el clima se enfría."
         }
       }
     },
@@ -58,11 +58,11 @@
         "kind": "private_food",
         "dial": "terrain",
         "min": 2,
-        "shareOfNeed": 0.3,
+        "shareOfNeed": 0.35,
         "name": { "en": "Rock Feeding", "es": "Nutrición pétrea" },
         "description": {
-          "en": "On Rugged or Extreme terrain, rock covers 30% of your need, without touching the region's food.",
-          "es": "En terreno escarpado o extremo, la roca cubre el 30% de lo que necesitas, sin tocar el alimento de la región."
+          "en": "On Rugged or Extreme terrain, rock covers 35% of your need, without touching the region's food.",
+          "es": "En terreno escarpado o extremo, la roca cubre el 35% de lo que necesitas, sin tocar el alimento de la región."
         }
       }
     },

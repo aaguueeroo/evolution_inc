@@ -556,7 +556,7 @@
       "requires": ["echo_lattice"],
       "combination": false,
       "stage": "complex_life",
-      "costFactor": 1.2,
+      "costFactor": 1.4,
       "devTicks": 75,
       "effects": [{ "kind": "trait_level", "trait": "intelligence" }],
       "name": { "en": "Thought Web", "es": "Red de Pensamiento" },
@@ -604,12 +604,12 @@
     {
       "id": "rooted_kin",
       "tree": "mind",
-      "tier": 4,
+      "tier": 3,
       "requires": ["kin_bonds"],
       "combination": false,
-      "stage": "society",
+      "stage": "complex_life",
       "costFactor": 1.0,
-      "devTicks": 90,
+      "devTicks": 75,
       "effects": [
         { "kind": "trait_level", "trait": "cooperation" },
         { "kind": "modifier", "key": "migration", "factor": 0.85 }

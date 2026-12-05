@@ -11,13 +11,13 @@
       },
       "predator": false,
       "arrival": { "minEpoch": 6, "minStage": "complex_life", "maxEpoch": 9 },
-      "entry": { "temperature": { "max": -2 } },
+      "entry": { "temperature": { "max": -1 }, "terrain": { "min": 1 } },
       "startPopulation": 20,
-      "baseLevels": { "cold_resistance": 2, "efficiency": 1 },
+      "baseLevels": { "cold_resistance": 2, "mobility": 1, "intelligence": 1 },
       "ai": {
         "thinkEveryEpochs": 3,
         "noise": 0.05,
-        "traits": ["cold_resistance", "efficiency", "mobility"]
+        "traits": ["cold_resistance", "mobility", "heat_resistance"]
       }
     },
     {
@@ -29,13 +29,13 @@
       },
       "predator": true,
       "arrival": { "minEpoch": 10, "minStage": "complex_life", "maxEpoch": 13 },
-      "entry": { "temperature": { "min": 1 } },
+      "entry": { "temperature": { "min": 0 }, "terrain": { "min": 1 } },
       "startPopulation": 15,
-      "baseLevels": { "heat_resistance": 2, "mobility": 1, "strength": 1 },
+      "baseLevels": { "heat_resistance": 2, "mobility": 1, "intelligence": 1 },
       "ai": {
         "thinkEveryEpochs": 3,
         "noise": 0.05,
-        "traits": ["heat_resistance", "strength", "mobility"]
+        "traits": ["heat_resistance", "mobility", "cold_resistance"]
       }
     }
   ]
