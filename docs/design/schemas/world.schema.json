@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "assets/data/world.json",
+  "description": "The one handcrafted world: 7 regions with 3 dials, 8-12 routes, scheduled global climate and route changes (spec ENV, FOOD; plan §4.2). Cross-file checks: README.md V-01..V-04.",
+  "type": "object",
+  "required": ["schemaVersion", "regions", "routes", "climateSchedule", "routeSchedule"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "$ref": "common.schema.json#/$defs/schemaRef" },
+    "schemaVersion": { "const": 1 },
+    "regions": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": { "$ref": "#/$defs/region" }
+    },
+    "routes": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 12,
+      "items": { "$ref": "#/$defs/route" }
+    },
+    "climateSchedule": {
+      "description": "Global climate events (ice age, warm period) at fixed epochs with seed jitter (spec ENV-3).",
+      "type": "array",
+      "items": { "$ref": "#/$defs/climateEntry" }
+    },
+    "routeSchedule": {
+      "description": "Scripted route changes (plan §3.4: one closes, one opens) at fixed epochs with seed jitter (spec ENV-3).",
+      "type": "array",
+      "items": { "$ref": "#/$defs/routeEntry" }
+    }
+  },
+  "$defs": {
+    "region": {
+      "type": "object",
+      "required": ["id", "name", "description", "temperature", "terrain", "food", "layout"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "name": { "$ref": "common.schema.json#/$defs/localizedText" },
+        "description": { "$ref": "common.schema.json#/$defs/localizedText" },
+        "temperature": {
+          "description": "Normal Temperature: -2 Frozen, -1 Cold, 0 Mild, +1 Hot, +2 Scorching.",
+          "type": "integer",
+          "minimum": -2,
+          "maximum": 2
+        },
+        "terrain": {
+          "description": "Normal Terrain: 0 Open, 1 Broken, 2 Rugged, 3 Extreme.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "food": {
+          "description": "Normal Food dial: capacity and regrowth (spec FOOD-1, FOOD-3).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "layout": {
+          "description": "Position of the region's center on the schematic map, as a share of the map's width and height. Read by lib/game only.",
+          "type": "object",
+          "required": ["x", "y"],
+          "additionalProperties": false,
+          "properties": {
+            "x": { "type": "number", "minimum": 0, "maximum": 1 },
+            "y": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      }
+    },
+    "route": {
+      "type": "object",
+      "required": ["id", "a", "b", "cost", "open"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "a": { "$ref": "common.schema.json#/$defs/id" },
+        "b": { "$ref": "common.schema.json#/$defs/id" },
+        "cost": {
+          "description": "How hard the crossing is (spec MIG-5).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "open": { "description": "State at the start of the era.", "type": "boolean" }
+      }
+    },
+    "climateEntry": {
+      "type": "object",
+      "required": ["event", "epoch", "jitterEpochs"],
+      "additionalProperties": false,
+      "properties": {
+        "event": { "$ref": "common.schema.json#/$defs/id" },
+        "epoch": { "$ref": "common.schema.json#/$defs/positiveInt" },
+        "jitterEpochs": { "$ref": "common.schema.json#/$defs/nonNegativeInt" }
+      }
+    },
+    "routeEntry": {
+      "type": "object",
+      "required": ["event", "route", "epoch", "jitterEpochs"],
+      "additionalProperties": false,
+      "properties": {
+        "event": { "$ref": "common.schema.json#/$defs/id" },
+        "route": { "$ref": "common.schema.json#/$defs/id" },
+        "epoch": { "$ref": "common.schema.json#/$defs/positiveInt" },
+        "jitterEpochs": { "$ref": "common.schema.json#/$defs/nonNegativeInt" }
+      }
+    }
+  }
+}

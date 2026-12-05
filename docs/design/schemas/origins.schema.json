@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "assets/data/origins.json",
+  "description": "The 4 origins: which regions they may start in, the trait that gets +1, and one exclusive ability (spec RUN-2, GENE-8; plan §2.2). Cross-file checks: README.md V-05.",
+  "type": "object",
+  "required": ["schemaVersion", "origins"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "$ref": "common.schema.json#/$defs/schemaRef" },
+    "schemaVersion": { "const": 1 },
+    "origins": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "$ref": "#/$defs/origin" }
+    }
+  },
+  "$defs": {
+    "origin": {
+      "type": "object",
+      "required": ["id", "name", "flavor", "startRule", "traitBias", "ability"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/originId" },
+        "name": { "$ref": "common.schema.json#/$defs/localizedText" },
+        "flavor": { "$ref": "common.schema.json#/$defs/localizedText" },
+        "startRule": {
+          "description": "Regions the player may place life in with this origin (on base dials at the start of the era).",
+          "$ref": "common.schema.json#/$defs/regionFilter"
+        },
+        "traitBias": {
+          "description": "The trait that starts at level 1 (+1, approved core).",
+          "$ref": "common.schema.json#/$defs/traitId"
+        },
+        "ability": { "$ref": "#/$defs/ability" }
+      }
+    },
+    "abilityText": {
+      "type": "object",
+      "required": ["id", "name", "description"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "name": { "$ref": "common.schema.json#/$defs/localizedText" },
+        "description": { "$ref": "common.schema.json#/$defs/localizedText" }
+      }
+    },
+    "ability": {
+      "oneOf": [
+        {
+          "title": "spores (Air): migrate over closed routes and two regions away, at a reduced rate (spec MIG-3)",
+          "allOf": [{ "$ref": "#/$defs/abilityText" }],
+          "type": "object",
+          "required": ["kind", "sporeRate"],
+          "unevaluatedProperties": false,
+          "properties": {
+            "kind": { "const": "spores" },
+            "sporeRate": {
+              "description": "Multiplier on spore flows.",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        {
+          "title": "private_food (Fire, Earth): part of need covered outside the shared stock where a dial is high enough (spec DER-7)",
+          "allOf": [{ "$ref": "#/$defs/abilityText" }],
+          "type": "object",
+          "required": ["kind", "dial", "min", "shareOfNeed"],
+          "unevaluatedProperties": false,
+          "properties": {
+            "kind": { "const": "private_food" },
+            "dial": { "enum": ["temperature", "terrain"] },
+            "min": {
+              "description": "The ability works where the effective dial is at least this.",
+              "type": "integer",
+              "minimum": -4,
+              "maximum": 4
+            },
+            "shareOfNeed": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        {
+          "title": "dev_speed (Water): genes raising these traits develop and drop faster (spec GENE-5, GENE-7)",
+          "allOf": [{ "$ref": "#/$defs/abilityText" }],
+          "type": "object",
+          "required": ["kind", "traits", "factor"],
+          "unevaluatedProperties": false,
+          "properties": {
+            "kind": { "const": "dev_speed" },
+            "traits": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "$ref": "common.schema.json#/$defs/traitId" }
+            },
+            "factor": {
+              "description": "Multiplier on development and drop time (0.5 = twice as fast).",
+              "$ref": "common.schema.json#/$defs/share"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

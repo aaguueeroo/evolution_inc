@@ -1,0 +1,891 @@
+---
+type: design
+document: D1.2 architecture
+status: draft
+owner: Game Systems Designer
+date: 2026-12-05
+inputs:
+  - docs/GAME_PLAN.md §6 (baseline), §1.4 (platform), §4.3 (E8, E9)
+  - docs/design/01-systems-spec.md (rules, pipeline, state machines)
+  - wiki/docs/07-development/implementation-plan.md
+  - lib/ (Flutter 3.44 + Flame 1.38 hello world), AGENTS.md
+---
+
+# Evolution Inc. — Software architecture
+
+How the code is organized around the rules in `01-systems-spec.md`. The goal behind every choice: **when a rule, a number or a screen changes, the least code is touched.** Rules change in one system class; numbers change in JSON; screens change in `lib/ui/` without touching the simulation.
+
+## Contents
+
+1. [Principles](#1-principles)
+2. [Layers and module boundaries](#2-layers-and-module-boundaries)
+3. [Class diagrams](#3-class-diagrams)
+4. [Relation table](#4-relation-table)
+5. [Ids, definitions and state](#5-ids-definitions-and-state)
+6. [Simulation API and command handling](#6-simulation-api-and-command-handling)
+7. [Commands](#7-commands)
+8. [SimEvents and cause tags](#8-simevents-and-cause-tags)
+9. [Snapshot](#9-snapshot)
+10. [Determinism contract](#10-determinism-contract)
+11. [Save format](#11-save-format)
+12. [Content loading and validation](#12-content-loading-and-validation)
+13. [State management and the app layer](#13-state-management-and-the-app-layer)
+14. [Persistence: saves, leaderboard, settings](#14-persistence-saves-leaderboard-settings)
+15. [Tests that enforce the architecture](#15-tests-that-enforce-the-architecture)
+16. [Performance budget](#16-performance-budget)
+17. [Dependencies](#17-dependencies)
+18. [Batch simulator](#18-batch-simulator)
+
+---
+
+## 1. Principles
+
+| # | Principle | How |
+|---|---|---|
+| A1 | The simulation is plain Dart | `lib/sim/` imports only `dart:core`, `dart:convert`, `dart:collection`, `dart:typed_data` and `dart:math` with `show sqrt, min, max`. A test fails on any other import. |
+| A2 | Commands in, snapshots and events out | `Simulation.submit(Command)`, `step()`, `snapshot`. The UI never reads or writes run state directly. |
+| A3 | Definitions are not state | `*Def` classes are immutable, loaded from JSON, shared. Run state is mutable inside the simulation only, and serializable. |
+| A4 | No command edits the world | Command handlers receive a `PlayerSide` that has no access to `WorldState` (§6.2). |
+| A5 | Deterministic | Seed + content + command log → the same run, bit for bit (§10). |
+| A6 | Every visible change has a cause | Population and condition changes carry cause tags (§8). |
+| A7 | Data-driven | Every number in `assets/data/*.json`; rules know only names (`balance.kCap`). |
+| A8 | Small | 7 regions × ≤ 3 species. No ECS, no isolates, no code generation. |
+
+## 2. Layers and module boundaries
+
+```
+lib/
+  sim/                         PURE DART. Public surface: sim.dart only.
+    sim.dart                   Barrel: Simulation, commands, sim_events, snapshot, ids,
+                               content API (ContentCatalog, ContentIssue), GenePreview
+    simulation.dart            Simulation: newRun, fromSave, replay, submit, step, snapshot,
+                               save, preview
+    commands.dart              sealed Command, RejectionReason
+    sim_events.dart            sealed SimEvent, Cause, CauseKind
+    snapshot.dart              Snapshot and its immutable views
+    ids.dart                   extension types: RegionId, RouteId, GeneId, TraitId, ...
+    rng.dart                   Xoshiro128ss, RngStreams (serializable)
+    content/
+      content_catalog.dart     ContentCatalog.fromJson(files) → defs + contentHash
+      defs/                    RegionDef, RouteDef, OriginDef, AbilityDef, TraitDef,
+                               GeneTreeDef, GeneDef, GeneEffect, EventDef, EventEffect,
+                               TargetDef, RegionFilter, RivalDef, Balance, LocalizedText
+      content_validator.dart   cross-file rules V-01..V-19 (schemas/README.md)
+    state/                     (internal) RunState and parts; state_codec.dart (save JSON)
+    rules/                     (internal) pure formulas shared by systems and previews:
+                               upkeep, stress, fit, reach, weight, water_fill, regrowth,
+                               attractiveness, crowding, equilibrium (x*)
+    systems/                   (internal) one class per pipeline step (§6.3)
+    pipeline.dart              (internal) the fixed step order
+    snapshot_builder.dart      (internal) RunState → Snapshot
+  app/                         Flutter, no widgets. Depends on sim.
+    game_controller.dart       GameController (ChangeNotifier-free: ValueNotifiers)
+    tick_scheduler.dart        TickScheduler over a TickSource (Ticker in prod, fake in tests)
+    persistence/               SaveRepository, LeaderboardRepository, SettingsRepository
+                               (interfaces + file / shared_preferences implementations),
+                               SaveMigrator
+    content/                   ContentRepository (asset bundle → ContentCatalog)
+    localization/              ARB files, LocalizedText resolver for content texts
+    app_scope.dart             Composition root: builds and injects everything once
+  game/                        Flame. Reads snapshots, renders, forwards taps as UI selection.
+  ui/                          Flutter screens, sheets, widgets, theme. Reads snapshots,
+                               sends commands through GameController.
+assets/data/                   world, origins, traits, genes, events, rivals, balance (.json)
+tool/
+  spike/                       phase 1 throwaway spike (not imported by anything)
+  simulate.dart                batch runner (phase 5): imports lib/sim only
+test/
+  sim/                         unit, scenario, determinism, conservation, save/resume,
+                               purity, content validation, benchmark
+  app/                         controller and scheduler with fakes
+  ui/                          widget tests
+```
+
+**Dependency rule** (arrows point to what a layer may import):
+
+```mermaid
+flowchart LR
+  UI["lib/ui (Flutter widgets)"] --> APP["lib/app (controller, scheduler, persistence)"]
+  GAME["lib/game (Flame)"] --> APP
+  UI --> SIM["lib/sim/sim.dart (public API)"]
+  GAME --> SIM
+  APP --> SIM
+  TOOL["tool/simulate.dart"] --> SIM
+  SIM --> NOTHING["dart: core libraries only"]
+```
+
+- `ui` and `game` may import `sim/sim.dart` for **types** (Snapshot, Command, SimEvent, ids) and `app` for the controller. They never import `sim/state`, `sim/systems` or `sim/rules`.
+- `ui` and `game` never import each other. The map tells the UI what was tapped through a `SelectionController` in `app`.
+- Only `app/persistence` touches files; only `app/content` touches the asset bundle; only `app/tick_scheduler` touches time.
+
+## 3. Class diagrams
+
+### 3.1 Content definitions (immutable, from JSON)
+
+```mermaid
+classDiagram
+  direction LR
+  class ContentCatalog {
+    +String contentVersion
+    +String contentHash
+    +WorldDef world
+    +List~OriginDef~ origins
+    +List~TraitDef~ traits
+    +List~GeneTreeDef~ trees
+    +List~GeneDef~ genes
+    +List~EventDef~ events
+    +List~RivalDef~ rivals
+    +Balance balance
+    +gene(GeneId) GeneDef
+  }
+  class WorldDef {
+    +List~RegionDef~ regions
+    +List~RouteDef~ routes
+    +List~ScheduleEntry~ climateSchedule
+    +List~ScheduleEntry~ routeSchedule
+  }
+  class RegionDef {
+    +RegionId id
+    +int temperature
+    +int terrain
+    +int food
+    +MapPoint layout
+    +LocalizedText name
+  }
+  class RouteDef {
+    +RouteId id
+    +RegionId a
+    +RegionId b
+    +int cost
+    +bool open
+  }
+  class ScheduleEntry {
+    +EventId event
+    +RouteId? route
+    +int epoch
+    +int jitterEpochs
+  }
+  class OriginDef {
+    +OriginId id
+    +RegionFilter startRule
+    +TraitId biasTrait
+    +AbilityDef ability
+  }
+  class AbilityDef {
+    <<sealed>>
+  }
+  class SporesAbility {
+    +double sporeRate
+  }
+  class PrivateFoodAbility {
+    +Dial dial
+    +int min
+    +double shareOfNeed
+  }
+  class DevSpeedAbility {
+    +List~TraitId~ traits
+    +double factor
+  }
+  class TraitDef {
+    +TraitId id
+    +TraitKind kind
+    +int maxLevel
+    +double upkeepPerLevel
+  }
+  class GeneTreeDef {
+    +TreeId id
+  }
+  class GeneDef {
+    +GeneId id
+    +TreeId tree
+    +int tier
+    +List~GeneId~ requires
+    +bool combination
+    +StageId stage
+    +double costFactor
+    +int devTicks
+    +double upkeep
+    +List~GeneEffect~ effects
+    +LocalizedText goodWhen
+    +LocalizedText badWhen
+  }
+  class GeneEffect {
+    <<sealed>>
+  }
+  class TraitLevelEffect {
+    +TraitId trait
+  }
+  class ModifierEffect {
+    +ModifierKey key
+    +double factor
+  }
+  class EventDef {
+    +EventId id
+    +EventSource source
+    +bool warn
+    +int durationEpochs
+    +TargetDef target
+    +List~EventEffect~ effects
+    +EventWeight? weight
+  }
+  class EventEffect {
+    <<sealed>>
+  }
+  class RivalDef {
+    +RivalId id
+    +bool predator
+    +Arrival arrival
+    +RegionFilter entry
+    +double startPopulation
+    +Map baseLevels
+    +RivalAi ai
+  }
+  class RegionFilter {
+    +IntRange? temperature
+    +IntRange? terrain
+    +IntRange? food
+    +bool? occupiedByPlayer
+    +bool? occupied
+    +matches(region) bool
+  }
+  class Balance {
+    +double kCap
+    +double gatherShare
+    +double etc
+    +List~OfferDrawback~ offerDrawbacks
+  }
+
+  ContentCatalog *-- WorldDef
+  ContentCatalog *-- "4" OriginDef
+  ContentCatalog *-- "8" TraitDef
+  ContentCatalog *-- "3" GeneTreeDef
+  ContentCatalog *-- "*" GeneDef
+  ContentCatalog *-- "*" EventDef
+  ContentCatalog *-- "2" RivalDef
+  ContentCatalog *-- Balance
+  WorldDef *-- "7" RegionDef
+  WorldDef *-- "8..12" RouteDef
+  WorldDef *-- "*" ScheduleEntry
+  RouteDef --> "2" RegionDef : joins
+  ScheduleEntry --> EventDef
+  OriginDef *-- AbilityDef
+  OriginDef *-- RegionFilter : startRule
+  OriginDef --> TraitDef : bias
+  AbilityDef <|-- SporesAbility
+  AbilityDef <|-- PrivateFoodAbility
+  AbilityDef <|-- DevSpeedAbility
+  GeneDef --> GeneTreeDef
+  GeneDef --> "0..2" GeneDef : requires
+  GeneDef *-- "1..*" GeneEffect
+  GeneEffect <|-- TraitLevelEffect
+  GeneEffect <|-- ModifierEffect
+  TraitLevelEffect --> TraitDef
+  EventDef *-- "1..*" EventEffect
+  RivalDef *-- RegionFilter : entry
+```
+
+`EventEffect` subclasses: `DialDeltaEffect`, `GlobalClimateEffect`, `StockFractionEffect`, `PopulationLossEffect`, `RouteEffect` (spec EVT-1). `TargetDef`: kind + optional `RegionFilter` or `RouteId`. Texts (`LocalizedText`) on every def are omitted above. `Balance` has one field per constant of spec §4.2. `newRun`, `fromSave` and `replay` are static factories.
+
+### 3.2 Run state (mutable inside the simulation, serializable)
+
+```mermaid
+classDiagram
+  direction LR
+  class RunState {
+    +int tick
+    +RunStatus status
+    +StageId stage
+    +Outcome? outcome
+    +int seed
+    +OriginId origin
+    +RngStreams rng
+    +List~Command~ commandLog
+    +List~LogEntry~ log
+  }
+  class WorldState {
+    +List~RegionState~ regions
+    +List~RouteState~ routes
+  }
+  class RegionState {
+    +RegionId id
+    +int temperature
+    +int terrain
+    +int food
+    +double stock
+  }
+  class RouteState {
+    +RouteId id
+    +bool open
+  }
+  class Species {
+    +SpeciesId id
+    +int index
+    +bool isPlayer
+    +Map baseLevels
+    +List~GeneId~ owned
+    +Map surcharges
+  }
+  class Population {
+    +RegionId region
+    +double size
+    +bool settled
+    +double reportedSize
+    +CauseTally pending
+  }
+  class GeneProgress {
+    +GeneTarget target
+    +ProgressKind kind
+    +int ticksLeft
+    +GeneSource source
+  }
+  class TimedModifier {
+    +ModifierKey key
+    +double factor
+    +int untilEpoch
+  }
+  class PlayerState {
+    +double ep
+    +Set~GeneId~ revealed
+    +Set~RegionId~ regionsEverSettled
+  }
+  class Offer {
+    +GeneId gene
+    +DrawbackId drawback
+    +int expiresAt
+  }
+  class SocietyState {
+    +double cohesion
+    +double knowledge
+    +SocietyStatus status
+  }
+  class EventInstance {
+    +EventId event
+    +Target target
+    +int startEpoch
+    +int endEpoch
+    +EventPhase phase
+  }
+  class RivalSlot {
+    +RivalId rival
+    +RivalStatus status
+    +int? arrivesAt
+    +int nextThinkEpoch
+  }
+  class ScoreCard {
+    +double peakPopulation
+    +int epochsSurvived
+    +StageId maxStage
+    +bool civilizationReached
+  }
+  class RngStreams {
+    +Xoshiro128ss climate
+    +Xoshiro128ss events
+    +Xoshiro128ss offers
+    +Xoshiro128ss rivals
+  }
+
+  RunState *-- WorldState
+  RunState *-- "1..3" Species
+  RunState *-- PlayerState
+  RunState *-- "0..1" SocietyState
+  RunState *-- "*" EventInstance
+  RunState *-- "2" RivalSlot
+  RunState *-- ScoreCard
+  RunState *-- RngStreams
+  WorldState *-- "7" RegionState
+  WorldState *-- "8..12" RouteState
+  Species *-- "0..7" Population
+  Species *-- "*" GeneProgress
+  Species *-- "*" TimedModifier
+  PlayerState *-- "0..1" Offer
+  Population ..> RegionState : region (by id)
+  EventInstance ..> RegionState : target (by id)
+  EventInstance ..> RouteState : target (by id)
+```
+
+Populations belong to their **species**, not to the region (a change from plan §6.2): world state then holds only what the player can never change (dials, stocks, routes), which makes "no command edits the world" a type-level fact (§6.2) and a one-line test.
+
+### 3.3 Runtime
+
+```mermaid
+classDiagram
+  direction LR
+  class Simulation {
+    +newRun(ContentCatalog, NewRunParams) Simulation
+    +fromSave(ContentCatalog, Map json) Simulation
+    +replay(ContentCatalog, NewRunParams, List~LoggedCommand~) Simulation
+    +submit(Command)
+    +step() StepResult
+    +Snapshot snapshot
+    +preview(GeneId) GenePreview
+    +toSave() Map
+  }
+  class Pipeline {
+    +run(TickContext)
+  }
+  class SimSystem {
+    <<interface>>
+    +run(TickContext)
+  }
+  class TickContext {
+    +RunState state
+    +ContentCatalog content
+    +DerivedTable derived
+    +Allocation allocation
+    +EventSink events
+  }
+  class CommandSystem {
+    +apply(Command, PlayerSide) Rejection?
+  }
+  class PlayerSide {
+    +placeLife(RegionId)
+    +startDevelopment(GeneId, GeneSource)
+    +startDrop(TraitId)
+    +spendEp(double)
+    +answerOffer(bool)
+    +endRun()
+  }
+  class StepResult {
+    +Snapshot snapshot
+    +List~SimEvent~ events
+  }
+  class GameController {
+    +ValueListenable~Snapshot~ snapshot
+    +Stream~SimEvent~ events
+    +ValueListenable~ClockState~ clock
+    +newRun(OriginId, int? seed)
+    +resumeSaved() bool
+    +submit(Command)
+    +play()
+    +pause()
+    +setSpeed(Speed)
+  }
+  class TickScheduler {
+    +onTicks(int count)
+  }
+  class TickSource {
+    <<interface>>
+  }
+  class SaveRepository {
+    <<interface>>
+    +load() Map?
+    +save(Map)
+    +clear()
+  }
+  class LeaderboardRepository {
+    <<interface>>
+  }
+  class ContentRepository {
+    <<interface>>
+    +load() ContentCatalog
+  }
+
+  Simulation *-- RunState
+  Simulation --> ContentCatalog
+  Simulation *-- Pipeline
+  Pipeline o-- "16" SimSystem
+  SimSystem <|.. CommandSystem
+  CommandSystem ..> PlayerSide : only access
+  SimSystem ..> TickContext
+  Simulation ..> StepResult
+  GameController *-- Simulation
+  GameController *-- TickScheduler
+  TickScheduler --> TickSource
+  GameController --> SaveRepository
+  GameController --> LeaderboardRepository
+  GameController --> ContentRepository
+```
+
+## 4. Relation table
+
+| Relation | Kind | Multiplicity | Rule |
+|---|---|---|---|
+| ContentCatalog → defs | Composition | 1 world, 4 origins, 8 traits, 3 trees, ~25 genes, ~10 events, 2 rivals, 1 balance | Built once at startup; never changes during a run. |
+| RouteDef → RegionDef | Reference by id | 2 | Two distinct regions; validated (V-02). |
+| GeneDef → GeneDef | `requires`, by id | 0..2 | DAG; combination genes have exactly 2 (V-07). |
+| GeneDef → GeneEffect | Composition | 1..3 | Closed kinds (spec GENE-9). |
+| OriginDef → AbilityDef | Composition | 1 | Exactly one ability per origin (V-05). |
+| RunState → WorldState, Species, PlayerState, SocietyState, EventInstance, RivalSlot, ScoreCard, RngStreams | Composition | as in §3.2 | RunState is the single save root. |
+| WorldState → RegionState, RouteState | Composition | 7; 8..12 | Same order as content. Holds dials, stocks, route state only. |
+| Species → Population | Composition | 0..7 (one per region) | At most one population per species per region. |
+| Population → RegionState | Reference by id | 1 | Never holds genes (D-01: genes belong to the species). |
+| Species → GeneDef | `owned`, by id, in ownership order | * | Player only; order decides GENE-7's drop target. |
+| Species → TraitDef | `baseLevels`, by id | 8 | Origin bias (player) or rival levels. |
+| Species → OriginDef / RivalDef | Reference by id | 1 | Player → origin; rival → rival def. |
+| GeneProgress → GeneDef or TraitDef | Reference by id (`GeneTarget` sealed) | 1 | Player develops genes; rivals develop traits. |
+| PlayerState → Offer | Composition | 0..1 | One pending offer at most. |
+| SocietyState | Composition | 0..1 | Player only; exists from stage `society`. |
+| EventInstance → EventDef, target | Reference by id | 1; 0..1 region or route | Phase per spec §8.4. |
+| Snapshot → everything | Copy | — | Immutable; built from RunState after each tick; shares nothing mutable. |
+| **Definitions vs. state** | Rule | — | `*Def` = content (JSON, versioned, immutable). Everything in §3.2 = run state (serializable, owned by `Simulation`). |
+
+## 5. Ids, definitions and state
+
+- **Ids** are Dart extension types over `String` (`extension type const RegionId(String value) {}`): zero cost, type-safe (a `GeneId` cannot be passed where a `RegionId` is expected), serialized as the plain string. `SpeciesId` is `player` or a rival id. Ids are content ids, stable forever (spec §1).
+- **Definitions** are built by `ContentCatalog.fromJson` from the seven files and never mutated. Lookups by id use maps built once, iterated only through ordered lists.
+- **State** classes are mutable but private to `lib/sim` (not exported by `sim.dart`). Only systems mutate them, during `step()`. `toSave()` / `fromSave()` go through `state_codec.dart`.
+- **Derived values** (fit, reach, need, σ, crowding, eligibility, trait levels, `G`, effective dials) are never stored. They are computed by `rules/` functions in the tick and by the snapshot builder.
+
+## 6. Simulation API and command handling
+
+### 6.1 API
+
+```dart
+final class Simulation {
+  static Simulation newRun(ContentCatalog content, NewRunParams params); // origin, seed
+  static Simulation fromSave(ContentCatalog content, Map<String, Object?> json);
+  static Simulation replay(ContentCatalog content, NewRunParams params,
+      List<LoggedCommand> log, {required int untilTick});
+
+  /// Queues a command for the next tick boundary. Never throws for invalid
+  /// commands: rejections come back as CommandRejected events.
+  void submit(Command command);
+
+  /// Advances one tick (no-op while awaiting placement or ended).
+  StepResult step();
+
+  Snapshot get snapshot;                 // latest, immutable
+  GenePreview preview(GeneId gene);      // read-only "what if I owned it" per region
+  Map<String, Object?> toSave();
+}
+```
+
+- `PlaceLife` is special: while `awaiting_placement` the app calls `submit(PlaceLife(r))` then `step()`; that first step applies it and runs tick 0.
+- `preview` computes, for every region, fit, reach, need and the equilibrium-size change with and without the gene, using `rules/` (no state change, no RNG). The gene detail's "helps in 3 regions, hurts in 1" comes from here, so widgets never compute rules.
+
+### 6.2 No command can edit the world
+
+`CommandSystem` is the only code that applies commands. Each command handler has the signature
+
+```dart
+Rejection? apply(Command command, PlayerSide side, ContentCatalog content);
+```
+
+`PlayerSide` exposes only: read access to the player species, player state and run status; `placeLife`, `startDevelopment`, `startDrop`, `spendEp`, `answerOffer`, `endRun`. It holds no reference to `WorldState`, `EventInstance` or rivals. A command therefore **cannot** change a dial, stock, route or event; the test in §15 checks it anyway by applying every command kind and comparing `WorldState` before and after.
+
+### 6.3 Pipeline
+
+`Pipeline` holds the systems in the fixed order of spec §7.1: `CommandSystem` (T0), `EpochBoundarySystem` (B1–B9; delegates to `EventSystem`, `ClimateSystem`, `RivalSystem`, `OfferSystem`), `GeneSystem` (T1), `EnvironmentSystem` (T2), `FoodSystem` (T3), `DeriveSystem` (T4), `PredationSystem` (T5), `CompetitionSystem` (T6), `GrowthSystem` (T7), `MigrationSystem` (T8), `EpSystem` (T9), `SocietySystem` (T10), `StageSystem` (T11), `OfferExpirySystem` (T12), `EndSystem` (T13), `ReportSystem` (T14). Each system:
+
+- reads `TickContext` (state, content, this tick's `DerivedTable` and `Allocation`),
+- writes only the state it owns (table below) and pushes `SimEvent`s to the context's sink,
+- is unit-tested alone with a hand-built context.
+
+| System | Owns (writes) |
+|---|---|
+| CommandSystem | via `PlayerSide` only |
+| EventSystem, ClimateSystem | `RunState.events`, base dials and route state, stocks (one-shot effects), populations (one-shot losses) |
+| RivalSystem | rival species, `RivalSlot`s |
+| OfferSystem | `PlayerState.offer`, rival progress |
+| GeneSystem | `GeneProgress`, `owned`, `baseLevels` (rivals), `revealed` |
+| FoodSystem | `RegionState.stock` (regrowth, spoilage) |
+| DeriveSystem, PredationSystem | `DerivedTable` (tick-local) |
+| CompetitionSystem | `Allocation` (tick-local), `RegionState.stock` (consumption) |
+| GrowthSystem | `Population.size` (births, deaths) |
+| MigrationSystem | populations (flows, founding, removal, `settled`) |
+| EpSystem | `PlayerState.ep` |
+| SocietySystem | `SocietyState` |
+| StageSystem | `RunState.stage`, EP bonus |
+| EndSystem | `ScoreCard`, `status`, `outcome` |
+| ReportSystem | `Population.reportedSize/pending`, `RunState.log` |
+
+## 7. Commands
+
+```dart
+sealed class Command {}
+final class PlaceLife extends Command { final RegionId region; }
+final class BuyGene extends Command { final GeneId gene; }
+final class DropGene extends Command { final TraitId trait; }
+final class AnswerOffer extends Command { final bool accept; }
+final class EndRun extends Command {}
+
+enum RejectionReason {
+  notRunning, notAwaitingPlacement, invalidStartRegion, alreadyEnded,
+  notRevealed, alreadyHas, needsParent, stageLocked, traitMaxed, noFreeSlot,
+  notEnoughEp, nothingToDrop, requiredBy, alreadyDropping, noOffer,
+}
+```
+
+- Serialized as `{"type": "buy_gene", "gene": "thick_hide"}`; logged as `{"tick": 412, "command": {...}}`.
+- **Not commands:** starting a run (`Simulation.newRun`: its parameters are the log header), pause, resume and speed (app scheduler, §13). Plan §6.3 listed them; spec §5.17 and OI-07 give the reason.
+
+## 8. SimEvents and cause tags
+
+```dart
+enum CauseKind {
+  births, natural, heat, cold, hunger, predation, event, migrationIn, migrationOut,
+  transit, dwindled, mutation, placement,             // population changes
+  climateShift, globalClimate,                         // condition changes (plus event)
+  bought, offer, adaptation, freeMutation,             // gene changes
+}
+final class Cause { final CauseKind kind; final double amount; final String? ref; }
+```
+
+`ref` names the region, species or event the cause refers to. A list of causes always adds up to the change it explains (spec CAUSE-1).
+
+| SimEvent | Fields | Emitted by |
+|---|---|---|
+| `LifePlaced` | region, size | RUN-2 |
+| `EpochStarted` | epoch | B9 (autosave hook) |
+| `PopulationChanged` | region, species, from, to, causes | CAUSE-2 |
+| `RegionSettled` | region, species, firstTimeForPlayer | MIG-7 |
+| `RegionLost` | region, species, causes | MIG-7 |
+| `GeneRevealed` | gene | GENE-3, OFFER-1 |
+| `GeneDevelopmentStarted` | gene, cost, ticks, cause (`bought`, `offer`) | GENE-5, OFFER-2 |
+| `GeneDeveloped` | species, target, cause | GENE-5 |
+| `GeneDropStarted` | gene, ticks | GENE-7 |
+| `GeneDropped` | gene | GENE-7 |
+| `OfferMade` | gene, drawback, expiresAt | OFFER-1 |
+| `OfferResolved` | gene, result (`accepted`, `rejected`, `expired`) | OFFER-2 |
+| `EpBonus` | amount, reason (`stage`, `colony`), ref | EP-2 |
+| `EventWarned` | instance, event, target, startsAtEpoch | EVT-3 |
+| `EventStarted` | instance, event, target | EVT-4 |
+| `EventEnded` | instance, event, target | EVT-5 |
+| `ConditionsChanged` | region (or world for `G`), dial, from, to, cause | ENV-2, EVT-4/5 |
+| `RouteChanged` | route, open, cause | EVT-4/5 |
+| `RivalWarned` | rival, arrivesAtEpoch | RIV-1 |
+| `RivalArrived` | rival, region | RIV-2 |
+| `RivalEvolved` | rival, trait, level, cause (`adaptation`, `freeMutation`) | RIV-3, OFFER-4 |
+| `StageReached` | stage | STAGE |
+| `SocietyStateChanged` | from, to | SOC-5 |
+| `CivilizationReached` | tick | SOC-4 |
+| `SpeciesExtinct` | species | RIV-5, END-3 |
+| `CommandRejected` | command, reason, ref | CMD |
+| `RunEnded` | outcome, tier, score | END-3 |
+
+Every SimEvent is a plain immutable value with `toJson()`. The run keeps a bounded log of the significant ones (`RunState.log`, last `LOG_SIZE` entries, part of the save) so the event-log screen survives a resume. `LOG_SIZE`, `MAX_STEPS_PER_FRAME` and `LEADERBOARD_SIZE` are engineering limits, defined once in code (`sim/limits.dart`, `app/app_limits.dart`), not balance.
+
+## 9. Snapshot
+
+Built once per tick by `SnapshotBuilder`; immutable (`final` fields, `List.unmodifiable`); the UI and Flame read only this. It already contains every derived value and every breakdown a screen shows, **so widgets never compute game rules.**
+
+```dart
+final class Snapshot {
+  final int tick, epoch, ticksPerEpoch, epochsPerEra;
+  final RunStatus status;           // awaitingPlacement, running, ended
+  final StageId stage;
+  final OutcomeView? outcome;       // tier, score, epochs, peak, seed, origin
+  final double ep;
+  final EpIncomeView epIncome;      // fromPopulation, fromHarsh, perTick
+  final int globalClimate;          // G
+  final List<RegionView> regions;   // 7, content order
+  final List<RouteView> routes;
+  final List<SpeciesView> species;  // player first
+  final List<GeneView> genes;       // every tree node with display status
+  final OfferView? offer;
+  final SocietyView? society;
+  final StageProgressView stageProgress; // checklist toward the next stage
+  final List<EventView> events;     // warned and active, with targets and ends
+  final List<StartRegionView> startRegions; // while awaiting placement
+  final List<LogEntry> log;
+  final String contentVersion;
+  final int seed;
+}
+
+final class RegionView {
+  final RegionId id;
+  final DialsView dials;            // base and effective T, H, F with causes of offsets
+  final double stock, capacity, regrowthLastTick;
+  final List<PopulationView> populations;   // species order
+  final List<EventId> activeEvents;
+}
+
+final class PopulationView {
+  final SpeciesId species;
+  final double size, sizeLastTick;
+  final bool settled;
+  final double fed, fit, reach;     // σ, φ, α
+  final FedBand fedBand;            // thriving, atCapacity, starving: relative to σ* (OI-11)
+  final int stressHeat, stressCold;
+  final double upkeepPerCapita, need, needFromGenes;
+  final double gathered, foragingLoss, privateFood, preyFood, takenByOthers;
+  final List<Cause> lastTick;       // tagged births and deaths, migration (sums to the change)
+}
+
+final class GeneView {
+  final GeneId id;
+  final GeneDisplay display;        // hidden, unknown, revealed, developing, owned, dropping
+  final bool eligible, affordable;
+  final RejectionReason? blockedBy; // first failing GENE-4 condition
+  final double? cost;
+  final double progress;            // 0..1 while developing or dropping
+}
+
+final class SocietyView {
+  final SocietyStatus status;
+  final double cohesion, cohesionTarget, knowledge, knowledgeMax, knowledgePerTick;
+  final List<Cause> cohesionTerms;  // base, cooperation, communication, hunger, spread
+}
+```
+
+Interpolation: the snapshot carries `sizeLastTick` and the previous stock, so Flame can animate between ticks without keeping history.
+
+## 10. Determinism contract
+
+**Same engine version + same content (hash) + same seed + same origin + same command log (with ticks) ⇒ the same run, bit for bit: identical states, snapshots and SimEvents.**
+
+| # | Rule | Enforced by |
+|---|---|---|
+| D1 | One seed per run (32-bit unsigned). Four named streams (`climate`, `events`, `offers`, `rivals`), each a `Xoshiro128ss` (32-bit, serializable state of 4 words), seeded by SplitMix32 from `(seed, streamIndex)`. A system draws only from its own stream, so adding a draw in one system never shifts another's sequence. | Code review; determinism test |
+| D2 | Random draws only at run start and at epoch boundaries (spec §7.2). The ecology draws none. | Spec; test that counts draws per tick |
+| D3 | `nextDouble()` = top 24 bits / 2²⁴; `uniformInt(n)` by rejection sampling (unbiased); `weightedPick` walks weights in content order. | Unit tests with known vectors |
+| D4 | Fixed pipeline order; canonical iteration (region order, species index, content order). No iteration over hash-ordered collections; no ordering by `hashCode`. | Order-independence test (stored order shuffled) |
+| D5 | Arithmetic: `+ − × ÷`, `sqrt`, `min`, `max`, `clamp`, `floor`, `ceil`, comparisons. **No `pow`, `exp`, `log`, trigonometry** (they come from the platform math library and may differ between iOS, Android, macOS and CI). | Purity test (`dart:math` only with `show sqrt, min, max`) |
+| D6 | No wall clock (`DateTime.now`), no unseeded `Random`, no `async`, no isolates, no I/O inside `lib/sim`. | Purity test |
+| D7 | Commands only at tick boundaries; the log records `(tick, command)`; rejected commands are logged too (they are inputs). | Replay test |
+| D8 | Doubles serialize with Dart's shortest round-trip representation, so save → load is exact. NaN and infinity are never stored (asserted at save). | Save/resume test |
+| D9 | Content is identified by `contentVersion` (semver, in `balance.json`) and `contentHash` (FNV-1a 64 of the seven files' bytes in fixed order). | Snapshot and save carry both |
+
+What determinism does **not** promise: identical runs across engine versions or content versions (a balance patch changes runs; saves still resume, §11.3).
+
+## 11. Save format
+
+### 11.1 File
+
+One slot: `<app documents>/saves/current_run.json`, written atomically (write `current_run.json.tmp`, then rename) when the app goes to background and at every `EpochStarted`. Deleted when the run ends (after the leaderboard entry is written).
+
+```json
+{
+  "format": "evolution-inc-run",
+  "schemaVersion": 1,
+  "engineVersion": "1.0.0",
+  "contentVersion": "0.1.0",
+  "contentHash": "c3f1e0a29b7d4410",
+  "seed": 3141592653,
+  "origin": "fire",
+  "tick": 734,
+  "rng": { "climate": [1, 2, 3, 4], "events": [5, 6, 7, 8], "offers": [9, 10, 11, 12], "rivals": [13, 14, 15, 16] },
+  "run": { "status": "running", "stage": "complex_life", "outcome": null },
+  "world": {
+    "regions": [ { "id": "ember_flats", "temperature": 1, "terrain": 0, "food": 4, "stock": 211.31 } ],
+    "routes": [ { "id": "ember_ash", "open": true } ]
+  },
+  "species": [
+    {
+      "id": "player", "baseLevels": { "heat_resistance": 1 },
+      "owned": ["thick_hide"], "surcharges": {},
+      "progress": [ { "gene": "long_stride", "kind": "develop", "ticksLeft": 12, "source": "bought" } ],
+      "modifiers": [ { "key": "births", "factor": 0.8, "untilEpoch": 14 } ],
+      "populations": [ { "region": "ember_flats", "size": 120.5, "settled": true, "reportedSize": 118.0, "pending": { "births": 4.1, "hunger": -1.6 } } ]
+    }
+  ],
+  "player": { "ep": 41.5, "revealed": ["thick_hide", "long_stride"], "regionsEverSettled": ["ember_flats"], "offer": null },
+  "society": null,
+  "events": [ { "event": "ice_age", "target": { "kind": "world" }, "startEpoch": 9, "endEpoch": 12, "phase": "warned" } ],
+  "rivals": [ { "rival": "glass_grazers", "status": "present", "arrivesAt": 6, "nextThinkEpoch": 9 } ],
+  "score": { "peakPopulation": 140.2, "epochsSurvived": 12, "maxStage": "complex_life", "civilizationReached": false },
+  "log": [ { "tick": 700, "event": { "type": "event_warned", "event": "ice_age", "startsAtEpoch": 9 } } ],
+  "commandLog": [ { "tick": 0, "command": { "type": "place_life", "region": "ember_flats" } } ]
+}
+```
+
+Example values are illustrative, not content. The state is small (well under 50 KB).
+
+### 11.2 Schema versions
+
+`schemaVersion` changes only when the save shape changes. `app/persistence/save_migrator.dart` holds one pure function per step (`v1 → v2`, `v2 → v3`, …), applied in order on load; old steps are never edited. New fields are added with defaults; nothing a released version wrote is renamed or removed (compatibility rule).
+
+### 11.3 Content versions
+
+| Saved vs. installed content | On load |
+|---|---|
+| Same `contentHash` | Resume exactly. |
+| Same major `contentVersion`, different hash (balance patch) | Resume with the new numbers. Ids are stable, so every reference resolves. The run is no longer replayable from its log; it still continues correctly from its state. |
+| Different major, or an id no longer exists | Cannot resume: the app tells the player the run was made by an older version, records a leaderboard entry from the saved `score` (tier from END-4 with the species alive), and clears the slot. |
+
+## 12. Content loading and validation
+
+- `app/content/ContentRepository` reads the seven files from the asset bundle and calls `ContentCatalog.fromJson(Map<String, String> files)` (pure Dart). `tool/` and tests read the same files from disk.
+- `ContentCatalog.fromJson` parses into defs and fails fast with a `ContentException` listing every problem; `ContentValidator.validate(catalog)` applies the cross-file rules **V-01..V-19** in `schemas/README.md` and returns `List<ContentIssue>` (`error` or `warning`).
+- The **content test** (`test/sim/content_test.dart`) loads `assets/data/` and expects no errors; one negative fixture per rule proves each check fires.
+- The JSON Schemas in `docs/design/schemas/` are the contract for the content designer and for editors (each data file names its schema in `"$schema"`); the Dart validator implements the same rules, so the app needs no JSON-Schema library.
+- **Localized content texts** (names, flavor, good when / bad when, warnings) live inside the content JSON as `{ "en": "...", "es": "..." }`. UI chrome text lives in ARB files. Reason: a gene's data and its words stay in one place for the content designer and the writer (OI-12).
+- In release builds the app loads content once at startup; a content error is a crash in tests, never in players' hands (the content test gates every merge).
+
+## 13. State management and the app layer
+
+### 13.1 Choice: plain `ValueNotifier` / `ValueListenable` and a `Stream`, no package
+
+| Need | Answer |
+|---|---|
+| One source of game state | The `Simulation`. The UI holds no copy; it reads the latest immutable `Snapshot`. |
+| Notify the UI each tick | `ValueNotifier<Snapshot?>`: one notification per tick, after the whole step. |
+| One-off reactions (toasts, cards, haptics, autosave) | `Stream<SimEvent>` (broadcast). |
+| Clock (paused, speed) | `ValueNotifier<ClockState>`. |
+| UI-only state (selected region, open sheet, tree tab) | Small `ValueNotifier`s in `app` (`SelectionController`) or `State` of the screen. |
+| Avoid rebuilding everything 4× per second | `SnapshotSelector<T>` widget: listens to the snapshot, rebuilds only when `select(snapshot)` changes by `==` (selected values are primitives, records or view objects with value equality). |
+| Dependency injection | Constructor injection, composed once in `AppScope` (an `InheritedWidget` at the root). |
+
+**Reason.** The simulation already is the state container: it owns every rule, produces immutable snapshots and emits events. What the UI needs is "latest snapshot + events + clock", which Flutter's own `ValueListenable` and `Stream` express directly and Flame can read from its game loop without adapters. Riverpod or Bloc would add a dependency and a second state model without solving a problem this app has. This keeps the plan's baseline (§6.3) and the current code's pattern (`ValueNotifier` read by `ValueListenableBuilder`).
+
+### 13.2 GameController
+
+- Owns the `Simulation`, the `TickScheduler`, the repositories (injected interfaces).
+- `newRun(origin, seed?)`: picks a seed if none (from `Random.secure()` in the app layer, never in `sim`), creates the simulation, publishes its first snapshot (`awaiting_placement`).
+- `submit(command)`: forwards to the simulation. While paused, a command is applied at the next tick boundary (when the player resumes) — except `PlaceLife` and `EndRun`, which the controller follows with one immediate `step()` so placement and ending feel instant.
+- After each batch of steps: publishes the last snapshot once, then the events in order.
+- Autosave: on `EpochStarted` and on `AppLifecycleState.paused`/`inactive` (the controller listens through an injected lifecycle source). Run end: writes the leaderboard entry, clears the save.
+
+### 13.3 TickScheduler
+
+- Driven by a `TickSource` (a Flutter `Ticker` in production; a manual fake in tests).
+- Accumulates elapsed time; runs `floor(accumulated / (TICK_SECONDS / speed))` steps, at most `MAX_STEPS_PER_FRAME` (app constant, e.g. 4) to avoid a catch-up spiral; drops the rest.
+- Speeds: paused, 1×, 2×, 4× (plan §1.4). Pause stops stepping and lets Flame throttle rendering.
+- The simulation never knows about speed: the same command log replays identically at any speed.
+
+### 13.4 Flame and Flutter
+
+- `lib/game/` (Flame) renders regions, routes, population circles and effects from the latest snapshot each frame, interpolating with `alpha = time since last tick / tick interval`. Taps on a region set `SelectionController.selectedRegion`; the map never submits commands.
+- `lib/ui/` (Flutter overlays and screens) reads snapshots through `SnapshotSelector`, shows sheets, cards and trees, and calls `GameController.submit`. Text comes from ARB (chrome) and `LocalizedText` (content).
+
+## 14. Persistence: saves, leaderboard, settings
+
+| Store | Interface | Implementation | Contents |
+|---|---|---|---|
+| Save slot | `SaveRepository` | JSON file in app documents (`path_provider`), atomic write | §11 |
+| Leaderboard | `LeaderboardRepository` | JSON file `leaderboard.json` with `schemaVersion`; top `LEADERBOARD_SIZE` entries by score | score, tier, maxStage, epochsSurvived, peakPopulation, origin, seed, contentVersion, endedAt (date from the app layer) |
+| Settings | `SettingsRepository` | `shared_preferences` | language, reduce motion, haptics, tutorial done |
+
+Each interface has an in-memory fake for tests. Stored files carry a `schemaVersion` and are read by migrators, so files from older versions keep loading.
+
+## 15. Tests that enforce the architecture
+
+| Contract | Test (in `test/sim/` unless noted) |
+|---|---|
+| `sim` is pure | Scans every file under `lib/sim/`: only the allowed `dart:` imports; `dart:math` only as `show sqrt, min, max` (so `pow`, `exp`, `log` and trigonometry cannot be called); no `DateTime`, `Stopwatch`, `Future`, `async` or `Isolate`. |
+| Layers | Scans `lib/ui` and `lib/game`: they import `sim/sim.dart` only, never `sim/state`, `sim/systems`, `sim/rules`; `ui` and `game` don't import each other. |
+| Determinism | Two runs from the same inputs with a scripted command log: identical `toSave()` JSON and identical event lists after an era. |
+| Replay | A run's save equals `Simulation.replay` of its command log at the same tick. |
+| Order independence | A test hook shuffles stored species and population order before each tick; results identical (spec §7.2). |
+| Conservation | Food books per region and population books per species balance every tick within 1e-9 relative (spec FOOD, MIG). |
+| No command edits the world | Every command kind applied in every run status: `WorldState` JSON unchanged. |
+| Life only by placement | Before `PlaceLife`, `step()` changes nothing; no population exists. |
+| Save → load → continue | Save at tick N, load, run M ticks: equals an uninterrupted N + M run. |
+| Explainability (E8) | Over a batch of seeded runs, every population change ≥ 10% between reports has a `PopulationChanged` whose causes sum to the change. |
+| Content | `assets/data/` passes V-01..V-19; each rule has a failing fixture. |
+| Scenarios | The spike's three dynamics as scenario tests on fixture content (fixtures are test inputs, not balance). |
+| Benchmark | A full headless era < 1 s on a laptop; average step < 2 ms (budget §16). |
+| Controller (`test/app/`) | With a fake `TickSource` and fake repositories: speed changes, pause, autosave on epoch and lifecycle, one snapshot notification per batch. |
+
+## 16. Performance budget
+
+| Item | Budget | Expectation |
+|---|---|---|
+| `step()` on a mid-range phone | < 2 ms | The spike runs a tick of 4 regions × 2 species in ~2.3 µs (JIT, laptop). The full pipeline with 7 × 3 and a snapshot is far below budget. |
+| Snapshot build | allocation of a few KB per tick | At 4× and 1 tick/s, 4 snapshots per second. |
+| Headless era (batch) | < 1 s | 1,200–1,800 ticks. |
+| Rendering | 60 fps; throttled while paused | Flame interpolates between snapshots; no per-frame simulation work. |
+| Cold start | < 3 s | Content is ~50 KB of JSON parsed once. |
+
+## 17. Dependencies
+
+Unchanged from plan §6.5: `flame` (present), then `path_provider`, `shared_preferences`, `flutter_localizations` + `intl` when phases 5–6 need them. **No code generation**: the JSON shapes (content, save) are small and hand-written `fromJson`/`toJson` keeps them visible and versioned. No state-management package (§13.1). Nothing added in phase 1; the spike uses only `dart:io` (for printing) and `dart:core`.
+
+## 18. Batch simulator
+
+`tool/simulate.dart` (phase 5) imports `lib/sim/sim.dart` only.
+
+- `abstract interface class Policy { List<Command> decide(Snapshot s, PolicyRandom r); }` with `RandomPolicy`, `GreedyPolicy`, `CompetentPolicy` (phase 2 defines their behavior).
+- Runs seeds × origins × policies headless, in parallel isolates (isolates are allowed in `tool/`, never in `lib/sim`).
+- Prints a markdown and CSV report: stage reached, tier, epochs survived, EP income vs. gene costs over time (E3), Civilization rate per policy and origin (E5, E6), distinct winning builds (E7), and the explainability check (E8).
+- Policies use their own seeded random stream, separate from the run's, so a policy change never changes the world's randomness.

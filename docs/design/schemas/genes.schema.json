@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "assets/data/genes.json",
+  "description": "The 3 gene trees and their ~25 genes (tree nodes), including 2-3 combination genes (spec GENE; plan §4.2). Cross-file checks: README.md V-07..V-12.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "trees",
+    "genes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "$ref": "common.schema.json#/$defs/schemaRef"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "trees": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/tree"
+      }
+    },
+    "genes": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 32,
+      "items": {
+        "$ref": "#/$defs/gene"
+      }
+    }
+  },
+  "$defs": {
+    "tree": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "description"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "description": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        }
+      }
+    },
+    "gene": {
+      "type": "object",
+      "required": [
+        "id",
+        "tree",
+        "tier",
+        "requires",
+        "combination",
+        "stage",
+        "costFactor",
+        "devTicks",
+        "effects",
+        "name",
+        "flavor",
+        "goodWhen",
+        "badWhen"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "tree": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "tier": {
+          "description": "Row in its tree; prices the gene through TIER_COST (spec GENE-6).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "requires": {
+          "description": "Parent genes, all of which must be owned (spec GENE-3, GENE-4).",
+          "type": "array",
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "combination": {
+          "description": "A combination gene has exactly two parents and only modifier effects.",
+          "type": "boolean"
+        },
+        "stage": {
+          "description": "Stage at which the gene can be bought (higher tiers unlock by stage).",
+          "$ref": "common.schema.json#/$defs/stageId"
+        },
+        "costFactor": {
+          "description": "Multiplier on TIER_COST[tier] (spec GENE-6).",
+          "$ref": "common.schema.json#/$defs/positive"
+        },
+        "devTicks": {
+          "description": "Development time (spec GENE-5).",
+          "$ref": "common.schema.json#/$defs/positiveInt"
+        },
+        "upkeep": {
+          "description": "Upkeep of a gene with no trait_level effect (spec DER-1); required and > 0 for those (V-10, pillar P1).",
+          "$ref": "common.schema.json#/$defs/nonNegative"
+        },
+        "effects": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "flavor": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "goodWhen": {
+          "description": "The context where this gene pays off (pillar P1).",
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "badWhen": {
+          "description": "The context where this gene is a burden (pillar P1).",
+          "$ref": "common.schema.json#/$defs/localizedText"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "combination": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "upkeep"
+            ],
+            "properties": {
+              "requires": {
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "effects": {
+                "items": {
+                  "properties": {
+                    "kind": {
+                      "const": "modifier"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "requires": {
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "$comment": "A gene raises at most one trait; a gene that raises none must carry its own upkeep (V-10, pillar P1).",
+          "if": {
+            "properties": {
+              "effects": {
+                "contains": {
+                  "properties": {
+                    "kind": {
+                      "const": "trait_level"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "effects": {
+                "contains": {
+                  "properties": {
+                    "kind": {
+                      "const": "trait_level"
+                    }
+                  }
+                },
+                "maxContains": 1
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "upkeep"
+            ],
+            "properties": {
+              "upkeep": {
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "effect": {
+      "oneOf": [
+        {
+          "title": "trait_level: +1 level of a trait (spec GENE-1)",
+          "type": "object",
+          "required": [
+            "kind",
+            "trait"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "trait_level"
+            },
+            "trait": {
+              "$ref": "common.schema.json#/$defs/traitId"
+            }
+          }
+        },
+        {
+          "title": "modifier: scales one named term for the species while owned (spec GENE-9)",
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "factor"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "modifier"
+            },
+            "key": {
+              "$ref": "common.schema.json#/$defs/modifierKey"
+            },
+            "factor": {
+              "$ref": "common.schema.json#/$defs/modifierFactor"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

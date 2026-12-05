@@ -1,0 +1,665 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "assets/data/balance.json",
+  "description": "Every balance constant of docs/design/01-systems-spec.md §4.2, under its lowerCamelCase name (K_CAP -> kCap). Each description gives the spec name, unit and rule. Ranges are structural, not balance. Cross-file and sanity checks: README.md V-15, V-18.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "contentVersion",
+    "tickSeconds",
+    "ticksPerEpoch",
+    "epochsPerEra",
+    "pStart",
+    "epStart",
+    "kCap",
+    "kRegrow",
+    "regrowFloor",
+    "gatherShare",
+    "u0",
+    "kEff",
+    "tEffLimit",
+    "kT",
+    "fitMin",
+    "kH",
+    "kInt",
+    "reachMin",
+    "kStr",
+    "kBirth",
+    "kNatural",
+    "kStress",
+    "kStarve",
+    "kCoop",
+    "kPred",
+    "predHalf",
+    "predMaxShare",
+    "kDef",
+    "kPreyFood",
+    "kMig",
+    "kMob",
+    "migMargin",
+    "migMaxShare",
+    "kTransit",
+    "pFound",
+    "pMin",
+    "pColony",
+    "crowdingCap",
+    "devSlots",
+    "kComplex",
+    "dropFactor",
+    "kFree",
+    "offerTtlTicks",
+    "kEp",
+    "kHarsh",
+    "harshMax",
+    "epColony",
+    "deckStartEpoch",
+    "deckChance",
+    "shiftEveryEpochs",
+    "shiftTempChance",
+    "shiftReturnChance",
+    "shiftMaxDrift",
+    "rivalDevTicks",
+    "socInt",
+    "socCoop",
+    "socComm",
+    "cStart",
+    "cBase",
+    "kCohCoop",
+    "kCohComm",
+    "kCohHunger",
+    "kCohSpread",
+    "spreadFree",
+    "kCohRate",
+    "cMin",
+    "kKnow",
+    "kDecay",
+    "kCiv",
+    "pComplex",
+    "complexRegions",
+    "wEpoch",
+    "wPeak",
+    "reportThreshold",
+    "tierCost",
+    "epStage",
+    "wStage",
+    "bandEdges",
+    "offerDrawbacks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "$ref": "common.schema.json#/$defs/schemaRef"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "contentVersion": {
+      "description": "Semantic version of the whole content set (all seven files). Bump major when an id is removed or renamed (saves cannot resume, architecture §11.3).",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "tickSeconds": {
+      "description": "TICK_SECONDS [s] (§3). Wall time per tick at 1x (read by the app scheduler only).",
+      "type": "number",
+      "minimum": 0.25,
+      "maximum": 2
+    },
+    "ticksPerEpoch": {
+      "description": "TICKS_PER_EPOCH [tick] (§3). Epoch length.",
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 600
+    },
+    "epochsPerEra": {
+      "description": "EPOCHS_PER_ERA [epoch] (§3). Era length.",
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 100
+    },
+    "pStart": {
+      "description": "P_START [pop] (RUN-2). Size of the first population.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "epStart": {
+      "description": "EP_START [EP] (RUN-1). EP at placement.",
+      "type": "number",
+      "minimum": 0
+    },
+    "kCap": {
+      "description": "K_CAP [food per Food level] (FOOD-1). Capacity per Food level.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "kRegrow": {
+      "description": "K_REGROW [food/(Food level*tick)] (FOOD-3). Peak regrowth per Food level.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "regrowFloor": {
+      "description": "REGROW_FLOOR [-] (FOOD-3). Regrowth at an empty or full stock, as a share of peak.",
+      "$ref": "common.schema.json#/$defs/share"
+    },
+    "gatherShare": {
+      "description": "GATHER_SHARE [1/tick] (COMP-1). Share of the standing stock all populations of a region can gather per tick.",
+      "$ref": "common.schema.json#/$defs/share"
+    },
+    "u0": {
+      "description": "U0 [food/(pop*tick)] (DER-1). Base need per capita.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "kEff": {
+      "description": "K_EFF [per level] (DER-1). Need reduction per Efficiency level.",
+      "type": "number",
+      "minimum": 0
+    },
+    "tEffLimit": {
+      "description": "T_EFF_LIMIT [level] (ENV-1). Bound on |T + event deltas + G|.",
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 4
+    },
+    "kT": {
+      "description": "K_T [per stress level] (DER-3). Fit lost per stress level.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "fitMin": {
+      "description": "FIT_MIN [-] (DER-3). Lowest fit.",
+      "type": "number",
+      "maximum": 1,
+      "exclusiveMinimum": 0
+    },
+    "kH": {
+      "description": "K_H [per terrain level] (DER-4). Reach lost per terrain level above Mobility.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "kInt": {
+      "description": "K_INT [per level] (DER-4). Reach gained per Intelligence level.",
+      "type": "number",
+      "minimum": 0
+    },
+    "reachMin": {
+      "description": "REACH_MIN [-] (DER-4). Lowest reach.",
+      "type": "number",
+      "maximum": 1,
+      "exclusiveMinimum": 0
+    },
+    "kStr": {
+      "description": "K_STR [per level] (DER-5). Weight gained per Strength level.",
+      "type": "number",
+      "minimum": 0
+    },
+    "kBirth": {
+      "description": "K_BIRTH [1/tick] (GROW-1). Births per pop when fed and fit.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "kNatural": {
+      "description": "K_NATURAL [1/tick] (GROW-2). Natural deaths per pop.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "kStress": {
+      "description": "K_STRESS [1/(tick*level)] (GROW-2). Deaths per pop per stress level.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "kStarve": {
+      "description": "K_STARVE [1/tick] (GROW-2). Deaths per pop at zero food.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "kCoop": {
+      "description": "K_COOP [per level] (GROW-2). Hunger losses avoided per Cooperation level.",
+      "type": "number",
+      "minimum": 0,
+      "exclusiveMaximum": 0.5
+    },
+    "kPred": {
+      "description": "K_PRED [prey pop/(predator pop*tick)] (PRED-2). Hunting capacity.",
+      "type": "number",
+      "minimum": 0
+    },
+    "predHalf": {
+      "description": "PRED_HALF [pop] (PRED-2). Prey exposure at which hunting reaches half capacity.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "predMaxShare": {
+      "description": "PRED_MAX_SHARE [1/tick] (PRED-2). Most of a prey population lost to predation per tick.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "kDef": {
+      "description": "K_DEF [per level] (PRED-1). Exposure reduction per Strength level.",
+      "type": "number",
+      "minimum": 0
+    },
+    "kPreyFood": {
+      "description": "K_PREY_FOOD [food/pop] (PRED-3). Food the predator gets per prey pop.",
+      "type": "number",
+      "minimum": 0
+    },
+    "kMig": {
+      "description": "K_MIG [1/tick] (MIG-3). Outflow per unit of push and attractiveness gap.",
+      "type": "number",
+      "minimum": 0
+    },
+    "kMob": {
+      "description": "K_MOB [per level] (MIG-3). Outflow gained per Mobility level.",
+      "type": "number",
+      "minimum": 0
+    },
+    "migMargin": {
+      "description": "MIG_MARGIN [-] (MIG-3). How much better a destination must look.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "migMaxShare": {
+      "description": "MIG_MAX_SHARE [1/tick] (MIG-3). Most of a population that can leave in one tick.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "kTransit": {
+      "description": "K_TRANSIT [per cost level] (MIG-5). Transit loss per effective route cost.",
+      "type": "number",
+      "minimum": 0
+    },
+    "pFound": {
+      "description": "P_FOUND [pop] (MIG-4). Smallest flow that may found a new population (<= P_MIN, V-15).",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "pMin": {
+      "description": "P_MIN [pop] (MIG-6). Below this a population is removed.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "pColony": {
+      "description": "P_COLONY [pop] (MIG-7). Size at which a population counts as settled (> P_MIN, V-15).",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "crowdingCap": {
+      "description": "CROWDING_CAP [-] (COMP-5). Upper bound of crowding.",
+      "type": "number",
+      "minimum": 1
+    },
+    "devSlots": {
+      "description": "DEV_SLOTS [genes] (GENE-4). Bought genes developing at once.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "kComplex": {
+      "description": "K_COMPLEX [per gene] (GENE-6). Cost growth per gene owned or developing.",
+      "type": "number",
+      "minimum": 0
+    },
+    "dropFactor": {
+      "description": "DROP_FACTOR [-] (GENE-7). Drop time as a share of development time.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "kFree": {
+      "description": "K_FREE [1/epoch] (OFFER-1, OFFER-4). Chance of a free-mutation offer per epoch.",
+      "$ref": "common.schema.json#/$defs/probability"
+    },
+    "offerTtlTicks": {
+      "description": "OFFER_TTL_TICKS [tick] (OFFER-2). How long an offer waits for an answer.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "kEp": {
+      "description": "K_EP [EP/(tick*sqrt(pop))] (EP-1). EP from population.",
+      "type": "number",
+      "minimum": 0
+    },
+    "kHarsh": {
+      "description": "K_HARSH [EP/tick] (EP-1). EP when all the population lives under moderate stress.",
+      "type": "number",
+      "minimum": 0
+    },
+    "harshMax": {
+      "description": "HARSH_MAX [level] (EP-1). Highest harshness that still counts as moderate.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6
+    },
+    "epColony": {
+      "description": "EP_COLONY [EP] (EP-2). Bonus for the first settlement of each region.",
+      "type": "number",
+      "minimum": 0
+    },
+    "deckStartEpoch": {
+      "description": "DECK_START_EPOCH [epoch] (EVT-2). First epoch the deck can draw.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "deckChance": {
+      "description": "DECK_CHANCE [1/epoch] (EVT-2). Chance of a deck draw per epoch.",
+      "$ref": "common.schema.json#/$defs/probability"
+    },
+    "shiftEveryEpochs": {
+      "description": "SHIFT_EVERY_EPOCHS [epoch] (ENV-2). Interval of local climate shifts.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "shiftTempChance": {
+      "description": "SHIFT_TEMP_CHANCE [-] (ENV-2). Chance a shift moves Temperature (else Food).",
+      "$ref": "common.schema.json#/$defs/probability"
+    },
+    "shiftReturnChance": {
+      "description": "SHIFT_RETURN_CHANCE [-] (ENV-2). Chance a displaced dial moves back toward normal.",
+      "$ref": "common.schema.json#/$defs/probability"
+    },
+    "shiftMaxDrift": {
+      "description": "SHIFT_MAX_DRIFT [level] (ENV-2). Most a dial can drift from normal through shifts.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2
+    },
+    "rivalDevTicks": {
+      "description": "RIVAL_DEV_TICKS [tick] (RIV-3, OFFER-4). Development time of a rival's new level.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "socInt": {
+      "description": "SOC_INT [level] (SOC-1). Approved core value (plan §2.6). Changing it needs a CR approved by Julia.",
+      "const": 3
+    },
+    "socCoop": {
+      "description": "SOC_COOP [level] (SOC-1). Approved core value (plan §2.6). Changing it needs a CR approved by Julia.",
+      "const": 1
+    },
+    "socComm": {
+      "description": "SOC_COMM [level] (SOC-1). Approved core value (plan §2.6). Changing it needs a CR approved by Julia.",
+      "const": 1
+    },
+    "cStart": {
+      "description": "C_START [-] (SOC-0). Cohesion when the society forms.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "cBase": {
+      "description": "C_BASE [-] (SOC-2). Cohesion target before genes and pressures.",
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1
+    },
+    "kCohCoop": {
+      "description": "K_COH_COOP [per level] (SOC-2). Cohesion target per Cooperation level.",
+      "type": "number",
+      "minimum": 0
+    },
+    "kCohComm": {
+      "description": "K_COH_COMM [per level] (SOC-2). Cohesion target per Communication level.",
+      "type": "number",
+      "minimum": 0
+    },
+    "kCohHunger": {
+      "description": "K_COH_HUNGER [-] (SOC-2). Cohesion target lost at total hunger.",
+      "type": "number",
+      "minimum": 0
+    },
+    "kCohSpread": {
+      "description": "K_COH_SPREAD [per region] (SOC-2). Cohesion target lost per settled region above SPREAD_FREE.",
+      "type": "number",
+      "minimum": 0
+    },
+    "spreadFree": {
+      "description": "SPREAD_FREE [regions] (SOC-2). Settled regions without a spread penalty.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 7
+    },
+    "kCohRate": {
+      "description": "K_COH_RATE [1/tick] (SOC-2). Speed at which cohesion moves to its target.",
+      "type": "number",
+      "maximum": 1,
+      "exclusiveMinimum": 0
+    },
+    "cMin": {
+      "description": "C_MIN [-] (SOC-3, SOC-4). Cohesion needed to gain knowledge and to reach civilization.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "kKnow": {
+      "description": "K_KNOW [knowledge/(tick*sqrt(pop)*level)] (SOC-3). Knowledge rate.",
+      "type": "number",
+      "minimum": 0
+    },
+    "kDecay": {
+      "description": "K_DECAY [1/tick] (SOC-3). Knowledge lost per tick while it cannot grow.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "kCiv": {
+      "description": "K_CIV [knowledge] (SOC-4). Knowledge bar length.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "pComplex": {
+      "description": "P_COMPLEX [pop] (STAGE-1). Total population for Complex life (> P_COLONY, V-15).",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "complexRegions": {
+      "description": "COMPLEX_REGIONS [regions] (STAGE-1). Approved core value (plan §2.6, C25). Changing it needs a CR approved by Julia.",
+      "const": 2
+    },
+    "wEpoch": {
+      "description": "W_EPOCH [points/epoch] (END-2). Score per epoch survived.",
+      "type": "number",
+      "minimum": 0
+    },
+    "wPeak": {
+      "description": "W_PEAK [points/sqrt(pop)] (END-2). Score per square root of peak population.",
+      "type": "number",
+      "minimum": 0
+    },
+    "reportThreshold": {
+      "description": "REPORT_THRESHOLD [-] (CAUSE-2). Relative change that triggers a PopulationChanged report (<= 0.1 for E8).",
+      "type": "number",
+      "maximum": 0.1,
+      "exclusiveMinimum": 0
+    },
+    "tierCost": {
+      "description": "TIER_COST [EP] (GENE-6). Base cost of tiers 1..4, non-decreasing (V-15).",
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "$ref": "common.schema.json#/$defs/positive"
+      }
+    },
+    "epStage": {
+      "description": "EP_STAGE [EP] (EP-2). Bonus when each stage is reached.",
+      "type": "object",
+      "required": [
+        "complex_life",
+        "society",
+        "civilization"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "complex_life": {
+          "$ref": "common.schema.json#/$defs/nonNegative"
+        },
+        "society": {
+          "$ref": "common.schema.json#/$defs/nonNegative"
+        },
+        "civilization": {
+          "$ref": "common.schema.json#/$defs/nonNegative"
+        }
+      }
+    },
+    "wStage": {
+      "description": "W_STAGE [points] (END-2). Score per stage reached, non-decreasing (V-15).",
+      "type": "object",
+      "required": [
+        "cells",
+        "complex_life",
+        "society",
+        "civilization"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "cells": {
+          "$ref": "common.schema.json#/$defs/nonNegative"
+        },
+        "complex_life": {
+          "$ref": "common.schema.json#/$defs/nonNegative"
+        },
+        "society": {
+          "$ref": "common.schema.json#/$defs/nonNegative"
+        },
+        "civilization": {
+          "$ref": "common.schema.json#/$defs/nonNegative"
+        }
+      }
+    },
+    "bandEdges": {
+      "description": "BAND_EDGES [share of era] (EVT-2). Ends of the early and mid bands; strictly increasing (V-15).",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "common.schema.json#/$defs/share"
+      }
+    },
+    "offerDrawbacks": {
+      "description": "Drawbacks a free-mutation offer can carry, picked by weight (OFFER-3).",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "$ref": "#/$defs/drawback"
+      }
+    }
+  },
+  "$defs": {
+    "drawbackText": {
+      "type": "object",
+      "required": [
+        "id",
+        "weight",
+        "name",
+        "description"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "weight": {
+          "$ref": "common.schema.json#/$defs/positive"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "description": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        }
+      }
+    },
+    "drawback": {
+      "oneOf": [
+        {
+          "title": "upkeep_surcharge: the offered gene costs this much more upkeep while owned",
+          "allOf": [
+            {
+              "$ref": "#/$defs/drawbackText"
+            }
+          ],
+          "type": "object",
+          "required": [
+            "kind",
+            "factor"
+          ],
+          "unevaluatedProperties": false,
+          "properties": {
+            "kind": {
+              "const": "upkeep_surcharge"
+            },
+            "factor": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 2
+            }
+          }
+        },
+        {
+          "title": "timed_modifier: a species modifier for some epochs",
+          "allOf": [
+            {
+              "$ref": "#/$defs/drawbackText"
+            }
+          ],
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "factor",
+            "epochs"
+          ],
+          "unevaluatedProperties": false,
+          "properties": {
+            "kind": {
+              "const": "timed_modifier"
+            },
+            "key": {
+              "$ref": "common.schema.json#/$defs/modifierKey"
+            },
+            "factor": {
+              "$ref": "common.schema.json#/$defs/modifierFactor"
+            },
+            "epochs": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          }
+        },
+        {
+          "title": "population_loss: every player population loses this share at once",
+          "allOf": [
+            {
+              "$ref": "#/$defs/drawbackText"
+            }
+          ],
+          "type": "object",
+          "required": [
+            "kind",
+            "fraction"
+          ],
+          "unevaluatedProperties": false,
+          "properties": {
+            "kind": {
+              "const": "population_loss"
+            },
+            "fraction": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 0.5
+            }
+          }
+        }
+      ]
+    }
+  }
+}

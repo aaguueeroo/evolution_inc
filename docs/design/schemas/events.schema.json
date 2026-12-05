@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "assets/data/events.json",
+  "description": "About 10 events: deck events drawn by weight, and scheduled events referenced by world.json (spec EVT; plan §3.4). Cross-file checks: README.md V-04, V-13.",
+  "type": "object",
+  "required": ["schemaVersion", "events"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "$ref": "common.schema.json#/$defs/schemaRef" },
+    "schemaVersion": { "const": 1 },
+    "events": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 16,
+      "items": { "$ref": "#/$defs/event" }
+    }
+  },
+  "$defs": {
+    "event": {
+      "type": "object",
+      "required": [
+        "id",
+        "category",
+        "source",
+        "warn",
+        "durationEpochs",
+        "target",
+        "effects",
+        "name",
+        "description"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "category": {
+          "description": "Icon and color family in the UI.",
+          "enum": ["climate", "food", "disaster", "route", "disease", "cosmic"]
+        },
+        "source": {
+          "description": "deck: drawn at epoch boundaries (EVT-2). scheduled: placed by world.json schedules (ENV-3).",
+          "enum": ["deck", "scheduled"]
+        },
+        "warn": {
+          "description": "Warned one epoch ahead (EVT-3). Required true for big events (V-13).",
+          "type": "boolean"
+        },
+        "durationEpochs": {
+          "description": "0 = instant (one-shot effects only).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "target": { "$ref": "#/$defs/target" },
+        "effects": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/effect" }
+        },
+        "weight": { "$ref": "#/$defs/weight" },
+        "minEpoch": { "$ref": "common.schema.json#/$defs/positiveInt" },
+        "maxCount": { "$ref": "common.schema.json#/$defs/positiveInt" },
+        "cooldownEpochs": { "$ref": "common.schema.json#/$defs/nonNegativeInt" },
+        "name": { "$ref": "common.schema.json#/$defs/localizedText" },
+        "description": { "$ref": "common.schema.json#/$defs/localizedText" },
+        "warningText": {
+          "description": "Shown one epoch ahead.",
+          "$ref": "common.schema.json#/$defs/localizedText"
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "source": { "const": "deck" } } },
+          "then": { "required": ["weight", "minEpoch", "maxCount", "cooldownEpochs"] },
+          "else": {
+            "not": {
+              "anyOf": [
+                { "required": ["weight"] },
+                { "required": ["minEpoch"] },
+                { "required": ["maxCount"] },
+                { "required": ["cooldownEpochs"] }
+              ]
+            }
+          }
+        },
+        {
+          "if": { "properties": { "warn": { "const": true } } },
+          "then": { "required": ["warningText"] }
+        }
+      ]
+    },
+    "target": {
+      "oneOf": [
+        {
+          "title": "region: one region passing the filter",
+          "type": "object",
+          "required": ["kind", "filter"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "region" },
+            "filter": { "$ref": "common.schema.json#/$defs/regionFilter" }
+          }
+        },
+        {
+          "title": "all_regions: every region passing the filter",
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "all_regions" },
+            "filter": { "$ref": "common.schema.json#/$defs/regionFilter" }
+          }
+        },
+        {
+          "title": "route: the scheduled route (scheduled events) or one route in the given state (deck events)",
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "route" },
+            "open": {
+              "description": "Deck events only: pick among routes currently in this state.",
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "title": "world: global climate",
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": { "kind": { "const": "world" } }
+        }
+      ]
+    },
+    "effect": {
+      "oneOf": [
+        {
+          "title": "dial_delta: temporary overlay while active, or a permanent change at start (spec ENV-1, EVT-4)",
+          "type": "object",
+          "required": ["kind", "dial", "delta", "permanent"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "dial_delta" },
+            "dial": { "$ref": "common.schema.json#/$defs/dial" },
+            "delta": {
+              "type": "integer",
+              "minimum": -3,
+              "maximum": 3,
+              "not": { "const": 0 }
+            },
+            "permanent": { "type": "boolean" }
+          }
+        },
+        {
+          "title": "global_climate: added to every region's temperature while active (spec ENV-1)",
+          "type": "object",
+          "required": ["kind", "delta"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "global_climate" },
+            "delta": {
+              "type": "integer",
+              "minimum": -2,
+              "maximum": 2,
+              "not": { "const": 0 }
+            }
+          }
+        },
+        {
+          "title": "stock_fraction: the food stock is multiplied by this at start (spec FOOD-4)",
+          "type": "object",
+          "required": ["kind", "fraction"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "stock_fraction" },
+            "fraction": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 }
+          }
+        },
+        {
+          "title": "population_loss: share of each population lost, once at start or every tick while active (spec GROW-2)",
+          "type": "object",
+          "required": ["kind", "fraction", "perTick", "crowdingScaled"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "population_loss" },
+            "fraction": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.9 },
+            "perTick": { "type": "boolean" },
+            "crowdingScaled": {
+              "description": "Multiply by the region's crowding (spec COMP-5): worse in crowded regions.",
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "title": "route: opens or closes the target route, while active or permanently (spec ENV-1)",
+          "type": "object",
+          "required": ["kind", "open", "permanent"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "route" },
+            "open": { "type": "boolean" },
+            "permanent": { "type": "boolean" }
+          }
+        }
+      ]
+    },
+    "weight": {
+      "description": "Deck weight = base x byStage[stage] x byBand[band] (spec EVT-2).",
+      "type": "object",
+      "required": ["base", "byStage", "byBand"],
+      "additionalProperties": false,
+      "properties": {
+        "base": { "$ref": "common.schema.json#/$defs/positive" },
+        "byStage": {
+          "description": "Multipliers for cells, complex_life, society, civilization.",
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": { "$ref": "common.schema.json#/$defs/nonNegative" }
+        },
+        "byBand": {
+          "description": "Multipliers for the early, mid and late era bands (BAND_EDGES).",
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "$ref": "common.schema.json#/$defs/nonNegative" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+---
+type: design
+document: D1.3 content schemas and validation rules
+status: draft
+owner: Game Systems Designer
+date: 2026-12-05
+inputs:
+  - docs/GAME_PLAN.md §4.2, §6.4
+  - docs/design/01-systems-spec.md
+---
+
+# Content schemas and validation rules
+
+All tunable content is JSON in `assets/data/` (plan §6.4). One JSON Schema per file, plus shared definitions:
+
+| Content file | Schema | Spec rules |
+|---|---|---|
+| `world.json` | `world.schema.json` | ENV, FOOD, MIG-5 |
+| `origins.json` | `origins.schema.json` | RUN-2, GENE-8, DER-7, MIG-3 |
+| `traits.json` | `traits.schema.json` | GENE-1, DER-1 |
+| `genes.json` | `genes.schema.json` | GENE |
+| `events.json` | `events.schema.json` | EVT, ENV-3 |
+| `rivals.json` | `rivals.schema.json` | RIV, PRED |
+| `balance.json` | `balance.schema.json` | every constant of spec §4.2 |
+| — | `common.schema.json` | shared definitions (ids, texts, filters, enums) |
+
+Each content file starts with `"$schema": "../../docs/design/schemas/<file>.schema.json"` and `"schemaVersion": 1`, so editors validate as you type. The content version of the whole set lives once, in `balance.json` (`contentVersion`).
+
+**Naming.** Spec constants are `UPPER_SNAKE`; in `balance.json` they appear under the mechanical lowerCamelCase name (`K_CAP` → `kCap`, `REGROW_FLOOR` → `regrowFloor`); each schema property's description repeats the spec name, unit and rule. Enum values and ids are `snake_case`; property names are `lowerCamelCase`.
+
+## Who enforces what
+
+- The **schemas** check each file on its own: shapes, types, enums, structural ranges, required texts in both languages.
+- The **content test** (`test/sim/content_test.dart`, phase 5) runs the Dart `ContentValidator` (`lib/sim/content/content_validator.dart`), which implements every schema check that matters at runtime **and** the cross-file rules below. The app ships no JSON-Schema library: the Dart validator is the gate, the schemas are the contract and the editor aid. Each rule below gets one failing fixture in the test, so every check is proven to fire.
+- **Errors** fail the test (and so block a merge). **Warnings** are printed and reported in the balance report.
+
+## Validation rules
+
+| Id | Files | Rule | Level |
+|---|---|---|---|
+| V-01 | world | Exactly 7 regions; region ids unique. | error |
+| V-02 | world | Route ids unique; each route joins two different existing regions; no two routes join the same pair; 8–12 routes. | error |
+| V-03 | world, events | Connectivity: every region can be reached from every origin's start regions over routes that are open at the start or opened by the route schedule. | error |
+| V-04 | world, events | `climateSchedule` entries reference `scheduled` events whose target is `world` and that have a `global_climate` effect; `routeSchedule` entries reference `scheduled` events with target `route` and a `route` effect, and an existing route; `epoch + jitterEpochs ≤ EPOCHS_PER_ERA − 1` and `epoch − jitterEpochs ≥ 1`; two route-schedule windows (start − jitter .. end + jitter) never overlap on one route; the route schedule contains at least one closing and one opening (plan §3.4; warning if not exactly two entries). Every `scheduled` event is referenced at least once (warning). | error / warning |
+| V-05 | origins, world, traits | Exactly the 4 origin ids, once each; `traitBias` is a trait (social genes allowed); each `startRule` matches at least one region on base dials; no two origins have the same set of matching start regions (warning). A `private_food` ability's condition is met by at least one region (warning). | error / warning |
+| V-06 | traits | Exactly the 8 trait ids, once each; `kind` is `social` for cooperation and communication, `trait` otherwise; `maxLevel` equals the approved core: 3 for heat_resistance, cold_resistance, mobility, efficiency, strength; 4 for intelligence; 2 for cooperation and communication. | error |
+| V-07 | genes | Gene ids unique (and distinct from every other content id); `tree` exists; every `requires` id exists; the `requires` graph has no cycle; a child's `tier` ≥ each parent's tier and its `stage` ≥ each parent's stage; a combination gene's two parents are not ancestors of one another. | error |
+| V-08 | genes, traits | For each trait, the number of genes with `trait_level` of that trait ≤ its `maxLevel` (more could never all be owned). Every gene is reachable: from a root, following `requires`, with every parent buyable before it. A gene that only one origin cannot buy because of its bias is reported for information. | error / info |
+| V-09 | genes | Every gene has non-empty `goodWhen` and `badWhen` in every language (pillar P1). | error |
+| V-10 | genes, traits | Every gene costs upkeep: a gene with a `trait_level` effect raises a trait whose `upkeepPerLevel > 0`; a gene without one has `upkeep > 0`. | error |
+| V-11 | genes | A gene has at most one `trait_level` effect; a combination gene has none; modifier keys are in the closed list; at most one modifier per key per gene. 2–3 combination genes in total (plan §4.2: warning outside). Each tree has at least one root. 20–32 genes (schema); warning outside 23–27 (plan "~25"). | error / warning |
+| V-12 | genes | Every trait has at least one gene that raises it (a player can develop every trait). | error |
+| V-13 | events | Event ids unique; `global_climate` effects only with target `world`; `route` effects only with target `route`; an event with a `global_climate`, `route`, permanent `dial_delta`, or `population_loss` effect has `warn: true` (big events are warned, plan §2.1); `scheduled` events have no deck fields and deck events have all of them (schema); a deck event's `minEpoch ≤ EPOCHS_PER_ERA − 1`; at least one deck event can be drawn in each band (warning). 8–12 events (plan "~10": warning outside). | error / warning |
+| V-14 | rivals | Two rivals; exactly one with `predator: true`; `arrival.minEpoch ≤ arrival.maxEpoch ≤ EPOCHS_PER_ERA − 1`; `entry` matches at least one region; every `baseLevels` value ≤ that trait's `maxLevel`; `ai.traits` non-empty. | error |
+| V-15 | balance | Orderings: `P_FOUND ≤ P_MIN < P_COLONY < P_COMPLEX`; `TIER_COST` non-decreasing; `W_STAGE` non-decreasing from cells to civilization; `BAND_EDGES[0] < BAND_EDGES[1]`; `K_COOP · maxLevel(cooperation) < 1`; `C_MIN ≤ 1`. Sanity (warnings): equilibrium stock share `x*` (spec FOOD, informative note) ≥ 0.15; `ERA_TICKS · TICK_SECONDS` between 20 and 30 minutes (E2); `σ* = (K_NATURAL + K_STARVE) / (K_BIRTH + K_STARVE) < 1` (otherwise populations never grow). | error / warning |
+| V-16 | all | Every localized text has `en` and `es`, both non-empty. | error |
+| V-17 | all | Ids match `^[a-z][a-z0-9_]{1,47}$` and are unique across all files of their kind; the species id `player` is reserved. Released ids are never renamed or removed without a major `contentVersion` bump (process rule; save compatibility, architecture §11.3). | error |
+| V-18 | balance | Core values: `socInt = 3`, `socCoop = 1`, `socComm = 1`, `complexRegions = 2` (plan §2.6; also `const` in the schema). Changing them needs a `CR-xx` approved by Julia. | error |
+| V-19 | all | Every file's `schemaVersion` is one the loader supports; `contentVersion` is a semantic version. | error |
+
+What validation cannot check and the batch simulator measures instead (phase 2 balance report): no origin stronger (E6), no single winning build (E7), decision rhythm (E3), skill matters (E5).
