@@ -1,5 +1,7 @@
+import 'books.dart';
 import 'systems/core_systems.dart';
 import 'systems/system.dart';
+import 'systems/world_systems.dart';
 import 'tick_context.dart';
 
 /// The fixed step order of spec §7.1 (architecture §6.3).
@@ -15,7 +17,10 @@ final class Pipeline {
 
   /// Every system the engine has, in spec order.
   factory Pipeline.standard() => Pipeline([
+        ClimateShiftSystem(),
         EpochBookkeepingSystem(),
+        SpoilageSystem(),
+        RegrowthSystem(),
         EndSystem(),
         ReportSystem(),
       ]);
@@ -23,8 +28,10 @@ final class Pipeline {
   final List<TickSystem> systems;
 
   void runTick(TickContext ctx) {
+    openFoodBooks(ctx);
     for (final s in systems) {
       s.run(ctx);
     }
+    assert(foodBooksBalance(ctx));
   }
 }

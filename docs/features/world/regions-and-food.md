@@ -2,7 +2,7 @@
 type: feature
 project: Evolution Inc
 tags: [feature, project/evolution-inc]
-status: in-progress
+status: shipped
 milestone: M1
 depends: ["[[sim-core]]"]
 updated: 2026-12-05
@@ -23,7 +23,7 @@ The world's seven regions, their three dials, the climate that moves them, and t
 ## How to test
 
 1. «Conservation»: food books per region balance every tick.
-2. A 1,000-tick run with no species settles every region's stock at the equilibrium share x* of the FOOD rule (0.177 with today's content).
+2. Regrowth follows FOOD-3, and a region whose Food dial drops spoils its extra stock. (The equilibrium share x* only appears where populations are food-limited, so its test belongs to [[growth-and-migration]].)
 3. Global climate −1 and +1 move every region's effective temperature, clamped at ±3; Pale Crown reaches −3 in the Long Winter.
 4. Local shifts are deterministic for a seed and never move a dial more than one step from normal.
 

@@ -30,8 +30,15 @@ final class PopTick {
   double receivedMigrants = 0;
 }
 
-/// Tick-local values of one region (COMP-2, COMP-5).
+/// Tick-local values of one region (COMP-2, COMP-5) and its food books.
 final class RegionTick {
+  /// Food books (FOOD): `stock = stockStart − spoiled − removed + regrowth − gathered`.
+  double stockStart = 0;
+  double spoiled = 0;
+  double removed = 0;
+  double regrowth = 0;
+  double gathered = 0;
+
   double available = 0;
 
   /// The water level λ (∞ when every claim was met).

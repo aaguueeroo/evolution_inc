@@ -103,3 +103,7 @@ final class Simulation {
   /// The world part of the state (tests: no command edits the world).
   Map<String, Object?> worldJson() => _state.worldJson();
 }
+
+/// The run state behind [sim], for engine tests only: `sim.dart` does not
+/// export it, so the UI can never read or write run state (A2).
+RunState debugStateOf(Simulation sim) => sim._state;
