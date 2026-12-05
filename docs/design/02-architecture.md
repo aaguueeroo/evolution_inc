@@ -1,7 +1,7 @@
 ---
 type: design
 document: D1.2 architecture
-status: approved v1 (G1, Julia, 2026-12-05)
+status: approved v1.1 (G1, Julia, 2026-12-05; CR-01 and CR-02 applied, 2026-12-05)
 owner: Game Systems Designer
 date: 2026-12-05
 inputs:
@@ -69,7 +69,7 @@ lib/
       content_catalog.dart     ContentCatalog.fromJson(files) → defs + contentHash
       defs/                    RegionDef, RouteDef, OriginDef, AbilityDef, TraitDef,
                                GeneTreeDef, GeneDef, GeneEffect, EventDef, EventEffect,
-                               TargetDef, RegionFilter, RivalDef, Balance, LocalizedText
+                               TargetDef, DialFilter, RegionFilter, RivalDef, Balance, LocalizedText
       content_validator.dart   cross-file rules V-01..V-19 (schemas/README.md)
     state/                     (internal) RunState and parts; state_codec.dart (save JSON)
     rules/                     (internal) pure formulas shared by systems and previews:
@@ -168,7 +168,7 @@ classDiagram
   }
   class OriginDef {
     +OriginId id
-    +RegionFilter startRule
+    +DialFilter startRule
     +TraitId traitBias
     +AbilityDef ability
   }
@@ -236,18 +236,22 @@ classDiagram
     +RivalId id
     +bool predator
     +Arrival arrival
-    +RegionFilter entry
+    +DialFilter entry
     +double startPopulation
     +Map baseLevels
     +RivalAi ai
   }
-  class RegionFilter {
+  class DialFilter {
     +IntRange? temperature
     +IntRange? terrain
     +IntRange? food
+    +matchesNormal(RegionDef) bool
+  }
+  class RegionFilter {
+    +DialFilter dials
     +bool? occupiedByPlayer
     +bool? occupied
-    +matches(region) bool
+    +matches(region now) bool
   }
   class Balance {
     +double kCap
@@ -270,7 +274,7 @@ classDiagram
   RouteDef --> "2" RegionDef : joins
   ScheduleEntry --> EventDef
   OriginDef *-- AbilityDef
-  OriginDef *-- RegionFilter : startRule
+  OriginDef *-- DialFilter : startRule
   OriginDef --> TraitDef : bias
   AbilityDef <|-- SporesAbility
   AbilityDef <|-- PrivateFoodAbility
@@ -282,10 +286,11 @@ classDiagram
   GeneEffect <|-- ModifierEffect
   TraitLevelEffect --> TraitDef
   EventDef *-- "1..*" EventEffect
-  RivalDef *-- RegionFilter : entry
+  RivalDef *-- DialFilter : entry
+  RegionFilter *-- DialFilter
 ```
 
-`EventEffect` subclasses: `DialDeltaEffect`, `GlobalClimateEffect`, `StockFractionEffect`, `PopulationLossEffect`, `RouteEffect` (spec EVT-1). `TargetDef`: kind + optional `RegionFilter` or `RouteId`. Texts (`LocalizedText`) on every def are omitted above. `Balance` has one field per constant of spec §4.2. `newRun`, `fromSave` and `replay` are static factories.
+`EventEffect` subclasses: `DialDeltaEffect`, `GlobalClimateEffect`, `StockFractionEffect`, `PopulationLossEffect`, `RouteEffect` (spec EVT-1). `TargetDef`: kind + optional `RegionFilter` or `RouteId`. `DialFilter` (origin start rules, rival entry) is read on a region's normal dials from `RegionDef`, which never change; `RegionFilter` (event targets) adds occupancy and is read on the current effective dials (spec EVT-1, RIV-2, RUN-2; CR-02). Texts (`LocalizedText`) on every def are omitted above. `Balance` has one field per constant of spec §4.2. `newRun`, `fromSave` and `replay` are static factories.
 
 ### 3.2 Run state (mutable inside the simulation, serializable)
 
@@ -723,7 +728,7 @@ final class PopulationView {
   final bool settled;
   final double fed, fit, reach;     // σ, φ, α
   final double rate;                // net growth per unit last tick (GROW-3)
-  final FedBand fedBand;            // thriving, atCapacity, starving: relative to σ* (OI-11)
+  final FedBand fedBand;            // thriving, atCapacity, starving: relative to σref (GROW-4, OI-11)
   final int stressHeat, stressCold;
   final double upkeepPerCapita, need, needFromGenes;
   final double gathered, foragingLoss, privateFood, preyFood, takenByOthers;
@@ -742,7 +747,7 @@ final class GeneView {
 final class SocietyView {
   final SocietyStatus status;
   final double cohesion, cohesionTarget, knowledge, knowledgeMax, knowledgePerTick;
-  final List<Cause> cohesionTerms;  // base, cooperation, communication, hunger, spread
+  final List<Cause> cohesionTerms;  // base, cooperation, communication, hunger below normal (SOC-2), spread
 }
 ```
 
