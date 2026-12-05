@@ -2,8 +2,13 @@
 /// `lib/sim` imports only this file.
 library;
 
+export 'commands.dart';
 export 'content/content_catalog.dart';
 export 'content/content_validator.dart' show ContentIssue, ContentValidator, IssueLevel, equilibriumStockShare;
 export 'content/defs.dart';
 export 'content/json_reader.dart' show ContentFormatException;
 export 'ids.dart';
+export 'run_types.dart';
+export 'sim_events.dart';
+export 'simulation.dart' show NewRunParams, Simulation, StepResult, engineVersion;
+export 'snapshot.dart';

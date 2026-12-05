@@ -1,0 +1,384 @@
+// Run state (architecture §3.2): mutable inside lib/sim only, serializable.
+// Derived values (fit, reach, need, eligibility, effective dials, G) are never
+// stored here; tick results kept for the between-ticks snapshot are transient
+// (not saved).
+
+import '../commands.dart';
+import '../content/defs.dart';
+import '../ids.dart';
+import '../math.dart';
+import '../rng.dart';
+import '../run_types.dart';
+import '../sim_events.dart';
+
+final class RegionState {
+  RegionState(this.def)
+      : temperature = def.temperature,
+        terrain = def.terrain,
+        food = def.food;
+
+  final RegionDef def;
+
+  /// Base dials: change only through ENV-2 and permanent event effects.
+  int temperature;
+  int terrain;
+  int food;
+  double stock = 0;
+
+  RegionId get id => def.id;
+
+  Map<String, Object?> toJson() =>
+      {'id': id.value, 'temperature': temperature, 'terrain': terrain, 'food': food, 'stock': stock};
+}
+
+final class RouteState {
+  RouteState(this.def) : open = def.open;
+
+  final RouteDef def;
+  bool open;
+
+  RouteId get id => def.id;
+
+  Map<String, Object?> toJson() => {'id': id.value, 'open': open};
+}
+
+/// What one tick did to a population, kept for the snapshot until the next
+/// tick (architecture §9). Not saved.
+final class TickResult {
+  TickResult.placed(double size)
+      : sizeLastTick = 0,
+        fed = 1,
+        rate = 0,
+        gathered = 0,
+        foragingLoss = 0,
+        privateFood = 0,
+        preyFood = 0,
+        takenByOthers = 0,
+        causes = [Cause(CauseKind.placement, size)];
+
+  TickResult({
+    required this.sizeLastTick,
+    required this.fed,
+    required this.rate,
+    required this.gathered,
+    required this.foragingLoss,
+    required this.privateFood,
+    required this.preyFood,
+    required this.takenByOthers,
+    required this.causes,
+  });
+
+  final double sizeLastTick;
+  final double fed;
+  final double rate;
+  final double gathered;
+  final double foragingLoss;
+  final double privateFood;
+  final double preyFood;
+  final double takenByOthers;
+  final List<Cause> causes;
+}
+
+/// Key of a cause in a population's pending report (`kind` or `kind:ref`).
+String causeKey(CauseKind kind, String? ref) => ref == null ? kind.id : '${kind.id}:$ref';
+
+Cause causeFromKey(String key, double amount) {
+  final i = key.indexOf(':');
+  return i < 0 ? Cause(CauseKind.fromId(key), amount) : Cause(CauseKind.fromId(key.substring(0, i)), amount, key.substring(i + 1));
+}
+
+final class Population {
+  Population({required this.region, required this.size, this.settled = false, double? reportedSize})
+      : reportedSize = reportedSize ?? 0;
+
+  final RegionDef region;
+  double size;
+  bool settled;
+
+  /// CAUSE-2: size at the last report and causes accumulated since.
+  double reportedSize;
+  final Map<String, double> pending = {};
+
+  /// The last tick's results (transient).
+  TickResult? last;
+
+  void addCause(CauseKind kind, double amount, [String? ref]) {
+    if (amount == 0) return;
+    final k = causeKey(kind, ref);
+    pending[k] = (pending[k] ?? 0) + amount;
+  }
+
+  Map<String, Object?> toJson() => {
+        'region': region.id.value,
+        'size': size,
+        'settled': settled,
+        'reportedSize': reportedSize,
+        'pending': {for (final k in (pending.keys.toList()..sort())) k: pending[k]},
+      };
+}
+
+final class GeneProgress {
+  GeneProgress.develop(GeneId this.gene, this.ticksLeft, this.source)
+      : trait = null,
+        drop = false;
+
+  GeneProgress.drop(GeneId this.gene, this.ticksLeft)
+      : trait = null,
+        drop = true,
+        source = ProgressSource.bought;
+
+  /// A rival's new level (rivals have no trees, spec §8.3).
+  GeneProgress.rivalTrait(TraitId this.trait, this.ticksLeft, this.source)
+      : gene = null,
+        drop = false;
+
+  GeneProgress._(this.gene, this.trait, this.drop, this.ticksLeft, this.source);
+
+  factory GeneProgress.fromJson(Map<String, Object?> j) => GeneProgress._(
+        j['gene'] == null ? null : GeneId(j['gene']! as String),
+        j['trait'] == null ? null : TraitId(j['trait']! as String),
+        j['kind'] == 'drop',
+        j['ticksLeft']! as int,
+        ProgressSource.fromId(j['source']! as String),
+      );
+
+  final GeneId? gene;
+  final TraitId? trait;
+  final bool drop;
+  int ticksLeft;
+  final ProgressSource source;
+
+  Map<String, Object?> toJson() => {
+        if (gene != null) 'gene': gene!.value,
+        if (trait != null) 'trait': trait!.value,
+        'kind': drop ? 'drop' : 'develop',
+        'ticksLeft': ticksLeft,
+        'source': source.id,
+      };
+}
+
+final class TimedModifier {
+  const TimedModifier(this.key, this.factor, this.untilEpoch);
+
+  factory TimedModifier.fromJson(Map<String, Object?> j) => TimedModifier(
+      ModifierKey.tryFromId(j['key']! as String)!, (j['factor']! as num).toDouble(), j['untilEpoch']! as int);
+
+  final ModifierKey key;
+  final double factor;
+
+  /// Active while the epoch is below this.
+  final int untilEpoch;
+
+  Map<String, Object?> toJson() => {'key': key.id, 'factor': factor, 'untilEpoch': untilEpoch};
+}
+
+final class SpeciesState {
+  SpeciesState.player(OriginDef this.origin)
+      : id = SpeciesId.player,
+        index = 0,
+        rival = null,
+        baseLevels = {origin.traitBias: 1};
+
+  SpeciesState.rival(RivalDef this.rival)
+      : id = SpeciesId(rival.id.value),
+        index = rival.index + 1,
+        origin = null,
+        baseLevels = Map.of(rival.baseLevels);
+
+  final SpeciesId id;
+
+  /// The player is 0; rivals follow in rivals.json order (spec §1).
+  final int index;
+  final OriginDef? origin;
+  final RivalDef? rival;
+
+  /// Origin bias (player) or the rival's levels, raised by its AI.
+  final Map<TraitId, int> baseLevels;
+
+  /// Player genes owned or dropping, in the order they became owned (GENE-7).
+  final List<GeneId> owned = [];
+  final Map<GeneId, double> surcharges = {};
+  final List<GeneProgress> progress = [];
+  final List<TimedModifier> modifiers = [];
+
+  /// Kept in region content order.
+  final List<Population> populations = [];
+
+  bool get isPlayer => rival == null;
+
+  Population? populationIn(RegionId region) {
+    for (final p in populations) {
+      if (p.region.id == region) return p;
+    }
+    return null;
+  }
+
+  Population addPopulation(RegionDef region, double size) {
+    final p = Population(region: region, size: size);
+    final i = populations.indexWhere((x) => x.region.index > region.index);
+    populations.insert(i < 0 ? populations.length : i, p);
+    return p;
+  }
+
+  double get total => sumAscending(populations.map((p) => p.size));
+
+  Map<String, Object?> toJson() => {
+        'id': id.value,
+        'baseLevels': {for (final k in (baseLevels.keys.toList()..sort((a, b) => a.value.compareTo(b.value)))) k.value: baseLevels[k]},
+        'owned': [for (final g in owned) g.value],
+        'surcharges': {for (final e in surcharges.entries) e.key.value: e.value},
+        'progress': [for (final p in progress) p.toJson()],
+        'modifiers': [for (final m in modifiers) m.toJson()],
+        'populations': [for (final p in populations) p.toJson()],
+      };
+}
+
+final class PendingOffer {
+  const PendingOffer(this.gene, this.drawback, this.expiresAt);
+
+  factory PendingOffer.fromJson(Map<String, Object?> j) =>
+      PendingOffer(GeneId(j['gene']! as String), DrawbackId(j['drawback']! as String), j['expiresAt']! as int);
+
+  final GeneId gene;
+  final DrawbackId drawback;
+  final int expiresAt;
+
+  Map<String, Object?> toJson() => {'gene': gene.value, 'drawback': drawback.value, 'expiresAt': expiresAt};
+}
+
+final class PlayerState {
+  PlayerState({required this.ep});
+
+  double ep;
+
+  /// Sticky reveal (GENE-3); iterated in content order only.
+  final Set<GeneId> revealed = {};
+  final Set<RegionId> regionsEverSettled = {};
+  PendingOffer? offer;
+}
+
+final class SocietyState {
+  SocietyState({required this.status, required this.cohesion, required this.knowledge});
+
+  SocietyStatus status;
+  double cohesion;
+  double knowledge;
+
+  Map<String, Object?> toJson() => {'status': status.id, 'cohesion': cohesion, 'knowledge': knowledge};
+}
+
+final class EventInstance {
+  EventInstance({required this.id, required this.def, required this.target, required this.startEpoch, required this.phase});
+
+  final int id;
+  final EventDef def;
+  final EventTargetRef target;
+  final int startEpoch;
+  EventPhase phase;
+
+  int get endEpoch => startEpoch + def.durationEpochs;
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'event': def.id.value,
+        'target': target.toJson(),
+        'startEpoch': startEpoch,
+        'endEpoch': endEpoch,
+        'phase': phase.id,
+      };
+}
+
+final class DeckRecord {
+  DeckRecord({this.drawn = 0, this.availableFrom = 0});
+
+  int drawn;
+  int availableFrom;
+}
+
+final class RivalSlot {
+  RivalSlot(this.def);
+
+  final RivalDef def;
+  RivalStatus status = RivalStatus.notScheduled;
+  int? arrivesAt;
+  int? nextThinkEpoch;
+
+  Map<String, Object?> toJson() =>
+      {'rival': def.id.value, 'status': status.id, 'arrivesAt': arrivesAt, 'nextThinkEpoch': nextThinkEpoch};
+}
+
+final class ScoreCard {
+  double peakPopulation = 0;
+  int epochsSurvived = 0;
+  bool civilizationReached = false;
+
+  Map<String, Object?> toJson() =>
+      {'peakPopulation': peakPopulation, 'epochsSurvived': epochsSurvived, 'civilizationReached': civilizationReached};
+}
+
+final class LogEntry {
+  const LogEntry(this.tick, this.event);
+
+  final int tick;
+  final SimEvent event;
+
+  Map<String, Object?> toJson() => {'tick': tick, 'event': event.toJson()};
+}
+
+final class RunState {
+  RunState({
+    required this.seed,
+    required this.origin,
+    required this.regions,
+    required this.routes,
+    required this.species,
+    required this.player,
+    required this.rivals,
+    required this.deck,
+    required this.rng,
+  });
+
+  final int seed;
+  final OriginDef origin;
+  int tick = 0;
+  RunStatus status = RunStatus.awaitingPlacement;
+  Stage stage = Stage.cells;
+  RunOutcome? outcome;
+  int? finalScore;
+  Tier? tier;
+
+  final List<RegionState> regions;
+  final List<RouteState> routes;
+
+  /// Player at index 0, then every rival (present or not) in content order.
+  final List<SpeciesState> species;
+  final PlayerState player;
+  SocietyState? society;
+  final List<EventInstance> events = [];
+  final Map<EventId, DeckRecord> deck;
+  final List<RivalSlot> rivals;
+  final ScoreCard score = ScoreCard();
+  final List<LogEntry> log = [];
+  final List<LoggedCommand> commandLog = [];
+  final RngStreams rng;
+  int nextEventInstance = 1;
+
+  SpeciesState get playerSpecies => species[0];
+
+  RegionState region(RegionId id) => regions.firstWhere((r) => r.id == id);
+
+  RouteState route(RouteId id) => routes.firstWhere((r) => r.id == id);
+
+  int epochOf(int tick, int ticksPerEpoch) => tick ~/ ticksPerEpoch;
+
+  /// The world part of the state: what no command may change (A4, §15).
+  Map<String, Object?> worldJson() => {
+        'regions': [for (final r in regions) r.toJson()],
+        'routes': [for (final r in routes) r.toJson()],
+        'events': [for (final e in events) e.toJson()],
+        'deck': [
+          for (final e in deck.entries) {'event': e.key.value, 'drawn': e.value.drawn, 'availableFrom': e.value.availableFrom},
+        ],
+        'rivals': [for (final r in rivals) r.toJson()],
+      };
+}
