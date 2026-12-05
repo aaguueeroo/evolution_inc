@@ -70,7 +70,7 @@ Cold north at the top, hot south at the bottom of a portrait map. Every region i
 | `glare_flats` | Glare Flats / Llanos del Resplandor | 0 Mild | 0 Open | 3 | 0.80, 0.72 | Mild, open and poor: an Air start. Cut from the basin by the Great Flood. |
 | `furnace_spires` | Furnace Spires / Agujas del Horno | +2 Scorching | 3 Extreme | 2 | 0.24, 0.80 | Extreme on both dials: only Heat resistance 2 + Mobility 3 (or Earth's Rock Feeding) make it worth holding. |
 
-Total base Food 23 (capacity 2,300). One plain species with the right thermal level holds about 570 individuals across the world (balance report §3.1).
+Total base Food 23 (capacity 2,300). One plain species with the right thermal level holds about 577 individuals across the world (balance report §3.1).
 
 ### 2.2 Routes
 
