@@ -1,7 +1,7 @@
 ---
 type: design
 document: D1.2 architecture
-status: draft
+status: draft (review round 1 applied)
 owner: Game Systems Designer
 date: 2026-12-05
 inputs:

@@ -1,7 +1,7 @@
 ---
 type: design
 document: D1.1 systems spec
-status: draft
+status: draft (review round 1 applied)
 owner: Game Systems Designer
 date: 2026-12-05
 inputs:
@@ -488,7 +488,7 @@ The drop takes `max(1, ceilDiv(devTicks · DROP_PERCENT · speedPercent, 10000))
 |---|---|---|
 | `spores` (Air) | `sporeRate` | MIG-3 |
 | `private_food` (Fire, Earth) | `dial`, `min`, `shareOfNeed` | DER-7 |
-| `dev_speed` (Water) | `traits`, `factor` | GENE-5, GENE-7 |
+| `dev_speed` (Water) | `traits`, `percent` (integer) | GENE-5, GENE-7 |
 
 **GENE-9 Effects and modifiers.** A gene's effects are a closed list:
 

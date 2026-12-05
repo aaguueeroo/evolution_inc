@@ -15,33 +15,39 @@ Questions raised by the design, each with a recommended answer. **Decider:** *Ju
 
 ## Summary
 
-| ID | Question | Recommendation | Decider |
+Status after review round 1 (2026-12-05): the team lead decided every team-lead issue as recommended; OI-01, OI-02 and OI-06 go to Julia at G1; OI-18 goes to phase 2 as a content guideline. OI-26..OI-29 record the team lead's decisions on review findings.
+
+| ID | Question | Answer (or recommendation, while open) | Status |
 |---|---|---|---|
-| OI-01 | Does reaching Civilization end the run? | No: celebrate, offer "End the era now" or "Keep going"; continuing adds epochs survived | **Julia** |
-| OI-02 | How should the score rank advancement against longevity, and what tier does a species get that reached Society and then died out? | Stage dominates (a higher stage always outranks a lower one); epochs and peak population rank runs within a stage. Society-then-extinct is tier Extinct, its stage still scores | **Julia** |
-| OI-03 | EP from population uses `sqrt` instead of `log10` | Accept (determinism across devices) | Team lead |
-| OI-04 | Competition gains a gather share (`GATHER_SHARE`) | Accept (spike F1) | Team lead |
-| OI-05 | Reach means "food costs 1/α to gather here", not "share of the stock it can reach" | Accept (spike F3) | Team lead |
-| OI-06 | Thermally stressed populations also migrate (core rule §2.3 says "hungry") | Accept: push = 1 − fed × fit | **Julia** (confirm; changes a sentence of the core rule) |
-| OI-07 | Pause, resume and speed are app controls, not simulation commands | Accept | Team lead |
-| OI-08 | Pipeline order differs from plan §3.7 | Accept spec §7.1 | Team lead |
-| OI-09 | Rivals raise trait levels directly (no trees, no EP) | Accept | Team lead |
-| OI-10 | Accepted free mutations develop without a slot; drawbacks are a closed list of three kinds | Accept | Team lead |
-| OI-11 | Populations at capacity are always partly hungry; how is that shown? | The snapshot gives a fed band (thriving, at capacity, starving) relative to σ*; the UI shows bands, not raw hunger | Team lead → phase 3 |
-| OI-12 | Where do content texts live? | Inline `{en, es}` in content JSON; UI chrome in ARB | Team lead |
-| OI-13 | Drop details | Effect and upkeep stay until the drop completes; no cancel; origin bias and combination genes cannot be dropped | Team lead |
-| OI-14 | How does an origin "give a start region"? | Its `startRule` filters regions; the player picks one of them | Team lead |
-| OI-15 | When do rivals arrive? | First epoch with `epoch ≥ minEpoch` and `stage ≥ minStage`, at the latest at `maxEpoch`; warned one epoch ahead | Team lead (values: phase 2) |
-| OI-16 | Is the local climate shift a deck event? | No: a rule every `SHIFT_EVERY_EPOCHS` (ENV-2); the ~10 events are deck and scheduled ones | Team lead |
-| OI-17 | Events start and end only at epoch boundaries | Accept | Team lead |
-| OI-18 | Thermal genes vs. one-epoch warnings | Content guideline: thermal genes develop within about one epoch | Phase 2 (content) |
-| OI-19 | Saves across content versions | Same major: resume with new numbers; new major: record a leaderboard entry and clear the slot | Team lead |
-| OI-20 | Population units on screen | Abstract units in the sim; phase 3 picks the display scale | Team lead → phase 3 |
-| OI-21 | Incumbent advantage from `MIG_MARGIN` (spike F6) | Keep; watch "first mover takes all" in the batch runs | Team lead → phase 2 |
-| OI-22 | How far does determinism go? | Bit-identical for the same engine and content; no promise across engine or content versions | Team lead |
-| OI-23 | Architecture deviations from plan §6 | Accept (list below) | Team lead |
-| OI-24 | Cooperation's "less loss in crowded regions" | Implemented as fewer hunger losses | Team lead |
-| OI-25 | Phase 0 vault project is missing | **Resolved 2026-12-05:** created by the secretary while phase 1 ran | Team lead (phase 0, D0.4) |
+| OI-01 | Does reaching Civilization end the run? | Recommended: no; celebrate, offer "End the era now" or "Keep going"; continuing adds epochs survived | **Open — Julia (G1)** |
+| OI-02 | How should the score rank advancement against longevity, and what tier does a species get that reached Society and then died out? | Recommended: stage dominates (a higher stage always outranks a lower one); epochs and peak population rank runs within a stage. Society-then-extinct is tier Extinct, its stage still scores | **Open — Julia (G1)** |
+| OI-03 | EP from population uses `sqrt` instead of `log10` | Accepted (determinism across devices) | Decided — team lead, 2026-12-05 |
+| OI-04 | Competition gains a gather share (`GATHER_SHARE`) | Accepted (spike F1) | Decided — team lead, 2026-12-05 |
+| OI-05 | Reach means "food costs 1/α to gather here", not "share of the stock it can reach" | Accepted (spike F3) | Decided — team lead, 2026-12-05 |
+| OI-06 | Should thermal stress, not only hunger, make populations migrate? (core rule §2.3: "hungry populations migrate") | Recommended: yes, push = 1 − fed × fit. Trade-off in the details: faster climate takeovers, and the only way out for a fed but shrinking population | **Open — Julia (G1)** |
+| OI-07 | Pause, resume and speed are app controls, not simulation commands | Accepted | Decided — team lead, 2026-12-05 |
+| OI-08 | Pipeline order differs from plan §3.7 | Accepted (spec §7.1, as revised in round 1) | Decided — team lead, 2026-12-05 |
+| OI-09 | Rivals raise trait levels directly (no trees, no EP) | Accepted | Decided — team lead, 2026-12-05 |
+| OI-10 | Accepted free mutations develop without a slot; drawbacks are a closed list of three kinds | Accepted; acceptance re-checks eligibility (round 1) | Decided — team lead, 2026-12-05 |
+| OI-11 | Populations at capacity are always partly hungry; how is that shown? | Accepted: the snapshot gives a fed band (thriving, at capacity, starving) relative to σ*; phase 3 sets the band edges and the display | Decided — team lead, 2026-12-05 |
+| OI-12 | Where do content texts live? | Accepted: inline `{en, es}` in content JSON; UI chrome in ARB | Decided — team lead, 2026-12-05 |
+| OI-13 | Drop details | Accepted: effect and upkeep stay until the drop completes; no cancel; origin bias and modifier-only genes cannot be dropped; a drop clears the gene's surcharge | Decided — team lead, 2026-12-05 |
+| OI-14 | How does an origin "give a start region"? | Accepted: its `startRule` filters regions; the player picks one of them | Decided — team lead, 2026-12-05 |
+| OI-15 | When do rivals arrive? | Accepted: first epoch with `epoch ≥ minEpoch` and `stage ≥ minStage`, at the latest at `maxEpoch`; warned one epoch ahead; values in phase 2 | Decided — team lead, 2026-12-05 |
+| OI-16 | Is the local climate shift a deck event? | Accepted: no, a rule every `SHIFT_EVERY_EPOCHS` (ENV-2) | Decided — team lead, 2026-12-05 |
+| OI-17 | Events start and end only at epoch boundaries | Accepted | Decided — team lead, 2026-12-05 |
+| OI-18 | Thermal genes vs. one-epoch warnings | Content guideline for phase 2: thermal genes develop within about one epoch | Sent to phase 2 (content), 2026-12-05 |
+| OI-19 | Saves across content versions | Accepted: same major resumes with new numbers; new major (including any change of `TICKS_PER_EPOCH` or `EPOCHS_PER_ERA`) records a leaderboard entry and clears the slot | Decided — team lead, 2026-12-05 |
+| OI-20 | Population units on screen | Accepted: abstract units in the sim; phase 3 picks the display scale | Decided — team lead, 2026-12-05 |
+| OI-21 | Incumbent advantage from `MIG_MARGIN` (spike F6) | Accepted as "keep and watch"; **premise changed in round 1:** growth-based migration lets a better competitor invade, so incumbents no longer keep a region they would lose; nothing special to watch | Decided — team lead, 2026-12-05 |
+| OI-22 | How far does determinism go? | Accepted: bit-identical for the same engine and content; no promise across engine or content versions | Decided — team lead, 2026-12-05 |
+| OI-23 | Architecture deviations from plan §6 | Accepted (list below, one row added in round 1) | Decided — team lead, 2026-12-05 |
+| OI-24 | Cooperation's "less loss in crowded regions" | Accepted: fewer hunger losses | Decided — team lead, 2026-12-05 |
+| OI-25 | Phase 0 vault project is missing | **Resolved 2026-12-05:** created by the secretary while phase 1 ran | Resolved |
+| OI-26 | What happens to a command submitted while paused? | It takes effect at once, without advancing time (a gene bought while paused shows as developing); nothing is lost on save | Decided — team lead, 2026-12-05 |
+| OI-27 | Can a deck event be drawn or warned at the last boundary? | Never draw or warn a deck event that cannot start before the era ends | Decided — team lead, 2026-12-05 |
+| OI-28 | Can the trickle exemption (MIG-6) feed a predator? | Closed by the growth-based migration fix; documented | Decided — team lead, 2026-12-05 |
+| OI-29 | What does "worse in crowded regions" mean in practice? | "Worse in regions at capacity"; noted in the spec for phase 2 | Decided — team lead, 2026-12-05 |
 
 ## Details
 
@@ -71,11 +77,19 @@ Without it, a region whose stock was drained stays at zero forever (spike F1). I
 
 The literal reading ("share of the food it can get to") makes a lone species on rough terrain *better* off (spike F3). As a gather cost it always hurts, scales carrying capacity with reach, and reads clearly: "Reach 60%: food costs 1.7× to gather here". The writer and designer phrase it in phase 3.
 
-### OI-06 — Stressed populations migrate too (Julia, confirm)
+### OI-06 — Should thermal stress also make populations migrate? (Julia)
 
-**Context.** The core rule (§2.3) ends with "hungry populations migrate to neighboring regions". The spike showed that a population suffering from cold is *not* hungry (its births fall, so its food lasts), so it never leaves even when a better region is next door (spike F4).
+**Context.** The core rule (§2.3) ends with "hungry populations migrate to neighboring regions" (push = 1 − fed). The spec recommends "hungry **or** thermally stressed populations migrate" (push = 1 − fed × fit). Round 1 of the review showed that the first report overstated the case: the run that "stayed stuck" was stuck because of a founding minimum, since fixed (spike F4). With today's migration rule (move toward faster growth, spike F10), the evidence is (spike F11, check `push`):
 
-**Recommendation.** Push = 1 − fed × fit: hungry **or** thermally stressed populations move toward better places. It serves C08 (climate forces organisms to move) and makes climate shifts visible on the map. One rule, no new parameter.
+| Case | Hunger only (core) | Hunger or stress (recommended) |
+|---|---|---|
+| Ice age, cold-adapted species next door (Cold 2) | Takes over; warm species left 18.3 at t = 450, 0 at t = 550 | Takes over faster; 12.0 at t = 450, 0 at t = 550 |
+| Same, cold-adapted species itself stressed (Cold 1) | 26.6 left at t = 450 | 10.7 left at t = 450 |
+| **Fed but shrinking**: fully fed, losing more to cold than it gives birth to, next to an empty mild region | Never leaves; dies in place (4.1 at t = 150, 0 at t = 600) | Moves and settles the mild region (98.8) |
+
+**The trade-off.** The core wording is simpler and already lets climate shifts redistribute species. Adding stress (1) makes climate refugees move about twice as fast, which makes climate shifts more visible on the map, and (2) removes a trap where a well-fed population freezes to death next to a better region, which players would read as a bug ("why didn't they move?", pillar P2). It costs one changed sentence in the core rule and no new parameter. At rest it changes nothing: flows fade either way.
+
+**Recommendation: hunger or stress.** If Julia keeps the core wording, MIG-1 changes one line and the fed-but-shrinking case becomes a known behavior for the tutorial and the "Why?" UI to explain.
 
 ### OI-07 — Pause, resume and speed are not simulation commands
 
@@ -91,7 +105,7 @@ A second economy (EP, trees) for the AI would double the rules for no visible ga
 
 ### OI-10 — Free mutations
 
-An accepted gene develops like a bought one (C12) but needs no slot, so an offer is never unanswerable because the player is busy. Drawbacks are a closed list (upkeep surcharge, timed modifier, one-off population loss) so the content designer composes them from data.
+An accepted gene develops like a bought one (C12) but needs no slot, so an offer is never unanswerable because the player is busy. Drawbacks are a closed list (upkeep surcharge, timed modifier, one-off population loss) so the content designer composes them from data. Round 1: accepting re-checks eligibility (the player may have bought the gene, dropped its parent or filled its trait since the offer); a failed re-check rejects the command with its reason and withdraws the offer.
 
 ### OI-11 — Hunger at capacity
 
@@ -103,7 +117,7 @@ Inline `{ "en": …, "es": … }` keeps a gene's data and words in one place for
 
 ### OI-13 — Drop details
 
-One rule keeps it simple: a dropping gene works and costs until the drop completes; then it is gone and can be bought again. No cancel. The origin bias is not a gene and cannot be dropped; combination genes have no trait level to drop (§3.3 drops "the top level of a trait").
+One rule keeps it simple: a dropping gene works and costs until the drop completes; then it is gone and can be bought again. No cancel. The origin bias is not a gene and cannot be dropped; combination genes and other modifier-only genes have no trait level to drop (§3.3 drops "the top level of a trait"), so they are permanent once owned. A drop clears the gene's free-mutation surcharge; buying it again gives a normal gene.
 
 ### OI-14 — Start region
 
@@ -127,7 +141,7 @@ A climate reversal completes in about 150 ticks in the spike, and big events are
 
 ### OI-19 — Saves across content versions
 
-Ids never change once released, so a balance patch can resume a run with the new numbers. Only a major content version (an id removed) makes a save unresumable; then the run is scored from its saved records and the slot is cleared (architecture §11.3).
+Ids never change once released, so a balance patch can resume a run with the new numbers. Only a major content version (an id removed or renamed, or a change of `TICKS_PER_EPOCH` or `EPOCHS_PER_ERA`, which would change what the saved epoch numbers mean) makes a save unresumable; then the run is scored from its saved records and the slot is cleared (architecture §11.3).
 
 ### OI-20 — Population units
 
@@ -135,7 +149,7 @@ The simulation uses abstract population units. How they are displayed (e.g. "12.
 
 ### OI-21 — Incumbent advantage
 
-`MIG_MARGIN` means a region held by one species is invaded only when it is clearly better (spike F6). It rewards spreading early and gives Mobility a role even on open maps. Risk: "first mover takes all". The batch runs in phase 2 should report how often a rival is locked out of the map, and phase 7 can lower the margin.
+Decided as recommended ("keep; watch in batch runs"). **Premise changed in round 1.** With the first migration rule, a region held by one species was invaded only when it *looked* clearly better, so a less efficient species that arrived first kept it forever (spike F6, first run). Migration now compares the growth a newcomer would get (spike F10); a better competitor's newcomers grow in the incumbent's region, so it invades and wins (open map: the efficient species now takes every region). `MIG_MARGIN` only filters negligible gaps. Mobility still buys a head start, which is the edge worth keeping.
 
 ### OI-22 — Determinism scope
 
@@ -152,6 +166,8 @@ Contract (architecture §10): same engine version, content hash, seed, origin an
 | One random stream | One seed, four named streams | A new draw in one system never shifts another's randomness, so content changes stay local. |
 | Save `{schemaVersion, contentVersion, seed, rngState, tick, runState}` | Same, plus `contentHash`, `engineVersion` and the command log | Detects content drift; allows replay and bug reproduction. |
 | `RivalDef` AI weights | `ai: {thinkEveryEpochs, noise, traits}` | The scoring rule needs only these (RIV-3). |
+| `lib/sim/model/` for definitions and run state | `content/defs/` (definitions), `state/` (run state, internal), `rules/` (pure formulas shared by systems and previews) | Definitions and state change for different reasons and are owned by different people; shared formulas in one place keep previews and systems from drifting apart. |
+| Commands applied in tick step 1 | Applied by `submit` between ticks (OI-26) | Commands work while paused; no queue to save. |
 
 ### OI-24 — Cooperation
 
@@ -162,3 +178,22 @@ Plan §3.3: "less loss in crowded regions". A crowded region is a hungry region,
 `AGENTS.md` points to `/Users/julia/Documents/Claude OS/Projects/Evolution Inc/00_AGENTS/company.md` and the role briefs, but that folder does not exist (phase 0, D0.4). Phase 1 used the plan and the repository instead. The secretary's `project-setup` should create it before phase 2 briefs point to it.
 
 **Resolved 2026-12-05.** The secretary created the folder (company.md, role briefs for every role including both project agents) while phase 1 was running.
+
+### OI-26 — Commands while paused (decided, team lead)
+
+**Decision.** While paused, commands still take effect right away, without advancing time, so a gene bought while paused shows as developing at once; queued commands must not be lost on save.
+
+**How the spec implements it.** Every moment between two ticks is a tick boundary, so `submit` applies every command at once, paused or not (spec CMD, architecture §6.1). Nothing ever waits in a queue, so the save has nothing pending to store; replay applies each logged command just before the tick it was logged with. If the team lead prefers an explicit queue that is also saved, the change is local to `Simulation.submit` and the save format.
+
+### OI-27 — Deck events at the last boundary (decided, team lead)
+
+Never draw or warn a deck event that cannot start before the era ends. Spec EVT-2 condition 6: a warned draw needs `e + 1 ≤ EPOCHS_PER_ERA − 1`; an unwarned draw starts at once and is always in time. Rival warnings are bounded by V-14, scheduled events by ENV-3's clamp.
+
+### OI-28 — Predation trickle (decided, team lead)
+
+The MIG-6 exemption keeps a sub-`P_MIN` population alive while migrants keep arriving, which could have let a predator feed on a perpetual trickle of prey. Closed by the round-1 migration rule: a destination is chosen by the growth a migrant would get there, predation included (spec MIG-2), so no flow goes into a region where the predator keeps prey declining unless the source is declining even faster, which cannot last. Not exercised by the spike (it has no predator); the phase 5 scenario tests should include it.
+
+### OI-29 — Crowding means "at capacity" (decided, team lead)
+
+Every food-limited population settles at the same fed ratio σ*, so crowding (claims over available food) is about `1 / σ*` in every region at capacity, whatever its size. A crowding-scaled plague therefore hits every settled region about equally and spares regions still growing. Noted in spec COMP-5 for phase 2.
+
