@@ -69,6 +69,10 @@ Current request: create an English folder of cross-linked Markdown documents and
 
 User approval in the Claude Code session of 2026-12-05 (not part of the original conversation). The user asked for a smaller version summarized as core mechanics, then replied "Approve core" to the summary now recorded as C26–C34 and in [docs/GAME_PLAN.md §2](../../../docs/GAME_PLAN.md).
 
+## U7
+
+Gate G1 in the same Claude Code session (2026-12-05). The user approved the phase 1 systems design and chose the recommended answer for three open issues: civilization does not end the run (C36), the score ranks stage first (C37), and stressed populations migrate as well as hungry ones (C35).
+
 ## Related pages
 
 - [Original diagrams and interpretation guide](diagrams.md)

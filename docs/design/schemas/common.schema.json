@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evolution Inc. content: shared definitions",
+  "description": "Definitions shared by the seven content schemas. Not a content file itself. Rules: docs/design/01-systems-spec.md; cross-file checks: README.md (V-01..V-19).",
+  "$defs": {
+    "id": {
+      "description": "Content id: lowercase snake_case, stable forever once released (saves refer to it).",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,47}$"
+    },
+    "localizedText": {
+      "description": "A text in every supported language (V-16).",
+      "type": "object",
+      "required": ["en", "es"],
+      "additionalProperties": false,
+      "properties": {
+        "en": { "type": "string", "minLength": 1 },
+        "es": { "type": "string", "minLength": 1 }
+      }
+    },
+    "traitId": {
+      "description": "The 8 genes of the approved core (spec §1).",
+      "enum": [
+        "heat_resistance",
+        "cold_resistance",
+        "mobility",
+        "efficiency",
+        "strength",
+        "intelligence",
+        "cooperation",
+        "communication"
+      ]
+    },
+    "originId": { "enum": ["air", "fire", "earth", "water"] },
+    "stageId": { "enum": ["cells", "complex_life", "society", "civilization"] },
+    "dial": { "enum": ["temperature", "terrain", "food"] },
+    "intRange": {
+      "description": "Inclusive bounds on an effective dial; at least one bound.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "min": { "type": "integer", "minimum": -4, "maximum": 5 },
+        "max": { "type": "integer", "minimum": -4, "maximum": 5 }
+      }
+    },
+    "regionFilter": {
+      "description": "Region filter (spec EVT-1). Every present field must hold; an empty filter matches every region.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "temperature": { "$ref": "#/$defs/intRange" },
+        "terrain": { "$ref": "#/$defs/intRange" },
+        "food": { "$ref": "#/$defs/intRange" },
+        "occupiedByPlayer": { "type": "boolean" },
+        "occupied": { "type": "boolean" }
+      }
+    },
+    "modifierKey": {
+      "description": "Closed list of terms a modifier may scale (spec GENE-9).",
+      "enum": [
+        "upkeep",
+        "births",
+        "starvation",
+        "stress_deaths",
+        "migration",
+        "transit_loss",
+        "predation_loss",
+        "knowledge",
+        "cohesion"
+      ]
+    },
+    "modifierFactor": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 1.5,
+      "not": { "const": 1 }
+    },
+    "probability": { "type": "number", "minimum": 0, "maximum": 1 },
+    "share": {
+      "description": "A share strictly between 0 and 1.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 1
+    },
+    "positive": { "type": "number", "exclusiveMinimum": 0 },
+    "nonNegative": { "type": "number", "minimum": 0 },
+    "positiveInt": { "type": "integer", "minimum": 1 },
+    "nonNegativeInt": { "type": "integer", "minimum": 0 },
+    "schemaRef": {
+      "description": "Path to this file's schema, for editors.",
+      "type": "string"
+    }
+  }
+}

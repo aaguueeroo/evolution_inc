@@ -1,7 +1,7 @@
 ---
 type: game-plan
 project: Evolution Inc
-status: core approved (G0, 2026-12-05) — phase 0 setup in progress
+status: core approved (G0); systems approved (G1, 2026-12-05) — phase 2 next
 version: 0.2
 updated: 2026-12-05
 owner: Team lead (main session)
@@ -120,7 +120,7 @@ The core keeps the wiki's **causal loop**: conditions → fit and food → growt
 
 ### 2.3 The one rule behind everything (every tick, in every region)
 
-**Fit** (genes vs. temperature and terrain) → **food share** (the region's food is split by population × strength × fit) → **fed populations grow; hungry or stressed ones shrink** → **hungry populations migrate** to neighboring regions. Every change shows its cause.
+**Fit** (genes vs. temperature and terrain) → **food share** (the region's food is split by population × strength × fit) → **fed populations grow; hungry or stressed ones shrink** → **hungry or stressed populations migrate** to neighboring regions (refined at G1, OI-06). Every change shows its cause.
 
 ### 2.4 The player's decisions
 
@@ -143,7 +143,8 @@ The core keeps the wiki's **causal loop**: conditions → fit and food → growt
 | 4. **Civilization** | The society fills its **knowledge bar** while **cohesion** stays above `C_min` |
 
 - **A run is one era** (fixed length): pause, 2×, 4×, autosave. It ends at **extinction** (no population anywhere) or at **era end**; the player may also end it early.
-- **Score** = epochs survived + stage reached + peak population. **Local leaderboard.**
+- **Reaching Civilization doesn't end the run:** the game celebrates and offers "End the era now" or "Keep going" (G1, OI-01).
+- **Score** from epochs survived, stage reached and peak population, **stage first:** a higher stage always outranks a lower one; epochs and peak population rank runs within a stage (G1, OI-02). **Local leaderboard.**
 - **Outcome tiers:** Extinct · Survivor · Society · Civilization.
 
 ### 2.7 The loops
@@ -609,7 +610,7 @@ A **content validation test** fails on missing references, cycles, unreachable g
 | 7. Merge and close | Sync with `main`, re-run checks, merge, clean up; one run-log entry per run (`docs/log/YYYY-MM.md`); spec status updated | Every phase |
 | 8. Report | A short report to Julia at each founder gate | Gates |
 
-**Founder gates** (Julia approves): **G0** core ✅ · **G1** systems · **G2** content · **G3** UX/UI · **G6** playable · **G9** release. Gates G4, G5, G7 and G8 are run by the team lead and reported.
+**Founder gates** (Julia approves): **G0** core ✅ · **G1** systems ✅ · **G2** content · **G3** UX/UI · **G6** playable · **G9** release. Gates G4, G5, G7 and G8 are run by the team lead and reported.
 
 **Reviews of design documents** work like code review: a second person, at most 3 rounds, then open findings go to the gate as action items.
 
@@ -787,7 +788,7 @@ Sizes are relative effort (S < M < L < XL). No calendar dates are promised.
 flowchart LR
   P0["P0 Plan and setup"] --> G0{"G0 core ✅"}
   G0 --> P1[P1 Systems]
-  P1 --> G1{G1 Julia}
+  P1 --> G1{"G1 systems ✅"}
   G1 --> P2[P2 Content]
   P2 --> G2{G2 Julia}
   G2 --> P3[P3 UX/UI]

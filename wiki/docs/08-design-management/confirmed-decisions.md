@@ -45,11 +45,14 @@ The user approved a reduced mobile core for the first release. It governs the MV
 | C27 | The world has 7 regions with three dials (temperature −2..+2, terrain 0..3, food 1..5) and routes that can open and close. It changes on its own; big events are warned in advance; the player never edits it | U6 |
 | C28 | The player's species has one gene set shared by all its populations: 6 traits (heat resistance, cold resistance, mobility, efficiency, strength, intelligence) and 2 social genes (cooperation, communication). Every gene level costs food upkeep | U6 |
 | C29 | The player picks one origin (air, fire, earth, water): a start region, +1 in one trait and one exclusive ability. No origin is stronger | U6 |
-| C30 | Core rule each tick in each region: fit to temperature and terrain → food share by population × strength × fit → fed populations grow, hungry or stressed ones shrink → hungry populations migrate. Every change shows its cause | U6 |
+| C30 | Core rule each tick in each region: fit to temperature and terrain → food share by population × strength × fit → fed populations grow, hungry or stressed ones shrink → hungry populations migrate (migration clause refined by C35). Every change shows its cause | U6 |
 | C31 | Evolution Points come from population, with a bonus in harsh places. About 25 genes in 3 branching trees, hidden until reached, developing over time. Genes can be dropped. Occasional free random mutations come with a drawback | U6 |
 | C32 | Two AI rival species appear mid-game; one of them can prey | U6 |
 | C33 | Stages: cells → complex life (enough population in 2+ regions) → society (intelligence 3 + cooperation + communication) → civilization (knowledge bar filled while the society holds together) | U6 |
 | C34 | Deferred from the MVP, not removed: culture sliders and innovations, land vs. water, reproduction modes, dark ages, codex, extra traits | U6 |
+| C35 | Hungry **or thermally stressed** populations migrate. Refines the migration clause of C30 ("hungry populations migrate"), which stays recorded | U7 |
+| C36 | Reaching civilization does not end the run: the game celebrates and offers to end the era now or keep going | U7 |
+| C37 | Score ranks stage first: a higher stage always outranks a lower one; epochs survived and peak population rank runs within a stage. A species that reached society and then died out is tier Extinct, but its stage still scores | U7 |
 
 ## Source evidence
 

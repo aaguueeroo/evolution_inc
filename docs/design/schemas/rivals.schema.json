@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "assets/data/rivals.json",
+  "description": "The 2 AI rival species: one competitor, one predator (spec RIV, PRED; plan §2.5). Cross-file checks: README.md V-14.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "rivals"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "$ref": "common.schema.json#/$defs/schemaRef"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "rivals": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "#/$defs/rival"
+      }
+    }
+  },
+  "$defs": {
+    "rival": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "description",
+        "predator",
+        "arrival",
+        "entry",
+        "startPopulation",
+        "baseLevels",
+        "ai"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Must not be 'player' (reserved species id).",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            {
+              "not": {
+                "const": "player"
+              }
+            }
+          ]
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "description": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "predator": {
+          "description": "Exactly one rival preys (V-14).",
+          "type": "boolean"
+        },
+        "arrival": {
+          "description": "Arrives at the first epoch boundary e+1 with e+1 >= minEpoch and stage >= minStage, or at maxEpoch at the latest (spec RIV-1).",
+          "type": "object",
+          "required": [
+            "minEpoch",
+            "minStage",
+            "maxEpoch"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "minEpoch": {
+              "$ref": "common.schema.json#/$defs/positiveInt"
+            },
+            "minStage": {
+              "$ref": "common.schema.json#/$defs/stageId"
+            },
+            "maxEpoch": {
+              "$ref": "common.schema.json#/$defs/positiveInt"
+            }
+          }
+        },
+        "entry": {
+          "description": "Regions it may enter; it picks the one that fits it best (spec RIV-2).",
+          "$ref": "common.schema.json#/$defs/regionFilter"
+        },
+        "startPopulation": {
+          "description": "Must be >= P_MIN (V-14) or the rival dies on arrival.",
+          "$ref": "common.schema.json#/$defs/positive"
+        },
+        "baseLevels": {
+          "description": "Trait levels on arrival (missing traits start at 0).",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/traitId"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4
+          }
+        },
+        "ai": {
+          "type": "object",
+          "required": [
+            "thinkEveryEpochs",
+            "noise",
+            "traits"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "thinkEveryEpochs": {
+              "$ref": "common.schema.json#/$defs/positiveInt"
+            },
+            "noise": {
+              "description": "Weight of the random term in the gene score (spec RIV-3).",
+              "$ref": "common.schema.json#/$defs/nonNegative"
+            },
+            "traits": {
+              "description": "Traits the AI may raise, in tie-break order.",
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "common.schema.json#/$defs/traitId"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
