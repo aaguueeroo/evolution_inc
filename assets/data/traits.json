@@ -1,0 +1,94 @@
+{
+  "$schema": "../../docs/design/schemas/traits.schema.json",
+  "schemaVersion": 1,
+  "traits": [
+    {
+      "id": "heat_resistance",
+      "kind": "trait",
+      "maxLevel": 3,
+      "upkeepPerLevel": 0.08,
+      "name": { "en": "Heat resistance", "es": "Resistencia al calor" },
+      "description": {
+        "en": "Each level cancels one step of heat above Mild.",
+        "es": "Cada nivel anula un grado de calor por encima de Templado."
+      }
+    },
+    {
+      "id": "cold_resistance",
+      "kind": "trait",
+      "maxLevel": 3,
+      "upkeepPerLevel": 0.08,
+      "name": { "en": "Cold resistance", "es": "Resistencia al frío" },
+      "description": {
+        "en": "Each level cancels one step of cold below Mild.",
+        "es": "Cada nivel anula un grado de frío por debajo de Templado."
+      }
+    },
+    {
+      "id": "mobility",
+      "kind": "trait",
+      "maxLevel": 3,
+      "upkeepPerLevel": 0.08,
+      "name": { "en": "Mobility", "es": "Movilidad" },
+      "description": {
+        "en": "Better reach on rough terrain, faster migration and fewer losses on the way.",
+        "es": "Mejor alcance en terreno abrupto, migración más rápida y menos pérdidas por el camino."
+      }
+    },
+    {
+      "id": "efficiency",
+      "kind": "trait",
+      "maxLevel": 3,
+      "upkeepPerLevel": 0.1,
+      "name": { "en": "Efficiency", "es": "Eficiencia" },
+      "description": {
+        "en": "Gets more out of each unit of food: every individual needs less.",
+        "es": "Saca más de cada unidad de alimento: cada individuo necesita menos."
+      }
+    },
+    {
+      "id": "strength",
+      "kind": "trait",
+      "maxLevel": 3,
+      "upkeepPerLevel": 0.12,
+      "name": { "en": "Strength", "es": "Fuerza" },
+      "description": {
+        "en": "A bigger share when food is contested, and defense against predators.",
+        "es": "Una parte mayor cuando el alimento se disputa, y defensa contra depredadores."
+      }
+    },
+    {
+      "id": "intelligence",
+      "kind": "trait",
+      "maxLevel": 4,
+      "upkeepPerLevel": 0.14,
+      "name": { "en": "Intelligence", "es": "Inteligencia" },
+      "description": {
+        "en": "Slightly better reach. Needed for a society, and it speeds up knowledge.",
+        "es": "Algo más de alcance. Hace falta para una sociedad y acelera el conocimiento."
+      }
+    },
+    {
+      "id": "cooperation",
+      "kind": "social",
+      "maxLevel": 2,
+      "upkeepPerLevel": 0.1,
+      "name": { "en": "Cooperation", "es": "Cooperación" },
+      "description": {
+        "en": "Fewer deaths from hunger. Needed for a society, and it holds one together.",
+        "es": "Menos muertes por hambre. Hace falta para una sociedad y la mantiene unida."
+      }
+    },
+    {
+      "id": "communication",
+      "kind": "social",
+      "maxLevel": 2,
+      "upkeepPerLevel": 0.1,
+      "name": { "en": "Communication", "es": "Comunicación" },
+      "description": {
+        "en": "Needed for a society: holds it together and speeds up knowledge.",
+        "es": "Hace falta para una sociedad: la mantiene unida y acelera el conocimiento."
+      }
+    }
+  ]
+}

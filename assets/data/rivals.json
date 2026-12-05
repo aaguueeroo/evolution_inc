@@ -1,0 +1,42 @@
+{
+  "$schema": "../../docs/design/schemas/rivals.schema.json",
+  "schemaVersion": 1,
+  "rivals": [
+    {
+      "id": "pale_drifters",
+      "name": { "en": "Pale Drifters", "es": "Errantes Pálidos" },
+      "description": {
+        "en": "A cold-born grazer that spreads down from the frozen north, lean and patient. Where it is cold it eats first; where it is warm it struggles.",
+        "es": "Un pastador nacido del frío que baja desde el norte helado, frugal y paciente. Donde hace frío come primero; donde hace calor lo pasa mal."
+      },
+      "predator": false,
+      "arrival": { "minEpoch": 6, "minStage": "complex_life", "maxEpoch": 9 },
+      "entry": { "temperature": { "max": -2 } },
+      "startPopulation": 20,
+      "baseLevels": { "cold_resistance": 2, "efficiency": 1 },
+      "ai": {
+        "thinkEveryEpochs": 3,
+        "noise": 0.05,
+        "traits": ["cold_resistance", "efficiency", "mobility"]
+      }
+    },
+    {
+      "id": "cinder_stalkers",
+      "name": { "en": "Cinder Stalkers", "es": "Acechadores de Ceniza" },
+      "description": {
+        "en": "A heat-loving hunter that climbs out of the vents and feeds on whatever it can catch. Strength keeps it off you; cold keeps it away.",
+        "es": "Un cazador amante del calor que sale de los respiraderos y se alimenta de lo que pilla. La fuerza lo mantiene a raya; el frío, lejos."
+      },
+      "predator": true,
+      "arrival": { "minEpoch": 10, "minStage": "complex_life", "maxEpoch": 13 },
+      "entry": { "temperature": { "min": 1 } },
+      "startPopulation": 15,
+      "baseLevels": { "heat_resistance": 2, "mobility": 1, "strength": 1 },
+      "ai": {
+        "thinkEveryEpochs": 3,
+        "noise": 0.05,
+        "traits": ["heat_resistance", "strength", "mobility"]
+      }
+    }
+  ]
+}

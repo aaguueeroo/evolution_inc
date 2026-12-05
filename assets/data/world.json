@@ -1,0 +1,110 @@
+{
+  "$schema": "../../docs/design/schemas/world.schema.json",
+  "schemaVersion": 1,
+  "regions": [
+    {
+      "id": "pale_crown",
+      "name": { "en": "Pale Crown", "es": "Corona Pálida" },
+      "description": {
+        "en": "A frozen plateau of salt-white crust at the top of the world. Little grows here, and nothing soft lasts the night.",
+        "es": "Una meseta helada de costra blanca como la sal en lo alto del mundo. Aquí crece poco y nada blando aguanta la noche."
+      },
+      "temperature": -2,
+      "terrain": 1,
+      "food": 2,
+      "layout": { "x": 0.32, "y": 0.1 }
+    },
+    {
+      "id": "chill_drift",
+      "name": { "en": "Chill Drift", "es": "Deriva Gélida" },
+      "description": {
+        "en": "A cold, open lowland of drifting frost-silt. A meltwater channel cuts it off from the basin; only the frozen crown leads in.",
+        "es": "Una llanura fría y abierta de limo escarchado a la deriva. Un canal de deshielo la separa de la cuenca; solo se llega por la corona helada."
+      },
+      "temperature": -1,
+      "terrain": 0,
+      "food": 3,
+      "layout": { "x": 0.76, "y": 0.2 }
+    },
+    {
+      "id": "folded_ridges",
+      "name": { "en": "Folded Ridges", "es": "Crestas Plegadas" },
+      "description": {
+        "en": "Mild highlands of folded stone, rich in minerals but slow to cross.",
+        "es": "Tierras altas y templadas de piedra plegada, ricas en minerales pero lentas de cruzar."
+      },
+      "temperature": 0,
+      "terrain": 2,
+      "food": 4,
+      "layout": { "x": 0.22, "y": 0.42 }
+    },
+    {
+      "id": "brimming_basin",
+      "name": { "en": "Brimming Basin", "es": "Cuenca Rebosante" },
+      "description": {
+        "en": "A mild, open hollow where warm and cold currents meet and food wells up faster than anywhere else. Every road leads here, and so does every rival.",
+        "es": "Una hondonada templada y abierta donde se cruzan corrientes cálidas y frías y el alimento brota más rápido que en ningún otro sitio. Todos los caminos llevan aquí, y todos los rivales también."
+      },
+      "temperature": 0,
+      "terrain": 0,
+      "food": 5,
+      "layout": { "x": 0.6, "y": 0.46 }
+    },
+    {
+      "id": "cinder_terraces",
+      "name": { "en": "Cinder Terraces", "es": "Terrazas de Ceniza" },
+      "description": {
+        "en": "Hot, broken steps of cooled cinder where warm springs keep food coming.",
+        "es": "Escalones cálidos y quebrados de ceniza enfriada donde los manantiales templados mantienen el alimento."
+      },
+      "temperature": 1,
+      "terrain": 1,
+      "food": 4,
+      "layout": { "x": 0.52, "y": 0.74 }
+    },
+    {
+      "id": "glare_flats",
+      "name": { "en": "Glare Flats", "es": "Llanos del Resplandor" },
+      "description": {
+        "en": "Hot, open salt flats that shimmer at noon. Easy to cross, hard to shelter in.",
+        "es": "Salinas cálidas y abiertas que reverberan a mediodía. Fáciles de cruzar, difíciles para resguardarse."
+      },
+      "temperature": 1,
+      "terrain": 0,
+      "food": 3,
+      "layout": { "x": 0.8, "y": 0.72 }
+    },
+    {
+      "id": "furnace_spires",
+      "name": { "en": "Furnace Spires", "es": "Agujas del Horno" },
+      "description": {
+        "en": "Scorching towers of venting rock. Food hides in the gaps between them, and few can reach it.",
+        "es": "Torres abrasadoras de roca que exhala vapor. El alimento se esconde entre ellas y pocos llegan a él."
+      },
+      "temperature": 2,
+      "terrain": 3,
+      "food": 2,
+      "layout": { "x": 0.24, "y": 0.8 }
+    }
+  ],
+  "routes": [
+    { "id": "crown_drift", "a": "pale_crown", "b": "chill_drift", "cost": 2, "open": true },
+    { "id": "crown_ridges", "a": "pale_crown", "b": "folded_ridges", "cost": 2, "open": true },
+    { "id": "crown_basin", "a": "pale_crown", "b": "brimming_basin", "cost": 2, "open": true },
+    { "id": "drift_basin", "a": "chill_drift", "b": "brimming_basin", "cost": 1, "open": false },
+    { "id": "ridges_basin", "a": "folded_ridges", "b": "brimming_basin", "cost": 1, "open": true },
+    { "id": "basin_terraces", "a": "brimming_basin", "b": "cinder_terraces", "cost": 1, "open": true },
+    { "id": "basin_flats", "a": "brimming_basin", "b": "glare_flats", "cost": 1, "open": true },
+    { "id": "ridges_spires", "a": "folded_ridges", "b": "furnace_spires", "cost": 2, "open": true },
+    { "id": "spires_terraces", "a": "furnace_spires", "b": "cinder_terraces", "cost": 2, "open": true },
+    { "id": "terraces_flats", "a": "cinder_terraces", "b": "glare_flats", "cost": 1, "open": true }
+  ],
+  "climateSchedule": [
+    { "event": "long_winter", "epoch": 10, "jitterEpochs": 1 },
+    { "event": "warm_pulse", "epoch": 18, "jitterEpochs": 1 }
+  ],
+  "routeSchedule": [
+    { "event": "land_bridge", "route": "drift_basin", "epoch": 8, "jitterEpochs": 1 },
+    { "event": "great_flood", "route": "basin_flats", "epoch": 15, "jitterEpochs": 1 }
+  ]
+}

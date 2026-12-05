@@ -1,0 +1,213 @@
+{
+  "$schema": "../../docs/design/schemas/events.schema.json",
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "long_winter",
+      "category": "climate",
+      "source": "scheduled",
+      "warn": true,
+      "durationEpochs": 4,
+      "target": { "kind": "world" },
+      "effects": [{ "kind": "global_climate", "delta": -1 }],
+      "name": { "en": "Long Winter", "es": "Largo Invierno" },
+      "description": {
+        "en": "The whole world cools by one step for four epochs. Mild regions turn Cold; the Pale Crown goes past Frozen.",
+        "es": "Todo el mundo se enfría un grado durante cuatro épocas. Las regiones templadas se vuelven frías; la Corona Pálida pasa de helada."
+      },
+      "warningText": {
+        "en": "A long winter starts next epoch: every region one step colder for four epochs.",
+        "es": "Un largo invierno empieza la próxima época: todas las regiones un grado más frías durante cuatro épocas."
+      }
+    },
+    {
+      "id": "warm_pulse",
+      "category": "climate",
+      "source": "scheduled",
+      "warn": true,
+      "durationEpochs": 3,
+      "target": { "kind": "world" },
+      "effects": [{ "kind": "global_climate", "delta": 1 }],
+      "name": { "en": "Warm Pulse", "es": "Pulso Cálido" },
+      "description": {
+        "en": "The whole world warms by one step for three epochs. Mild regions turn Hot; the Furnace Spires go past Scorching.",
+        "es": "Todo el mundo se calienta un grado durante tres épocas. Las regiones templadas se vuelven cálidas; las Agujas del Horno pasan de abrasadoras."
+      },
+      "warningText": {
+        "en": "A warm pulse starts next epoch: every region one step hotter for three epochs.",
+        "es": "Un pulso cálido empieza la próxima época: todas las regiones un grado más cálidas durante tres épocas."
+      }
+    },
+    {
+      "id": "land_bridge",
+      "category": "route",
+      "source": "scheduled",
+      "warn": true,
+      "durationEpochs": 0,
+      "target": { "kind": "route" },
+      "effects": [{ "kind": "route", "open": true, "permanent": true }],
+      "name": { "en": "Land Bridge", "es": "Puente de Tierra" },
+      "description": {
+        "en": "The meltwater channel silts up for good: Chill Drift and Brimming Basin are joined.",
+        "es": "El canal de deshielo se colmata para siempre: la Deriva Gélida y la Cuenca Rebosante quedan unidas."
+      },
+      "warningText": {
+        "en": "Next epoch the channel closes and a land bridge joins Chill Drift to Brimming Basin.",
+        "es": "La próxima época el canal se cierra y un puente de tierra une la Deriva Gélida con la Cuenca Rebosante."
+      }
+    },
+    {
+      "id": "great_flood",
+      "category": "route",
+      "source": "scheduled",
+      "warn": true,
+      "durationEpochs": 4,
+      "target": { "kind": "route" },
+      "effects": [{ "kind": "route", "open": false, "permanent": false }],
+      "name": { "en": "Great Flood", "es": "Gran Crecida" },
+      "description": {
+        "en": "Floodwater cuts the road between Brimming Basin and Glare Flats for four epochs.",
+        "es": "Las aguas cortan el camino entre la Cuenca Rebosante y los Llanos del Resplandor durante cuatro épocas."
+      },
+      "warningText": {
+        "en": "Next epoch a flood cuts the road between Brimming Basin and Glare Flats for four epochs.",
+        "es": "La próxima época una crecida corta el camino entre la Cuenca Rebosante y los Llanos del Resplandor durante cuatro épocas."
+      }
+    },
+    {
+      "id": "drought",
+      "category": "food",
+      "source": "deck",
+      "warn": true,
+      "durationEpochs": 2,
+      "target": { "kind": "region", "filter": { "food": { "min": 3 }, "occupied": true } },
+      "effects": [{ "kind": "dial_delta", "dial": "food", "delta": -2, "permanent": false }],
+      "weight": { "base": 3, "byStage": [0.5, 1, 1, 1], "byBand": [0.8, 1, 1.2] },
+      "minEpoch": 3,
+      "maxCount": 3,
+      "cooldownEpochs": 3,
+      "name": { "en": "Drought", "es": "Sequía" },
+      "description": {
+        "en": "A rich, inhabited region dries out: its Food drops by two steps for two epochs, and the food it can no longer hold spoils.",
+        "es": "Una región rica y habitada se seca: su Alimento baja dos grados durante dos épocas, y lo que ya no puede contener se echa a perder."
+      },
+      "warningText": {
+        "en": "A drought will hit this region next epoch: Food down two steps for two epochs.",
+        "es": "La próxima época una sequía golpeará esta región: Alimento dos grados menos durante dos épocas."
+      }
+    },
+    {
+      "id": "mineral_bloom",
+      "category": "food",
+      "source": "deck",
+      "warn": false,
+      "durationEpochs": 2,
+      "target": { "kind": "region", "filter": { "food": { "max": 4 } } },
+      "effects": [{ "kind": "dial_delta", "dial": "food", "delta": 2, "permanent": false }],
+      "weight": { "base": 2.5, "byStage": [1, 1, 1, 1], "byBand": [1.2, 1, 0.7] },
+      "minEpoch": 3,
+      "maxCount": 3,
+      "cooldownEpochs": 2,
+      "name": { "en": "Mineral Bloom", "es": "Floración Mineral" },
+      "description": {
+        "en": "Fresh minerals well up in a region: its Food rises by two steps for two epochs.",
+        "es": "Brotan minerales frescos en una región: su Alimento sube dos grados durante dos épocas."
+      }
+    },
+    {
+      "id": "eruption",
+      "category": "disaster",
+      "source": "deck",
+      "warn": true,
+      "durationEpochs": 1,
+      "target": { "kind": "region", "filter": { "temperature": { "min": 0 }, "terrain": { "min": 1 } } },
+      "effects": [
+        { "kind": "population_loss", "fraction": 0.25, "perTick": false, "crowdingScaled": false },
+        { "kind": "stock_fraction", "fraction": 0.3 },
+        { "kind": "dial_delta", "dial": "temperature", "delta": 1, "permanent": false }
+      ],
+      "weight": { "base": 2, "byStage": [0.3, 1, 1, 1], "byBand": [0.6, 1, 1.4] },
+      "minEpoch": 5,
+      "maxCount": 2,
+      "cooldownEpochs": 4,
+      "name": { "en": "Eruption", "es": "Erupción" },
+      "description": {
+        "en": "Rock splits open in a mild or hot, uneven region: a quarter of every population there dies, most of the food burns, and the region runs one step hotter for an epoch.",
+        "es": "La roca se abre en una región templada o cálida y desigual: muere una cuarta parte de cada población, arde la mayor parte del alimento y la región queda un grado más caliente durante una época."
+      },
+      "warningText": {
+        "en": "The ground is rumbling here: an eruption next epoch will kill a quarter of every population in this region.",
+        "es": "Aquí retumba el suelo: una erupción la próxima época matará a una cuarta parte de cada población de esta región."
+      }
+    },
+    {
+      "id": "blight",
+      "category": "disease",
+      "source": "deck",
+      "warn": true,
+      "durationEpochs": 1,
+      "target": { "kind": "region", "filter": { "occupied": true } },
+      "effects": [{ "kind": "population_loss", "fraction": 0.004, "perTick": true, "crowdingScaled": true }],
+      "weight": { "base": 2, "byStage": [0, 1, 1.3, 1.3], "byBand": [0.5, 1, 1.3] },
+      "minEpoch": 6,
+      "maxCount": 2,
+      "cooldownEpochs": 5,
+      "name": { "en": "Blight", "es": "Plaga" },
+      "description": {
+        "en": "A sickness spreads through an inhabited region for one epoch. It hits every species there, and hardest where food is short.",
+        "es": "Una enfermedad se extiende por una región habitada durante una época. Afecta a todas las especies que viven allí, y más donde falta alimento."
+      },
+      "warningText": {
+        "en": "A blight reaches this region next epoch. Full regions suffer most.",
+        "es": "Una plaga llega a esta región la próxima época. Las regiones llenas son las que más sufren."
+      }
+    },
+    {
+      "id": "uplift",
+      "category": "disaster",
+      "source": "deck",
+      "warn": true,
+      "durationEpochs": 0,
+      "target": { "kind": "region", "filter": { "terrain": { "max": 2 } } },
+      "effects": [{ "kind": "dial_delta", "dial": "terrain", "delta": 1, "permanent": true }],
+      "weight": { "base": 1, "byStage": [1, 1, 1, 1], "byBand": [0.8, 1, 1] },
+      "minEpoch": 4,
+      "maxCount": 2,
+      "cooldownEpochs": 6,
+      "name": { "en": "Uplift", "es": "Levantamiento" },
+      "description": {
+        "en": "The ground buckles and rises for good: the region's Terrain goes up one step. Food there gets harder to reach.",
+        "es": "El suelo se pliega y se eleva para siempre: el Terreno de la región sube un grado. Allí el alimento se vuelve más difícil de alcanzar."
+      },
+      "warningText": {
+        "en": "Next epoch this region's ground will rise: Terrain up one step, for good.",
+        "es": "La próxima época el suelo de esta región se elevará: Terreno un grado más, para siempre."
+      }
+    },
+    {
+      "id": "skyfall",
+      "category": "cosmic",
+      "source": "deck",
+      "warn": true,
+      "durationEpochs": 0,
+      "target": { "kind": "all_regions" },
+      "effects": [
+        { "kind": "population_loss", "fraction": 0.2, "perTick": false, "crowdingScaled": false },
+        { "kind": "stock_fraction", "fraction": 0.5 }
+      ],
+      "weight": { "base": 1.5, "byStage": [0, 0.5, 1, 1], "byBand": [0, 0, 1] },
+      "minEpoch": 16,
+      "maxCount": 1,
+      "cooldownEpochs": 0,
+      "name": { "en": "Skyfall", "es": "Lluvia de Fuego" },
+      "description": {
+        "en": "Burning stones fall across the whole world: every population loses a fifth and every region loses half its food.",
+        "es": "Caen piedras ardientes sobre todo el mundo: cada población pierde una quinta parte y cada región, la mitad de su alimento."
+      },
+      "warningText": {
+        "en": "Lights in the sky: next epoch burning stones will fall on every region.",
+        "es": "Luces en el cielo: la próxima época caerán piedras ardientes sobre todas las regiones."
+      }
+    }
+  ]
+}
