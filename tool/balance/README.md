@@ -17,4 +17,12 @@ dart run tool/balance/main.dart builds --seeds 200 --all
 dart run tool/balance/main.dart trace --origin air --policy competent --all
 ```
 
-Known differences from the spec: plain `double` arithmetic and iteration in storage order (no relabel fairness or bit-exact determinism); offers are answered at once; policies see only warned events; the start region is chosen by a heuristic (`--start` overrides it). See the balance report §2.
+Known differences from the spec:
+
+- **Policy timing.** In the spec, commands are applied between ticks, so a player acts *before* the next tick's epoch-boundary steps (B1–B9). Here `Policy.decide` runs inside `step()` *after* the boundary steps of the same tick. On a boundary tick the policy therefore already sees that boundary's new warnings and offers and can answer them one tick earlier than a player could: a one-tick head start on warnings and offers (1 tick = 1 s at 1×; negligible against a 60-tick warning, but it flatters reaction speed).
+- Offers are answered at once (no time-to-live wait).
+- Policies see only warned events (`Model.warned`).
+- Plain `double` arithmetic and iteration in storage order: no relabel fairness or bit-exact determinism.
+- The start region is chosen by a heuristic (`--start` overrides it).
+
+See the balance report §2.
