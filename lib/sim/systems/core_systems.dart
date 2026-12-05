@@ -1,0 +1,89 @@
+// The steps sim-core owns: B9 (epoch bookkeeping), T13 (records and end
+// conditions) and T14 (reports and log).
+
+import '../ids.dart';
+import '../limits.dart';
+import '../math.dart';
+import '../run_types.dart';
+import '../sim_events.dart';
+import '../state/run_state.dart';
+import '../tick_context.dart';
+import 'run_end.dart';
+import 'system.dart';
+
+/// B9: expire timed modifiers; count the epoch (GENE-9, END-1).
+final class EpochBookkeepingSystem implements TickSystem {
+  @override
+  String get step => 'B9';
+
+  @override
+  void run(TickContext ctx) {
+    if (!ctx.boundary) return;
+    final e = ctx.epoch;
+    for (final sp in ctx.state.species) {
+      sp.modifiers.removeWhere((m) => e >= m.untilEpoch);
+    }
+    // END-1: +1 at each boundary e ≥ 1 reached with the player alive.
+    if (e >= 1 && ctx.state.playerSpecies.populations.isNotEmpty) ctx.state.score.epochsSurvived++;
+    ctx.emit(EpochStarted(e));
+  }
+}
+
+/// T13: records and end conditions (END-1, END-3).
+final class EndSystem implements TickSystem {
+  @override
+  String get step => 'T13';
+
+  @override
+  void run(TickContext ctx) {
+    final s = ctx.state;
+    final total = s.playerSpecies.total;
+    if (total > s.score.peakPopulation) s.score.peakPopulation = total;
+    if (s.playerSpecies.populations.isEmpty) {
+      ctx.emit(const SpeciesExtinct(SpeciesId.player));
+      ctx.events.addAll(endRun(s, ctx.b, RunOutcome.extinct));
+    } else if (s.tick + 1 >= ctx.b.eraTicks) {
+      // The last epoch completed (END-1).
+      s.score.epochsSurvived++;
+      ctx.events.addAll(endRun(s, ctx.b, RunOutcome.eraEnd));
+    }
+  }
+}
+
+/// T14: population reports (CAUSE-2) and the bounded log.
+final class ReportSystem implements TickSystem {
+  @override
+  String get step => 'T14';
+
+  @override
+  void run(TickContext ctx) {
+    final b = ctx.b;
+    for (final sp in ctx.state.species) {
+      for (final p in sp.populations) {
+        final threshold = b.reportThreshold * (p.reportedSize > b.pColony ? p.reportedSize : b.pColony);
+        if ((p.size - p.reportedSize).abs() < threshold || p.pending.isEmpty) continue;
+        ctx.emit(PopulationChanged(p.region.id, sp.id, p.reportedSize, p.size, _drain(p)));
+        p.reportedSize = p.size;
+      }
+    }
+    appendLog(ctx.state, ctx.tick, ctx.events);
+  }
+
+  static List<Cause> _drain(Population p) {
+    final keys = p.pending.keys.toList()..sort();
+    final causes = [for (final k in keys) causeFromKey(k, p.pending[k]!)];
+    p.pending.clear();
+    return causes;
+  }
+}
+
+/// Keeps the last [logSize] significant events (architecture §8).
+void appendLog(RunState s, int tick, Iterable<SimEvent> events) {
+  for (final e in events) {
+    if (e.significant) s.log.add(LogEntry(tick, e));
+  }
+  if (s.log.length > logSize) s.log.removeRange(0, s.log.length - logSize);
+}
+
+/// Sum of a population report's causes (they add up to the change, CAUSE-1).
+double causesTotal(Iterable<Cause> causes) => sumAscending(causes.map((c) => c.amount));

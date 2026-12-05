@@ -1,0 +1,424 @@
+// Outputs of the simulation (architecture §8): one list per step or submit.
+// Every population and condition change carries cause tags that add up to the
+// change (spec CAUSE-1).
+
+import 'commands.dart';
+import 'ids.dart';
+import 'run_types.dart';
+
+/// The closed list of cause tags (CAUSE-1).
+enum CauseKind {
+  births('births'),
+  natural('natural'),
+  heat('heat'),
+  cold('cold'),
+  hunger('hunger'),
+  predation('predation'),
+  event('event'),
+  migrationIn('migration_in'),
+  migrationOut('migration_out'),
+  transit('transit'),
+  dwindled('dwindled'),
+  mutation('mutation'),
+  placement('placement'),
+  climateShift('climate_shift'),
+  globalClimate('global_climate');
+
+  const CauseKind(this.id);
+
+  final String id;
+
+  static CauseKind fromId(String id) => values.firstWhere((v) => v.id == id);
+}
+
+/// One tagged amount. [ref] names the species, region or event it refers to.
+final class Cause {
+  const Cause(this.kind, this.amount, [this.ref]);
+
+  factory Cause.fromJson(Map<String, Object?> j) =>
+      Cause(CauseKind.fromId(j['kind']! as String), (j['amount']! as num).toDouble(), j['ref'] as String?);
+
+  final CauseKind kind;
+  final double amount;
+  final String? ref;
+
+  Map<String, Object?> toJson() => {'kind': kind.id, 'amount': amount, if (ref != null) 'ref': ref};
+
+  @override
+  bool operator ==(Object other) => other is Cause && other.kind == kind && other.amount == amount && other.ref == ref;
+
+  @override
+  int get hashCode => Object.hash(kind, amount, ref);
+}
+
+/// Where an event instance acts.
+final class EventTargetRef {
+  const EventTargetRef.world()
+      : region = null,
+        route = null,
+        allRegions = false;
+  const EventTargetRef.region(RegionId this.region)
+      : route = null,
+        allRegions = false;
+  const EventTargetRef.allRegions()
+      : region = null,
+        route = null,
+        allRegions = true;
+  const EventTargetRef.route(RouteId this.route)
+      : region = null,
+        allRegions = false;
+
+  factory EventTargetRef.fromJson(Map<String, Object?> j) => switch (j['kind']) {
+        'region' => EventTargetRef.region(RegionId(j['region']! as String)),
+        'all_regions' => const EventTargetRef.allRegions(),
+        'route' => EventTargetRef.route(RouteId(j['route']! as String)),
+        _ => const EventTargetRef.world(),
+      };
+
+  final RegionId? region;
+  final RouteId? route;
+  final bool allRegions;
+
+  Map<String, Object?> toJson() => region != null
+      ? {'kind': 'region', 'region': region!.value}
+      : route != null
+          ? {'kind': 'route', 'route': route!.value}
+          : allRegions
+              ? {'kind': 'all_regions'}
+              : {'kind': 'world'};
+
+  @override
+  bool operator ==(Object other) =>
+      other is EventTargetRef && other.region == region && other.route == route && other.allRegions == allRegions;
+
+  @override
+  int get hashCode => Object.hash(region, route, allRegions);
+}
+
+sealed class SimEvent {
+  const SimEvent();
+
+  String get type;
+  Map<String, Object?> get fields;
+
+  Map<String, Object?> toJson() => {'type': type, ...fields};
+
+  /// Whether the run's bounded log keeps it for the event-log screen
+  /// (architecture §8).
+  bool get significant => true;
+}
+
+final class LifePlaced extends SimEvent {
+  const LifePlaced(this.region, this.size);
+  final RegionId region;
+  final double size;
+  @override
+  String get type => 'life_placed';
+  @override
+  Map<String, Object?> get fields => {'region': region.value, 'size': size};
+}
+
+final class EpochStarted extends SimEvent {
+  const EpochStarted(this.epoch);
+  final int epoch;
+  @override
+  String get type => 'epoch_started';
+  @override
+  Map<String, Object?> get fields => {'epoch': epoch};
+  @override
+  bool get significant => false;
+}
+
+final class PopulationChanged extends SimEvent {
+  const PopulationChanged(this.region, this.species, this.from, this.to, this.causes);
+  final RegionId region;
+  final SpeciesId species;
+  final double from;
+  final double to;
+  final List<Cause> causes;
+  @override
+  String get type => 'population_changed';
+  @override
+  Map<String, Object?> get fields => {
+        'region': region.value,
+        'species': species.value,
+        'from': from,
+        'to': to,
+        'causes': [for (final c in causes) c.toJson()],
+      };
+}
+
+final class RegionSettled extends SimEvent {
+  const RegionSettled(this.region, this.species, {required this.firstTimeForPlayer});
+  final RegionId region;
+  final SpeciesId species;
+  final bool firstTimeForPlayer;
+  @override
+  String get type => 'region_settled';
+  @override
+  Map<String, Object?> get fields =>
+      {'region': region.value, 'species': species.value, 'firstTimeForPlayer': firstTimeForPlayer};
+}
+
+final class RegionLost extends SimEvent {
+  const RegionLost(this.region, this.species, this.causes);
+  final RegionId region;
+  final SpeciesId species;
+  final List<Cause> causes;
+  @override
+  String get type => 'region_lost';
+  @override
+  Map<String, Object?> get fields => {
+        'region': region.value,
+        'species': species.value,
+        'causes': [for (final c in causes) c.toJson()],
+      };
+}
+
+final class GeneRevealed extends SimEvent {
+  const GeneRevealed(this.gene);
+  final GeneId gene;
+  @override
+  String get type => 'gene_revealed';
+  @override
+  Map<String, Object?> get fields => {'gene': gene.value};
+  @override
+  bool get significant => false;
+}
+
+final class GeneDevelopmentStarted extends SimEvent {
+  const GeneDevelopmentStarted(this.gene, this.cost, this.ticks, this.cause);
+  final GeneId gene;
+  final double cost;
+  final int ticks;
+  final ProgressSource cause;
+  @override
+  String get type => 'gene_development_started';
+  @override
+  Map<String, Object?> get fields => {'gene': gene.value, 'cost': cost, 'ticks': ticks, 'cause': cause.id};
+}
+
+/// [target] is a gene id for the player, a trait id for a rival.
+final class GeneDeveloped extends SimEvent {
+  const GeneDeveloped(this.species, this.target, this.cause);
+  final SpeciesId species;
+  final String target;
+  final ProgressSource cause;
+  @override
+  String get type => 'gene_developed';
+  @override
+  Map<String, Object?> get fields => {'species': species.value, 'target': target, 'cause': cause.id};
+}
+
+final class GeneDropStarted extends SimEvent {
+  const GeneDropStarted(this.gene, this.ticks);
+  final GeneId gene;
+  final int ticks;
+  @override
+  String get type => 'gene_drop_started';
+  @override
+  Map<String, Object?> get fields => {'gene': gene.value, 'ticks': ticks};
+}
+
+final class GeneDropped extends SimEvent {
+  const GeneDropped(this.gene);
+  final GeneId gene;
+  @override
+  String get type => 'gene_dropped';
+  @override
+  Map<String, Object?> get fields => {'gene': gene.value};
+}
+
+final class OfferMade extends SimEvent {
+  const OfferMade(this.gene, this.drawback, this.expiresAt);
+  final GeneId gene;
+  final DrawbackId drawback;
+  final int expiresAt;
+  @override
+  String get type => 'offer_made';
+  @override
+  Map<String, Object?> get fields => {'gene': gene.value, 'drawback': drawback.value, 'expiresAt': expiresAt};
+}
+
+final class OfferResolved extends SimEvent {
+  const OfferResolved(this.gene, this.result);
+  final GeneId gene;
+  final OfferResult result;
+  @override
+  String get type => 'offer_resolved';
+  @override
+  Map<String, Object?> get fields => {'gene': gene.value, 'result': result.id};
+}
+
+enum EpBonusReason {
+  stage('stage'),
+  colony('colony');
+
+  const EpBonusReason(this.id);
+  final String id;
+}
+
+final class EpBonus extends SimEvent {
+  const EpBonus(this.amount, this.reason, this.ref);
+  final double amount;
+  final EpBonusReason reason;
+  final String ref;
+  @override
+  String get type => 'ep_bonus';
+  @override
+  Map<String, Object?> get fields => {'amount': amount, 'reason': reason.id, 'ref': ref};
+}
+
+final class EventWarned extends SimEvent {
+  const EventWarned(this.instance, this.event, this.target, this.startsAtEpoch);
+  final int instance;
+  final EventId event;
+  final EventTargetRef target;
+  final int startsAtEpoch;
+  @override
+  String get type => 'event_warned';
+  @override
+  Map<String, Object?> get fields =>
+      {'instance': instance, 'event': event.value, 'target': target.toJson(), 'startsAtEpoch': startsAtEpoch};
+}
+
+final class EventStarted extends SimEvent {
+  const EventStarted(this.instance, this.event, this.target);
+  final int instance;
+  final EventId event;
+  final EventTargetRef target;
+  @override
+  String get type => 'event_started';
+  @override
+  Map<String, Object?> get fields => {'instance': instance, 'event': event.value, 'target': target.toJson()};
+}
+
+final class EventEnded extends SimEvent {
+  const EventEnded(this.instance, this.event, this.target);
+  final int instance;
+  final EventId event;
+  final EventTargetRef target;
+  @override
+  String get type => 'event_ended';
+  @override
+  Map<String, Object?> get fields => {'instance': instance, 'event': event.value, 'target': target.toJson()};
+}
+
+/// A dial changed. [region] is null for the global climate `G`.
+final class ConditionsChanged extends SimEvent {
+  const ConditionsChanged(this.region, this.dial, this.from, this.to, this.cause);
+  final RegionId? region;
+  final Dial dial;
+  final int from;
+  final int to;
+  final Cause cause;
+  @override
+  String get type => 'conditions_changed';
+  @override
+  Map<String, Object?> get fields =>
+      {'region': region?.value, 'dial': dial.id, 'from': from, 'to': to, 'cause': cause.toJson()};
+}
+
+final class RouteChanged extends SimEvent {
+  const RouteChanged(this.route, {required this.open, required this.cause});
+  final RouteId route;
+  final bool open;
+  final Cause cause;
+  @override
+  String get type => 'route_changed';
+  @override
+  Map<String, Object?> get fields => {'route': route.value, 'open': open, 'cause': cause.toJson()};
+}
+
+final class RivalWarned extends SimEvent {
+  const RivalWarned(this.rival, this.arrivesAtEpoch);
+  final RivalId rival;
+  final int arrivesAtEpoch;
+  @override
+  String get type => 'rival_warned';
+  @override
+  Map<String, Object?> get fields => {'rival': rival.value, 'arrivesAtEpoch': arrivesAtEpoch};
+}
+
+final class RivalArrived extends SimEvent {
+  const RivalArrived(this.rival, this.region);
+  final RivalId rival;
+  final RegionId region;
+  @override
+  String get type => 'rival_arrived';
+  @override
+  Map<String, Object?> get fields => {'rival': rival.value, 'region': region.value};
+}
+
+final class RivalEvolved extends SimEvent {
+  const RivalEvolved(this.rival, this.trait, this.level, this.cause);
+  final RivalId rival;
+  final TraitId trait;
+  final int level;
+  final ProgressSource cause;
+  @override
+  String get type => 'rival_evolved';
+  @override
+  Map<String, Object?> get fields => {'rival': rival.value, 'trait': trait.value, 'level': level, 'cause': cause.id};
+}
+
+final class StageReached extends SimEvent {
+  const StageReached(this.stage);
+  final Stage stage;
+  @override
+  String get type => 'stage_reached';
+  @override
+  Map<String, Object?> get fields => {'stage': stage.id};
+}
+
+final class SocietyStateChanged extends SimEvent {
+  const SocietyStateChanged(this.from, this.to);
+  final SocietyStatus? from;
+  final SocietyStatus to;
+  @override
+  String get type => 'society_state_changed';
+  @override
+  Map<String, Object?> get fields => {'from': from?.id, 'to': to.id};
+}
+
+final class CivilizationReached extends SimEvent {
+  const CivilizationReached(this.tick);
+  final int tick;
+  @override
+  String get type => 'civilization_reached';
+  @override
+  Map<String, Object?> get fields => {'tick': tick};
+}
+
+final class SpeciesExtinct extends SimEvent {
+  const SpeciesExtinct(this.species);
+  final SpeciesId species;
+  @override
+  String get type => 'species_extinct';
+  @override
+  Map<String, Object?> get fields => {'species': species.value};
+}
+
+final class CommandRejected extends SimEvent {
+  const CommandRejected(this.command, this.reason, [this.ref]);
+  final Command command;
+  final RejectionReason reason;
+  final String? ref;
+  @override
+  String get type => 'command_rejected';
+  @override
+  Map<String, Object?> get fields => {'command': command.toJson(), 'reason': reason.id, if (ref != null) 'ref': ref};
+  @override
+  bool get significant => false;
+}
+
+final class RunEnded extends SimEvent {
+  const RunEnded(this.outcome, this.tier, this.score);
+  final RunOutcome outcome;
+  final Tier tier;
+  final int score;
+  @override
+  String get type => 'run_ended';
+  @override
+  Map<String, Object?> get fields => {'outcome': outcome.id, 'tier': tier.id, 'score': score};
+}

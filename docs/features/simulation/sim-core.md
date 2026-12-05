@@ -2,7 +2,7 @@
 type: feature
 project: Evolution Inc
 tags: [feature, project/evolution-inc]
-status: in-progress
+status: shipped
 milestone: M1
 depends: ["[[content-catalog]]"]
 updated: 2026-12-05
@@ -20,6 +20,7 @@ The heart of the game: a pure-Dart simulation that advances the world in ticks a
 - **Randomness:** one seed, named streams (`climate`, `events`, `offers`, one per rival named `rival:<id>`), Xoshiro128** seeded by SplitMix32 (docs/design/02-architecture.md §10 D1). Only exact arithmetic and `sqrt` (docs/design/02-architecture.md §15 «sim is pure»).
 - **Outputs:** an immutable `Snapshot` after every `step()` and `submit()` with every field of docs/design/02-architecture.md §9, including CR-04's `GeneView.preview`, `ticksLeft`, `devTicks` and `StartRegionView`; a list of `SimEvent`s per tick (docs/design/02-architecture.md §8) with causes that add up (spec CAUSE, docs/design/01-systems-spec.md §5.18).
 - **Life only by placement:** nothing lives until `PlaceLife` (C16).
+- **What the other M1 features add:** each registers its pipeline steps (the pipeline rejects steps out of spec order) and fills its snapshot fields; `BuyGene`, `DropGene` and `AnswerOffer` get their full rules with [[genes-and-trees]]. The end of a run (END-1..4) lives here already, since `EndRun` needs it.
 
 ## How to test
 

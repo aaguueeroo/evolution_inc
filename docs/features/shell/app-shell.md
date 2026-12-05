@@ -37,6 +37,7 @@ Added by QA when the feature passes (`app-shell-screens/`).
 ## How to test
 
 1. The app starts on Title in under 3 s on a mid-range phone (E9).
+1. The «Layers» test also checks that `lib/ui` and `lib/game` never import each other (added when the hello-world skeleton is gone).
 2. Switching the phone between English and Spanish switches every interface text.
 3. No hard-coded color, size or duration in `lib/ui` (code review against `docs/design/06-design-system.md`).
 4. Design checks: 375 pt and 440 pt phones; 200% system text (sheets and lists) and 130% cap (HUD, map); reduce motion; color-blind simulation; Spanish; VoiceOver and TalkBack labels (UX/UI spec §8, §10).
