@@ -60,6 +60,7 @@ final class ReportSystem implements TickSystem {
     final b = ctx.b;
     for (final sp in ctx.state.species) {
       for (final p in sp.populations) {
+        p.last = _result(ctx, p);
         final threshold = b.reportThreshold * (p.reportedSize > b.pColony ? p.reportedSize : b.pColony);
         if ((p.size - p.reportedSize).abs() < threshold || p.pending.isEmpty) continue;
         ctx.emit(PopulationChanged(p.region.id, sp.id, p.reportedSize, p.size, _drain(p)));
@@ -67,6 +68,22 @@ final class ReportSystem implements TickSystem {
       }
     }
     appendLog(ctx.state, ctx.tick, ctx.events);
+  }
+
+  /// What this tick did to [p], kept for the between-ticks snapshot.
+  static TickResult _result(TickContext ctx, Population p) {
+    final t = ctx.pops[p];
+    return TickResult(
+      sizeLastTick: ctx.popStart[p] ?? 0,
+      fed: t?.fed ?? 1,
+      rate: t?.rate ?? 0,
+      gathered: t?.gathered ?? 0,
+      foragingLoss: t == null ? 0 : (1 - t.unit.reach) * t.gathered,
+      privateFood: t?.privateFood ?? 0,
+      preyFood: t?.preyFood ?? 0,
+      takenByOthers: t?.takenByOthers ?? 0,
+      causes: List.unmodifiable(ctx.tickCauses[p] ?? const <Cause>[]),
+    );
   }
 
   static List<Cause> _drain(Population p) {

@@ -1,5 +1,6 @@
 import 'books.dart';
 import 'systems/core_systems.dart';
+import 'systems/ecology_systems.dart';
 import 'systems/system.dart';
 import 'systems/world_systems.dart';
 import 'tick_context.dart';
@@ -21,6 +22,11 @@ final class Pipeline {
         EpochBookkeepingSystem(),
         SpoilageSystem(),
         RegrowthSystem(),
+        DeriveSystem(),
+        PredationAndClaimsSystem(),
+        CompetitionSystem(),
+        GrowthSystem(),
+        MigrationSystem(),
         EndSystem(),
         ReportSystem(),
       ]);
@@ -29,9 +35,11 @@ final class Pipeline {
 
   void runTick(TickContext ctx) {
     openFoodBooks(ctx);
+    openPopulationBooks(ctx);
     for (final s in systems) {
       s.run(ctx);
     }
     assert(foodBooksBalance(ctx));
+    assert(populationBooksBalance(ctx));
   }
 }
