@@ -42,7 +42,7 @@ All names, descriptions, flavor, good when / bad when and warning texts are in t
 
 | Content | Plan §4.2 | Catalogue | Validation |
 |---|---|---|---|
-| Regions | 7, every temperature band, every origin's start | 7: bands −2, −1, 0, 0, +1, +1, +2; each origin has 2–3 start regions | V-01, V-05 |
+| Regions | 7, every temperature band, every origin's start | 7: bands −2, −1, 0, 0, 0, +1, +2 (2 cold, 3 mild, 2 hot); each origin has 2–3 start regions | V-01, V-05 |
 | Routes | 8–12, 2 change during the era | 10; 1 opens (Land Bridge), 1 closes for 4 epochs (Great Flood) | V-02..V-04 |
 | Origins | 4 × (bias + ability) | 4 | V-05 |
 | Genes (traits) | 8 | 8 (6 traits + 2 social) | V-06 |
@@ -65,9 +65,9 @@ Cold north at the top, hot south at the bottom of a portrait map. Every region i
 | `pale_crown` | Pale Crown / Corona Pálida | −2 Frozen | 1 Broken | 2 | 0.32, 0.10 | Frozen gate to the north-east. Needs Cold resistance 2 to live comfortably (1 to survive). Entry of the Pale Drifters. |
 | `chill_drift` | Chill Drift / Deriva Gélida | −1 Cold | 0 Open | 4 | 0.76, 0.20 | A rich, isolated cold plain: reachable at the start only through the Pale Crown (cold resistance) or by Air's Windseed; the Land Bridge opens it to the basin around epoch 8. |
 | `folded_ridges` | Folded Ridges / Crestas Plegadas | 0 Mild | 2 Rugged | 4 | 0.22, 0.42 | Rich but hard to reach (reach 50% at Mobility 0). Earth's home: Rock Feeding works here. |
-| `brimming_basin` | Brimming Basin / Cuenca Rebosante | 0 Mild | 0 Open | 5 | 0.60, 0.46 | The hub: richest region, five routes, contested by both rivals. Water's home. |
+| `brimming_basin` | Brimming Basin / Cuenca Rebosante | 0 Mild | 0 Open | 5 | 0.60, 0.46 | The hub: richest region, five routes, contested by both rivals. Water's home; Air may start here too. |
 | `cinder_terraces` | Cinder Terraces / Terrazas de Ceniza | +1 Hot | 1 Broken | 3 | 0.52, 0.74 | Hot, broken. Fire's home; the Cinder Stalkers' usual entry. |
-| `glare_flats` | Glare Flats / Llanos del Resplandor | +1 Hot | 0 Open | 3 | 0.80, 0.72 | Hot and open: Fire or Air start. Cut from the basin by the Great Flood. |
+| `glare_flats` | Glare Flats / Llanos del Resplandor | 0 Mild | 0 Open | 3 | 0.80, 0.72 | Mild, open and poor: an Air start. Cut from the basin by the Great Flood. |
 | `furnace_spires` | Furnace Spires / Agujas del Horno | +2 Scorching | 3 Extreme | 2 | 0.24, 0.80 | Extreme on both dials: only Heat resistance 2 + Mobility 3 (or Earth's Rock Feeding) make it worth holding. |
 
 Total base Food 23 (capacity 2,300). One plain species with the right thermal level holds about 570 individuals across the world (balance report §3.1).
@@ -108,21 +108,21 @@ The schedule gives every era the same story shape (calm start, a cold middle, a 
 
 | Origin | Start regions (rule) | Bias | Ability | Parameters |
 |---|---|---|---|---|
-| **Air** / Aire | Chill Drift, Glare Flats (`terrain ≤ 0`, `food ≤ 4`) | Mobility +1 | **Windseed** / Semilla de viento (`spores`): migrants cross closed routes and reach regions two routes away | `sporeRate` 0.4 |
-| **Fire** / Fuego | Cinder Terraces, Glare Flats, Furnace Spires (`temperature ≥ +1`) | Heat resistance +1 | **Heat Feeding** / Nutrición térmica (`private_food`): heat covers part of need where it is hot | `temperature` ≥ +1, `shareOfNeed` 0.2 |
-| **Earth** / Tierra | Folded Ridges, Furnace Spires (`terrain ≥ 2`) | Strength +1 | **Rock Feeding** / Nutrición pétrea (`private_food`): rock covers part of need on rugged ground | `terrain` ≥ 2, `shareOfNeed` 0.35 |
+| **Air** / Aire | Chill Drift, Brimming Basin, Glare Flats (`terrain ≤ 0`) | Mobility +1 | **Windseed** / Semilla de viento (`spores`): migrants cross closed routes and reach regions two routes away | `sporeRate` 0.4 |
+| **Fire** / Fuego | Cinder Terraces, Furnace Spires (`temperature ≥ +1`) | Heat resistance +1 | **Heat Feeding** / Nutrición térmica (`private_food`): heat covers part of need where it is hot | `temperature` ≥ +1, `shareOfNeed` 0.2 |
+| **Earth** / Tierra | Folded Ridges, Furnace Spires (`terrain ≥ 2`) | Strength +1 | **Rock Feeding** / Nutrición pétrea (`private_food`): rock covers part of need on rugged ground | `terrain` ≥ 2, `shareOfNeed` 0.4 |
 | **Water** / Agua | Brimming Basin, Folded Ridges (`temperature = 0`, `food ≥ 4`) | Efficiency +1 | **Fluid Shape** / Forma fluida (`dev_speed`): Heat and Cold resistance genes develop and drop twice as fast | `percent` 50 |
 
 Each origin's context, in one line:
 
 | Origin | Shines when | Hurts when |
 |---|---|---|
-| Air | The map is cut: it settles Chill Drift before the Land Bridge, crosses the Great Flood, and re-seeds regions two routes away after a disaster. | It has no food bonus; both its starts are one step off Mild, so its first gene goes to a thermal level, and the Pale Drifters enter next door. |
-| Fire | It is hot: its start needs no gene, and its food bonus covers 20% of need in three regions (five during the Warm Pulse). | The Long Winter switches Heat Feeding off everywhere but the spires, and the Cinder Stalkers enter its home. |
-| Earth | It holds rugged ground: Rock Feeding works there whatever the climate, and its Strength bias answers rivals and the predator. | Its home reaches only half its food until it buys Mobility, and only two regions feed it. |
+| Air | The map is cut: it settles Chill Drift before the Land Bridge, crosses the Great Flood, and re-seeds regions two routes away after a disaster. Starting in the Drift gives the highest peak population of any start. | It has no food bonus; from the Drift its first gene goes to Cold resistance and the Pale Drifters enter next door; from the basin it shares the hub with Water and both rivals. |
+| Fire | It is hot: its start needs no gene, and its food bonus covers 20% of need in two regions (five during the Warm Pulse). | The Long Winter switches Heat Feeding off everywhere but the spires, its home is small and broken (reach 75%), and the Cinder Stalkers enter there. |
+| Earth | It holds rugged ground: Rock Feeding (40% of need) works there whatever the climate, and its Strength bias answers rivals and the predator. | Its home reaches only half its food until it buys Mobility, and only two regions feed it. |
 | Water | The climate turns: thermal genes arrive in 20–30 ticks, so it can answer a warned event late and drop the gene as soon as it passes. | Its home is the hub both rivals converge on, and the basin gives no harsh-places EP. |
 
-`shareOfNeed` stays well below the equilibrium fed ratio σ* (0.73, or 0.61 with Cooperation 2 and Common Larder): at `shareOfNeed ≥ σ*` a population would grow without limit (balance report §3.6).
+`shareOfNeed` stays below the equilibrium fed ratio σ* (0.73, or 0.58 with Cooperation 2 and Common Larder): at `shareOfNeed ≥ σ*` a population would grow without limit (balance report §3.6).
 
 ## 4. Traits
 
@@ -360,6 +360,7 @@ Typical scores: Survivor ≈ 1,860 (Complex life + 24 epochs + peak), Society �
 - **One map, many niches.** Seven regions differ on at least two dials each, so no single gene set fits them all: thermal levels on both sides cost 0.48 upkeep, Mobility for the ridges and spires another 0.24. A species chooses which part of the world it is built for, and the climate schedule moves that choice twice per era.
 - **The hub is contested on purpose.** The richest region touches five routes and both rivals' climates. Holding it is the mid-game question, answered by Strength, Efficiency or thermal timing, never by default.
 - **Isolation gives Air a real edge.** Chill Drift is the second-richest region and starts cut off. Air settles it from the start; others need Cold resistance through the crown or wait for the Land Bridge. The Great Flood later cuts the basin from the flats, and Air's Windseed ignores it.
+- **A symmetric climate map.** Two cold, three mild, two hot regions. With three hot regions (Glare Flats was first Hot), Fire's Heat resistance bias paid off all era and the Long Winter never reached its home: Fire led every configuration (balance report §4.3).
 - **Abilities are contextual, not flat bonuses.** Fire's food depends on the climate (off in the Long Winter, wider in the Warm Pulse); Earth's on terrain (reliable, few regions); Water's speed only matters when the climate turns; Air's reach only when the map is cut. Each origin has a phase of the era where it leads and one where it suffers (§3).
 - **Combination genes are commitments.** All three are permanent and pin their parents, so they read as a strategic choice (generalist hide, roaming society, sharing society), not as a free upgrade.
 - **Every gene earns its place in some context and costs in another.** The good when / bad when pairs come from the equilibrium checks in balance report §3.3 (for example Strength −6% alone, +17% contested; a thermal level −4% unused, +23% when it removes stress 1).
