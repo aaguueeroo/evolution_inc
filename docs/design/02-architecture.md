@@ -1,7 +1,7 @@
 ---
 type: design
 document: D1.2 architecture
-status: draft (review round 1 applied)
+status: draft (review rounds 1–3 applied)
 owner: Game Systems Designer
 date: 2026-12-05
 inputs:
@@ -387,7 +387,7 @@ classDiagram
     +Xoshiro128ss climate
     +Xoshiro128ss events
     +Xoshiro128ss offers
-    +Xoshiro128ss rivals
+    +Map rivals
   }
 
   RunState *-- WorldState
@@ -534,14 +534,14 @@ classDiagram
 | RunState → DeckRecord | Composition | one per deck event | Draw count and cooldown end (spec EVT-2); saved. |
 | SocietyState | Composition | 0..1 | Player only; exists from stage `society`. |
 | EventInstance → EventDef, target | Reference by id | 1; 0..1 region or route | Phase per spec §8.4. |
-| Snapshot → everything | Copy | — | Immutable; built from RunState after each tick; shares nothing mutable. |
+| Snapshot → everything | Copy | — | Immutable; built from RunState after every `step()` and every `submit()`; shares nothing mutable. |
 | **Definitions vs. state** | Rule | — | `*Def` = content (JSON, versioned, immutable). Everything in §3.2 = run state (serializable, owned by `Simulation`). |
 
 ## 5. Ids, definitions and state
 
 - **Ids** are Dart extension types over `String` (`extension type const RegionId(String value) {}`): zero cost, type-safe (a `GeneId` cannot be passed where a `RegionId` is expected), serialized as the plain string. `SpeciesId` is `player` or a rival id. Ids are content ids, stable forever (spec §1).
 - **Definitions** are built by `ContentCatalog.fromJson` from the seven files and never mutated. Lookups by id use maps built once, iterated only through ordered lists.
-- **State** classes are mutable but private to `lib/sim` (not exported by `sim.dart`). Only systems mutate them, during `step()`. `toSave()` / `fromSave()` go through `state_codec.dart`.
+- **State** classes are mutable but private to `lib/sim` (not exported by `sim.dart`). Only systems mutate them: the tick systems during `step()`, `CommandSystem` during `submit()`. `toSave()` / `fromSave()` go through `state_codec.dart`.
 - **Derived values** (fit, reach, need, σ, crowding, eligibility, trait levels, `G`, effective dials) are never stored. They are computed by `rules/` functions in the tick and by the snapshot builder.
 
 ## 6. Simulation API and command handling
@@ -552,6 +552,11 @@ classDiagram
 final class Simulation {
   static Simulation newRun(ContentCatalog content, NewRunParams params); // origin, seed
   static Simulation fromSave(ContentCatalog content, Map<String, Object?> json);
+  /// Rebuilds the run as it stood between tick untilTick − 1 and tick
+  /// untilTick: runs every tick before untilTick and applies every logged
+  /// command with tick ≤ untilTick, each just before the tick it is logged
+  /// with (so commands logged at untilTick itself, e.g. bought while paused,
+  /// are included). A save made at that moment equals replay(untilTick).
   static Simulation replay(ContentCatalog content, NewRunParams params,
       List<LoggedCommand> log, {required int untilTick});
 
@@ -679,7 +684,7 @@ Every SimEvent is a plain immutable value with `toJson()`. The run keeps a bound
 
 ## 9. Snapshot
 
-Built once per tick by `SnapshotBuilder`; immutable (`final` fields, `List.unmodifiable`); the UI and Flame read only this. It already contains every derived value and every breakdown a screen shows, **so widgets never compute game rules.**
+Built by `SnapshotBuilder` after every `step()` and every `submit()`; immutable (`final` fields, `List.unmodifiable`); the UI and Flame read only this. It already contains every derived value and every breakdown a screen shows, **so widgets never compute game rules.**
 
 ```dart
 final class Snapshot {
@@ -743,13 +748,16 @@ final class SocietyView {
 
 Interpolation: the snapshot carries `sizeLastTick` and the previous stock, so Flame can animate between ticks without keeping history.
 
+- **A snapshot built by `submit()` (between ticks)** shows the last tick's results (`fed`, `gathered`, `foragingLoss`, `privateFood`, `preyFood`, `takenByOthers`, `rate`, `lastTick` causes) and recomputes from the current state everything a command can change (`size`, `fit`, `reach`, `upkeepPerCapita`, `need`, `needFromGenes`, gene views, EP, offer).
+- **A population placed by `PlaceLife`, before its first tick** shows `sizeLastTick = 0`, `fed = 1`, `rate = 0`, `fedBand = thriving`, zero for `gathered`, `foragingLoss`, `privateFood`, `preyFood` and `takenByOthers`, `lastTick = [placement +P_START]`, and `fit`, `reach`, `need` computed for its region: every `PopulationView` field has a value.
+
 ## 10. Determinism contract
 
 **Same engine version + same content (hash) + same seed + same origin + same command log (with ticks) ⇒ the same run, bit for bit: identical states, snapshots and SimEvents.**
 
 | # | Rule | Enforced by |
 |---|---|---|
-| D1 | One seed per run (32-bit unsigned). Four named streams (`climate`, `events`, `offers`, `rivals`), each a `Xoshiro128ss` (32-bit, serializable state of 4 words), seeded by SplitMix32 from `(seed, streamIndex)`. A system draws only from its own stream, so adding a draw in one system never shifts another's sequence. | Code review; determinism test |
+| D1 | One seed per run (32-bit unsigned). Named streams, each a `Xoshiro128ss` (32-bit, serializable state of 4 words): `climate`, `events`, `offers`, and **one per rival**. Each is seeded by SplitMix32 from `(seed, FNV-1a 32 of its name)`; a rival's stream is named by its rival id, so its randomness never depends on its index or on the other rival. A system draws only from its own stream, so adding a draw in one system never shifts another's sequence. | Code review; determinism test; relabel test |
 | D2 | Random draws only at run start and at epoch boundaries (spec §7.2). The ecology draws none. | Spec; test that counts draws per tick |
 | D3 | `nextDouble()` = top 24 bits / 2²⁴; `uniformInt(n)` by rejection sampling (unbiased); `weightedPick` walks weights in content order. | Unit tests with known vectors |
 | D4 | Fixed pipeline order; canonical iteration (region order, species index, content order). Every sort has a **total** comparator (Dart's `List.sort` is not stable) whose last key is the index, reached only between otherwise identical entries; sums of more than two per-population terms are added in ascending order of value; shared totals are applied once (spec §7.2). No iteration over hash-ordered collections; no ordering by `hashCode`. | Relabel test (§15) |
@@ -779,7 +787,7 @@ One slot: `<app documents>/saves/current_run.json`, written atomically (write `c
   "origin": "fire",
   "tick": 734,
   "ticksPerEpoch": 60,
-  "rng": { "climate": [1, 2, 3, 4], "events": [5, 6, 7, 8], "offers": [9, 10, 11, 12], "rivals": [13, 14, 15, 16] },
+  "rng": { "climate": [1, 2, 3, 4], "events": [5, 6, 7, 8], "offers": [9, 10, 11, 12], "rivals": { "glass_grazers": [13, 14, 15, 16], "ember_stalkers": [17, 18, 19, 20] } },
   "run": { "status": "running", "stage": "complex_life", "outcome": null },
   "world": {
     "regions": [ { "id": "ember_flats", "temperature": 1, "terrain": 0, "food": 4, "stock": 211.31 } ],
@@ -816,6 +824,7 @@ Example values are illustrative, not content: tick 734 with 60 ticks per epoch i
 | Saved vs. installed content | On load |
 |---|---|
 | Same `contentHash` | Resume exactly. |
+| Any content version: a deck event, or a rival, without a saved record | A missing deck record loads as `{drawn: 0, availableFrom: 0}`; a missing rival stream is seeded from `(seed, rival id)` as at run start. Records for ids that no longer exist only occur across a major version (next rows). |
 | Same major `contentVersion`, different hash (balance patch) | Resume with the new numbers. Ids are stable, so every reference resolves. The run is no longer replayable from its log; it still continues correctly from its state. Changing `TICKS_PER_EPOCH` or `EPOCHS_PER_ERA` is a **major** change (V-17), because epoch indices in the save would change meaning; if a save's `ticksPerEpoch` differs anyway, it is treated as the next row. |
 | Different major, or an id no longer exists | Cannot resume: the app tells the player the run was made by an older version, records a leaderboard entry from the saved `score` (tier from END-4 with the species alive), and clears the slot. |
 
@@ -882,8 +891,8 @@ Each interface has an in-memory fake for tests. Stored files carry a `schemaVers
 | `sim` is pure | Scans every file under `lib/sim/`: only the allowed `dart:` imports; `dart:math` only as `show sqrt, min, max` (so `pow`, `exp`, `log` and trigonometry cannot be called); no `DateTime`, `Stopwatch`, `Future`, `async` or `Isolate`. |
 | Layers | Scans `lib/ui` and `lib/game`: they import `sim/sim.dart` only, never `sim/state`, `sim/systems`, `sim/rules`; `ui` and `game` don't import each other. |
 | Determinism | Two runs from the same inputs with a scripted command log: identical `toSave()` JSON and identical event lists after an era. |
-| Replay | A run's save equals `Simulation.replay` of its command log at the same tick. |
-| Relabel (order gives no advantage) | Run the same world twice with the species' indices permuted (player stays the player; rivals swap indices, and in a fixture run two non-player species swap): each species' state is identical bit for bit at every tick, compared by species id, not index (spec §7.2). Shuffling stored order is not enough: the code sorts before it iterates. |
+| Replay | A run's save, made between ticks `t − 1` and `t` (including commands submitted while paused there), equals `Simulation.replay(untilTick: t)` of its command log. |
+| Relabel (order gives no advantage) | Run the same world twice with the species' indices permuted (player stays the player; the two rivals swap indices, and in a fixture run two non-player species swap): each species' state is identical bit for bit at every tick, compared by species id, not index (spec §7.2). This holds with rivals because each rival draws from its own stream, seeded by its id (D1), and simultaneous arrivals do not see each other (spec RIV-2). Shuffling stored order is not enough: the code sorts before it iterates. |
 | Conservation | Food books per region and population books per species balance every tick within 1e-9 relative (spec FOOD, MIG). |
 | No command edits the world | Every command kind submitted in every run status, clock running or paused: `WorldState` JSON identical right before and right after `submit`. |
 | No NaN | A run that dies out (including through a one-shot event at a boundary) saves without NaN or infinity. |

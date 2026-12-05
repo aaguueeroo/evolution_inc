@@ -195,10 +195,10 @@
       "minimum": 0
     },
     "kBirth": {
-      "description": "K_BIRTH [1/tick] (GROW-1). Births per pop when fed and fit.",
+      "description": "K_BIRTH [1/tick] (GROW-1). Births per pop when fed and fit. Strictly positive: MIG-3 divides by it.",
       "type": "number",
-      "minimum": 0,
-      "maximum": 1
+      "maximum": 1,
+      "exclusiveMinimum": 0
     },
     "kNatural": {
       "description": "K_NATURAL [1/tick] (GROW-2). Natural deaths per pop.",
@@ -251,7 +251,7 @@
       "minimum": 0
     },
     "kMig": {
-      "description": "K_MIG [1/tick] (MIG-3). Outflow per unit of push and of relative growth gap.",
+      "description": "K_MIG [1/tick] (MIG-3). Outflow per unit of push and of relative growth gap. Keep MIG_GAIN below 1 (V-15 warning), or flows overshoot and can bounce.",
       "type": "number",
       "minimum": 0
     },

@@ -163,7 +163,7 @@ Contract (architecture §10): same engine version, content hash, seed, origin an
 | `Population.fed`, `.stress` fields | Derived each tick | One source of truth. |
 | `World.globalClimate` field | Derived from active climate events | One source of truth. |
 | `StartRun`, `SetSpeed`, `Pause`, `Resume` commands | `Simulation.newRun` parameters; app scheduler controls | OI-07. |
-| One random stream | One seed, four named streams | A new draw in one system never shifts another's randomness, so content changes stay local. |
+| One random stream | One seed; named streams `climate`, `events`, `offers`, and one per rival seeded by its id (round 3) | A new draw in one system never shifts another's randomness, so content changes stay local; per-rival streams make the relabel property hold for rivals. |
 | Save `{schemaVersion, contentVersion, seed, rngState, tick, runState}` | Same, plus `contentHash`, `engineVersion` and the command log | Detects content drift; allows replay and bug reproduction. |
 | `RivalDef` AI weights | `ai: {thinkEveryEpochs, noise, traits}` | The scoring rule needs only these (RIV-3). |
 | `lib/sim/model/` for definitions and run state | `content/defs/` (definitions), `state/` (run state, internal), `rules/` (pure formulas shared by systems and previews) | Definitions and state change for different reasons and are owned by different people; shared formulas in one place keep previews and systems from drifting apart. |

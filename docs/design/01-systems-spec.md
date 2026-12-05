@@ -1,7 +1,7 @@
 ---
 type: design
 document: D1.1 systems spec
-status: draft (review round 1 applied)
+status: draft (review rounds 1–3 applied)
 owner: Game Systems Designer
 date: 2026-12-05
 inputs:
@@ -993,8 +993,8 @@ Every deviation stays inside the approved core. Each has an open issue so the te
 | 1 | Competition: proportional split by weight, capped by need (§3.6 I-04) | Same, plus only `GATHER_SHARE` of the standing stock can be gathered per tick (COMP-1) | Without it, a crashed region never recovers: survivors eat every tick's regrowth and the stock stays at zero (spike F1) | OI-04 |
 | 2 | Reach = "share of food a population can get to" (§3.3) | Reach = share of gathered food that feeds it; claims are `need / α` (DER-4, DER-8) | The literal reading rewards rough terrain for a lone species (spike F3) | OI-05 |
 | 3 | "Hungry populations migrate" (§2.3) | Push = `1 − σ·φ`: hungry or thermally stressed (MIG-1) | Under the core rule a species that is fully fed but shrinking from stress never leaves and dies in place; with stress, climate refugees also move faster. Both rules let the better-adapted species take over after a shift (spike check `push`). Pending Julia | OI-06 (Julia) |
-| 4 | "Outflow toward neighbors with better fit and free food, scaled by mobility and route cost" (I-07) | Flow ∝ push × mobility × the growth a migrant would gain (MIG-2, MIG-3) | Comparing fit and free food separately kept permanent one-way flows and transit deaths between settled regions that differ in reach or fit; comparing growth makes every flow fade at rest (spike F4, F10) | team lead (review round 1) |
-| 5 | — | `P_FOUND` and the "received migrants" exemption (MIG-4, MIG-6) | Lets a trickle found a colony without spawning dust populations (spike F4) | OI-06 |
+| 4 | "Outflow toward neighbors with better fit and free food, scaled by mobility and route cost" (I-07) | Flow ∝ push × mobility × the growth a migrant would gain (MIG-2, MIG-3) | Comparing fit and free food separately kept permanent one-way flows and transit deaths between settled regions that differ in reach or fit; comparing growth makes every flow fade at rest, as long as `MIG_GAIN` < 1 (spike F4, F10, F12) | team lead (review round 1) |
+| 5 | — | `P_FOUND`, the "received migrants" exemption, founding only where a migrant would grow, and a founder cap from the unclaimed food (MIG-3, MIG-4, MIG-6) | Lets a trickle found a colony without spawning dust populations, hopeless colonies of a dying species, or founders a region cannot feed (spike F4, F12) | team lead (review rounds 1, 3) |
 | 6 | Route `cost` 1..3 used by migration (§3.1) | Route cost (plus terrain above Mobility) means **transit deaths**, a new death cause `transit` (MIG-5) | Makes the cost visible and explainable ("3 lost on the way") and gives Mobility a second use; flows fading at rest mean no permanent transit deaths | — |
 | 7 | `T_eff = T + G` (§3.1) | `T_eff` clamped to `±T_EFF_LIMIT`, limit 3 or 4 (ENV-1) | Keeps thermal stress within the range resistances (max 3) can answer; 2 is excluded so an ice age still reaches Frozen regions | — |
 | 8 | `EP = k_ep · log10(1 + P_total) + …` (§3.3) | `K_EP · sqrt(P_total) + …` (EP-1) | Determinism across devices and CI (no libm `log`) | OI-03 |
