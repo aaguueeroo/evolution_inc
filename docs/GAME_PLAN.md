@@ -1,7 +1,7 @@
 ---
 type: game-plan
 project: Evolution Inc
-status: core (G0), systems (G1), content (G2) and UX/UI (G3) approved, 2026-12-05 — phase 4 next
+status: core (G0), systems (G1), content (G2) and UX/UI (G3) approved; feature specs written (G4), 2026-12-05 — phase 5 next
 version: 0.2
 updated: 2026-12-05
 owner: Team lead (main session)
