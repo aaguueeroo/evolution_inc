@@ -1,4 +1,4 @@
-// THROWAWAY SPIKE (phase 1): three scripted scenarios plus two checks.
+// THROWAWAY SPIKE (phase 1): three scripted scenarios plus checks.
 // Placeholder numbers only (see placeholders.dart).
 
 import 'dart:io';
@@ -68,7 +68,10 @@ void _snapshot(World w, {bool regions = true}) {
 /// The stock is a buffer: both boom on it, overshoot what regrowth can
 /// carry, drain it, and crash. Afterwards the stronger, leaner species
 /// keeps more of a smaller pie.
-World scenarioA({ReachModel model = ReachModel.gatherCost}) {
+World scenarioA({
+  ReachModel model = ReachModel.gatherCost,
+  bool swapIds = false,
+}) {
   final w = World(
     regions: [
       Region('Basin', t: 0, h: 0, f: 5),
@@ -78,8 +81,8 @@ World scenarioA({ReachModel model = ReachModel.gatherCost}) {
     k: _k,
     reachModel: model,
   );
-  final grazer = Species(1, 'Grazer');
-  final hardy = Species(2, 'Hardy', strength: 1, efficiency: 1);
+  final grazer = Species(swapIds ? 2 : 1, 'Grazer');
+  final hardy = Species(swapIds ? 1 : 2, 'Hardy', strength: 1, efficiency: 1);
   w.place(grazer, 0, 5);
   w.place(hardy, 0, 5);
   return w;
@@ -91,12 +94,14 @@ void runA() {
   final grazer = w.populations[0].species;
   final hardy = w.populations[1].species;
   const marks = {1, 40, 70, 90, 100, 110, 120, 140, 160, 200, 300, 800};
+  var migratedLate = 0.0;
   var peak = 0.0;
   var peakTick = 0;
   var trough = double.infinity;
   var troughTick = 0;
   for (var t = 0; t <= 800; t++) {
-    w.step();
+    final books = w.step();
+    if (w.tick > 400) migratedLate += books.migrated;
     if (marks.contains(w.tick)) _snapshot(w);
     final total = w.totalOf(grazer) + w.totalOf(hardy);
     if (total > peak) {
@@ -111,7 +116,8 @@ void runA() {
   _line(
     '  peak ${_f(peak)} at t=$peakTick; trough after peak ${_f(trough)}'
     ' at t=$troughTick; at t=800 Grazer ${_f(w.totalOf(grazer))},'
-    ' Hardy ${_f(w.totalOf(hardy))}',
+    ' Hardy ${_f(w.totalOf(hardy))}; migrants sent after t=400:'
+    ' ${migratedLate.toStringAsFixed(6)}',
   );
   _line();
 }
@@ -119,13 +125,12 @@ void runA() {
 /// (b) A climate shift reverses an advantage.
 ///
 /// A warm shelf (T +1) and a cold tundra (T −1), one route apart. Sunward
-/// carries Heat resistance 2, Frostward Cold resistance 2; otherwise equal.
-/// Each starts at home. At t=400 an ice age sets the global climate to −2:
-/// the shelf turns cold (T_eff −1) and the tundra freezes (−3). Sunward's
-/// genes become dead upkeep and it now suffers cold; Frostward walks into
-/// the shelf and takes it over.
-void runB() {
-  _line('=== Scenario (b): a climate shift reverses an advantage ===');
+/// carries Heat resistance 2, Frostward Cold resistance [frostCold];
+/// otherwise equal. Each starts at home. At t=400 an ice age sets the global
+/// climate to −2: the shelf turns cold (T_eff −1) and the tundra freezes
+/// (−3). Sunward's genes become dead upkeep and it now suffers cold;
+/// Frostward walks into the shelf and takes it over.
+World scenarioB({PushRule push = PushRule.hungerOrStress, int frostCold = 2}) {
   final w = World(
     regions: [
       Region('Shelf', t: 1, h: 0, f: 4),
@@ -133,16 +138,27 @@ void runB() {
     ],
     routes: [Route(0, 1, cost: 1)],
     k: _k,
+    pushRule: push,
   );
-  final sun = Species(1, 'Sunward', heat: 2);
-  final frost = Species(2, 'Frostward', cold: 2);
-  w.place(sun, 0, 20);
-  w.place(frost, 1, 20);
+  w.place(Species(1, 'Sunward', heat: 2), 0, 20);
+  w.place(Species(2, 'Frostward', cold: frostCold), 1, 20);
+  return w;
+}
+
+void _iceAgeAt400(World w) {
+  if (w.tick == 400) w.globalClimate = -2;
+}
+
+void runB() {
+  _line('=== Scenario (b): a climate shift reverses an advantage ===');
+  final w = scenarioB();
+  final sun = w.populations[0].species;
+  final frost = w.populations[1].species;
   const marks = {1, 150, 399, 400, 401, 450, 550, 700, 1000};
   for (var t = 0; t <= 1000; t++) {
     w.step();
+    _iceAgeAt400(w);
     if (w.tick == 400) {
-      w.globalClimate = -2;
       _line(
         '  >>> t=400 ice age: global climate -2 '
         '(Shelf T_eff +1 -> -1, Tundra -1 -> -3)',
@@ -152,14 +168,132 @@ void runB() {
       _snapshot(w);
       final shelf = w.inRegion(0).toList();
       final shelfTotal = shelf.fold(0.0, (s, p) => s + p.size);
-      final sunShelf = shelf
-          .where((p) => p.species.id == sun.id)
-          .fold(0.0, (s, p) => s + p.size);
+      final sunShelf = w.find(sun, 0)?.size ?? 0;
       _line(
         '    Shelf held by Sunward ${_pct(shelfTotal == 0 ? 0 : sunShelf / shelfTotal)}'
         ' | totals: Sunward ${_f(w.totalOf(sun))}  Frostward ${_f(w.totalOf(frost))}',
       );
     }
+  }
+  _line();
+}
+
+/// OI-06 evidence: the approved core's push (hunger only) against the
+/// recommended one (hunger or thermal stress), in three cases.
+void runPush() {
+  _line('=== Check: what pushes migration (OI-06) ===');
+  for (final frostCold in [2, 1]) {
+    _line(
+      '--- scenario (b), Frostward Cold resistance $frostCold'
+      ' (stress ${3 - frostCold} in the frozen tundra) ---',
+    );
+    for (final push in PushRule.values) {
+      final w = scenarioB(push: push, frostCold: frostCold);
+      final sun = w.populations[0].species;
+      final frost = w.populations[1].species;
+      var settled = -1;
+      final at = <int, String>{};
+      for (var t = 0; t < 1000; t++) {
+        w.step();
+        _iceAgeAt400(w);
+        final onShelf = w.find(frost, 0)?.size ?? 0;
+        if (settled < 0 && onShelf >= _k.pColony) settled = w.tick;
+        if (w.tick == 450 || w.tick == 550) {
+          at[w.tick] =
+              'Sunward ${_f(w.totalOf(sun))}, Frostward on Shelf ${_f(onShelf)}';
+        }
+      }
+      _line(
+        '  ${push.name.padRight(14)} t=450: ${at[450]} | t=550: ${at[550]}'
+        ' | Frostward settles the Shelf at t=$settled',
+      );
+    }
+  }
+  _line(
+    '--- fed but shrinking: a cold-stressed species with plenty of food ---',
+  );
+  for (final push in PushRule.values) {
+    final w = World(
+      regions: [
+        Region('Frost', t: -2, h: 0, f: 5),
+        Region('Meadow', t: 0, h: 0, f: 3),
+      ],
+      routes: [Route(0, 1, cost: 1)],
+      k: _k,
+      pushRule: push,
+    );
+    final thin = Species(1, 'Thin');
+    w.place(thin, 0, 40);
+    final at = <int, String>{};
+    for (var t = 0; t < 600; t++) {
+      w.step();
+      if (w.tick == 1 || w.tick == 150 || w.tick == 600) {
+        final frost = w.find(thin, 0);
+        at[w.tick] =
+            'Frost ${_f(frost?.size ?? 0)} (fed ${_pct(frost?.sigma ?? 0)})'
+            ', Meadow ${_f(w.find(thin, 1)?.size ?? 0)}';
+      }
+    }
+    _line(
+      '  ${push.name.padRight(14)} t=1: ${at[1]} | t=150: ${at[150]}'
+      ' | t=600: ${at[600]}',
+    );
+  }
+  _line();
+}
+
+/// Flows at rest: one species in an open region next to a rough one. Once
+/// both settle, nothing should keep moving (no permanent arrows, no
+/// transit deaths), and each region should hold what it holds alone.
+void runRest() {
+  _line(
+    '=== Check: migration fades at rest (open region next to a rough one) ===',
+  );
+  double alone(int h) {
+    final w = World(
+      regions: [Region('Rough', t: 0, h: h, f: 3)],
+      routes: [],
+      k: _k,
+    );
+    final s = Species(1, 'Plain');
+    w.place(s, 0, 10);
+    for (var t = 0; t < 3000; t++) {
+      w.step();
+    }
+    return w.totalOf(s);
+  }
+
+  for (final h in [1, 2, 3]) {
+    final w = World(
+      regions: [
+        Region('Open', t: 0, h: 0, f: 3),
+        Region('Rough', t: 0, h: h, f: 3),
+      ],
+      routes: [Route(0, 1, cost: 1)],
+      k: _k,
+    );
+    final s = Species(1, 'Plain');
+    w.place(s, 0, 10);
+    w.place(s, 1, 10);
+    var lastMove = 0;
+    var movedLate = 0.0;
+    var lostLate = 0.0;
+    for (var t = 0; t < 3000; t++) {
+      final books = w.step();
+      if (books.migrated > 0) lastMove = w.tick;
+      if (w.tick > 2000) {
+        movedLate += books.migrated;
+        lostLate += books.transitLoss;
+      }
+    }
+    final rough = w.find(s, 1)?.size ?? 0;
+    final base = alone(h);
+    _line(
+      '  Terrain $h: last migrant at t=$lastMove; sent after t=2000'
+      ' ${movedLate.toStringAsFixed(9)}, lost en route'
+      ' ${lostLate.toStringAsFixed(9)}; Rough ${_f(rough)} vs alone'
+      ' ${_f(base)}',
+    );
   }
   _line();
 }
@@ -261,29 +395,54 @@ double _alone({required bool rugged, required ReachModel model}) {
   return w.totalOf(squat);
 }
 
-/// Determinism and simultaneity: same inputs give the same bits; the order
-/// species are stored in gives no advantage.
+/// Determinism and order: same inputs give the same bits; giving a species
+/// another index (the canonical order) changes nothing for it.
 void runChecks() {
   _line('=== Check: determinism and order independence ===');
   final a1 = scenarioA();
   final a2 = scenarioA();
-  final swapped = scenarioA();
-  final reversed = swapped.populations.reversed.toList();
-  swapped.populations
-    ..clear()
-    ..addAll(reversed);
+  final relabeled = scenarioA(swapIds: true);
+  var sameEveryTick = true;
+  var worst = 0.0;
   for (var t = 0; t < 800; t++) {
     a1.step();
     a2.step();
-    swapped.step();
+    relabeled.step();
+    if (a1.fingerprintByName() != relabeled.fingerprintByName()) {
+      sameEveryTick = false;
+    }
+    final d = a1.maxRelativeDifference(relabeled);
+    if (d > worst) worst = d;
   }
   _line(
-    '  same seed twice, identical state: '
+    '  same inputs twice, identical state: '
     '${a1.fingerprint() == a2.fingerprint()}',
   );
   _line(
-    '  species stored in reverse order, identical state: '
-    '${a1.fingerprint() == swapped.fingerprint()}',
+    '  scenario (a) with the two species\' indices swapped, each species'
+    ' identical bit for bit every tick: $sameEveryTick'
+    ' (largest relative difference ${worst.toStringAsExponential(1)})',
+  );
+  final twins = <String>[];
+  for (final swap in [false, true]) {
+    final w = World(
+      regions: [
+        Region('Basin', t: 0, h: 0, f: 5),
+        Region('Ridge', t: 0, h: 1, f: 2),
+      ],
+      routes: [Route(0, 1, cost: 1)],
+      k: _k,
+    );
+    w.place(Species(swap ? 2 : 1, 'TwinA'), 0, 5);
+    w.place(Species(swap ? 1 : 2, 'TwinB'), 0, 7);
+    for (var t = 0; t < 800; t++) {
+      w.step();
+    }
+    twins.add(w.fingerprintByName());
+  }
+  _line(
+    '  two identical species, indices swapped, mirrored bit for bit: '
+    '${twins[0] == twins[1]}',
   );
   _line('  food and population books balanced every tick (else it throws)');
   final timed = scenarioC(rugged: true);

@@ -1,8 +1,8 @@
 // THROWAWAY SPIKE (phase 1): the ecological core of the systems spec, small
 // enough to read in one sitting. It implements rules FOOD-1, FOOD-3, DER-1..6,
-// DER-8, COMP-1..4, GROW-1..3 and MIG-1..6 of docs/design/01-systems-spec.md with
-// placeholder numbers. Production code is written from the spec in phase 5,
-// not copied from here.
+// DER-8, COMP-1..4, GROW-1..3 and MIG-1..6 of docs/design/01-systems-spec.md
+// with placeholder numbers. Production code is written from the spec in
+// phase 5, not copied from here.
 
 import 'placeholders.dart';
 
@@ -14,6 +14,15 @@ enum ReachModel {
 
   /// Rejected alternative: a population can take at most reach × stock.
   stockShare,
+}
+
+/// What makes a population leave (OI-06 compares both).
+enum PushRule {
+  /// Spec recommendation: hungry or thermally stressed (1 − fed × fit).
+  hungerOrStress,
+
+  /// Approved core wording: hungry only (1 − fed).
+  hunger,
 }
 
 final class Region {
@@ -28,6 +37,10 @@ final class Region {
 
   /// Food stock, set to capacity when the world is built.
   double stock = 0;
+
+  /// This tick's water level of the food split (COMP-2): food per unit of
+  /// weight a newcomer would get. Infinite when every claim was met.
+  double level = double.infinity;
 
   double capacity(Placeholders k) => k.kCap * f;
 }
@@ -55,7 +68,7 @@ final class Species {
     this.intelligence = 0,
   });
 
-  /// Stable id: the canonical order for every tie and every sum.
+  /// Stable index: the canonical order for every tie and every sum.
   final int id;
   final String name;
   final int heat;
@@ -67,6 +80,18 @@ final class Species {
 
   int get totalLevels =>
       heat + cold + mobility + efficiency + strength + intelligence;
+
+  /// The same genes under another index (for the relabel check).
+  Species relabel(int newId) => Species(
+    newId,
+    name,
+    heat: heat,
+    cold: cold,
+    mobility: mobility,
+    efficiency: efficiency,
+    strength: strength,
+    intelligence: intelligence,
+  );
 }
 
 /// Why a population changed in one tick (the spike's cause tags).
@@ -92,7 +117,7 @@ final class Breakdown {
       dwindled;
 }
 
-/// Per population values derived at the start of a tick (spec DER-1..6, DER-8).
+/// Per unit values derived at the start of a tick (spec DER-1..6, DER-8).
 final class Derived {
   Derived({
     required this.stressHeat,
@@ -122,10 +147,13 @@ final class Population {
   final int region;
   double size;
 
-  // Last tick's values, kept for the trace.
+  // This tick's values, kept for migration and the trace.
   double sigma = 1;
   Derived? derived;
   Breakdown breakdown = Breakdown();
+
+  /// Realized net growth per unit this tick (births − deaths) / start size.
+  double rate = 0;
 }
 
 /// One step's food and population books, checked every tick.
@@ -139,6 +167,7 @@ final class Ledger {
   double births = 0;
   double deaths = 0;
   double transitLoss = 0;
+  double migrated = 0;
 }
 
 final class World {
@@ -147,6 +176,7 @@ final class World {
     required this.routes,
     required this.k,
     this.reachModel = ReachModel.gatherCost,
+    this.pushRule = PushRule.hungerOrStress,
   }) {
     for (final r in regions) {
       r.stock = r.capacity(k);
@@ -157,6 +187,7 @@ final class World {
   final List<Route> routes;
   final Placeholders k;
   final ReachModel reachModel;
+  final PushRule pushRule;
   final List<Population> populations = [];
 
   /// Global climate G, −2..+2 (in production it is derived from active
@@ -170,13 +201,13 @@ final class World {
   Iterable<Population> inRegion(int r) =>
       populations.where((p) => p.region == r);
 
+  Population? find(Species s, int r) => populations
+      .where((p) => p.region == r && p.species.id == s.id)
+      .firstOrNull;
+
   double totalOf(Species s) => populations
       .where((p) => p.species.id == s.id)
       .fold(0.0, (sum, p) => sum + p.size);
-
-  int settledRegionsOf(Species s) => populations
-      .where((p) => p.species.id == s.id && p.size >= k.pColony)
-      .length;
 
   int tEff(Region r) =>
       (r.t + globalClimate).clamp(-k.tEffLimit, k.tEffLimit).toInt();
@@ -213,9 +244,11 @@ final class World {
   }
 
   /// COMP-2: weighted split capped by each claim, leftovers re-shared in the
-  /// same proportions (water-filling). The answer is unique, so the order
-  /// populations are stored in cannot change it.
-  static List<double> split(
+  /// same proportions (water-filling). Returns the allocations and the water
+  /// level (infinite when every claim was met). The sort is a total order
+  /// that reaches the index only for identical entries, so the answer never
+  /// depends on which species has the lower index.
+  static ({List<double> got, double level}) split(
     double available,
     List<double> caps,
     List<double> weights,
@@ -227,18 +260,22 @@ final class World {
       for (var i = 0; i < n; i++) {
         out[i] = caps[i];
       }
-      return out;
+      return (got: out, level: double.infinity);
     }
-    // Canonical order: by claim per weight, then by index (= species id).
     final order = List<int>.generate(n, (i) => i)
       ..sort((a, b) {
         final ra = weights[a] == 0 ? double.infinity : caps[a] / weights[a];
         final rb = weights[b] == 0 ? double.infinity : caps[b] / weights[b];
-        final c = ra.compareTo(rb);
+        // Total order that never looks at the index unless the two entries
+        // are identical anyway: ratio, then claim, then weight.
+        var c = ra.compareTo(rb);
+        if (c == 0) c = caps[a].compareTo(caps[b]);
+        if (c == 0) c = weights[a].compareTo(weights[b]);
         return c != 0 ? c : a.compareTo(b);
       });
     var remaining = available;
     var weightLeft = order.fold(0.0, (a, i) => a + weights[i]);
+    var level = double.infinity;
     for (var j = 0; j < n; j++) {
       final i = order[j];
       if (weightLeft <= 0) break;
@@ -248,6 +285,7 @@ final class World {
         remaining -= caps[i];
         weightLeft -= weights[i];
       } else {
+        level = remaining / weightLeft;
         for (var m = j; m < n; m++) {
           final idx = order[m];
           out[idx] = remaining * weights[idx] / weightLeft;
@@ -255,13 +293,13 @@ final class World {
         break;
       }
     }
-    return out;
+    return (got: out, level: level);
   }
 
   /// One tick of the ecological core. Returns the books for checking.
   Ledger step() {
     final ledger = Ledger();
-    // Canonical order: region, then species id. Storage order never matters.
+    // Canonical order: region, then species index (a total order).
     populations.sort((a, b) {
       final c = a.region.compareTo(b.region);
       return c != 0 ? c : a.species.id.compareTo(b.species.id);
@@ -283,6 +321,7 @@ final class World {
       final before = r.stock;
       r.stock = (r.stock + grown).clamp(0.0, cap);
       ledger.regrowth += r.stock - before;
+      r.level = double.infinity;
 
       final local = inRegion(ri).toList();
       if (local.isEmpty) continue;
@@ -300,17 +339,22 @@ final class World {
         weights.add(d.weight);
       }
       // COMP-1: only a share of the standing stock can be gathered per tick.
-      final got = split(k.gatherShare * r.stock, caps, weights);
+      final result = split(k.gatherShare * r.stock, caps, weights);
+      r.level = result.level;
+      var taken = 0.0;
       for (var i = 0; i < local.length; i++) {
         final p = local[i];
         final d = p.derived!;
+        final got = result.got[i];
         final usable = reachModel == ReachModel.gatherCost
-            ? got[i] * d.reach
-            : got[i];
+            ? got * d.reach
+            : got;
         p.sigma = d.need == 0 ? 1 : (usable / d.need).clamp(0.0, 1.0);
-        r.stock -= got[i];
-        ledger.gathered += got[i];
+        taken += got;
       }
+      // COMP-4: one subtraction of the total, not one per population.
+      r.stock -= taken;
+      ledger.gathered += taken;
       if (r.stock < 0) r.stock = 0;
     }
 
@@ -332,9 +376,11 @@ final class World {
         b.cold *= scale;
         b.starvation *= scale;
       }
-      p.size = size + b.births - (b.natural + b.heat + b.cold + b.starvation);
+      final dead = b.natural + b.heat + b.cold + b.starvation;
+      p.size = size + b.births - dead;
+      p.rate = size == 0 ? 0 : (b.births - dead) / size;
       ledger.births += b.births;
-      ledger.deaths += b.natural + b.heat + b.cold + b.starvation;
+      ledger.deaths += dead;
     }
 
     // MIG: plan every flow from the post-growth state, then apply all.
@@ -358,62 +404,64 @@ final class World {
     return ledger;
   }
 
-  /// MIG-2: how good region [r] looks to species [s] right now.
-  double attractiveness(Species s, int r, Map<int, double> demandByRegion) {
+  /// MIG-2: the net growth per unit a member of [s] gets, or would get, in
+  /// region [r] this tick. Residents: what they actually got. Newcomers: the
+  /// same rules for one unit, fed from the region's water level.
+  double rateFor(Species s, int r) {
+    final resident = find(s, r);
+    if (resident != null && resident.derived != null) return resident.rate;
     final region = regions[r];
     final d = derive(s, region, 1);
-    final demand = demandByRegion[r] ?? 0;
-    final gatherable = k.gatherShare * region.stock;
-    final free = gatherable + demand == 0
-        ? 0.0
-        : gatherable / (gatherable + demand);
-    return d.fit * d.reach * free;
+    final perUnit = region.level == double.infinity
+        ? double.infinity
+        : region.level * d.weight * d.reach / d.upkeep;
+    final fed = perUnit >= 1 ? 1.0 : perUnit;
+    return k.kBirth * fed * d.fit -
+        k.kNatural -
+        k.kStress * d.stress -
+        k.kStarve * (1 - fed);
   }
 
   void _migrate(Ledger ledger) {
-    final demandByRegion = <int, double>{};
-    for (final p in populations) {
-      final d = p.derived!;
-      demandByRegion[p.region] =
-          (demandByRegion[p.region] ?? 0) + d.need / d.reach;
-    }
     final flows = <({Population from, int to, double sent, double arrive})>[];
     for (final p in populations) {
-      // MIG-1: hunger and thermal stress both push (1 − fed × fit).
-      final push = 1 - p.sigma * p.derived!.fit;
+      final d = p.derived!;
+      // MIG-1: what pushes a population to leave.
+      final push = switch (pushRule) {
+        PushRule.hungerOrStress => 1 - p.sigma * d.fit,
+        PushRule.hunger => 1 - p.sigma,
+      };
       if (push <= 0 || p.size <= 0) continue;
-      final here = attractiveness(p.species, p.region, demandByRegion);
+      final here = p.rate;
       final options = <({int to, double gain, double survive})>[];
       for (final route in routes) {
         if (!route.open) continue;
         final to = route.other(p.region);
         if (to == null) continue;
-        final there = attractiveness(p.species, to, demandByRegion);
-        if (there <= here + k.migMargin) continue;
+        // MIG-3: the gap is in growth, as a share of the maximum birth rate.
+        final gain = (rateFor(p.species, to) - here) / k.kBirth - k.migMargin;
+        if (gain <= 0) continue;
         final costEff = (route.cost + regions[to].h - p.species.mobility).clamp(
           0,
           99,
         );
         options.add((
           to: to,
-          gain: there - here - k.migMargin,
+          gain: gain,
           survive: 1 / (1 + k.kTransit * costEff),
         ));
       }
       if (options.isEmpty) continue;
-      // MIG-3: flow grows with hunger, mobility and how much better the
-      // neighbor looks, so it fades as regions even out.
+      // Flow grows with push, mobility and the growth gap, so it fades as
+      // regions even out.
       final base = k.kMig * push * (1 + k.kMob * p.species.mobility);
       final totalGain = options.fold(0.0, (s, o) => s + o.gain);
       final rate = base * totalGain;
       final scale = rate > k.migMaxShare ? k.migMaxShare / rate : 1.0;
       for (final o in options) {
         final sent = p.size * base * o.gain * scale;
-        final present = populations.any(
-          (q) => q.region == o.to && q.species.id == p.species.id,
-        );
         // MIG-4: too few migrants to found a colony stay home.
-        if (!present && sent < k.pFound) continue;
+        if (find(p.species, o.to) == null && sent < k.pFound) continue;
         flows.add((from: p, to: o.to, sent: sent, arrive: sent * o.survive));
       }
     }
@@ -421,9 +469,8 @@ final class World {
       f.from.size -= f.sent;
       f.from.breakdown.migrationOut += f.sent;
       ledger.transitLoss += f.sent - f.arrive;
-      var target = populations
-          .where((q) => q.region == f.to && q.species.id == f.from.species.id)
-          .firstOrNull;
+      ledger.migrated += f.sent;
+      var target = find(f.from.species, f.to);
       if (target == null) {
         target = Population(f.from.species, f.to, 0);
         populations.add(target);
@@ -452,6 +499,41 @@ final class World {
       for (final r in regions) r.stock.toString(),
       for (final p in populations) '${p.region}:${p.species.id}:${p.size}',
     ];
+    return parts.join('|');
+  }
+
+  /// Largest relative difference in any population or stock against
+  /// [other], matching populations by species name (relabel check).
+  double maxRelativeDifference(World other) {
+    var worst = 0.0;
+    void compare(double a, double b) {
+      final scale = a.abs() > b.abs() ? a.abs() : b.abs();
+      if (scale == 0) return;
+      final d = (a - b).abs() / scale;
+      if (d > worst) worst = d;
+    }
+
+    for (var i = 0; i < regions.length; i++) {
+      compare(regions[i].stock, other.regions[i].stock);
+    }
+    for (final p in populations) {
+      final q = other.populations
+          .where(
+            (q) => q.region == p.region && q.species.name == p.species.name,
+          )
+          .firstOrNull;
+      compare(p.size, q?.size ?? 0);
+    }
+    return worst;
+  }
+
+  /// The state keyed by species name instead of index (for the relabel
+  /// check: the same species under another index must get the same bits).
+  String fingerprintByName() {
+    final parts = <String>[
+      for (final r in regions) r.stock.toString(),
+      for (final p in populations) '${p.region}:${p.species.name}:${p.size}',
+    ]..sort();
     return parts.join('|');
   }
 }
