@@ -153,6 +153,8 @@ void batch(Content c, Options o) {
   e3(c, all.where((r) => r.policy != 'random').toList(), 'greedy+competent');
   e3(c, all.where((r) => r.policy == 'competent').toList(), 'competent');
   stdout.writeln();
+  stdout.writeln('Rival arrival fallbacks (RIV-2 has none since CR-02; must be 0): '
+      '${all.fold(0, (a, r) => a + r.arrivalFallbacks)}.');
   stdout.writeln('Ran ${all.length} runs in ${sw.elapsedMilliseconds} ms.');
 }
 

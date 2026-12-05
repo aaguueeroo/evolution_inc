@@ -792,6 +792,57 @@ void crossFile(Map<String, J> d) {
   final sigmaStar = (n('kNatural') + n('kStarve')) /
       (n('kBirth') + n('kStarve'));
   if (sigmaStar >= 1) err('V-15', 'sigma* >= 1');
+  // Modifier products one species can hold at once (genes + one active
+  // timed drawback): every subset of gene modifiers on a key, times 1 or a
+  // drawback factor on that key.
+  List<double> products(String key) {
+    final f = <double>[];
+    for (final g in geneList) {
+      for (final e in (g['effects'] as List).cast<J>()) {
+        if (e['kind'] == 'modifier' && e['key'] == key) {
+          f.add((e['factor'] as num).toDouble());
+        }
+      }
+    }
+    final timed = <double>[1.0];
+    for (final dw in (b['offerDrawbacks'] as List).cast<J>()) {
+      if (dw['kind'] == 'timed_modifier' && dw['key'] == key) {
+        timed.add((dw['factor'] as num).toDouble());
+      }
+    }
+    final out = <double>[];
+    for (var mask = 0; mask < (1 << f.length); mask++) {
+      var p = 1.0;
+      for (var i = 0; i < f.length; i++) {
+        if (mask & (1 << i) != 0) p *= f[i];
+      }
+      for (final t in timed) {
+        out.add(p * t);
+      }
+    }
+    return out;
+  }
+
+  // CR-03 (V-15): private food bounded below sigma*_min - 0.1.
+  final mStarvMin = products('starvation').reduce(math.min);
+  final mBirthsMax = products('births').reduce(math.max);
+  final coopMax = traitById['cooperation']!['maxLevel'] as int;
+  final kStarveMin = n('kStarve') * (1 - n('kCoop') * coopMax) * mStarvMin;
+  final sigmaStarMin = (n('kNatural') + kStarveMin) /
+      (n('kBirth') * mBirthsMax + kStarveMin);
+  final shareLimit = sigmaStarMin - 0.1;
+  for (final o in originList) {
+    final ab = o['ability'] as J;
+    if (ab['kind'] == 'private_food' &&
+        (ab['shareOfNeed'] as num) >= shareLimit) {
+      err('V-15', '${o['id']} shareOfNeed ${ab['shareOfNeed']} >= '
+          'sigma*_min - 0.1 = ${shareLimit.toStringAsFixed(3)} (CR-03)');
+    }
+  }
+  info('V-15', 'private food limit: shareOfNeed < ${shareLimit.toStringAsFixed(3)} '
+      '(sigma*_min ${sigmaStarMin.toStringAsFixed(3)}, M_STARV_MIN '
+      '${mStarvMin.toStringAsFixed(3)}, M_BIRTHS_MAX $mBirthsMax)');
+
   var mMigMax = 1.0;
   for (final g in geneList) {
     for (final e in (g['effects'] as List).cast<J>()) {
@@ -811,16 +862,35 @@ void crossFile(Map<String, J> d) {
     }
   }
   mMigMax *= timedMig;
-  final migGain = 2 *
-      n('kMig') *
-      (1 + n('kMob') * 3) *
-      mMigMax *
-      (1 - sigmaStar) *
-      (n('kNatural') + n('kStarve')) /
-      n('kBirth');
-  if (migGain >= 1) warn('V-15', 'MIG_GAIN ${migGain.toStringAsFixed(3)} >= 1');
-  if (migGain > 0.6) {
-    warn('V-15', 'MIG_GAIN ${migGain.toStringAsFixed(3)} above the 0.6 aim');
+  // MIG_GAIN worst case over stress levels and stress_deaths products
+  // (spec MIG-3 v1.1).
+  final maxMob = traitById['mobility']!['maxLevel'] as int;
+  var migGain = 0.0;
+  var worstAt = '';
+  for (final msd in products('stress_deaths').toSet()) {
+    for (var st = 0; st <= (b['tEffLimit'] as int); st++) {
+      final phi = math.max(n('fitMin').toDouble(), 1 - n('kT') * st);
+      final deaths = n('kNatural') + n('kStress') * st * msd + n('kStarve');
+      final sig = deaths / (n('kBirth') * phi + n('kStarve'));
+      if (sig >= 1) continue;
+      final g = 2 *
+          n('kMig') *
+          (1 + n('kMob') * maxMob) *
+          mMigMax *
+          (1 - sig * phi) *
+          deaths /
+          n('kBirth');
+      if (g > migGain) {
+        migGain = g.toDouble();
+        worstAt = 'stress $st, stress_deaths x${msd.toStringAsFixed(2)}';
+      }
+    }
+  }
+  if (migGain >= 1) {
+    warn('V-15', 'MIG_GAIN worst case ${migGain.toStringAsFixed(3)} >= 1 ($worstAt)');
+  } else if (migGain > 0.6) {
+    warn('V-15', 'MIG_GAIN worst case ${migGain.toStringAsFixed(3)} above the '
+        '0.6 aim ($worstAt)');
   }
   final f = n('regrowFloor').toDouble(), q = n('gatherShare').toDouble();
   final c = q / (1 - q) * n('kCap') / n('kRegrow');
@@ -832,8 +902,8 @@ void crossFile(Map<String, J> d) {
     warn('V-15', 'era is ${minutes.toStringAsFixed(1)} min at 1x');
   }
   info('V-15', 'sigma* = ${sigmaStar.toStringAsFixed(4)}, x* = '
-      '${xStar.toStringAsFixed(4)}, M_MIG_MAX = $mMigMax, MIG_GAIN = '
-      '${migGain.toStringAsFixed(3)} (Mobility 3)');
+      '${xStar.toStringAsFixed(4)}, M_MIG_MAX = $mMigMax, MIG_GAIN worst case = '
+      '${migGain.toStringAsFixed(3)} ($worstAt, Mobility $maxMob)');
   info('V-15', 'era = ${minutes.toStringAsFixed(1)} min at 1x; '
       'peak bound = ${peakBound.toStringAsFixed(0)} pop '
       '(capacity ${capMax.toStringAsFixed(0)} at Food 5 everywhere, base '

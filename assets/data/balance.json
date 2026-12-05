@@ -30,7 +30,7 @@
   "predMaxShare": 0.02,
   "kDef": 0.5,
   "kPreyFood": 1.5,
-  "kMig": 0.2,
+  "kMig": 0.15,
   "kMob": 0.3,
   "migMargin": 0.05,
   "migMaxShare": 0.15,
@@ -59,10 +59,10 @@
   "socCoop": 1,
   "socComm": 1,
   "cStart": 0.65,
-  "cBase": 0.5,
+  "cBase": 0.38,
   "kCohCoop": 0.12,
   "kCohComm": 0.08,
-  "kCohHunger": 0.4,
+  "kCohHunger": 0.6,
   "kCohSpread": 0.06,
   "spreadFree": 3,
   "kCohRate": 0.02,
@@ -142,16 +142,16 @@
       }
     },
     {
-      "id": "easy_prey",
+      "id": "greedy_cells",
       "kind": "timed_modifier",
-      "key": "predation_loss",
-      "factor": 1.4,
-      "epochs": 4,
+      "key": "upkeep",
+      "factor": 1.2,
+      "epochs": 3,
       "weight": 1,
-      "name": { "en": "Easy prey", "es": "Presa fácil" },
+      "name": { "en": "Greedy cells", "es": "Células voraces" },
       "description": {
-        "en": "The predator catches 40% more of you for four epochs.",
-        "es": "El depredador te caza un 40% más durante cuatro épocas."
+        "en": "Every population needs 20% more food for three epochs.",
+        "es": "Cada población necesita un 20 % más de alimento durante tres épocas."
       }
     }
   ]

@@ -153,6 +153,7 @@ final class RunRecord {
   final List<String> boughtIds = [];
   int drops = 0, offersMade = 0, offersAccepted = 0;
   double finalK = 0;
+  int arrivalFallbacks = 0;
   Map<String, int> finalLevels = {};
   double score = 0;
 }
@@ -234,8 +235,8 @@ final class Model {
     // the player's per-unit fit x reach x food, unless one is given).
     final starts = [
       for (var i = 0; i < regions.length; i++)
-        if (player.origin!.start.dials(regions[i].t, regions[i].h,
-            regions[i].f))
+        if (player.origin!.start.dials(regions[i].def.t, regions[i].def.h,
+            regions[i].def.f))
           i,
     ];
     startRegion ??= starts.reduce((a, b) =>
@@ -611,6 +612,7 @@ final class Model {
     record.civ = stage >= 3;
     record.finalLevels = Map.of(player.lv);
     record.finalK = knowledge;
+    record.arrivalFallbacks = arrivalFallbacks;
     final ws = c.balance['wStage'] as J;
     record.score = (c.k('wEpoch') * record.epochsSurvived +
             (ws[stageIds[stage]] as num) +
@@ -1128,10 +1130,26 @@ final class Model {
       lvl(player, 'cooperation') >= c.ki('socCoop') &&
       lvl(player, 'communication') >= c.ki('socComm');
 
+  /// GROW-4: the population's normal fed level, capped at 1 (CR-01).
+  double sigmaRef(Pop p) {
+    final s = p.s;
+    final starve = c.k('kStarve') *
+        (1 - c.k('kCoop') * lvl(s, 'cooperation')) *
+        mod(s, 'starvation');
+    final sigmaStar = (c.k('kNatural') +
+            c.k('kStress') * p.stress * mod(s, 'stress_deaths') +
+            starve) /
+        (c.k('kBirth') * p.fit * mod(s, 'births') + starve);
+    return math.min(1.0, sigmaStar);
+  }
+
   double targetCohesion(Iterable<Pop> frozen, double pt) {
+    // SOC-2 (spec v1.1, CR-01): shortfall below each population's normal
+    // fed level, weighted by size.
     var hunger = 0.0;
     for (final p in frozen) {
-      hunger += p.startSize * (1 - p.sigma);
+      final ref = sigmaRef(p);
+      hunger += p.startSize * math.max(0.0, ref - p.sigma) / ref;
     }
     hunger /= pt;
     final settled = pops.where((p) => p.s.isPlayer && p.settled).length;
@@ -1207,7 +1225,8 @@ final class Model {
       var bestV = -1.0;
       for (var ri = 0; ri < regions.length; ri++) {
         final r = regions[ri];
-        if (!rd.entry.dials(tEff(r), hEff(r), fEff(r))) continue;
+        // RIV-2 (spec v1.1, CR-02): habitat on normal dials; fit now.
+        if (!rd.entry.dials(r.def.t, r.def.h, r.def.f)) continue;
         final probe = Pop(s, ri, 1);
         derive(probe);
         final v = probe.fit * probe.reach;

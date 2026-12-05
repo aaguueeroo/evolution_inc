@@ -120,7 +120,7 @@
       "source": "deck",
       "warn": true,
       "durationEpochs": 1,
-      "target": { "kind": "region", "filter": { "temperature": { "min": 0 }, "terrain": { "min": 1 } } },
+      "target": { "kind": "region", "filter": { "temperature": { "min": 0 }, "terrain": { "min": 1 }, "occupied": true } },
       "effects": [
         { "kind": "population_loss", "fraction": 0.25, "perTick": false, "crowdingScaled": false },
         { "kind": "stock_fraction", "fraction": 0.3 },
@@ -196,7 +196,7 @@
         { "kind": "stock_fraction", "fraction": 0.5 }
       ],
       "weight": { "base": 1.5, "byStage": [0, 0.5, 1, 1], "byBand": [0, 0, 1] },
-      "minEpoch": 16,
+      "minEpoch": 17,
       "maxCount": 1,
       "cooldownEpochs": 0,
       "name": { "en": "Skyfall", "es": "Lluvia de Fuego" },

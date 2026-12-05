@@ -60,7 +60,7 @@
       "combination": false,
       "stage": "cells",
       "costFactor": 1.0,
-      "devTicks": 50,
+      "devTicks": 45,
       "effects": [{ "kind": "trait_level", "trait": "heat_resistance" }],
       "name": { "en": "Heat Vents", "es": "Respiraderos Térmicos" },
       "flavor": {
@@ -84,7 +84,7 @@
       "combination": false,
       "stage": "complex_life",
       "costFactor": 1.0,
-      "devTicks": 60,
+      "devTicks": 50,
       "effects": [{ "kind": "trait_level", "trait": "heat_resistance" }],
       "name": { "en": "Furnace Core", "es": "Núcleo de Horno" },
       "flavor": {
@@ -132,7 +132,7 @@
       "combination": false,
       "stage": "cells",
       "costFactor": 1.0,
-      "devTicks": 50,
+      "devTicks": 45,
       "effects": [{ "kind": "trait_level", "trait": "cold_resistance" }],
       "name": { "en": "Ice Mantle", "es": "Manto de Hielo" },
       "flavor": {
@@ -156,7 +156,7 @@
       "combination": false,
       "stage": "complex_life",
       "costFactor": 1.0,
-      "devTicks": 60,
+      "devTicks": 50,
       "effects": [{ "kind": "trait_level", "trait": "cold_resistance" }],
       "name": { "en": "Still Heart", "es": "Corazón Quieto" },
       "flavor": {
