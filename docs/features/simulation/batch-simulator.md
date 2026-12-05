@@ -1,0 +1,32 @@
+---
+type: feature
+project: Evolution Inc
+tags: [feature, project/evolution-inc]
+status: in-progress
+milestone: M1
+depends: ["[[save-format]]"]
+updated: 2026-12-05
+---
+
+# Batch simulator
+
+## Behavior
+
+A command-line tool that plays thousands of runs headless with scripted players, to measure balance on the real engine.
+
+- `dart run tool/simulate.dart --seeds N [--origin o] [--policy p] [--build b]` (docs/design/02-architecture.md §18): seeds × origins × policies, in parallel isolates, using only `lib/sim/sim.dart`.
+- **Policies:** random, greedy and competent (tall, strong, wide builds), as described in `docs/design/04-balance-report.md` §2.3; each with its own random stream, separate from the world's.
+- **Report** (markdown and CSV): stage reached and tier rates, epochs survived, peak, EP income against gene costs over the era (E3), Civilization rate per policy and origin (E5, E6), distinct winning builds (E7), the explainability check (E8), extinction risk.
+- **Replaces** the throwaway `tool/balance/` model for phase 7, which compares both once and then deletes `tool/balance/` and `tool/spike/`.
+
+## How to test
+
+1. The same command line twice prints the same report.
+2. The report covers E3, E5, E6, E7 and E8.
+3. A 200-seed full batch finishes in reasonable time on a laptop (benchmark: a headless era < 1 s).
+
+---
+
+## Context for agents
+
+- Phase 7 tunes data only with this tool; a rule change it suggests is a change request.

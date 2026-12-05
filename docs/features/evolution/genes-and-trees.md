@@ -1,0 +1,39 @@
+---
+type: feature
+project: Evolution Inc
+tags: [feature, project/evolution-inc]
+status: in-progress
+milestone: M1
+depends: ["[[growth-and-migration]]"]
+updated: 2026-12-05
+---
+
+# Genes, trees, EP and free mutations
+
+## Behavior
+
+How the player's species evolves.
+
+- **Trees and reveal** (GENE, docs/design/01-systems-spec.md §5.8): 26 genes in Survival, Body and Mind; a gene is revealed when its parent is owned (combination genes when both parents are); display states hidden, unknown, revealed, developing, owned, dropping (docs/design/01-systems-spec.md §8.3).
+- **Buying** (`BuyGene`): checks the seven GENE-4 conditions in order (revealed, not owned, parents, stage gate, trait not maxed, a free development slot of `DEV_SLOTS`, enough EP) and rejects with the first failing reason; cost `TIER_COST × costFactor × (1 + K_COMPLEX × genes owned or developing)`.
+- **Development:** the gene's level and modifiers apply when development ends; Water's Fluid Shape halves thermal genes' time (integer math). Development continues while paused only in game time (it doesn't advance without ticks).
+- **Dropping** (`DropGene`, GENE-7): removes the trait's top level after `DROP_PERCENT` of its development time; no EP back; impossible while another owned gene requires it; combination genes and, through them, their parents' chains are pinned.
+- **EP** (docs/design/01-systems-spec.md §5.10): income from population (`sqrt`) and harsh places each tick; bonuses for reaching a stage and the first population in a region (`EpBonus`).
+- **Free mutations** (OFFER, §5.9): each epoch a chance `K_FREE` of an offer of an eligible gene with a drawback (six kinds in `balance.json`), open for `OFFER_TTL_TICKS`; `AnswerOffer(accept)` re-checks GENE-4 conditions 2–5 and withdraws the offer if one fails; accepted genes develop without a slot. Rivals get offers too, without drawbacks (OFFER-4).
+- **Fit preview** (CR-04, PREVIEW-1 in docs/design/02-architecture.md §9): for every revealed gene not owned, and the offered gene, how many player populations it would help, leave unchanged or hurt now.
+
+## How to test
+
+1. Each GENE-4 rejection reason is produced in order; the snapshot's `blockedBy` names the first failing condition.
+2. Development and drop take the right ticks (Water's thermal genes at half, with integer rounding up).
+3. A parent of an owned combination gene can't be dropped (`requiredBy`); the combination gene itself never offers a drop.
+4. An offer for a gene the player bought meanwhile is withdrawn on accept with `alreadyHas`.
+5. EP income matches EP-1 for a fixture population; stage and colony bonuses appear once.
+6. The preview of Ice Mantle in a Long Winter fixture counts cold-stressed populations as helped.
+
+---
+
+## Context for agents
+
+- The good when / bad when texts carry no numbers; the gene sheet shows effects from data (OI-31), and the combination genes' «Permanent» line is built from data (OI-32).
+- Rivals don't use trees: they raise trait levels directly (OI-09).

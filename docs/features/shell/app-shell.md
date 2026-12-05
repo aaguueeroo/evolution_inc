@@ -1,0 +1,48 @@
+---
+type: feature
+project: Evolution Inc
+tags: [feature, project/evolution-inc]
+status: in-progress
+milestone: M2
+depends: ["[[sim-core]]"]
+updated: 2026-12-05
+---
+
+# App shell, theme and Title
+
+## Behavior
+
+The app's frame: it starts, looks like Evolution Inc., speaks English or Spanish, and opens on the Title screen.
+
+- Replaces the hello-world skeleton (`lib/main.dart`, `lib/game/evolution_inc_game.dart`, `lib/ui/hud_overlay.dart`).
+- **Composition** (docs/design/02-architecture.md §13): `AppScope` (an `InheritedWidget`) wires the `GameController`, repositories (save, leaderboard, settings), `SeedSource`, `Clock`, `TickSource` and the content catalog once.
+- **Theme:** dark only (OI-40), from the tokens in `docs/design/06-design-system.md` (`AppColors`, `AppType`, `AppSpace`, `AppRadius`, `AppMotion`, `ThemeExtension<GameColors>`); Space Grotesk bundled (SIL OFL) for display and numbers; portrait locked.
+- **Languages:** ARB files `app_en.arb` and `app_es.arb` with the keys of `docs/design/07-ui-copy.md`; content texts through `LocalizedText`; the language follows the phone unless Settings says otherwise.
+- **Navigation** (`docs/design/05-ux-ui-spec.md` §3): Title → Origin pick → Start placement → Game → Run summary; sheets and cards over the game; back closes the top sheet, and on the map opens the pause menu.
+- **Title** (`docs/design/05-ux-ui-spec.md` §5.1): wordmark, tagline, New era, Best eras, Settings; the Continue card and save states come with [[save-and-resume]].
+
+## Copy
+
+`docs/design/07-ui-copy.md` §2 (Title) and §15 (common screen reader labels).
+
+## Design
+
+`docs/design/05-ux-ui-spec.md` §2, §3, §5.1; tokens and components in `docs/design/06-design-system.md` §1–§9.
+
+## Screens
+
+Added by QA when the feature passes (`app-shell-screens/`).
+
+## How to test
+
+1. The app starts on Title in under 3 s on a mid-range phone (E9).
+2. Switching the phone between English and Spanish switches every interface text.
+3. No hard-coded color, size or duration in `lib/ui` (code review against `docs/design/06-design-system.md`).
+4. Design checks: 375 pt and 440 pt phones; 200% system text (sheets and lists) and 130% cap (HUD, map); reduce motion; color-blind simulation; Spanish; VoiceOver and TalkBack labels (UX/UI spec §8, §10).
+
+---
+
+## Context for agents
+
+- Dark only is a founder decision (G3); a light theme needs her yes.
+- Space Grotesk's license file ships with the font in `assets/fonts/`.
