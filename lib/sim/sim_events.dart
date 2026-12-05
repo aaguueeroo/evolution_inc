@@ -56,21 +56,29 @@ final class EventTargetRef {
   const EventTargetRef.world()
       : region = null,
         route = null,
-        allRegions = false;
+        allRegions = false,
+        regions = null;
   const EventTargetRef.region(RegionId this.region)
       : route = null,
-        allRegions = false;
-  const EventTargetRef.allRegions()
+        allRegions = false,
+        regions = null;
+
+  /// Every region, or with [regions] only those that passed the target's
+  /// filter when it was chosen (EVT-1: never re-checked while it runs).
+  const EventTargetRef.allRegions([this.regions])
       : region = null,
         route = null,
         allRegions = true;
   const EventTargetRef.route(RouteId this.route)
       : region = null,
-        allRegions = false;
+        allRegions = false,
+        regions = null;
 
   factory EventTargetRef.fromJson(Map<String, Object?> j) => switch (j['kind']) {
         'region' => EventTargetRef.region(RegionId(j['region']! as String)),
-        'all_regions' => const EventTargetRef.allRegions(),
+        'all_regions' => EventTargetRef.allRegions(
+            j['regions'] == null ? null : [for (final r in j['regions']! as List) RegionId(r as String)],
+          ),
         'route' => EventTargetRef.route(RouteId(j['route']! as String)),
         _ => const EventTargetRef.world(),
       };
@@ -78,21 +86,38 @@ final class EventTargetRef {
   final RegionId? region;
   final RouteId? route;
   final bool allRegions;
+  final List<RegionId>? regions;
+
+  /// Whether this target covers region [r].
+  bool hits(RegionId r) => region == r || (allRegions && (regions?.contains(r) ?? true));
 
   Map<String, Object?> toJson() => region != null
       ? {'kind': 'region', 'region': region!.value}
       : route != null
           ? {'kind': 'route', 'route': route!.value}
           : allRegions
-              ? {'kind': 'all_regions'}
+              ? {'kind': 'all_regions', if (regions != null) 'regions': [for (final r in regions!) r.value]}
               : {'kind': 'world'};
 
   @override
   bool operator ==(Object other) =>
-      other is EventTargetRef && other.region == region && other.route == route && other.allRegions == allRegions;
+      other is EventTargetRef &&
+      other.region == region &&
+      other.route == route &&
+      other.allRegions == allRegions &&
+      _sameRegions(other.regions, regions);
 
   @override
-  int get hashCode => Object.hash(region, route, allRegions);
+  int get hashCode => Object.hash(region, route, allRegions, regions == null ? null : Object.hashAll(regions!));
+
+  static bool _sameRegions(List<RegionId>? a, List<RegionId>? b) {
+    if (a == null || b == null) return a == b;
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
 }
 
 sealed class SimEvent {

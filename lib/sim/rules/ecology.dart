@@ -86,7 +86,7 @@ final class PerTickLoss {
 
 List<PerTickLoss> perTickLosses(RunState s, RegionId region) => [
       for (final e in activeEvents(s))
-        if (e.target.allRegions || e.target.region == region)
+        if (e.target.hits(region))
           for (final x in e.def.effects)
             if (x is PopulationLossEffect && x.perTick) PerTickLoss(e.def.id, x.fraction, crowdingScaled: x.crowdingScaled),
     ];

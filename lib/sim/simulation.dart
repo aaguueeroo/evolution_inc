@@ -5,6 +5,7 @@ import 'ids.dart';
 import 'pipeline.dart';
 import 'rng.dart';
 import 'rules/environment.dart';
+import 'rules/events.dart';
 import 'run_types.dart';
 import 'sim_events.dart';
 import 'snapshot.dart';
@@ -61,6 +62,8 @@ final class Simulation {
       },
       rng: RngStreams.seeded(seed, content.rivals.map((r) => r.id)),
     );
+    // ENV-3: the climate and route schedules become event instances.
+    scheduleEvents(state, content);
     // GENE-3: root genes are revealed from the start.
     for (final g in content.genes) {
       if (g.requires.isEmpty) state.player.revealed.add(g.id);

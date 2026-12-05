@@ -7,8 +7,15 @@ import 'content_files.dart';
 /// Fixture content: the shipped files with both rivals made identical,
 /// non-predator copies of the Pale Drifters (fixtures are test inputs, not
 /// balance). [edit] can change them further.
-ContentCatalog twinRivalContent({void Function(Map<String, dynamic> rival, int index)? edit, int? shiftEveryEpochs, int? epochsPerEra}) {
+/// [quiet] removes every scheduled and deck event.
+ContentCatalog twinRivalContent({
+  void Function(Map<String, dynamic> rival, int index)? edit,
+  int? shiftEveryEpochs,
+  int? epochsPerEra,
+  bool quiet = false,
+}) {
   var files = shippedContentFiles();
+  if (quiet) files = _quiet(files);
   files = mutated(files, 'rivals.json', (j) {
     final rivals = (j['rivals'] as List).cast<Map<String, dynamic>>();
     final base = Map<String, dynamic>.from(rivals.first)..['predator'] = false;
@@ -25,6 +32,19 @@ ContentCatalog twinRivalContent({void Function(Map<String, dynamic> rival, int i
     });
   }
   return ContentCatalog.fromFiles(files);
+}
+
+/// Fixture content: the shipped files with no scheduled or deck events, for
+/// tests of the ecology at rest.
+ContentCatalog quietContent() => ContentCatalog.fromFiles(_quiet(shippedContentFiles()));
+
+Map<String, String> _quiet(Map<String, String> files) {
+  var f = mutated(files, 'world.json', (j) {
+    j['climateSchedule'] = <Object>[];
+    j['routeSchedule'] = <Object>[];
+  });
+  f = mutated(f, 'balance.json', (j) => j['deckChance'] = 0.0);
+  return f;
 }
 
 extension ScenarioSim on Simulation {

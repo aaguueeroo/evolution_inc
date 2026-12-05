@@ -28,7 +28,7 @@ void main() {
       final sim = placed(seed);
       final out = <ConditionsChanged>[];
       for (var i = 0; i < b.eraTicks; i++) {
-        out.addAll(sim.step().events.whereType<ConditionsChanged>());
+        out.addAll(sim.step().events.whereType<ConditionsChanged>().where((e) => e.cause.kind == CauseKind.climateShift));
       }
       final s = debugStateOf(sim);
       for (final r in s.regions) {
