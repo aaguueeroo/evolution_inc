@@ -73,6 +73,10 @@ User approval in the Claude Code session of 2026-12-05 (not part of the original
 
 Gate G1 in the same Claude Code session (2026-12-05). The user approved the phase 1 systems design and chose the recommended answer for three open issues: civilization does not end the run (C36), the score ranks stage first (C37), and stressed populations migrate as well as hungry ones (C35).
 
+## U8
+
+Gate G2 in the same Claude Code session (2026-12-05). The user approved the phase 2 content and chose to keep the current difficulty and gentle survival, deciding both in phase 7 playtests.
+
 ## Related pages
 
 - [Original diagrams and interpretation guide](diagrams.md)

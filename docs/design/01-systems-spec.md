@@ -1,7 +1,7 @@
 ---
 type: design
 document: D1.1 systems spec
-status: approved v1 (G1, Julia, 2026-12-05)
+status: approved v1.1 (G1, Julia, 2026-12-05; CR-01, CR-02, CR-03 accepted by the team lead, 2026-12-05)
 owner: Game Systems Designer
 date: 2026-12-05
 inputs:
@@ -14,6 +14,8 @@ inputs:
 # Evolution Inc. — Systems spec
 
 This document turns the approved core (plan §2) and the parameter baseline (plan §3) into rules an engineer can implement without guessing and a tester can check with a small scenario. It defines **what the simulation computes**; `02-architecture.md` defines **how the code is organized** around it; the content files in `assets/data/` (validated by `schemas/`) give the **numbers**.
+
+**Changes since G1** (accepted by the team lead, 2026-12-05; details in `change-log.md`): CR-01 cohesion's hunger is measured below each population's normal fed level (GROW-4, SOC-2); CR-02 start rules and rival entry filters read normal dials (EVT-1, RIV-2, RUN-2); CR-03 private food is bounded (DER-7, V-15). Also GENE-7 states that combination genes pin their parents, and MIG-3's stability check includes stress.
 
 **No number in this document is a balance value.** Every coefficient is a named constant with a unit and an allowed range. The first values come from phase 2 (`balance.json`); the spike's placeholders live only in `tool/spike/placeholders.dart`.
 
@@ -112,6 +114,7 @@ Layer: **content** (fixed during a run), **slow** (dials and routes: change at e
 | `c` (gather claim) | Population | double | ≥ 0 | food/tick | derived (after PRED, step T5) | DER-8 | COMP-2, COMP-5 |
 | `a` (gathered) | Population | double | 0..c | food/tick | derived (tick-local) | COMP-2 | COMP-3/4 |
 | `σ` (fed ratio) | Population | double | 0..1 | — | derived (tick-local) | COMP-3 | GROW, MIG-1, SOC-2, snapshot |
+| `σ*`, `σref` (normal fed level) | Population | double | `σ*` > 0; `σref` 0..1 | — | derived | GROW-4 | SOC-2, snapshot fed band (OI-11), MIG-3 and V-15 checks |
 | `λ` (water level) | Region | double | ≥ 0 or ∞ | food/(pop·tick) per unit weight | derived (tick-local) | COMP-2 | MIG-2 |
 | `spare` (unclaimed food) | Region | double | ≥ 0 | food/tick | derived (tick-local) | COMP-2 (`A − Σ a` when every claim was met, else 0) | MIG-2, MIG-3 |
 | `rate` (net growth per unit) | Population | double | −1..`K_BIRTH · M_births` | 1/tick | derived (tick-local) | GROW-3 | MIG-2, MIG-3 |
@@ -334,7 +337,7 @@ Meaning: **the share of the food a population gathers that actually feeds it** o
 
 **DER-6 Need:** `N = P · u`.
 
-**DER-7 Private food** (Fire, Earth): if the species' origin ability is `private_food` and its condition holds in `r` (`dial_eff ≥ min`, e.g. Thermosynthesis: `T_eff ≥ +1`; Lithotrophy: `H_eff ≥ 2`), `priv = N · shareOfNeed`; else `priv = 0`. It never comes from the stock and never exceeds `N`.
+**DER-7 Private food** (Fire, Earth): if the species' origin ability is `private_food` and its condition holds in `r` (`dial_eff ≥ min`, e.g. Thermosynthesis: `T_eff ≥ +1`; Lithotrophy: `H_eff ≥ 2`), `priv = N · shareOfNeed`; else `priv = 0`. It never comes from the stock and never exceeds `N`. Because it grows with the population, a share at or above the population's normal fed level would let it grow without limit (σ could never fall below `σ*`, GROW-4); V-15 therefore rejects any `shareOfNeed ≥ σ*_min − 0.1` (CR-03).
 
 **DER-8 Gather claim** (step T5, right after PRED-3, because it needs the predator's prey food): `c = max(0, N − priv − prey) / α`.
 
@@ -373,7 +376,7 @@ Algorithm: sort populations by `c_i / w_i` ascending, then by claim `c_i`, then 
 
 **COMP-5 Crowding:** `χ(r) = min(CROWDING_CAP, Σ c_i / A(r))`; `χ = CROWDING_CAP` if `A = 0` and claims exist; `χ = 0` with no populations.
 
-> **For phase 2: "worse in crowded regions" in practice means "worse in regions at capacity".** A food-limited population settles at `σ*` (GROW note), so in every region at capacity `χ ≈ 1 / σ*` whatever its size or density (about 1.37 with the spike's placeholders). A crowding-scaled plague therefore hits every settled region about equally hard and spares only regions still growing below capacity.
+> **For phase 2: "worse in crowded regions" in practice means "worse in regions at capacity".** A food-limited population settles at `σ*` (GROW-4), so in every region at capacity `χ ≈ 1 / σ*` whatever its size or density (about 1.37 with the spike's placeholders). A crowding-scaled plague therefore hits every settled region about equally hard and spares only regions still growing below capacity.
 
 Guarantees (tested): `Σ a_i ≤ A ≤ S` (food is never handed out twice); `a_i ≤ c_i`; reordering species changes nothing.
 
@@ -400,7 +403,15 @@ From start-of-tick size `P` and this tick's `σ`, `φ`, `s`:
 
 **GROW-3 Update:** `P ← P + b − Σ deaths` (never negative). One update per population per tick. It also records the population's realized net growth per unit, `rate = (b − Σ deaths) / P` with the start-of-tick `P`, which migration compares (MIG-2).
 
-Edge (informative, spike F5): with these laws a food-limited population settles partly hungry, at `σ* = (K_NATURAL + K_STRESS·s + K_STARVE) / (K_BIRTH·φ + K_STARVE)` (ignoring Cooperation). The snapshot therefore reports a fed band relative to `σ*` (thriving, at capacity, starving; computed in the simulation, edges set in phase 3) so the UI never shows a healthy population as starving (OI-11).
+**GROW-4 Normal fed level** (CR-01). With these laws a food-limited population settles partly hungry (spike F5), at its own normal fed ratio:
+
+```
+K'_STARVE = K_STARVE · (1 − K_COOP · L(cooperation)) · M_starvation
+σ*_p      = (K_NATURAL + K_STRESS · s · M_stress_deaths + K'_STARVE) / (K_BIRTH · φ · M_births + K'_STARVE)
+σref_p    = min(1, σ*_p)
+```
+
+`σ*` includes the population's genes and modifiers (Cooperation and starvation modifiers lower it; stress and birth penalties raise it) but not predation or event losses. `σref` caps it at 1: a population that shrinks even when fully fed (`σ*_p ≥ 1`) has reference 1, so being fully fed never counts as hungry. This one definition serves two readers: the snapshot's fed band (thriving, at capacity, starving; OI-11, band edges set in phase 3), so the UI never shows a healthy population as starving, and cohesion's hunger (SOC-2).
 
 ### 5.7 MIG — migration
 
@@ -442,7 +453,16 @@ MIG_GAIN = 2 · K_MIG · (1 + K_MOB · maxLevel(mobility)) · (1 − σ*) · (K_
 σ*       = (K_NATURAL + K_STARVE) / (K_BIRTH + K_STARVE)        (push ≈ 1 − σ* at fit 1)
 ```
 
-times `x`. Below 1, regions approach rest without overshooting. From 1, a flow overshoots and reverses; past about 2 the linear overshoot grows each tick and only `MIG_MAX_SHARE` bounds it, unless the `MIG_MARGIN` dead zone absorbs it near rest. Spike check `stability` (two regions, one region emptied by a shock): gains 0.35 to 2.35 settle after one reversal; gain 3.5 with `MIG_MARGIN = 0`, and gain 5.9 capped at `MIG_MAX_SHARE = 0.2`, reverse every tick for the rest of the run with heavy transit losses. Content warns at `MIG_GAIN ≥ 1` (V-15), where the worst case also multiplies by `M_MIG_MAX`, the largest product of migration modifiers one species can hold at once. Thermal stress raises push and the effective gain (review round 3: 0.95 became 1.60 at stress 1, fit 0.65), so phase 2 aims for `MIG_GAIN ≤ 0.6`. With the spike's placeholders `MIG_GAIN` is 0.35 (0.88 at Mobility 3). A region held by another species is invaded exactly when a newcomer would grow there, i.e. when the newcomer is the better competitor. This is the plan's "toward neighbors with better fit and free food" (I-07), measured in growth so that a difference in reach or fit that the residents have already absorbed does not keep pulling migrants forever (spike F4, F10).
+times `x`. Below 1, regions approach rest without overshooting. From 1, a flow overshoots and reverses; past about 2 the linear overshoot grows each tick and only `MIG_MAX_SHARE` bounds it, unless the `MIG_MARGIN` dead zone absorbs it near rest. Spike check `stability` (two regions, one region emptied by a shock): gains 0.35 to 2.35 settle after one reversal; gain 3.5 with `MIG_MARGIN = 0`, and gain 5.9 capped at `MIG_MAX_SHARE = 0.2`, reverse every tick for the rest of the run with heavy transit losses. Thermal stress raises push and the effective gain (review round 3: 0.95 became 1.60 at stress 1, fit 0.65). The same derivation at stress `s` (GROW-4 rest, `push ≈ 1 − σ*·φ`) gives
+
+```
+MIG_GAIN(s, M_SD) = 2 · K_MIG · (1 + K_MOB · maxLevel(mobility)) · M_MIG_MAX
+                    · (1 − σ*_s · φ_s) · (K_NATURAL + K_STRESS · s · M_SD + K_STARVE) / K_BIRTH
+φ_s  = max(FIT_MIN, 1 − K_T · s)
+σ*_s = (K_NATURAL + K_STRESS · s · M_SD + K_STARVE) / (K_BIRTH · φ_s + K_STARVE)
+```
+
+V-15 takes the **worst case**: the largest `MIG_GAIN(s, M_SD)` over every stress level `s = 0..T_EFF_LIMIT` that has a rest state (`σ*_s < 1`) and every product `M_SD` of `stress_deaths` modifiers one species can hold at once (genes plus active timed drawbacks, including 1 for none), with `M_MIG_MAX` the largest product of `migration` modifiers. Cooperation and starvation or birth modifiers only lower the gain, so they are left at 1. Content warns when the worst case is ≥ 1 and aims for ≤ 0.6. (Phase 2 content at `K_MIG` 0.2: worst case 0.79, at stress 1 with Mobility 3, Trail Song and Tempered Hide.) With the spike's placeholders `MIG_GAIN` is 0.35 (0.88 at Mobility 3). A region held by another species is invaded exactly when a newcomer would grow there, i.e. when the newcomer is the better competitor. This is the plan's "toward neighbors with better fit and free food" (I-07), measured in growth so that a difference in reach or fit that the residents have already absorbed does not keep pulling migrants forever (spike F4, F10).
 
 **MIG-4 Founding:** a flow toward a region where `x` has no population is cancelled if it is below `P_FOUND` **or if `rate_x(n) ≤ 0`**: migrants found a colony only where they would grow. A dying species therefore does not seed hopeless colonies just because they decline more slowly than its collapsing home.
 
@@ -490,7 +510,7 @@ Each tick, T1 decrements `ticksLeft`; at 0 the gene is owned (`GeneDeveloped`), 
 | No owned or developing gene requires the target | `required_by` (with the gene id) |
 | No drop of this trait already in progress | `already_dropping` |
 
-The drop takes `max(1, ceilDiv(devTicks · DROP_PERCENT · speedPercent, 10000))` ticks (`GeneDropStarted`). **During the drop the gene keeps its effect and its upkeep;** when it completes, the gene returns to `revealed` (it can be bought again), its `surcharges` entry is cleared (the mutated copy is gone; buying it again gives a normal gene) and `GeneDropped` is emitted. No refund (§3.3). Drops do not use development slots. Only genes with a `trait_level` effect can be dropped (§3.3 drops "the top level of a trait"): combination genes and any other modifier-only gene are permanent once owned, which their `badWhen` text must say (content guideline).
+The drop takes `max(1, ceilDiv(devTicks · DROP_PERCENT · speedPercent, 10000))` ticks (`GeneDropStarted`). **During the drop the gene keeps its effect and its upkeep;** when it completes, the gene returns to `revealed` (it can be bought again), its `surcharges` entry is cleared (the mutated copy is gone; buying it again gives a normal gene) and `GeneDropped` is emitted. No refund (§3.3). Drops do not use development slots. Only genes with a `trait_level` effect can be dropped (§3.3 drops "the top level of a trait"): combination genes and any other modifier-only gene are permanent once owned, which their `badWhen` text must say (content guideline). **A combination gene also pins its parents** (the `required_by` check: an owned gene's parents stay owned) **and, through them, the earlier levels of each parent's trait chain**, because a drop always targets the most recently owned gene of the trait and stops at the first one that is required. Example: with Trail Song owned, Mobility can never drop below the level Stride Frame gave it.
 
 **GENE-8 Origin** (`origins.json`, RUN-1): `baseLevels[bias trait] = 1` for the player; one ability:
 
@@ -554,7 +574,7 @@ Natural selection pays for living in places that are hard but survivable (C31).
 | `route` | A named route (schedules) or one route passing the filter (`open` state) |
 | `world` | Nothing (global climate) |
 
-Region filter fields (closed): `temperature`, `terrain`, `food` (`min`/`max` on effective dials at that boundary, after B1–B2), `occupied` (at least one population of any species, of any size, is in the region), `occupiedByPlayer` (a player population is). A filter is read when the target is chosen; it is never re-checked while the event runs.
+Region filter fields (closed): `temperature`, `terrain`, `food` (`min`/`max` on effective dials at that boundary, after B1–B2), `occupied` (at least one population of any species, of any size, is in the region), `occupiedByPlayer` (a player population is). A filter is read when the target is chosen; it is never re-checked while the event runs. **Origin start rules (RUN-2) and rival entry filters (RIV-2) are different:** they describe a region's nature, not its weather, so they are dial-only filters (`dialFilter`, no occupancy fields) read on the region's **normal dials** from `world.json`, which never change during a run (CR-02).
 
 | Effect kind | Parameters | Applied |
 |---|---|---|
@@ -591,7 +611,7 @@ Weight `= base · byStage[stage] · byBand[band(e)]`, with `band(e)` early / mid
 
 **RIV-1 Warning:** at boundary `e`, a rival not yet scheduled is scheduled for `e + 1` (emit `RivalWarned`) when `(e + 1 ≥ arrival.minEpoch and stage ≥ arrival.minStage) or e + 1 ≥ arrival.maxEpoch`. Rival arrivals are announced like events (§3.4).
 
-**RIV-2 Arrival** (its boundary): among regions passing `entry` filter, read on the state before any rival arrives at this boundary (two rivals arriving together do not see each other), choose the one with the highest per-unit `φ · α` for the rival (ties: that rival's own stream, uniform); place `startPopulation`; emit `RivalArrived`. If the filter matches none (cannot happen with valid content), use every region.
+**RIV-2 Arrival** (its boundary): among regions whose **normal dials** (`world.json`) pass the rival's `entry` filter, choose the one with the highest per-unit `φ · α` for the rival under the current effective dials and the state before any rival arrives at this boundary (two rivals arriving together do not see each other; ties: that rival's own stream, uniform); place `startPopulation`; emit `RivalArrived`. V-14 checks the same normal dials, so a match always exists; there is no fallback (CR-02).
 
 **RIV-3 Rival AI** (every `ai.thinkEveryEpochs` epochs after arrival, if the rival has nothing developing), that rival's own stream:
 
@@ -615,16 +635,16 @@ over traits `g` in `ai.traits` below max. Pick the highest score (ties: trait or
 **SOC-2 Cohesion** (every tick while the society exists):
 
 ```
-hunger   = Σ_p P_p · (1 − σ_p) / P_total
+hunger   = Σ_p P_p · max(0, σref_p − σ_p) / σref_p / P_total      (CR-01)
 spread   = max(0, settled player regions − SPREAD_FREE)
 gain     = (K_COH_COOP · L(cooperation) + K_COH_COMM · L(communication)) · M_cohesion
 C*       = clamp( C_BASE + gain − K_COH_HUNGER · hunger − K_COH_SPREAD · spread , 0, 1 )
 C       ← C + K_COH_RATE · (C* − C)
 ```
 
-Like EP-1, SOC-2 and SOC-3 use the populations and start-of-tick sizes frozen at T4 with this tick's `σ` (populations founded in T8 count from the next tick). If `P_total = 0`, the society changes nothing this tick (no division by zero; the run ends at T13).
+`hunger` is how far populations fall short of their normal fed level (GROW-4), weighted by size: 0 for every population at capacity or growing. So a thriving society shows no hunger, and genes that lower `σ*` (Cooperation, Common Larder) no longer raise it. Like EP-1, SOC-2 and SOC-3 use the populations and start-of-tick sizes frozen at T4 with this tick's `σ` (populations founded in T8 count from the next tick). If `P_total = 0`, the society changes nothing this tick (no division by zero; the run ends at T13).
 
-Each term is in the snapshot ("Cohesion heading to 62%: +cooperation, +communication, −hunger, −spread"). Mobility spreads the species thin through `spread` (§3.3 "bad when").
+Each term is in the snapshot ("Cohesion heading to 62%: +cooperation, +communication, −hunger below normal, −spread"). Mobility spreads the species thin through `spread` (§3.3 "bad when").
 
 **SOC-3 Knowledge:** if SOC-1 holds and `C ≥ C_MIN`:
 `K ← min(K_CIV, K + K_KNOW · sqrt(P_total) · L(intelligence) · (1 + L(communication)) · M_knowledge)`; else `K ← K · (1 − K_DECAY)`.
@@ -673,7 +693,7 @@ A species that reached Society and then died out is **Extinct** (its stage still
 
 **RUN-1 New run** from `(content, origin, seed)`: build regions (dials from content, stock full) and routes; seed the RNG streams (`climate`, `events`, `offers`, one per rival; architecture §10); resolve schedules (ENV-3); create the player species (`baseLevels` = origin bias, nothing owned); reveal root genes; `ep = EP_START`; `stage = cells`; `status = awaiting_placement`; `tick = 0`.
 
-**RUN-2 Placement:** `PlaceLife(region)` is valid only while `awaiting_placement` and when the region passes the origin's `startRule` (a region filter on base dials). It creates the player population with `P_START` (`LifePlaced`, cause `placement`) and sets `status = running`; the next `step()` runs tick 0. The origin "gives a start region" (§2.2) by restricting the choice; the player picks among the matching regions (P3). Content rule V-05 guarantees at least one.
+**RUN-2 Placement:** `PlaceLife(region)` is valid only while `awaiting_placement` and when the region passes the origin's `startRule` (a dial filter on the region's normal dials, CR-02). It creates the player population with `P_START` (`LifePlaced`, cause `placement`) and sets `status = running`; the next `step()` runs tick 0. The origin "gives a start region" (§2.2) by restricting the choice; the player picks among the matching regions (P3). Content rule V-05 guarantees at least one.
 
 ### 5.17 CMD — commands
 

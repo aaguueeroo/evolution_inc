@@ -1,0 +1,91 @@
+{
+  "$schema": "../../docs/design/schemas/origins.schema.json",
+  "schemaVersion": 1,
+  "origins": [
+    {
+      "id": "air",
+      "name": { "en": "Air", "es": "Aire" },
+      "flavor": {
+        "en": "Life that rides the wind as drifting seeds. It settles where others cannot follow.",
+        "es": "Vida que viaja con el viento como semillas. Se asienta donde otros no llegan."
+      },
+      "startRule": { "terrain": { "max": 0 } },
+      "traitBias": "mobility",
+      "ability": {
+        "id": "windseed",
+        "kind": "spores",
+        "sporeRate": 0.4,
+        "name": { "en": "Windseed", "es": "Semilla de Viento" },
+        "description": {
+          "en": "Your migrants can cross closed routes and reach regions two routes away, at 40% of the normal rate.",
+          "es": "Tus migrantes pueden cruzar rutas cerradas y llegar a regiones a dos rutas de distancia, al 40 % del ritmo normal."
+        }
+      }
+    },
+    {
+      "id": "fire",
+      "name": { "en": "Fire", "es": "Fuego" },
+      "flavor": {
+        "en": "Life kindled in hot vents. Heat is its food as much as its danger.",
+        "es": "Vida que prendió en respiraderos ardientes. El calor la alimenta tanto como la amenaza."
+      },
+      "startRule": { "temperature": { "min": 1 } },
+      "traitBias": "heat_resistance",
+      "ability": {
+        "id": "heat_feeding",
+        "kind": "private_food",
+        "dial": "temperature",
+        "min": 1,
+        "shareOfNeed": 0.2,
+        "name": { "en": "Heat Feeding", "es": "Sustento de Calor" },
+        "description": {
+          "en": "In Hot or Scorching regions, heat covers 20% of the food you need, so you take less from the region.",
+          "es": "En regiones cálidas o abrasadoras, el calor cubre el 20 % del alimento que necesitas y tomas menos de la región."
+        }
+      }
+    },
+    {
+      "id": "earth",
+      "name": { "en": "Earth", "es": "Tierra" },
+      "flavor": {
+        "en": "Life grown into stone. It feeds on rock and holds its ground.",
+        "es": "Vida que ha crecido dentro de la piedra. Se alimenta de roca y no cede terreno."
+      },
+      "startRule": { "terrain": { "min": 2 } },
+      "traitBias": "strength",
+      "ability": {
+        "id": "rock_feeding",
+        "kind": "private_food",
+        "dial": "terrain",
+        "min": 2,
+        "shareOfNeed": 0.4,
+        "name": { "en": "Rock Feeding", "es": "Sustento de Roca" },
+        "description": {
+          "en": "On Rugged or Extreme terrain, rock covers 40% of the food you need, so you take less from the region.",
+          "es": "En terreno escarpado o extremo, la roca cubre el 40 % del alimento que necesitas y tomas menos de la región."
+        }
+      }
+    },
+    {
+      "id": "water",
+      "name": { "en": "Water", "es": "Agua" },
+      "flavor": {
+        "en": "Life that takes the shape of whatever holds it. It changes faster than any other.",
+        "es": "Vida que toma la forma de lo que la contiene. Cambia más rápido que ninguna otra."
+      },
+      "startRule": { "temperature": { "min": 0, "max": 0 }, "food": { "min": 4 } },
+      "traitBias": "efficiency",
+      "ability": {
+        "id": "fluid_shape",
+        "kind": "dev_speed",
+        "traits": ["heat_resistance", "cold_resistance"],
+        "percent": 50,
+        "name": { "en": "Fluid Shape", "es": "Forma Fluida" },
+        "description": {
+          "en": "Heat and Cold resistance genes develop and drop twice as fast.",
+          "es": "Los genes de Resistencia al calor y al frío se desarrollan y se descartan el doble de rápido."
+        }
+      }
+    }
+  ]
+}
