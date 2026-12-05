@@ -311,7 +311,7 @@ No drawback touches migration, so `M_MIG_MAX` stays at 1.25. Each drawback reads
 | `DEV_SLOTS` | 2 | Two genes develop at once: enough to answer a warned climate event with two levels |
 | `DROP_PERCENT` | 50 | Dropping takes half the development time |
 
-A competent run earns about 1,500 EP over the era and spends it on 15–17 genes plus 3–4 drops and 6–7 offers: one decision every 55 s on average, and a gene affordable again 32–46 s (median) after each purchase (E3, balance report §4.4).
+A competent run earns about 1,500 EP over the era and spends it on about 15 genes, plus 3–4 drops and 7 offers: one decision every 56 s on average, and a gene affordable again 30–44 s (median) after each purchase (E3, balance report §4.4).
 
 `K_HARSH` started at 0.6. At that value it doubled early income for any start on broken ground and gave Fire and Earth a two-epoch head start, so it was halved: natural selection is a bonus, not the main income.
 
@@ -319,7 +319,7 @@ A competent run earns about 1,500 EP over the era and spends it on 15–17 genes
 
 | Constant | Value | Effect |
 |---|---|---|
-| `P_COMPLEX`, `COMPLEX_REGIONS` | 350, 2 (core) | Complex life at about epoch 3.5–4.5 for any policy (E4) |
+| `P_COMPLEX`, `COMPLEX_REGIONS` | 350, 2 (core) | Complex life at about epoch 3.5 for any policy, random included (E4) |
 | `SOC_INT`, `SOC_COOP`, `SOC_COMM` | 3, 1, 1 (core) | Society |
 | `C_START` | 0.65 | Cohesion when the society forms |
 | `C_BASE` | 0.5 | Cohesion target before genes and pressures |

@@ -25,7 +25,7 @@ inputs:
 | **E7** no single winning build | ≥ 2 distinct builds reach Civilization | Tall (Efficiency) **95%**, strong (Strength) **88%**, wide (Mobility) **69%** | **Estimate: met.** All three scripted builds reach Civilization in most seeds. To verify in phase 7 with real gene-set clustering. |
 | E2 era length | Median 20–30 min at 1× | Fixed at 24 min (1,440 ticks × 1 s) plus paused decision time | Met by construction; playtests measure the paused time. |
 | E4 first runs reach Complex life | ≥ 70% | Every policy, including random, reaches it in 100% of seeds, at epoch 3.4–3.5 | Indicative only (E4 is a playtest target). |
-| Extinction (not a plan target) | Every outcome tier reachable (DoD) | Idle player 2% extinct; random and better 0% | **Weak** (§5.3): the Extinct tier is reachable only through neglect. |
+| Extinction (not a plan target) | Every outcome tier reachable (DoD) | Idle player 2% extinct; wide build 1% (Air 3%); random, greedy and the tall and strong builds 0% | **Weak** (§5.3): the Extinct tier is reachable, but almost only through neglect. |
 
 Change requests opened: **CR-01** (cohesion's hunger term), **CR-02** (rival entry filters vs V-14). Neither blocks content. See §6.
 
@@ -248,7 +248,7 @@ Phase 7 levers, in order of preference: shorten or move the Warm Pulse (3 → 2 
 
 ### 5.3 Extinction is rare
 
-No policy that buys genes ever went extinct (0 of 7,200 runs across the three configurations); only an idle player does (2%). The species spreads to several regions by epoch 4 and the world always keeps a niche for it. The Extinct tier is reachable (DoD), but "keep it alive" carries little real danger. Tested and rejected: a harsher Long Winter (−2 for 3 epochs instead of −1 for 4). It caused no extra extinctions, cut competent Civilization from 91% to 79%, and widened Fire's lead, because Fire's home only turns Mild. Phase 7 options if playtests want more danger: a stronger Skyfall (0.2 → 0.3 of every population), Blight hitting two regions, or the Stalkers' AI allowed one Strength level late.
+Random, greedy and the tall and strong competent builds never went extinct (0 of 10,400 runs); the wide build did in 1% (3% for Air: spread thin, it loses its core during the Long Winter), and an idle player in 2%. The species spreads to several regions by epoch 4 and the world always keeps a niche for it. The Extinct tier is reachable (DoD), but "keep it alive" carries little real danger. Tested and rejected: a harsher Long Winter (−2 for 3 epochs instead of −1 for 4). Measured before the parity pass (50 seeds), it caused no extra extinctions, cut competent Civilization from 91% to 79%, and widened Fire's lead, because Fire's home only turns Mild. Phase 7 options if playtests want more danger: a stronger Skyfall (0.2 → 0.3 of every population), Blight hitting two regions, or the Stalkers' AI allowed one Strength level late.
 
 ### 5.4 Smaller watch items
 
