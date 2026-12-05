@@ -1,0 +1,22 @@
+{
+  "checkedOn": "2026-12-05",
+  "scope": "Documentation package only; no simulation implementation or gameplay tests were performed.",
+  "markdownDocuments": 35,
+  "localLinksChecked": 315,
+  "sourceOrSectionFragmentsChecked": 122,
+  "brokenLocalLinks": 0,
+  "requiredTopicsPresent": true,
+  "confirmedDecisionIds": 25,
+  "openQuestionIds": 25,
+  "sourceTurnsAvailable": 5,
+  "completeReturnedUserMessages": 5,
+  "truncatedAssistantMessages": [
+    "A1"
+  ],
+  "referenceAssetsUnchanged": true,
+  "assetSha256": {
+    "environment-diagram.png": "db9efe22061e3ce839a8edee043a2b915b404b0c70d7596b80271a85038a76f5",
+    "systems-and-axes-diagram.png": "a534a5a445e5a55617df02240d06af0e944d8d0cc3c60a6457278eaba2d74e5b"
+  },
+  "externalLinksLiveChecked": false
+}
