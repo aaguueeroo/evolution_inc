@@ -120,25 +120,29 @@ final class Population {
 final class GeneProgress {
   GeneProgress.develop(GeneId this.gene, this.ticksLeft, this.source)
       : trait = null,
-        drop = false;
+        drop = false,
+        total = ticksLeft;
 
   GeneProgress.drop(GeneId this.gene, this.ticksLeft)
       : trait = null,
         drop = true,
-        source = ProgressSource.bought;
+        source = ProgressSource.bought,
+        total = ticksLeft;
 
   /// A rival's new level (rivals have no trees, spec §8.3).
   GeneProgress.rivalTrait(TraitId this.trait, this.ticksLeft, this.source)
       : gene = null,
-        drop = false;
+        drop = false,
+        total = ticksLeft;
 
-  GeneProgress._(this.gene, this.trait, this.drop, this.ticksLeft, this.source);
+  GeneProgress._(this.gene, this.trait, this.drop, this.ticksLeft, this.total, this.source);
 
   factory GeneProgress.fromJson(Map<String, Object?> j) => GeneProgress._(
         j['gene'] == null ? null : GeneId(j['gene']! as String),
         j['trait'] == null ? null : TraitId(j['trait']! as String),
         j['kind'] == 'drop',
         j['ticksLeft']! as int,
+        (j['total'] ?? j['ticksLeft'])! as int,
         ProgressSource.fromId(j['source']! as String),
       );
 
@@ -146,13 +150,20 @@ final class GeneProgress {
   final TraitId? trait;
   final bool drop;
   int ticksLeft;
+
+  /// The full duration, for progress display.
+  final int total;
   final ProgressSource source;
+
+  /// 0..1 done.
+  double get done => total <= 0 ? 1 : 1 - ticksLeft / total;
 
   Map<String, Object?> toJson() => {
         if (gene != null) 'gene': gene!.value,
         if (trait != null) 'trait': trait!.value,
         'kind': drop ? 'drop' : 'develop',
         'ticksLeft': ticksLeft,
+        'total': total,
         'source': source.id,
       };
 }
@@ -362,6 +373,11 @@ final class RunState {
   final List<LoggedCommand> commandLog = [];
   final RngStreams rng;
   int nextEventInstance = 1;
+
+  /// EP earned per tick at the last tick, by source (transient, for the
+  /// snapshot's EP income).
+  double lastEpFromPopulation = 0;
+  double lastEpFromHarsh = 0;
 
   SpeciesState get playerSpecies => species[0];
 

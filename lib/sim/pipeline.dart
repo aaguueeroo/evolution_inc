@@ -1,6 +1,7 @@
 import 'books.dart';
 import 'systems/core_systems.dart';
 import 'systems/ecology_systems.dart';
+import 'systems/gene_systems.dart';
 import 'systems/system.dart';
 import 'systems/world_systems.dart';
 import 'tick_context.dart';
@@ -19,7 +20,9 @@ final class Pipeline {
   /// Every system the engine has, in spec order.
   factory Pipeline.standard() => Pipeline([
         ClimateShiftSystem(),
+        OfferSystem(),
         EpochBookkeepingSystem(),
+        GeneSystem(),
         SpoilageSystem(),
         RegrowthSystem(),
         DeriveSystem(),
@@ -27,6 +30,8 @@ final class Pipeline {
         CompetitionSystem(),
         GrowthSystem(),
         MigrationSystem(),
+        EpSystem(),
+        OfferExpirySystem(),
         EndSystem(),
         ReportSystem(),
       ]);

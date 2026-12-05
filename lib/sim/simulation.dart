@@ -61,6 +61,10 @@ final class Simulation {
       },
       rng: RngStreams.seeded(seed, content.rivals.map((r) => r.id)),
     );
+    // GENE-3: root genes are revealed from the start.
+    for (final g in content.genes) {
+      if (g.requires.isEmpty) state.player.revealed.add(g.id);
+    }
     // FOOD-1: every stock starts full.
     for (final r in regions) {
       r.stock = capacity(content.balance, effectiveDials(state, r, content.balance));
@@ -81,7 +85,7 @@ final class Simulation {
   /// Never throws for invalid commands: they come back as CommandRejected.
   StepResult submit(Command command) {
     _state.commandLog.add(LoggedCommand(_state.tick, command));
-    final events = CommandSystem.apply(command, PlayerSide(_state, content.balance), content);
+    final events = CommandSystem.apply(command, PlayerSide(_state, content), content);
     appendLog(_state, _state.tick, events);
     _snapshot = _builder.build(_state);
     return StepResult(_snapshot, events);

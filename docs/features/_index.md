@@ -27,7 +27,7 @@ Every user-facing capability of Evolution Inc, grouped by area. Agents read this
 
 ## evolution
 
-- [[genes-and-trees]]: gene trees, buying, development, dropping, EP, free mutations, fit preview · M1 · `in-progress`
+- [[genes-and-trees]]: gene trees, buying, development, dropping, EP, free mutations, fit preview · M1 · `shipped`
 - [[gene-trees-ui]]: Genes screen, gene sheet, species sheet · M2 · `in-progress`
 
 ## society

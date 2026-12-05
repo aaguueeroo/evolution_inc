@@ -8,6 +8,7 @@ import 'limits.dart';
 import 'math.dart';
 import 'rules/derive.dart';
 import 'rules/environment.dart';
+import 'rules/genes.dart' as genes;
 import 'run_types.dart';
 import 'snapshot.dart';
 import 'state/run_state.dart';
@@ -23,6 +24,7 @@ final class SnapshotBuilder {
     final epoch = clampInt(s.tick ~/ b.ticksPerEpoch, 0, b.epochsPerEra - 1);
     final g = globalClimate(s);
     final genomes = {for (final sp in s.species) sp.id: Genome.of(sp, c, epoch)};
+    final previews = genes.PreviewBase(s, c);
     return Snapshot(
       tick: s.tick,
       epoch: epoch,
@@ -32,7 +34,7 @@ final class SnapshotBuilder {
       stage: s.stage,
       outcome: _outcome(s),
       ep: s.player.ep,
-      epIncome: EpIncomeView.zero,
+      epIncome: EpIncomeView(fromPopulation: s.lastEpFromPopulation, fromHarsh: s.lastEpFromHarsh),
       globalClimate: g,
       regions: [for (final r in s.regions) _region(s, r, g, genomes)],
       routes: [
@@ -57,8 +59,8 @@ final class SnapshotBuilder {
             ],
           ),
       ],
-      genes: [for (final gene in c.genes) _gene(s, gene)],
-      offer: null,
+      genes: [for (final gene in c.genes) _gene(s, gene, previews)],
+      offer: _offer(s, previews),
       society: null,
       stageProgress: StageProgressView(
         current: s.stage,
@@ -141,7 +143,7 @@ final class SnapshotBuilder {
     );
   }
 
-  GeneView _gene(RunState s, GeneDef gene) {
+  GeneView _gene(RunState s, GeneDef gene, genes.PreviewBase previews) {
     final sp = s.playerSpecies;
     final progress = sp.progress.where((p) => p.gene == gene.id).firstOrNull;
     final GeneDisplay display;
@@ -158,17 +160,46 @@ final class SnapshotBuilder {
     } else {
       display = GeneDisplay.hidden;
     }
+    final blockedBy = genes.eligibility(gene, s, c);
+    final buyable = display == GeneDisplay.revealed;
     return GeneView(
       id: gene.id,
       display: display,
-      eligible: false,
-      affordable: false,
-      blockedBy: null,
-      cost: null,
-      progress: 0,
+      eligible: genes.eligibility(gene, s, c, last: 6) == null,
+      affordable: blockedBy == null,
+      blockedBy: blockedBy,
+      cost: buyable ? genes.geneCost(gene, sp, b) : null,
+      progress: progress?.done ?? 0,
       ticksLeft: progress?.ticksLeft,
-      devTicks: null,
-      preview: null,
+      devTicks: buyable ? genes.devTicksFor(gene, s.origin) : null,
+      preview: buyable ? _preview(previews, gene) : null,
+    );
+  }
+
+  OfferView? _offer(RunState s, genes.PreviewBase previews) {
+    final offer = s.player.offer;
+    if (offer == null) return null;
+    final gene = c.geneById[offer.gene]!;
+    final blockedBy = genes.eligibility(gene, s, c, first: 2, last: 5);
+    return OfferView(
+      gene: offer.gene,
+      drawback: offer.drawback,
+      expiresAt: offer.expiresAt,
+      ticksLeft: offer.expiresAt - s.tick,
+      acceptable: blockedBy == null,
+      blockedBy: blockedBy,
+      preview: _preview(previews, gene),
+    );
+  }
+
+  GenePreview _preview(genes.PreviewBase previews, GeneDef gene) {
+    final p = previews.of(gene);
+    return GenePreview(
+      helped: p.helped,
+      unchanged: p.unchanged,
+      hurt: p.hurt,
+      helpedRegions: p.helpedRegions,
+      hurtRegions: p.hurtRegions,
     );
   }
 
