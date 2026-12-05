@@ -16,10 +16,10 @@
     },
     {
       "id": "chill_drift",
-      "name": { "en": "Chill Drift", "es": "Deriva Gélida" },
+      "name": { "en": "Chill Drift", "es": "Estepa Escarchada" },
       "description": {
-        "en": "A cold, open lowland of drifting frost-silt. A meltwater channel cuts it off from the basin; only the frozen crown leads in.",
-        "es": "Una llanura fría y abierta de limo escarchado a la deriva. Un canal de deshielo la separa de la cuenca; solo se llega por la corona helada."
+        "en": "A cold, open lowland of drifting frost-silt, rich in food for those who can reach it.",
+        "es": "Una llanura fría y abierta de limo escarchado, rica en alimento para quien logre llegar."
       },
       "temperature": -1,
       "terrain": 0,
@@ -42,8 +42,8 @@
       "id": "brimming_basin",
       "name": { "en": "Brimming Basin", "es": "Cuenca Rebosante" },
       "description": {
-        "en": "A mild, open hollow where warm and cold currents meet and food wells up faster than anywhere else. Every road leads here, and so does every rival.",
-        "es": "Una hondonada templada y abierta donde se cruzan corrientes cálidas y frías y el alimento brota más rápido que en ningún otro sitio. Todos los caminos llevan aquí, y todos los rivales también."
+        "en": "A mild, open hollow where food wells up faster than anywhere else. Five routes meet here, and every rival wants it.",
+        "es": "Una hondonada templada y abierta, la más rica en alimento. Aquí se cruzan cinco rutas y todos los rivales la quieren."
       },
       "temperature": 0,
       "terrain": 0,
@@ -55,7 +55,7 @@
       "name": { "en": "Cinder Terraces", "es": "Terrazas de Ceniza" },
       "description": {
         "en": "Hot, broken steps of cooled cinder where warm springs keep food coming.",
-        "es": "Escalones cálidos y quebrados de ceniza enfriada donde los manantiales templados mantienen el alimento."
+        "es": "Escalones cálidos y quebrados de ceniza enfriada, donde las fuentes termales no dejan de dar alimento."
       },
       "temperature": 1,
       "terrain": 1,
@@ -64,10 +64,10 @@
     },
     {
       "id": "glare_flats",
-      "name": { "en": "Glare Flats", "es": "Llanos del Resplandor" },
+      "name": { "en": "Glare Flats", "es": "Llanos Cegadores" },
       "description": {
-        "en": "Open salt flats, mild by day and bare by night. Easy to cross, hard to shelter in.",
-        "es": "Salinas abiertas, templadas de día y desnudas de noche. Fáciles de cruzar, difíciles para resguardarse."
+        "en": "Open salt flats under a blinding glare: mild, bare and easy to cross.",
+        "es": "Salinas abiertas bajo un brillo cegador: templadas, desnudas y fáciles de cruzar."
       },
       "temperature": 0,
       "terrain": 0,

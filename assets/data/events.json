@@ -13,11 +13,11 @@
       "name": { "en": "Long Winter", "es": "Largo Invierno" },
       "description": {
         "en": "The whole world cools by one step for four epochs. Mild regions turn Cold; the Pale Crown goes past Frozen.",
-        "es": "Todo el mundo se enfría un grado durante cuatro épocas. Las regiones templadas se vuelven frías; la Corona Pálida pasa de helada."
+        "es": "El mundo entero se enfría un grado durante cuatro épocas: lo templado se vuelve frío y lo helado, aún más."
       },
       "warningText": {
-        "en": "A long winter starts next epoch: every region one step colder for four epochs.",
-        "es": "Un largo invierno empieza la próxima época: todas las regiones un grado más frías durante cuatro épocas."
+        "en": "The Long Winter starts next epoch: every region one step colder for four epochs.",
+        "es": "El Largo Invierno empieza la próxima época: cada región, un grado más fría durante cuatro épocas."
       }
     },
     {
@@ -31,11 +31,11 @@
       "name": { "en": "Warm Pulse", "es": "Pulso Cálido" },
       "description": {
         "en": "The whole world warms by one step for three epochs. Mild regions turn Hot; the Furnace Spires go past Scorching.",
-        "es": "Todo el mundo se calienta un grado durante tres épocas. Las regiones templadas se vuelven cálidas; las Agujas del Horno pasan de abrasadoras."
+        "es": "El mundo entero se calienta un grado durante tres épocas: lo templado se vuelve cálido y lo abrasador, aún más."
       },
       "warningText": {
-        "en": "A warm pulse starts next epoch: every region one step hotter for three epochs.",
-        "es": "Un pulso cálido empieza la próxima época: todas las regiones un grado más cálidas durante tres épocas."
+        "en": "The Warm Pulse starts next epoch: every region one step hotter for three epochs.",
+        "es": "El Pulso Cálido empieza la próxima época: cada región, un grado más cálida durante tres épocas."
       }
     },
     {
@@ -49,11 +49,11 @@
       "name": { "en": "Land Bridge", "es": "Puente de Tierra" },
       "description": {
         "en": "The meltwater channel silts up for good: Chill Drift and Brimming Basin are joined.",
-        "es": "El canal de deshielo se colmata para siempre: la Deriva Gélida y la Cuenca Rebosante quedan unidas."
+        "es": "El canal de deshielo se cierra para siempre: la Estepa Escarchada y la Cuenca Rebosante quedan unidas."
       },
       "warningText": {
-        "en": "Next epoch the channel closes and a land bridge joins Chill Drift to Brimming Basin.",
-        "es": "La próxima época el canal se cierra y un puente de tierra une la Deriva Gélida con la Cuenca Rebosante."
+        "en": "Next epoch the channel closes and the Land Bridge joins Chill Drift to Brimming Basin.",
+        "es": "La próxima época el canal se cierra y el Puente de Tierra une la Estepa Escarchada con la Cuenca Rebosante."
       }
     },
     {
@@ -66,12 +66,12 @@
       "effects": [{ "kind": "route", "open": false, "permanent": false }],
       "name": { "en": "Great Flood", "es": "Gran Crecida" },
       "description": {
-        "en": "Floodwater cuts the road between Brimming Basin and Glare Flats for four epochs.",
-        "es": "Las aguas cortan el camino entre la Cuenca Rebosante y los Llanos del Resplandor durante cuatro épocas."
+        "en": "Floodwater closes the route between Brimming Basin and Glare Flats for four epochs.",
+        "es": "Las aguas cortan la ruta entre la Cuenca Rebosante y los Llanos Cegadores durante cuatro épocas."
       },
       "warningText": {
-        "en": "Next epoch a flood cuts the road between Brimming Basin and Glare Flats for four epochs.",
-        "es": "La próxima época una crecida corta el camino entre la Cuenca Rebosante y los Llanos del Resplandor durante cuatro épocas."
+        "en": "Next epoch the Great Flood closes the route between Brimming Basin and Glare Flats for four epochs.",
+        "es": "La próxima época, la Gran Crecida corta la ruta Cuenca Rebosante–Llanos Cegadores durante cuatro épocas."
       }
     },
     {
@@ -88,12 +88,12 @@
       "cooldownEpochs": 3,
       "name": { "en": "Drought", "es": "Sequía" },
       "description": {
-        "en": "A rich, inhabited region dries out: its Food drops by two steps for two epochs, and the food it can no longer hold spoils.",
-        "es": "Una región rica y habitada se seca: su Alimento baja dos grados durante dos épocas, y lo que ya no puede contener se echa a perder."
+        "en": "A rich, inhabited region dries out: its Food drops two steps for two epochs, and the surplus spoils.",
+        "es": "Una región rica y habitada se seca: su Alimento baja dos puntos durante dos épocas y lo que sobra se echa a perder."
       },
       "warningText": {
         "en": "A drought will hit this region next epoch: Food down two steps for two epochs.",
-        "es": "La próxima época una sequía golpeará esta región: Alimento dos grados menos durante dos épocas."
+        "es": "La próxima época, una sequía golpea esta región: dos puntos menos de Alimento durante dos épocas."
       }
     },
     {
@@ -111,7 +111,7 @@
       "name": { "en": "Mineral Bloom", "es": "Floración Mineral" },
       "description": {
         "en": "Fresh minerals well up in a region: its Food rises by two steps for two epochs.",
-        "es": "Brotan minerales frescos en una región: su Alimento sube dos grados durante dos épocas."
+        "es": "Brotan minerales frescos en una región: su Alimento sube dos puntos durante dos épocas."
       }
     },
     {
@@ -120,7 +120,10 @@
       "source": "deck",
       "warn": true,
       "durationEpochs": 1,
-      "target": { "kind": "region", "filter": { "temperature": { "min": 0 }, "terrain": { "min": 1 }, "occupied": true } },
+      "target": {
+        "kind": "region",
+        "filter": { "temperature": { "min": 0 }, "terrain": { "min": 1 }, "occupied": true }
+      },
       "effects": [
         { "kind": "population_loss", "fraction": 0.25, "perTick": false, "crowdingScaled": false },
         { "kind": "stock_fraction", "fraction": 0.3 },
@@ -132,12 +135,12 @@
       "cooldownEpochs": 4,
       "name": { "en": "Eruption", "es": "Erupción" },
       "description": {
-        "en": "Rock splits open in a mild or hot, uneven region: a quarter of every population there dies, most of the food burns, and the region runs one step hotter for an epoch.",
-        "es": "La roca se abre en una región templada o cálida y desigual: muere una cuarta parte de cada población, arde la mayor parte del alimento y la región queda un grado más caliente durante una época."
+        "en": "Rock splits open: a quarter of each population dies, most food burns, and for an epoch it's one step hotter.",
+        "es": "La roca se abre: muere un cuarto de cada población, arde casi todo el alimento y, durante una época, hace más calor."
       },
       "warningText": {
-        "en": "The ground is rumbling here: an eruption next epoch will kill a quarter of every population in this region.",
-        "es": "Aquí retumba el suelo: una erupción la próxima época matará a una cuarta parte de cada población de esta región."
+        "en": "The ground is rumbling: next epoch an eruption will kill a quarter of each population here.",
+        "es": "Retumba el suelo: la próxima época, una erupción matará a un cuarto de cada población en esta región."
       }
     },
     {
@@ -154,12 +157,12 @@
       "cooldownEpochs": 5,
       "name": { "en": "Blight", "es": "Plaga" },
       "description": {
-        "en": "A sickness spreads through an inhabited region for one epoch. It hits every species there, and hardest where food is short.",
-        "es": "Una enfermedad se extiende por una región habitada durante una época. Afecta a todas las especies que viven allí, y más donde falta alimento."
+        "en": "A sickness spreads through a region for one epoch. Every species there suffers, most of all at capacity.",
+        "es": "Una enfermedad recorre una región durante una época. Afecta a todas las especies, y más si está al límite."
       },
       "warningText": {
-        "en": "A blight reaches this region next epoch. Full regions suffer most.",
-        "es": "Una plaga llega a esta región la próxima época. Las regiones llenas son las que más sufren."
+        "en": "Next epoch a blight reaches this region. Regions at capacity suffer most.",
+        "es": "La próxima época llega una plaga a esta región. Las regiones al límite son las que más sufren."
       }
     },
     {
@@ -177,15 +180,15 @@
       "name": { "en": "Uplift", "es": "Levantamiento" },
       "description": {
         "en": "The ground buckles and rises for good: the region's Terrain goes up one step. Food there gets harder to reach.",
-        "es": "El suelo se pliega y se eleva para siempre: el Terreno de la región sube un grado. Allí el alimento se vuelve más difícil de alcanzar."
+        "es": "El suelo se pliega y se eleva para siempre: el Terreno sube un punto y el alimento cuesta más de alcanzar."
       },
       "warningText": {
         "en": "Next epoch this region's ground will rise: Terrain up one step, for good.",
-        "es": "La próxima época el suelo de esta región se elevará: Terreno un grado más, para siempre."
+        "es": "La próxima época el suelo de esta región se elevará: Terreno un punto más, para siempre."
       }
     },
     {
-      "id": "skyfall",
+      "id": "burning_hail",
       "category": "cosmic",
       "source": "deck",
       "warn": true,
@@ -199,10 +202,10 @@
       "minEpoch": 17,
       "maxCount": 1,
       "cooldownEpochs": 0,
-      "name": { "en": "Skyfall", "es": "Lluvia de Fuego" },
+      "name": { "en": "Burning Hail", "es": "Granizo Ardiente" },
       "description": {
         "en": "Burning stones fall across the whole world: every population loses a fifth and every region loses half its food.",
-        "es": "Caen piedras ardientes sobre todo el mundo: cada población pierde una quinta parte y cada región, la mitad de su alimento."
+        "es": "Caen piedras ardientes sobre el mundo entero: cada población pierde un quinto y cada región, la mitad de su alimento."
       },
       "warningText": {
         "en": "Lights in the sky: next epoch burning stones will fall on every region.",

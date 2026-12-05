@@ -929,6 +929,59 @@ void crossFile(Map<String, J> d) {
 
   d.forEach((k, v) => walk(v, k));
 
+  // Writer's text rules (phase 2 review round 1): length limits, same in
+  // EN and ES, and a few terminology checks. Warnings, so the writer decides.
+  const limits = {
+    'name': 20,
+    'goodWhen': 60,
+    'badWhen': 60,
+    'flavor': 90,
+    'description': 120,
+    'warningText': 110,
+  };
+  final styleEn = {
+    RegExp(r'\b(ice age|warm period)\b', caseSensitive: false):
+        'use the event names (Long Winter, Warm Pulse)',
+    RegExp(r'\broad\b', caseSensitive: false): 'route, not road',
+  };
+  final styleEs = {
+    RegExp(r'\b(glaciación|periodo cálido)\b', caseSensitive: false):
+        'use the event names (Largo Invierno, Pulso Cálido)',
+    RegExp(r'\bcomida\b', caseSensitive: false): 'alimento, not comida',
+    RegExp(r'(?<!por el )\bcaminos?\b', caseSensitive: false):
+        'ruta, not camino (except "por el camino")',
+    RegExp(r'\btodo el mundo\b', caseSensitive: false):
+        'el mundo entero, not todo el mundo',
+    RegExp(r'\b(sola|solo|listo|lista)\b(?= en)', caseSensitive: false):
+        'do not gender the reader',
+    RegExp(r'\d%'): 'Spanish percent needs a non-breaking space: "20 %"',
+    RegExp(r'\d %'): 'use a non-breaking space before %',
+  };
+  void texts(dynamic node, String path, String? key) {
+    if (node is Map) {
+      if (node.length == 2 && node.containsKey('en') && node.containsKey('es')) {
+        final max = limits[key];
+        for (final l in ['en', 'es']) {
+          final t = node[l] as String;
+          if (max != null && t.length > max) {
+            warn('TEXT', '$path.$l is ${t.length} chars (limit $max for $key)');
+          }
+          for (final e in (l == 'en' ? styleEn : styleEs).entries) {
+            if (e.key.hasMatch(t)) warn('STYLE', '$path.$l: ${e.value}');
+          }
+        }
+        return;
+      }
+      node.forEach((k, v) => texts(v, '$path.$k', k as String));
+    } else if (node is List) {
+      for (var i = 0; i < node.length; i++) {
+        texts(node[i], '$path[$i]', key);
+      }
+    }
+  }
+
+  d.forEach((k, v) => texts(v, k, null));
+
   // V-17: id pattern and uniqueness across kinds; 'player' reserved.
   final idRe = RegExp(r'^[a-z][a-z0-9_]{1,47}$');
   final allIds = <String, String>{};

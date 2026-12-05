@@ -37,7 +37,7 @@ final class GreedyPolicy implements Policy {
     'spark_nodes',
     'kin_bonds',
     'signal_glow',
-    'echo_lattice',
+    'echo_loops',
     'thought_web',
     'far_mind',
     'chorus',
@@ -113,7 +113,7 @@ final class CompetentPolicy implements Policy {
 
   static const builds = {
     'tall': ['slow_burn', 'thrift_cells', 'common_larder', 'quiet_metabolism'],
-    'wide': ['drift_cilia', 'stride_frame', 'trail_song', 'cliff_grip'],
+    'wide': ['rowing_cilia', 'stride_frame', 'trail_song', 'cliff_grip'],
     'strong': ['stone_sinew', 'basalt_bulk', 'crag_plates', 'tempered_hide'],
   };
 
@@ -137,12 +137,12 @@ final class CompetentPolicy implements Policy {
     'spark_nodes',
     'kin_bonds',
     'signal_glow',
-    'echo_lattice',
+    'echo_loops',
     'thought_web',
   ];
 
   static const heatChain = ['ember_skin', 'heat_vents', 'furnace_core'];
-  static const coldChain = ['frost_lattice', 'ice_mantle', 'still_heart'];
+  static const coldChain = ['frost_lattice', 'ice_mantle', 'glacier_core'];
 
   String resolvedBuild(Model m) {
     if (build != 'auto') return build;
@@ -223,7 +223,7 @@ final class CompetentPolicy implements Policy {
       }
       reach /= total;
       if (reach < 0.8 && m.lvl(p, 'mobility') < 2) {
-        wish.addAll(['drift_cilia', 'stride_frame']);
+        wish.addAll(['rowing_cilia', 'stride_frame']);
       }
     }
     final fight = contested(m) >= 0.2;

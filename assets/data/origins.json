@@ -7,7 +7,7 @@
       "name": { "en": "Air", "es": "Aire" },
       "flavor": {
         "en": "Life that rides the wind as drifting seeds. It settles where others cannot follow.",
-        "es": "Vida que viaja con el viento como semillas a la deriva. Se asienta donde otros no pueden seguirla."
+        "es": "Vida que viaja con el viento como semillas. Se asienta donde otros no llegan."
       },
       "startRule": { "terrain": { "max": 0 } },
       "traitBias": "mobility",
@@ -15,10 +15,10 @@
         "id": "windseed",
         "kind": "spores",
         "sporeRate": 0.4,
-        "name": { "en": "Windseed", "es": "Semilla de viento" },
+        "name": { "en": "Windseed", "es": "Semilla de Viento" },
         "description": {
           "en": "Your migrants can cross closed routes and reach regions two routes away, at 40% of the normal rate.",
-          "es": "Tus migrantes pueden cruzar rutas cerradas y llegar a regiones a dos rutas de distancia, al 40% del ritmo normal."
+          "es": "Tus migrantes pueden cruzar rutas cerradas y llegar a regiones a dos rutas de distancia, al 40 % del ritmo normal."
         }
       }
     },
@@ -27,7 +27,7 @@
       "name": { "en": "Fire", "es": "Fuego" },
       "flavor": {
         "en": "Life kindled in hot vents. Heat is its food as much as its danger.",
-        "es": "Vida prendida en respiraderos ardientes. El calor es su alimento tanto como su peligro."
+        "es": "Vida que prendió en respiraderos ardientes. El calor la alimenta tanto como la amenaza."
       },
       "startRule": { "temperature": { "min": 1 } },
       "traitBias": "heat_resistance",
@@ -37,10 +37,10 @@
         "dial": "temperature",
         "min": 1,
         "shareOfNeed": 0.2,
-        "name": { "en": "Heat Feeding", "es": "Nutrición térmica" },
+        "name": { "en": "Heat Feeding", "es": "Sustento de Calor" },
         "description": {
-          "en": "In Hot or Scorching regions, heat covers 20% of your need, without touching the region's food. It stops working where the climate cools.",
-          "es": "En regiones cálidas o abrasadoras, el calor cubre el 20% de lo que necesitas, sin tocar el alimento de la región. Deja de funcionar donde el clima se enfría."
+          "en": "In Hot or Scorching regions, heat covers 20% of the food you need, so you take less from the region.",
+          "es": "En regiones cálidas o abrasadoras, el calor cubre el 20 % del alimento que necesitas y tomas menos de la región."
         }
       }
     },
@@ -59,10 +59,10 @@
         "dial": "terrain",
         "min": 2,
         "shareOfNeed": 0.4,
-        "name": { "en": "Rock Feeding", "es": "Nutrición pétrea" },
+        "name": { "en": "Rock Feeding", "es": "Sustento de Roca" },
         "description": {
-          "en": "On Rugged or Extreme terrain, rock covers 40% of your need, without touching the region's food.",
-          "es": "En terreno escarpado o extremo, la roca cubre el 40% de lo que necesitas, sin tocar el alimento de la región."
+          "en": "On Rugged or Extreme terrain, rock covers 40% of the food you need, so you take less from the region.",
+          "es": "En terreno escarpado o extremo, la roca cubre el 40 % del alimento que necesitas y tomas menos de la región."
         }
       }
     },
@@ -80,10 +80,10 @@
         "kind": "dev_speed",
         "traits": ["heat_resistance", "cold_resistance"],
         "percent": 50,
-        "name": { "en": "Fluid Shape", "es": "Forma fluida" },
+        "name": { "en": "Fluid Shape", "es": "Forma Fluida" },
         "description": {
           "en": "Heat and Cold resistance genes develop and drop twice as fast.",
-          "es": "Los genes de resistencia al calor y al frío se desarrollan y se descartan el doble de rápido."
+          "es": "Los genes de Resistencia al calor y al frío se desarrollan y se descartan el doble de rápido."
         }
       }
     }

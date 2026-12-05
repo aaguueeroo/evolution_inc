@@ -53,8 +53,8 @@
       "upkeepPerLevel": 0.12,
       "name": { "en": "Strength", "es": "Fuerza" },
       "description": {
-        "en": "A bigger share when food is contested, and defense against predators.",
-        "es": "Una parte mayor cuando el alimento se disputa, y defensa contra depredadores."
+        "en": "A bigger share when food is contested, and defense against the predator.",
+        "es": "Una parte mayor cuando el alimento se disputa, y defensa contra el depredador."
       }
     },
     {
@@ -75,7 +75,7 @@
       "upkeepPerLevel": 0.08,
       "name": { "en": "Cooperation", "es": "Cooperación" },
       "description": {
-        "en": "Fewer deaths from hunger. Needed for a society, and it holds one together.",
+        "en": "Fewer hunger deaths. Needed for a society, and it holds one together.",
         "es": "Menos muertes por hambre. Hace falta para una sociedad y la mantiene unida."
       }
     },

@@ -5,17 +5,14 @@
     {
       "id": "survival",
       "name": { "en": "Survival", "es": "Supervivencia" },
-      "description": {
-        "en": "Enduring heat, cold and scarcity.",
-        "es": "Aguantar el calor, el frío y la escasez."
-      }
+      "description": { "en": "Enduring heat, cold and scarcity.", "es": "Aguantar el calor, el frío y la escasez." }
     },
     {
       "id": "body",
       "name": { "en": "Body", "es": "Cuerpo" },
       "description": {
         "en": "Moving, reaching and holding ground.",
-        "es": "Moverse, alcanzar y defender el terreno."
+        "es": "Moverse, llegar al alimento y defender el terreno."
       }
     },
     {
@@ -44,12 +41,12 @@
         "es": "Una película vítrea que suelta el calor antes de que cueza lo de dentro."
       },
       "goodWhen": {
-        "en": "Your populations live in Hot or Scorching regions, or a warm period is coming.",
-        "es": "Tus poblaciones viven en regiones cálidas o abrasadoras, o se acerca un periodo cálido."
+        "en": "Heat hurts you, or the Warm Pulse is coming.",
+        "es": "El calor te daña o se acerca el Pulso Cálido."
       },
       "badWhen": {
-        "en": "You live in Mild or cold regions, or an ice age is coming: upkeep with no use.",
-        "es": "Vives en regiones templadas o frías, o se acerca una glaciación: mantenimiento sin ningún uso."
+        "en": "Heat doesn't hurt you, or the Long Winter is coming.",
+        "es": "El calor no te daña o se acerca el Largo Invierno."
       }
     },
     {
@@ -62,18 +59,18 @@
       "costFactor": 1.0,
       "devTicks": 45,
       "effects": [{ "kind": "trait_level", "trait": "heat_resistance" }],
-      "name": { "en": "Heat Vents", "es": "Respiraderos Térmicos" },
+      "name": { "en": "Heat Vents", "es": "Chimeneas de Calor" },
       "flavor": {
         "en": "Channels that carry heat out through the body like smoke through stone.",
         "es": "Canales que sacan el calor del cuerpo como el humo a través de la piedra."
       },
       "goodWhen": {
-        "en": "Scorching regions, or Hot ones during a warm period: heat two steps above Mild.",
-        "es": "Regiones abrasadoras, o cálidas durante un periodo cálido: calor dos grados por encima de Templado."
+        "en": "Heat still hurts you, or the Warm Pulse is coming.",
+        "es": "El calor aún te daña o se acerca el Pulso Cálido."
       },
       "badWhen": {
-        "en": "One level already cancels all the heat you face: the second level is pure upkeep.",
-        "es": "Un nivel ya anula todo el calor que soportas: el segundo es puro mantenimiento."
+        "en": "Heat no longer hurts you, or the Long Winter is coming.",
+        "es": "El calor ya no te daña o se acerca el Largo Invierno."
       }
     },
     {
@@ -92,12 +89,12 @@
         "es": "Vida que arde más que lo que la rodea y ya ni nota el fuego."
       },
       "goodWhen": {
-        "en": "Scorching regions during a warm period: the only answer to heat three steps above Mild.",
-        "es": "Regiones abrasadoras durante un periodo cálido: la única respuesta a un calor tres grados por encima de Templado."
+        "en": "The Furnace Spires during the Warm Pulse.",
+        "es": "Las Agujas del Horno durante el Pulso Cálido."
       },
       "badWhen": {
-        "en": "Almost anywhere else: the heaviest heat upkeep for the rarest heat.",
-        "es": "Casi en cualquier otro sitio: el mantenimiento térmico más caro para el calor más raro."
+        "en": "Anywhere else: heat this high is rare.",
+        "es": "En cualquier otro sitio: un calor así es raro."
       }
     },
     {
@@ -110,18 +107,18 @@
       "costFactor": 1.0,
       "devTicks": 40,
       "effects": [{ "kind": "trait_level", "trait": "cold_resistance" }],
-      "name": { "en": "Frost Lattice", "es": "Retícula de Escarcha" },
+      "name": { "en": "Frost Lattice", "es": "Malla de Escarcha" },
       "flavor": {
         "en": "A scaffold of crystal that keeps fluids moving below freezing.",
         "es": "Un andamio de cristal que mantiene los fluidos en marcha bajo cero."
       },
       "goodWhen": {
-        "en": "Your populations live in Cold or Frozen regions, or an ice age is coming.",
-        "es": "Tus poblaciones viven en regiones frías o heladas, o se acerca una glaciación."
+        "en": "Cold hurts you, or the Long Winter is coming.",
+        "es": "El frío te daña o se acerca el Largo Invierno."
       },
       "badWhen": {
-        "en": "You live in Mild or hot regions, or a warm period is coming: upkeep with no use.",
-        "es": "Vives en regiones templadas o cálidas, o se acerca un periodo cálido: mantenimiento sin ningún uso."
+        "en": "Cold doesn't hurt you, or the Warm Pulse is coming.",
+        "es": "El frío no te daña o se acerca el Pulso Cálido."
       }
     },
     {
@@ -140,16 +137,16 @@
         "es": "Una coraza de hielo lento que el frío tiene que atravesar antes de llegar a nada vivo."
       },
       "goodWhen": {
-        "en": "Frozen regions, or Cold ones during an ice age: cold two steps below Mild.",
-        "es": "Regiones heladas, o frías durante una glaciación: frío dos grados por debajo de Templado."
+        "en": "Cold still hurts you, or the Long Winter is coming.",
+        "es": "El frío aún te daña o se acerca el Largo Invierno."
       },
       "badWhen": {
-        "en": "One level already cancels all the cold you face: the second level is pure upkeep.",
-        "es": "Un nivel ya anula todo el frío que soportas: el segundo es puro mantenimiento."
+        "en": "Cold no longer hurts you, or the Warm Pulse is coming.",
+        "es": "El frío ya no te daña o se acerca el Pulso Cálido."
       }
     },
     {
-      "id": "still_heart",
+      "id": "glacier_core",
       "tree": "survival",
       "tier": 3,
       "requires": ["ice_mantle"],
@@ -158,18 +155,18 @@
       "costFactor": 1.0,
       "devTicks": 50,
       "effects": [{ "kind": "trait_level", "trait": "cold_resistance" }],
-      "name": { "en": "Still Heart", "es": "Corazón Quieto" },
+      "name": { "en": "Glacier Core", "es": "Núcleo de Glaciar" },
       "flavor": {
         "en": "Life that can almost stop through the coldest night and start again at dawn.",
         "es": "Vida capaz de casi detenerse en la noche más fría y arrancar de nuevo al amanecer."
       },
       "goodWhen": {
-        "en": "The Pale Crown during an ice age: the only answer to cold three steps below Mild.",
-        "es": "La Corona Pálida durante una glaciación: la única respuesta a un frío tres grados por debajo de Templado."
+        "en": "The Pale Crown during the Long Winter.",
+        "es": "La Corona Pálida durante el Largo Invierno."
       },
       "badWhen": {
-        "en": "Almost anywhere else: the heaviest cold upkeep for the rarest cold.",
-        "es": "Casi en cualquier otro sitio: el mantenimiento contra el frío más caro para el frío más raro."
+        "en": "Anywhere else: cold this deep is rare.",
+        "es": "En cualquier otro sitio: un frío así es raro."
       }
     },
     {
@@ -191,12 +188,12 @@
         "es": "Quema su alimento despacio y apenas desperdicia nada, a cambio de crecer más lento."
       },
       "goodWhen": {
-        "en": "Your regions are full and food is the limit: more individuals live on the same food.",
-        "es": "Tus regiones están llenas y el alimento es el límite: viven más individuos con la misma comida."
+        "en": "Your regions are at capacity: the same food feeds more.",
+        "es": "Tus regiones están al límite: el mismo alimento da para más."
       },
       "badWhen": {
-        "en": "You need to grow fast: early on, after a crash or while settling new regions (10% fewer births).",
-        "es": "Necesitas crecer rápido: al principio, tras un desplome o mientras colonizas regiones (un 10% menos de nacimientos)."
+        "en": "You need to grow fast: early on, or after a crash.",
+        "es": "Necesitas crecer rápido: al principio o tras un desplome."
       }
     },
     {
@@ -214,16 +211,16 @@
       ],
       "name": { "en": "Thrift Cells", "es": "Células Ahorradoras" },
       "flavor": {
-        "en": "Small stores that carry each body through the lean ticks.",
+        "en": "Small stores that carry each body through lean times.",
         "es": "Pequeñas reservas que sostienen cada cuerpo en los momentos de escasez."
       },
       "goodWhen": {
-        "en": "Crowded or contested regions where everyone goes a little hungry: 10% fewer hunger deaths and a smaller need.",
-        "es": "Regiones abarrotadas o disputadas donde todos pasan algo de hambre: un 10% menos de muertes por hambre y menos necesidad."
+        "en": "Your regions are at capacity or shared with a rival.",
+        "es": "Tus regiones están al límite o las compartes con un rival."
       },
       "badWhen": {
-        "en": "Food is plentiful: until your regions fill up, it buys nothing but upkeep.",
-        "es": "Sobra alimento: hasta que tus regiones se llenen, solo te da mantenimiento."
+        "en": "Food to spare: until your regions fill up, it only costs.",
+        "es": "Sobra alimento: hasta llenar tus regiones, solo cuesta."
       }
     },
     {
@@ -237,17 +234,14 @@
       "devTicks": 75,
       "effects": [{ "kind": "trait_level", "trait": "efficiency" }],
       "name": { "en": "Quiet Metabolism", "es": "Metabolismo Callado" },
-      "flavor": {
-        "en": "Every reaction tuned down to a murmur.",
-        "es": "Cada reacción rebajada hasta un murmullo."
-      },
+      "flavor": { "en": "Every reaction tuned down to a murmur.", "es": "Cada reacción rebajada hasta un murmullo." },
       "goodWhen": {
-        "en": "Late in the era, carrying many genes: the more upkeep you carry, the more each level saves.",
-        "es": "Al final de la era, con muchos genes: cuanto más mantenimiento cargas, más ahorra cada nivel."
+        "en": "You carry many genes: the more upkeep, the more it saves.",
+        "es": "Llevas muchos genes: cuanto más mantenimiento, más ahorra."
       },
       "badWhen": {
-        "en": "A lean species: with little upkeep to cut, the level barely pays for itself.",
-        "es": "Una especie ligera: con poco mantenimiento que recortar, el nivel apenas se paga solo."
+        "en": "You carry few genes: it barely pays for itself.",
+        "es": "Llevas pocos genes: apenas compensa lo que cuesta."
       }
     },
     {
@@ -261,22 +255,22 @@
       "devTicks": 60,
       "upkeep": 0.06,
       "effects": [{ "kind": "modifier", "key": "stress_deaths", "factor": 0.5 }],
-      "name": { "en": "Tempered Hide", "es": "Piel Templada" },
+      "name": { "en": "Tempered Hide", "es": "Piel Curtida" },
       "flavor": {
         "en": "Heat-glass and frost-crystal grown into one layer that bends with every change of weather.",
-        "es": "Vidrio de calor y cristal de escarcha crecidos en una sola capa que se adapta a cada cambio de tiempo."
+        "es": "Vidrio de brasa y cristal de escarcha en una sola capa que cede a cada cambio de tiempo."
       },
       "goodWhen": {
-        "en": "Your regions swing between hot and cold, or a climate shift catches you one level short: half as many deaths from heat and cold.",
-        "es": "Tus regiones oscilan entre el calor y el frío, o un cambio de clima te pilla con un nivel de menos: la mitad de muertes por calor y frío."
+        "en": "Heat and cold keep catching you one level short.",
+        "es": "El calor y el frío te pillan con un nivel de menos."
       },
       "badWhen": {
-        "en": "Mild, stable times when nothing stresses you. It is permanent, and it pins its parents: you can no longer drop your first level of Heat or Cold resistance, so all three upkeeps stay.",
-        "es": "Épocas templadas y estables en las que nada te estresa. Es permanente y fija a sus padres: ya no puedes descartar tu primer nivel de resistencia al calor ni al frío, así que los tres mantenimientos se quedan."
+        "en": "Stable times, when neither heat nor cold hurts you.",
+        "es": "Tiempos estables en que ni el calor ni el frío te dañan."
       }
     },
     {
-      "id": "drift_cilia",
+      "id": "rowing_cilia",
       "tree": "body",
       "tier": 1,
       "requires": [],
@@ -285,25 +279,25 @@
       "costFactor": 1.0,
       "devTicks": 45,
       "effects": [{ "kind": "trait_level", "trait": "mobility" }],
-      "name": { "en": "Drift Cilia", "es": "Cilios Errantes" },
+      "name": { "en": "Rowing Cilia", "es": "Cilios Remeros" },
       "flavor": {
         "en": "Fine threads that row through dust and silt.",
         "es": "Hilos finos que reman entre el polvo y el limo."
       },
       "goodWhen": {
-        "en": "Broken or rugged regions, costly routes, or when you need to spread fast.",
-        "es": "Regiones quebradas o escarpadas, rutas costosas, o cuando necesitas extenderte rápido."
+        "en": "Low reach on rough terrain, or you need to spread fast.",
+        "es": "Poco alcance en terreno abrupto o prisa por extenderte."
       },
       "badWhen": {
-        "en": "Open, well-connected regions: you already reach all the food. A wider spread also strains a society's cohesion.",
-        "es": "Regiones abiertas y bien conectadas: ya alcanzas todo el alimento. Además, extenderte más tensa la cohesión de una sociedad."
+        "en": "Reach is already full, or your society must stay compact.",
+        "es": "Tu alcance ya es total o tu sociedad debe ser compacta."
       }
     },
     {
       "id": "stride_frame",
       "tree": "body",
       "tier": 2,
-      "requires": ["drift_cilia"],
+      "requires": ["rowing_cilia"],
       "combination": false,
       "stage": "cells",
       "costFactor": 1.0,
@@ -318,12 +312,12 @@
         "es": "Puntales ligeros y articulados que llevan el cuerpo sobre el terreno quebrado."
       },
       "goodWhen": {
-        "en": "Rugged ground and costly routes: more food within reach and 20% fewer lost on the way.",
-        "es": "Terreno escarpado y rutas costosas: más alimento a tu alcance y un 20% menos de pérdidas por el camino."
+        "en": "Reach still low, or you lose many on the way.",
+        "es": "Aún poco alcance o muchas pérdidas por el camino."
       },
       "badWhen": {
-        "en": "Open lowlands, where reach is already full: it spreads you thin for nothing.",
-        "es": "Llanuras abiertas, donde ya alcanzas todo: te dispersa para nada."
+        "en": "Reach is already full: it only spreads you thinner.",
+        "es": "Tu alcance ya es total: solo te dispersa más."
       }
     },
     {
@@ -342,12 +336,12 @@
         "es": "Bordes en gancho que se aferran a la roca vertical."
       },
       "goodWhen": {
-        "en": "Extreme terrain such as the Furnace Spires: the only way to reach all of its food.",
-        "es": "Terreno extremo como las Agujas del Horno: la única forma de alcanzar todo su alimento."
+        "en": "Extreme terrain, like the Furnace Spires.",
+        "es": "Terreno extremo, como las Agujas del Horno."
       },
       "badWhen": {
-        "en": "Anywhere you already reach all the food: upkeep with no return.",
-        "es": "En cualquier sitio donde ya alcances todo el alimento: mantenimiento sin retorno."
+        "en": "Reach is already full everywhere you live.",
+        "es": "Tu alcance ya es total allí donde vives."
       }
     },
     {
@@ -366,12 +360,12 @@
         "es": "Fibras minerales que apartan a los demás en las zonas de alimento."
       },
       "goodWhen": {
-        "en": "Another species shares your regions: a bigger share of contested food, and defense against the predator.",
-        "es": "Otra especie comparte tus regiones: una parte mayor del alimento disputado y defensa contra el depredador."
+        "en": "A rival shares your regions, or the predator hunts you.",
+        "es": "Un rival comparte tus regiones o el depredador te caza."
       },
       "badWhen": {
-        "en": "You are alone in your regions: weight only counts against others, so it is pure upkeep.",
-        "es": "Estás sola en tus regiones: el peso solo cuenta frente a otros, así que es puro mantenimiento."
+        "en": "No rival near you: no one to push aside.",
+        "es": "Ningún rival cerca: no hay a quién apartar."
       }
     },
     {
@@ -393,12 +387,12 @@
         "es": "Cuerpos densos que defienden su sitio y tardan en reponerse."
       },
       "goodWhen": {
-        "en": "Contested or hunted regions: you win more of the food and lose fewer to the predator.",
-        "es": "Regiones disputadas o con depredador: ganas más alimento y pierdes menos individuos ante el depredador."
+        "en": "Regions shared with a rival or hunted by the predator.",
+        "es": "Regiones compartidas con un rival o con el depredador."
       },
       "badWhen": {
-        "en": "Uncontested regions, or when you must regrow after a loss (8% fewer births).",
-        "es": "Regiones sin rivales, o cuando tienes que recuperarte tras una pérdida (un 8% menos de nacimientos)."
+        "en": "No rival near you, or you need to regrow after a crash.",
+        "es": "Ningún rival cerca o tienes que recuperarte de un desplome."
       }
     },
     {
@@ -411,19 +405,13 @@
       "costFactor": 1.1,
       "devTicks": 75,
       "effects": [{ "kind": "trait_level", "trait": "strength" }],
-      "name": { "en": "Crag Plates", "es": "Placas de Risco" },
-      "flavor": {
-        "en": "Overlapping plates of grown stone.",
-        "es": "Placas superpuestas de piedra crecida."
-      },
+      "name": { "en": "Crag Plates", "es": "Placas de Peñasco" },
+      "flavor": { "en": "Overlapping plates of grown stone.", "es": "Placas superpuestas de piedra crecida." },
       "goodWhen": {
-        "en": "Facing a strong rival or the predator head-on in the regions you want to keep.",
-        "es": "Cuando plantas cara a un rival fuerte o al depredador en las regiones que quieres conservar."
+        "en": "A strong rival or the predator where you want to stay.",
+        "es": "Un rival fuerte o el depredador donde quieres quedarte."
       },
-      "badWhen": {
-        "en": "The heaviest body upkeep: dead weight once your rivals are gone.",
-        "es": "El mantenimiento corporal más pesado: peso muerto en cuanto tus rivales desaparecen."
-      }
+      "badWhen": { "en": "No rival near you: it's dead weight.", "es": "Ningún rival cerca: es peso muerto." }
     },
     {
       "id": "trail_song",
@@ -442,15 +430,15 @@
       "name": { "en": "Trail Song", "es": "Canto de Senda" },
       "flavor": {
         "en": "Groups on the move call to each other, and the way stays open behind them.",
-        "es": "Los grupos en marcha se llaman entre sí y el camino queda abierto tras ellos."
+        "es": "Los grupos en marcha se llaman entre sí y la senda queda abierta tras ellos."
       },
       "goodWhen": {
-        "en": "Spreading over many regions, settling again after a disaster or escaping a climate shift: 25% faster migration and 40% fewer losses on the way.",
-        "es": "Extenderte por muchas regiones, recolonizar tras un desastre o escapar de un cambio de clima: migración un 25% más rápida y un 40% menos de pérdidas por el camino."
+        "en": "You want to spread wide, or resettle after a disaster.",
+        "es": "Quieres extenderte o recolonizar tras un desastre."
       },
       "badWhen": {
-        "en": "Building a society: spreading thin lowers cohesion. It is permanent, and it pins Stride Frame and Signal Glow: you can no longer drop them.",
-        "es": "Cuando construyes una sociedad: dispersarte baja la cohesión. Es permanente y fija el Armazón Zancudo y el Destello de Señal: ya no puedes descartarlos."
+        "en": "You're aiming for a society: spreading lowers cohesion.",
+        "es": "Buscas una sociedad: dispersarte baja la cohesión."
       }
     },
     {
@@ -469,16 +457,16 @@
         "es": "Diminutos nudos cargados que recuerdan dónde estaba el alimento."
       },
       "goodWhen": {
-        "en": "The first step towards a society; a little more reach on rough ground.",
-        "es": "El primer paso hacia una sociedad; un poco más de alcance en terreno abrupto."
+        "en": "You're aiming for a society: this is the first step.",
+        "es": "Buscas una sociedad: es el primer paso."
       },
       "badWhen": {
-        "en": "You need numbers now: the costliest upkeep per level for a small gain until a society forms.",
-        "es": "Necesitas números ya: el mantenimiento más caro por nivel a cambio de poco hasta que se forme una sociedad."
+        "en": "You need to grow fast: it costs a lot and gives little yet.",
+        "es": "Necesitas crecer rápido: cuesta mucho y aún da poco."
       }
     },
     {
-      "id": "echo_lattice",
+      "id": "echo_loops",
       "tree": "mind",
       "tier": 2,
       "requires": ["spark_nodes"],
@@ -487,18 +475,18 @@
       "costFactor": 1.1,
       "devTicks": 60,
       "effects": [{ "kind": "trait_level", "trait": "intelligence" }],
-      "name": { "en": "Echo Lattice", "es": "Retícula de Eco" },
+      "name": { "en": "Echo Loops", "es": "Bucles de Eco" },
       "flavor": {
         "en": "Signals that bounce inside the body until they become a plan.",
         "es": "Señales que rebotan dentro del cuerpo hasta convertirse en un plan."
       },
       "goodWhen": {
-        "en": "On the road to a society, with room in your food budget for heavy upkeep.",
-        "es": "En camino hacia una sociedad, con margen de alimento para un mantenimiento pesado."
+        "en": "You're aiming for a society and have food to spare.",
+        "es": "Buscas una sociedad y te sobra alimento."
       },
       "badWhen": {
-        "en": "Regions at capacity or under threat: every level thins every population.",
-        "es": "Regiones al límite o amenazadas: cada nivel reduce todas tus poblaciones."
+        "en": "Your regions are at capacity or under threat.",
+        "es": "Tus regiones están al límite o amenazadas."
       }
     },
     {
@@ -512,18 +500,12 @@
       "devTicks": 60,
       "effects": [{ "kind": "trait_level", "trait": "cooperation" }],
       "name": { "en": "Kin Bonds", "es": "Lazos de Clan" },
-      "flavor": {
-        "en": "Neighbors share what they gather.",
-        "es": "Los vecinos comparten lo que recogen."
-      },
+      "flavor": { "en": "Neighbors share what they gather.", "es": "Los vecinos comparten lo que recogen." },
       "goodWhen": {
-        "en": "Regions at capacity: 20% fewer hunger deaths. Needed for a society.",
-        "es": "Regiones al límite: un 20% menos de muertes por hambre. Hace falta para una sociedad."
+        "en": "Your regions are at capacity or you're aiming for a society.",
+        "es": "Tus regiones están al límite o buscas una sociedad."
       },
-      "badWhen": {
-        "en": "Food is plentiful: little hunger to save, only upkeep.",
-        "es": "Sobra alimento: poca hambre que evitar, solo mantenimiento."
-      }
+      "badWhen": { "en": "Food to spare: little hunger to save.", "es": "Sobra alimento: poca hambre que evitar." }
     },
     {
       "id": "signal_glow",
@@ -541,19 +523,19 @@
         "es": "Pulsos de luz que pasan noticias de un grupo a otro."
       },
       "goodWhen": {
-        "en": "Needed for a society: it holds the society together and speeds up knowledge.",
-        "es": "Hace falta para una sociedad: la mantiene unida y acelera el conocimiento."
+        "en": "You're aiming for a society, or yours needs cohesion.",
+        "es": "Buscas una sociedad o la tuya necesita cohesión."
       },
       "badWhen": {
-        "en": "Before a society forms, it does nothing for survival: upkeep only.",
-        "es": "Antes de que se forme una sociedad no ayuda a sobrevivir: solo es mantenimiento."
+        "en": "No society in sight: it does nothing for survival.",
+        "es": "Ninguna sociedad a la vista: no ayuda a sobrevivir."
       }
     },
     {
       "id": "thought_web",
       "tree": "mind",
       "tier": 3,
-      "requires": ["echo_lattice"],
+      "requires": ["echo_loops"],
       "combination": false,
       "stage": "complex_life",
       "costFactor": 1.4,
@@ -565,12 +547,12 @@
         "es": "Muchas mentes pequeñas conectadas en una sola mente amplia."
       },
       "goodWhen": {
-        "en": "Completes Intelligence 3: with Cooperation and Communication, your species becomes a society.",
-        "es": "Completa Inteligencia 3: con Cooperación y Comunicación, tu especie se convierte en sociedad."
+        "en": "You have Cooperation and Communication: a society forms.",
+        "es": "Tienes Cooperación y Comunicación: nace tu sociedad."
       },
       "badWhen": {
-        "en": "Your populations are already struggling: it adds heavy upkeep to every one of them.",
-        "es": "Tus poblaciones ya lo pasan mal: añade un mantenimiento pesado a todas ellas."
+        "en": "Your populations are already struggling: heavy upkeep.",
+        "es": "Tus poblaciones ya lo pasan mal: mantenimiento pesado."
       }
     },
     {
@@ -593,12 +575,12 @@
         "es": "Reservas guardadas para el grupo, no para quien las recogió."
       },
       "goodWhen": {
-        "en": "A large society spread over many regions: 25% fewer hunger deaths and 25% more pull from your social genes on cohesion.",
-        "es": "Una sociedad grande repartida por muchas regiones: un 25% menos de muertes por hambre y un 25% más de efecto de tus genes sociales sobre la cohesión."
+        "en": "A large society spread over many regions.",
+        "es": "Una sociedad grande repartida por muchas regiones."
       },
       "badWhen": {
-        "en": "Food is plentiful or no society is near. It is permanent, and it pins Thrift Cells and Kin Bonds: you can no longer drop them.",
-        "es": "Sobra alimento o no hay ninguna sociedad cerca. Es permanente y fija las Células Ahorradoras y los Lazos de Clan: ya no puedes descartarlos."
+        "en": "Food to spare, or no society in sight.",
+        "es": "Sobra alimento o ninguna sociedad a la vista."
       }
     },
     {
@@ -620,12 +602,12 @@
         "es": "Grupos que permanecen unidos y en su sitio."
       },
       "goodWhen": {
-        "en": "A society losing cohesion: more cohesion, fewer hunger deaths and a species that stops scattering.",
-        "es": "Una sociedad que pierde cohesión: más cohesión, menos muertes por hambre y una especie que deja de dispersarse."
+        "en": "Your society is losing cohesion and keeps scattering.",
+        "es": "Tu sociedad pierde cohesión y se dispersa."
       },
       "badWhen": {
-        "en": "A climate shift or a predator: your populations leave threatened regions more slowly (15% less migration).",
-        "es": "Un cambio de clima o un depredador: tus poblaciones abandonan más despacio las regiones amenazadas (un 15% menos de migración)."
+        "en": "A climate shift or the predator: you'll flee more slowly.",
+        "es": "Un cambio de clima o el depredador: huirás más despacio."
       }
     },
     {
@@ -647,12 +629,12 @@
         "es": "Cada grupo canta lo que ha aprendido hasta que todos lo saben."
       },
       "goodWhen": {
-        "en": "A society racing to Civilization: more cohesion and faster knowledge (15% more on top of the level).",
-        "es": "Una sociedad que corre hacia la Civilización: más cohesión y conocimiento más rápido (un 15% más además del nivel)."
+        "en": "Your society is racing to Civilization.",
+        "es": "Tu sociedad corre hacia la Civilización."
       },
       "badWhen": {
-        "en": "Your populations are shrinking: late, costly upkeep that buys no food.",
-        "es": "Tus poblaciones se reducen: un mantenimiento tardío y caro que no da alimento."
+        "en": "Your populations are shrinking: costly upkeep for no food.",
+        "es": "Tus poblaciones se reducen: cuesta mucho y no da alimento."
       }
     },
     {
@@ -668,18 +650,15 @@
         { "kind": "trait_level", "trait": "intelligence" },
         { "kind": "modifier", "key": "knowledge", "factor": 1.2 }
       ],
-      "name": { "en": "Far Mind", "es": "Mente Lejana" },
-      "flavor": {
-        "en": "Thought that outlives the thinker.",
-        "es": "Pensamiento que sobrevive a quien lo pensó."
-      },
+      "name": { "en": "Far Mind", "es": "Mente Perenne" },
+      "flavor": { "en": "Thought that outlives the thinker.", "es": "Pensamiento que sobrevive a quien lo pensó." },
       "goodWhen": {
-        "en": "A stable, cohesive society: the fastest knowledge in the game.",
-        "es": "Una sociedad estable y cohesionada: el conocimiento más rápido del juego."
+        "en": "Your society is stable and cohesive: the fastest knowledge.",
+        "es": "Tu sociedad es estable y unida: el conocimiento más rápido."
       },
       "badWhen": {
-        "en": "Hard times: the highest upkeep of any level, paid by every population.",
-        "es": "En tiempos difíciles: el mantenimiento más alto de todos los niveles, y lo paga cada población."
+        "en": "Hard times: the highest upkeep of any level.",
+        "es": "Tiempos difíciles: el mantenimiento más alto de todos."
       }
     }
   ]
