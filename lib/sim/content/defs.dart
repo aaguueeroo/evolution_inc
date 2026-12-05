@@ -74,7 +74,14 @@ DialRange? _range(JsonReader j, String key) {
 final class RegionFilter {
   const RegionFilter({required this.dials, this.occupied, this.occupiedByPlayer});
 
-  factory RegionFilter.fromJson(JsonReader j) => RegionFilter(
+  factory RegionFilter.fromJson(JsonReader j) {
+    for (final k in j.keys) {
+      if (!_keys.contains(k)) throw ContentFormatException('${j.path}.$k', 'not a region filter field');
+    }
+    return RegionFilter._fromChecked(j);
+  }
+
+  factory RegionFilter._fromChecked(JsonReader j) => RegionFilter(
         dials: DialFilter(
           temperature: _range(j, 'temperature'),
           terrain: _range(j, 'terrain'),
@@ -85,6 +92,8 @@ final class RegionFilter {
       );
 
   static const none = RegionFilter(dials: DialFilter());
+
+  static const _keys = {'temperature', 'terrain', 'food', 'occupied', 'occupiedByPlayer'};
 
   final DialFilter dials;
   final bool? occupied;
