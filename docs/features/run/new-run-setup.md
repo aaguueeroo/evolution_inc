@@ -1,0 +1,44 @@
+---
+type: feature
+project: Evolution Inc
+tags: [feature, project/evolution-inc]
+status: in-progress
+milestone: M2
+depends: ["[[app-shell]]", "[[world-map]]"]
+updated: 2026-12-05
+---
+
+# Origin pick and start placement
+
+## Behavior
+
+Starting an era: choose an origin, then tap where life begins.
+
+- **Origin pick** (`docs/design/05-ux-ui-spec.md` §5.2): a pager of four origin cards (glyph, name, flavor, trait bias, ability, shines / struggles, start regions); the button follows the visible card; the last origin played shows first.
+- **New run:** `GameController.newRun(origin)` with a seed from `SeedSource`; the snapshot lists the start regions with their fit (CR-04 `StartRegionView`).
+- **Start placement** (`docs/design/05-ux-ui-spec.md` §5.3): the map dims all but the start regions; tapping one opens a peek sheet with its dials, the fit lines and «Place life in {region}»; tapping another region shakes it with a hint. Placing submits `PlaceLife`; the game opens paused on a first run (tutorial beat 1) or running at 1× otherwise.
+
+## Copy
+
+`docs/design/07-ui-copy.md` §3 (origin pick, including the shines / struggles lines) and §4 (placement).
+
+## Design
+
+`docs/design/05-ux-ui-spec.md` §5.2, §5.3; components `OriginCard`, `AppSheet`, `PrimaryButton` (`docs/design/06-design-system.md` §8).
+
+## Screens
+
+Added by QA when the feature passes (`new-run-setup-screens/`).
+
+## How to test
+
+1. From New era to a placed population in under 30 s (part of E1).
+2. Only the origin's start regions accept placement.
+3. The fit lines match the snapshot (cold, heat, reach).
+4. Design checks: 375 pt and 440 pt phones; 200% system text (sheets and lists) and 130% cap (HUD, map); reduce motion; color-blind simulation; Spanish; VoiceOver and TalkBack labels (UX/UI spec §8, §10).
+
+---
+
+## Context for agents
+
+- The fit lines come from `StartRegionView`; never compute fit in the widget.

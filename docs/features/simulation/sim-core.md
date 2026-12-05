@@ -1,0 +1,39 @@
+---
+type: feature
+project: Evolution Inc
+tags: [feature, project/evolution-inc]
+status: in-progress
+milestone: M1
+depends: ["[[content-catalog]]"]
+updated: 2026-12-05
+---
+
+# Simulation core
+
+## Behavior
+
+The heart of the game: a pure-Dart simulation that advances the world in ticks and tells the interface what happened.
+
+- **API** (docs/design/02-architecture.md §6.1): `Simulation.newRun(origin, seed)` creates a run awaiting placement, with the origin's start regions and starting levels (RUN, docs/design/01-systems-spec.md §5.16); `submit(command)` applies a command at once, between ticks, running or paused (OI-26), and returns a snapshot; `step()` runs one tick while the run is running; `snapshot()`, `toSave()`, `replay(untilTick)`.
+- **Commands** (docs/design/02-architecture.md §7, spec CMD in docs/design/01-systems-spec.md §5.17): `PlaceLife`, `BuyGene`, `DropGene`, `AnswerOffer`, `EndRun`, each validated, applied or rejected with a `RejectionReason`; every command is logged with the tick about to run. No command can change the world (handlers only get the player's side, docs/design/02-architecture.md §6.2).
+- **Tick pipeline:** the fixed order and simultaneity rule of docs/design/01-systems-spec.md §7. This feature builds the pipeline with every step wired; the steps' rules arrive with the other M1 features.
+- **Randomness:** one seed, named streams (`climate`, `events`, `offers`, one per rival named `rival:<id>`), Xoshiro128** seeded by SplitMix32 (docs/design/02-architecture.md §10 D1). Only exact arithmetic and `sqrt` (docs/design/02-architecture.md §15 «sim is pure»).
+- **Outputs:** an immutable `Snapshot` after every `step()` and `submit()` with every field of docs/design/02-architecture.md §9, including CR-04's `GeneView.preview`, `ticksLeft`, `devTicks` and `StartRegionView`; a list of `SimEvent`s per tick (docs/design/02-architecture.md §8) with causes that add up (spec CAUSE, docs/design/01-systems-spec.md §5.18).
+- **Life only by placement:** nothing lives until `PlaceLife` (C16).
+
+## How to test
+
+1. «sim is pure» and «Layers» tests of docs/design/02-architecture.md §15 pass.
+2. «Determinism»: two runs with the same seed, origin and scripted command log give identical saves and event lists.
+3. «No command edits the world»: every command kind in every run status, running and paused, leaves the world state identical.
+4. «Life only by placement»: before `PlaceLife`, `step()` changes nothing.
+5. Each `RejectionReason` is produced by a command in the state that causes it.
+6. Snapshots are immutable (modifying a list throws) and built after both `step()` and `submit()`.
+
+---
+
+## Context for agents
+
+- **Widgets never compute game rules:** everything the UI shows is in the snapshot. If a screen needs a value, add it here with a change request, never compute it in `lib/ui` or `lib/game`.
+- The architecture document is the contract; deviations go through `docs/design/change-log.md`.
+- Pause and speed are not commands: they belong to the app's `TickScheduler` (docs/design/02-architecture.md §13).
