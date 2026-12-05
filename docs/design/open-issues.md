@@ -49,6 +49,13 @@ Status after review round 1 (2026-12-05): the team lead decided every team-lead 
 | OI-28 | Can the trickle exemption (MIG-6) feed a predator? | Closed by the growth-based migration fix; documented | Decided — team lead, 2026-12-05 |
 | OI-29 | What does "worse in crowded regions" mean in practice? | "Worse in regions at capacity"; noted in the spec for phase 2 | Decided — team lead, 2026-12-05 |
 | OI-30 | Founder cap is per flow, not per destination | Keep; phase 5 scenario test for simultaneous founding | Team lead → phase 5 |
+| OI-31 | How does the gene sheet show a gene's effects? | Every effect with its number, generated from data, side effects included (e.g. "Births −10%"); good when / bad when carry no numbers | Decided — team lead (phase 2 review), 2026-12-05 → phase 3 |
+| OI-32 | How does the UI say a combination gene is permanent? | A "Permanent" line built by a UI template from data, listing the parents it locks; no content field | Decided — team lead (phase 2 review), 2026-12-05 → phase 3 |
+| OI-33 | Event warnings say "this region": what does the event log show? | Log lines need the region's name (template from the event's target) | Open → phase 3 |
+| OI-34 | Temperatures −3 and +3 have no dial name | Map labels for them (Pale Crown in the Long Winter, Furnace Spires in the Warm Pulse) | Open → phase 3 |
+| OI-35 | Trait names are too long for narrow chips | Short trait names (e.g. Heat / Calor, Cold / Frío) | Open → phase 3 |
+| OI-36 | Labels for good when / bad when | "Good when / Bad when", "Conviene / No conviene" | Decided — team lead (phase 2 review), 2026-12-05 → phase 3 |
+| OI-37 | Texts that contain tunable numbers | Listed in the balance report (§9); every tuning pass checks them against the data | Decided — team lead (phase 2 review), 2026-12-05 → phases 3 and 7 |
 
 ## Details
 
@@ -208,3 +215,16 @@ Every food-limited population settles at the same fed ratio σ*, so crowding (cl
 ### OI-30 — Founder cap per flow, not per destination (phase 5)
 
 Final review, round 3: two source regions or two species founding the same empty region in one tick each get the full founder cap (11.9 founders where one cap allows about 7 in the reviewer's hub test). Harmless there, since the founders were fully fed the next tick. **Decided — team lead, 2026-12-05:** keep the per-flow cap; phase 5 adds a scenario test for simultaneous founding, and the cap is split across flows only if that test shows harm.
+
+
+### OI-31 to OI-37 — Phase 3 inputs from the phase 2 review (round 1)
+
+Recorded by the Game Content Designer from the review of the content catalogue (writer and Game Systems Designer). OI-31, OI-32, OI-36 and OI-37 are team-lead decisions; OI-33, OI-34 and OI-35 are inputs for the phase 3 designer and writer, with the recommendation in the summary table.
+
+- **OI-31 Gene sheet effects.** The writer removed every number from good when / bad when, because a number in prose goes stale with each tuning pass. The gene sheet shows the effects instead, generated from `genes.json` and `traits.json`: the trait level, its upkeep, and each modifier as a signed percentage ("Births −10%", "Migration +25%").
+- **OI-32 Permanent line.** Combination genes can never be dropped, and they pin their parents and, through them, the earlier levels of each parent's trait chain (spec GENE-7). The sheet adds a line from a phase 3 UI copy template, filled with the parents' names; the content has no field for it.
+- **OI-33 Region names in the log.** Deck warnings say "this region" because the card points at the region on the map; the event log has no map, so its line needs the region's name.
+- **OI-34 Labels for −3 and +3.** `T_EFF_LIMIT` is 3: the Pale Crown reaches −3 in the Long Winter and the Furnace Spires +3 in the Warm Pulse. The dial names stop at Frozen and Scorching.
+- **OI-35 Short trait names.** "Resistencia al calor" does not fit a narrow chip.
+- **OI-36 Labels.** "Good when / Bad when"; "Conviene / No conviene".
+- **OI-37 Texts with tunable numbers.** Some texts must state a number (an ability's share, a drawback's factor, an event's duration). `04-balance-report.md` §9 lists them; every tuning pass (phase 7) checks them against the data.
