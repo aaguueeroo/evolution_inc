@@ -72,7 +72,7 @@
       "id": "cooperation",
       "kind": "social",
       "maxLevel": 2,
-      "upkeepPerLevel": 0.1,
+      "upkeepPerLevel": 0.08,
       "name": { "en": "Cooperation", "es": "Cooperación" },
       "description": {
         "en": "Fewer deaths from hunger. Needed for a society, and it holds one together.",

@@ -257,22 +257,22 @@
       "requires": ["ember_skin", "frost_lattice"],
       "combination": true,
       "stage": "cells",
-      "costFactor": 1.2,
+      "costFactor": 1.0,
       "devTicks": 60,
-      "upkeep": 0.08,
-      "effects": [{ "kind": "modifier", "key": "stress_deaths", "factor": 0.6 }],
+      "upkeep": 0.06,
+      "effects": [{ "kind": "modifier", "key": "stress_deaths", "factor": 0.5 }],
       "name": { "en": "Tempered Hide", "es": "Piel Templada" },
       "flavor": {
         "en": "Heat-glass and frost-crystal grown into one layer that bends with every change of weather.",
         "es": "Vidrio de calor y cristal de escarcha crecidos en una sola capa que se adapta a cada cambio de tiempo."
       },
       "goodWhen": {
-        "en": "Your regions swing between hot and cold, or a climate shift catches you one level short: 40% fewer deaths from heat and cold.",
-        "es": "Tus regiones oscilan entre el calor y el frío, o un cambio de clima te pilla con un nivel de menos: un 40% menos de muertes por calor y frío."
+        "en": "Your regions swing between hot and cold, or a climate shift catches you one level short: half as many deaths from heat and cold.",
+        "es": "Tus regiones oscilan entre el calor y el frío, o un cambio de clima te pilla con un nivel de menos: la mitad de muertes por calor y frío."
       },
       "badWhen": {
-        "en": "Mild, stable times when nothing stresses you. It is permanent: once grown you cannot drop it, so its upkeep stays.",
-        "es": "Épocas templadas y estables en las que nada te estresa. Es permanente: una vez desarrollado no puedes descartarlo, así que su mantenimiento se queda."
+        "en": "Mild, stable times when nothing stresses you. It is permanent, and it pins its parents: you can no longer drop your first level of Heat or Cold resistance, so all three upkeeps stay.",
+        "es": "Épocas templadas y estables en las que nada te estresa. Es permanente y fija a sus padres: ya no puedes descartar tu primer nivel de resistencia al calor ni al frío, así que los tres mantenimientos se quedan."
       }
     },
     {
@@ -449,8 +449,8 @@
         "es": "Extenderte por muchas regiones, recolonizar tras un desastre o escapar de un cambio de clima: migración un 25% más rápida y un 40% menos de pérdidas por el camino."
       },
       "badWhen": {
-        "en": "Building a society: spreading thin lowers cohesion. It is permanent: once grown you cannot drop it.",
-        "es": "Cuando construyes una sociedad: dispersarte baja la cohesión. Es permanente: una vez desarrollado no puedes descartarlo."
+        "en": "Building a society: spreading thin lowers cohesion. It is permanent, and it pins Stride Frame and Signal Glow: you can no longer drop them.",
+        "es": "Cuando construyes una sociedad: dispersarte baja la cohesión. Es permanente y fija el Armazón Zancudo y el Destello de Señal: ya no puedes descartarlos."
       }
     },
     {
@@ -517,8 +517,8 @@
         "es": "Los vecinos comparten lo que recogen."
       },
       "goodWhen": {
-        "en": "Regions at capacity: 15% fewer hunger deaths. Needed for a society.",
-        "es": "Regiones al límite: un 15% menos de muertes por hambre. Hace falta para una sociedad."
+        "en": "Regions at capacity: 20% fewer hunger deaths. Needed for a society.",
+        "es": "Regiones al límite: un 20% menos de muertes por hambre. Hace falta para una sociedad."
       },
       "badWhen": {
         "en": "Food is plentiful: little hunger to save, only upkeep.",
@@ -597,8 +597,8 @@
         "es": "Una sociedad grande repartida por muchas regiones: un 25% menos de muertes por hambre y un 25% más de efecto de tus genes sociales sobre la cohesión."
       },
       "badWhen": {
-        "en": "Food is plentiful or no society is near. It is permanent: once grown you cannot drop it.",
-        "es": "Sobra alimento o no hay ninguna sociedad cerca. Es permanente: una vez desarrollado no puedes descartarlo."
+        "en": "Food is plentiful or no society is near. It is permanent, and it pins Thrift Cells and Kin Bonds: you can no longer drop them.",
+        "es": "Sobra alimento o no hay ninguna sociedad cerca. Es permanente y fija las Células Ahorradoras y los Lazos de Clan: ya no puedes descartarlos."
       }
     },
     {

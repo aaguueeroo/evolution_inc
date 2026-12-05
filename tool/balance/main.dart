@@ -173,6 +173,16 @@ void row(Content c, String pol, String org, List<RunRecord> rs) {
 /// E3: decision rhythm by third of the era.
 void e3(Content c, List<RunRecord> rs, String label) {
   final era = c.ki('ticksPerEpoch') * c.ki('epochsPerEra');
+  final dec = [
+    for (final r in rs)
+      (r.buyTicks.length + r.drops + r.offersMade).toDouble(),
+  ];
+  stdout.writeln('Decisions per run ($label): buys + drops + offers answered: '
+      'mean ${f1(mean(dec))} (buys ${f1(mean([for (final r in rs) r.buyTicks.length.toDouble()]))}, '
+      'drops ${f1(mean([for (final r in rs) r.drops.toDouble()]))}, '
+      'offers ${f1(mean([for (final r in rs) r.offersMade.toDouble()]))}); '
+      'one every ${f0(era * c.k('tickSeconds') / mean(dec))} s on average.');
+  stdout.writeln();
   stdout.writeln('E3 ($label): seconds at 1x from a purchase until a gene is '
       'affordable again (all GENE-4 conditions), and between purchases');
   stdout.writeln();
