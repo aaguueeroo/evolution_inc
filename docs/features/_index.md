@@ -18,7 +18,7 @@ Every user-facing capability of Evolution Inc, grouped by area. Agents read this
 
 ## world
 
-- [[regions-and-food]]: dials, global climate, local shifts, food stock · M1 · `in-progress`
+- [[regions-and-food]]: dials, global climate, local shifts, food stock · M1 · `shipped`
 - [[events-and-climate]]: scheduled and deck events, warnings, route changes · M1 · `in-progress`
 - [[rivals]]: the two rival species, their AI and predation · M1 · `in-progress`
 - [[world-map]]: the Flame world map · M2 · `in-progress`

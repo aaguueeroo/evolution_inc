@@ -23,6 +23,7 @@ How every population fares each tick: how well it fits, how much food it gets, w
 
 ## How to test
 
+1. A region held by one food-limited species settles its stock at the equilibrium share x* of the FOOD rule (0.177 with today's content).
 1. «Relabel», «Conservation», «No NaN» and «Explainability (E8)» tests of docs/design/02-architecture.md §15 pass.
 2. Scenario tests on fixture content reproduce the spike's three dynamics: growth → competition → crash and recovery; a climate shift reverses which species holds a region; mobility pays off on rugged ground but not on open ground.
 3. At rest (static world, `MIG_GAIN` < 1) no migrant moves after settling; with a gain above the bound the stability scenario oscillates (documents the V-15 warning).
