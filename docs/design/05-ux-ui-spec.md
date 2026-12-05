@@ -65,8 +65,8 @@ The map is the founder's sketch D1 made playable: a schematic world of rounded r
 |---|---|---|
 | **Region** | Rounded shape (radius 24) at its `world.json` map position, filled with its **temperature color** at 40% over the canvas, plus a **texture**: frost hatching for cold, none for mild, heat ripples for hot | Temperature: color + texture + the dial chip |
 | **Region name** | Label at the region's top edge, `label` style; two lines at most (names ≤ 20 characters) | — |
-| **Dial chips** | A row of three small chips at the region's bottom edge: thermometer + band name (Frozen…Scorching, plus Glacial and Infernal for −3 and +3, OI-34), mountain + terrain dots (0–3), grain + food dots (1–5). A dial moved from normal shows an arrow (▲/▼) and its chip outline in warning yellow | Icon + text or dots + arrow |
-| **Food bar** | A thin bar under the dial chips: stock ÷ capacity | Length |
+| **Dial chips** | Two small chips at the region's bottom edge: **temperature** (thermometer + band name: Frozen…Scorching, plus Glacial and Infernal for −3 and +3, OI-34) and **terrain** (two-peak icon + 0–3). A dial moved from normal shows an arrow (▲/▼) and a warning-yellow chip outline. Food is not a chip: see the food bar | Icon + text or number + arrow |
+| **Food bar** | A 3 pt bar above the dial chips: its **track length** shows the Food dial (1–5 fifths of the region's width), its fill shows stock ÷ capacity | Track length + fill |
 | **Route** | A line between region centers, 3 pt, outline color; **closed**: dashed with a ✕ at the middle; **opens soon / closes soon** (warned): pulsing (static with reduce motion) | Dash + ✕ |
 | **Player population** | **Circle** in the player color (accent teal) with the origin glyph inside; area ∝ log₁₀(1 + size) (OI-20); a thin ring shows the fed band: full ring thriving, ¾ ring at capacity, ¼ ring red starving | Shape + ring + glyph |
 | **Rival population** | **Triangle** (Pale Drifters pointing up, lavender; Cinder Stalkers pointing down, rose), same size rule | Shape + direction + color |
@@ -78,7 +78,7 @@ The map is the founder's sketch D1 made playable: a schematic world of rounded r
 
 **Population numbers (OI-20).** The simulation counts abstract units. The UI shows **units × 1,000**, compact and rounded to 3 significant figures: 9.8k, 165k, 1.2M (Spanish: 9,8 mil, 165 mil, 1,2 M). Circle area follows log₁₀ so a 10× larger population is about twice the area: big enough to see a fringe colony, small enough that the hub never covers the map.
 
-**Layout.** The map is drawn in a 1,000 × 1,000 logical square scaled to fit the map area (width minus 16 pt margins), positioned by the regions' `map` coordinates. On tall phones the extra height goes above and below, as canvas. Regions are sized so their touch area is at least 64 pt.
+**Layout.** Regions are 106 × 88 pt. Their `layout` values (CR-05) are shares of the range a region's center can take inside the map area (14 pt margins): `x` = 0 puts a region against the left margin, 1 against the right; `y` likewise from top to bottom. The map area is everything between the HUD and the dock, so taller phones spread the rows further apart. The world is laid out on three columns (x 0, 0.5, 1), which keeps regions apart on a 375 pt phone; region names wrap to two lines, never get cut. Touch areas are the whole region (≥ 64 pt).
 
 ## 5. Screens
 
@@ -122,7 +122,7 @@ Each screen: purpose, layout from top to bottom (components from `06-design-syst
 ### 5.3 Start placement
 
 - **Purpose:** place your first life in one of your origin's start regions.
-- **Layout:** the map with eligible start regions highlighted (§4), a top line `placement.title`, and a peek sheet that opens when a start region is tapped:
+- **Layout:** the map with eligible start regions highlighted (§4; the «Start here» chip sits centered in the region's middle, never over its name), a top line `placement.title`, and a peek sheet that opens when a start region is tapped:
   ```
   [Sheet peek: region name · dial chips · food bar]
   [Line: placement.fitPreview («Your life fits well here» / «Cold will slow you here»)]
@@ -139,8 +139,8 @@ Each screen: purpose, layout from top to bottom (components from `06-design-syst
   ```
   ┌ HUD (top, under the safe area, 56 pt) ─────────────────────────┐
   │ [Era bar: thin progress line across the full width]            │
-  │ [Epoch «7/24»]  [Stage chip «Complex life ›»]  [EP «142» +1.3] │
-  │ [Population «812k» ▲]   [Society meter, stage 3+: ▮cohesion ▮knowledge] │
+  │ [Epoch «7/24»]  [Stage chip «Complex life ›»]   [Population «812k» ▲]  [EP «142»] │
+  │ [Society meter, stage 3+ only: a second 16 pt row, ▮cohesion ▮knowledge] │
   └────────────────────────────────────────────────────────────────┘
   [Map: fills the space between HUD and dock]
   [Banner area: one banner at a time, just above the dock]
@@ -148,7 +148,7 @@ Each screen: purpose, layout from top to bottom (components from `06-design-syst
   │ [Pause/speed control: ❚❚ 1× 2× 4×]     [Genes (badge)]   [Log (badge)] │
   └────────────────────────────────────────────────────────────────┘
   ```
-- **The five live numbers:** epoch (`hud.epoch`), stage (chip), EP with income per second at the current speed's base (`hud.ep`, `hud.epIncome`), total player population (`hud.population`) with its trend arrow, and, from Society on, the society meter (two small bars, no numbers). Everything else is in sheets.
+- **The five live numbers:** epoch (`hud.epoch`), stage (chip), total player population (`hud.population`) with its trend arrow, EP (`hud.ep`), and, from Society on, the society meter (two small bars, no numbers) on a second HUD row (the HUD grows from 56 to 72 pt). EP income lives in the Species sheet. Everything else is in sheets.
 - **HUD items are buttons:** stage chip → Stage sheet; population → Species sheet; society meter → Society sheet; EP → Species sheet (EP section). They look tappable (chip shape, chevron).
 - **Dock:**
   - **Speed control:** a segmented control with pause and three speeds. Tapping pause opens the **pause menu** (§5.13); while paused, the pause segment shows play. Long-press is not used.
@@ -205,8 +205,8 @@ Each screen: purpose, layout from top to bottom (components from `06-design-syst
   [Tree: tiers as rows (1 at top), chains as columns, connector lines]
   [Legend link at the end: genes.legend]
   ```
-- **Tree layout on a 375 pt phone.** Each tree is at most three chains wide, so a tree is a **3-column grid** of gene nodes (column width ≈ 108 pt), tiers 1–4 as rows, scrolling vertically. Survival: Heat · Cold · Efficiency chains, Tempered Hide under the Heat and Cold columns, linked to both. Body: Mobility · Strength chains, Trail Song in the third column with a chip «+ Signal Glow» and the Mind tree icon. Mind: Spark Nodes at the top spanning, then Intelligence · Cooperation · Communication columns; Common Larder in the Cooperation column with a chip «+ Thrift Cells» and the Survival tree icon. A cross-tree parent is shown as a small chip (tapping it jumps to that tree), not a line.
-- **Gene node** (`GeneNode`, 104 × 76 pt): name (2 lines), trait icon with the level it gives («Cold 2»), and one status line:
+- **Tree layout on a 375 pt phone.** Each tree is at most three chains wide, so a tree is a **3-column grid** of gene nodes (108 pt columns, 8 pt gaps), tiers 1–4 as rows, scrolling vertically. Survival: Heat · Cold · Efficiency chains, Tempered Hide under the Heat and Cold columns, linked to both. Body: Mobility · Strength chains, Trail Song in the third column with a chip «+ Signal Glow» and the Mind tree icon. Mind: Spark Nodes at the top spanning, then Intelligence · Cooperation · Communication columns; Common Larder in the Cooperation column with a chip «+ Thrift Cells» and the Survival tree icon. A cross-tree parent is shown as a small chip (tapping it jumps to that tree), not a line.
+- **Gene node** (`GeneNode`, 108 × 88 pt): trait icon with the level it gives in the top-right corner («❄ 2»), name (up to 2 lines), status (up to 2 lines, `caption`):
   | Display (architecture §9) | Look | Status line |
   |---|---|---|
   | hidden | not drawn | — |
@@ -214,9 +214,9 @@ Each screen: purpose, layout from top to bottom (components from `06-design-syst
   | revealed, eligible, affordable | solid outline, accent cost | «50 EP» |
   | revealed, not affordable | solid outline, cost in secondary text | «50 EP» |
   | revealed, blocked | dimmed 50%, lock icon | the reason, short (`gene.blocked.*`) |
-  | developing | accent progress ring around the trait icon | «Ready in 0.6 epochs» |
+  | developing | accent progress ring around the trait icon | «0.6 epochs» (the ring says developing) |
   | owned | filled with accent at 20%, check icon | `gene.owned` |
-  | dropping | reversed ring in warning yellow | «Drops in 0.3 epochs» |
+  | dropping | reversed ring in warning yellow | «0.3 epochs» |
   | combination (any state) | double outline | plus «Permanent» once owned |
 - **States:** first open (only tier 1 revealed: the trees look like a beginning, not a wall); nothing affordable (status row shows when the next gene will be affordable: `genes.nextAffordable`); both slots busy (`genes.slotsBusy` under the status row).
 - **Interactions:** tap a node → Gene sheet. Tabs keep their scroll position. Opening Genes clears the Genes badge.
@@ -235,7 +235,7 @@ Each screen: purpose, layout from top to bottom (components from `06-design-syst
      «Food need +8%»
      «Births −10%» …]
   [Fit preview (CR-04): «Helps 2 of your populations now» · «No effect on 3» · «Hurts none»]
-  [Event line, when an event is warned: «Ready before the Long Winter starts» / «Ready after it starts»]
+  [Event line, when an event is warned: «Ready before the Long Winter starts» in accent / «Ready after it starts» in warning yellow]
   [Good when: … ]  [Bad when: … ]      (labels OI-36)
   [Permanent line, combination genes (OI-32): «Permanent. You can no longer drop Ember Skin or Frost Lattice.»]
   [Develops in 0.8 epochs]
@@ -327,7 +327,7 @@ Only one card at a time; if two arrive together, the second waits until the firs
   ```
   [Outcome tier, large: «Civilization» / «Society» / «Survivor» / «Extinct»]
   [One-line story: summary.story.* («Your Fire species built a civilization at epoch 19 and lasted to the end of the era.»)]
-  [Score, large, with its three parts (stage first, OI-02): Stage · Epochs survived · Peak population]
+  [Score, large, with its three parts (stage first, OI-02), each row: label · detail · points — «Stage reached · Civilization · 4,500», «Epochs survived · 24 · 240», «Peak population · 812k · 122»]
   [Timeline strip: 24 epochs, markers for stages reached, the Long Winter and Warm Pulse, rival arrivals, extinction]
   [Facts row: origin · seed · peak population · genes developed]
   [«Your best» note if it entered the leaderboard: summary.newBest / summary.rank]
@@ -404,6 +404,9 @@ Beats only show once; Settings can show them again.
 | UX-12 | Log lines name the region (OI-33) | The log has no map |
 | UX-13 | Dark theme only in the MVP | One art direction; contrast checked once |
 | UX-14 | Continue opens paused | A returning player looks before time moves |
+| UX-15 | Map regions on a three-column grid (CR-05); food shown by the food bar's track length, not a chip | Design review: the phase 2 positions and three chips overlapped on a 375 pt phone |
+| UX-16 | EP income only in the Species sheet; the society meter gets its own HUD row from stage 3 | Design review: the HUD couldn't hold income and the meter on one row at 375 pt |
+| UX-17 | Gene nodes 108 × 88 with the trait level in a corner and a two-line status | Design review: 104 × 76 cut names and statuses |
 
 ## 10. How to test (design checks for QA)
 

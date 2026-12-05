@@ -51,9 +51,9 @@ Status after review round 1 (2026-12-05): the team lead decided every team-lead 
 | OI-30 | Founder cap is per flow, not per destination | Keep; phase 5 scenario test for simultaneous founding | Team lead → phase 5 |
 | OI-31 | How does the gene sheet show a gene's effects? | Every effect with its number, generated from data, side effects included (e.g. "Births −10%"); good when / bad when carry no numbers | Decided — team lead (phase 2 review), 2026-12-05 → phase 3 |
 | OI-32 | How does the UI say a combination gene is permanent? | A "Permanent" line built by a UI template from data, listing the parents it locks; no content field | Decided — team lead (phase 2 review), 2026-12-05 → phase 3 |
-| OI-33 | Event warnings say "this region": what does the event log show? | Log lines need the region's name (template from the event's target) | Open → phase 3 |
-| OI-34 | Temperatures −3 and +3 have no dial name | Map labels for them (Pale Crown in the Long Winter, Furnace Spires in the Warm Pulse) | Open → phase 3 |
-| OI-35 | Trait names are too long for narrow chips | Short trait names (e.g. Heat / Calor, Cold / Frío) | Open → phase 3 |
+| OI-33 | Event warnings say "this region": what does the event log show? | Log lines and banners name the region (`banner.eventWarned`, `banner.inRegion`; UX-12) | Resolved — phase 3, 2026-12-05 |
+| OI-34 | Temperatures −3 and +3 have no dial name | Glacial (−3) and Infernal (+3), the same word in English and Spanish (UX-09, UI copy §6) | Resolved — phase 3, 2026-12-05 |
+| OI-35 | Trait names are too long for narrow chips | Heat / Calor and Cold / Frío only where space is tight; elsewhere icon + full name; screen readers always get the full name (UX-10) | Resolved — phase 3, 2026-12-05 |
 | OI-36 | Labels for good when / bad when | "Good when / Bad when", "Conviene / No conviene" | Decided — team lead (phase 2 review), 2026-12-05 → phase 3 |
 | OI-37 | Texts that contain tunable numbers | Listed in the balance report (§9); every tuning pass checks them against the data | Decided — team lead (phase 2 review), 2026-12-05 → phases 3 and 7 |
 | OI-38 | How hard should Civilization be? | Keep the v1.1 difficulty (scripted competent 94%); set the final one in phase 7 from playtests and fix any origin gap it exposes (balance report §5.1–5.2) | Decided — Julia (G2), 2026-12-05 → phase 7 |

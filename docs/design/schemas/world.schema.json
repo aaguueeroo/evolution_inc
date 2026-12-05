@@ -59,7 +59,7 @@
           "maximum": 5
         },
         "layout": {
-          "description": "Position of the region's center on the schematic map, as a share of the map's width and height. Read by lib/game only.",
+          "description": "Position of the region on the schematic map, as a share of the range its center can take: 0 puts the region against the left (top) margin, 1 against the right (bottom) margin (UX/UI spec §4). Read by lib/game only.",
           "type": "object",
           "required": ["x", "y"],
           "additionalProperties": false,

@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Evolution Inc. — key screens (phase 3 mockups)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --canvas:#0E1020; --surface:#171A2E; --raised:#20243D; --outline:#646C9C;
+    --text:#F2F3F8; --text2:#A9AEC8; --dis:#6B7090; --accent:#3DDBB7; --onAccent:#062A22;
+    --warning:#FFC857; --danger:#FF6B78; --drifters:#B8A6FF; --stalkers:#FF7A9A;
+    --display: "Space Grotesk", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+    --body: -apple-system, "SF Pro Text", Roboto, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#06070F; color:var(--text); font-family:var(--body); }
+  header.page { padding:24px 32px 8px; }
+  header.page h1 { font:600 26px/32px var(--display); margin:0 0 4px; }
+  header.page p { color:var(--text2); margin:0; font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(5, 375px); gap:40px 36px; padding:24px 32px 40px; }
+  .cap { font:600 14px/20px var(--display); color:var(--text2); margin:0 0 10px; }
+  .phone { position:relative; width:375px; height:812px; background:var(--canvas); border-radius:44px; overflow:hidden;
+           box-shadow:0 0 0 10px #1B1E30, 0 20px 50px rgba(0,0,0,.6); }
+  .status { height:44px; display:flex; justify-content:space-between; align-items:center; padding:0 26px; font:600 14px var(--body); }
+  .home { position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:134px; height:5px; border-radius:3px; background:#F2F3F8; opacity:.85; }
+  /* HUD */
+  .hud { height:56px; background:var(--surface); position:relative; padding:8px 12px 0; }
+  .era { position:absolute; top:0; left:0; right:0; height:2px; background:var(--outline); }
+  .era i { display:block; height:2px; background:var(--accent); }
+  .hudrow { display:flex; align-items:center; gap:8px; }
+  .stat { display:flex; align-items:baseline; gap:4px; font:600 17px/22px var(--display); font-variant-numeric:tabular-nums; }
+  .stat small { font:500 12px var(--body); color:var(--text2); }
+  .chip { display:inline-flex; align-items:center; gap:4px; height:28px; padding:0 10px; border-radius:8px; background:var(--raised);
+          font:500 13px var(--body); color:var(--text); border:1px solid var(--outline); }
+  .chip.accent { background:rgba(61,219,183,.15); border-color:var(--accent); }
+  .chip.warn { border-color:var(--warning); }
+  .sp { flex:1; }
+  /* dock */
+  .dock { position:absolute; left:0; right:0; bottom:0; height:98px; background:var(--surface); padding:8px 12px 34px; display:flex; align-items:center; gap:10px; }
+  .seg { display:flex; background:var(--raised); border-radius:12px; padding:3px; gap:2px; }
+  .seg span { min-width:44px; height:42px; display:grid; place-items:center; border-radius:9px; font:600 14px var(--display); color:var(--text2); }
+  .seg span.on { background:var(--accent); color:var(--onAccent); }
+  .dockbtn { width:64px; height:52px; border-radius:12px; display:grid; place-items:center; position:relative; font:500 11px var(--body); color:var(--text2); }
+  .dockbtn svg { display:block; margin:0 auto 2px; }
+  .badge { position:absolute; top:2px; right:10px; min-width:18px; height:18px; border-radius:9px; background:var(--accent); color:var(--onAccent); font:700 11px/18px var(--body); text-align:center; padding:0 5px; }
+  /* map */
+  .map { position:absolute; left:0; right:0; top:100px; bottom:98px; }
+  .map svg { width:100%; height:100%; display:block; }
+  .rname { font:500 12px var(--body); fill:var(--text); }
+  .dial { font:600 10px var(--body); fill:var(--text); }
+  /* banner */
+  .banner { position:absolute; left:12px; right:12px; bottom:108px; height:48px; border-radius:12px; background:var(--raised);
+            display:flex; align-items:center; gap:10px; padding:0 14px; font:500 14px var(--body); border-left:4px solid var(--warning); }
+  /* sheets & cards */
+  .scrim { position:absolute; inset:0; background:rgba(0,0,0,.6); }
+  .sheet { position:absolute; left:0; right:0; bottom:0; background:var(--surface); border-radius:20px 20px 0 0; padding:10px 16px 40px; box-shadow:0 -8px 24px rgba(0,0,0,.4); }
+  .grab { width:40px; height:5px; border-radius:3px; background:var(--outline); margin:0 auto 12px; }
+  .title { font:600 22px/28px var(--display); margin:0; }
+  .h { font:600 16px/22px var(--display); margin:16px 0 8px; }
+  .body { font:400 15px/21px var(--body); color:var(--text); }
+  .sub { font:400 13px/18px var(--body); color:var(--text2); }
+  .flavor { font:italic 400 13px/18px var(--body); color:var(--text2); }
+  .row { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--raised); border-radius:14px; margin-bottom:8px; }
+  .num { font:600 15px var(--display); font-variant-numeric:tabular-nums; }
+  .btn { height:52px; border-radius:14px; display:grid; place-items:center; font:600 15px var(--body); margin-top:10px; }
+  .btn.primary { background:var(--accent); color:var(--onAccent); }
+  .btn.secondary { border:1px solid var(--outline); color:var(--text); }
+  .btn.text { height:44px; color:var(--text2); }
+  .bar { height:6px; border-radius:3px; background:var(--raised); overflow:hidden; }
+  .bar i { display:block; height:6px; background:var(--accent); }
+  .cause { display:flex; justify-content:space-between; font:400 14px/24px var(--body); }
+  .plus { color:var(--accent); } .minus { color:var(--danger); }
+  .card { position:absolute; left:16px; right:16px; bottom:48px; background:var(--surface); border-radius:14px; padding:24px; box-shadow:0 8px 24px rgba(0,0,0,.5); }
+  .lab { font:600 12px/16px var(--body); color:var(--text2); text-transform:uppercase; letter-spacing:.06em; margin-top:14px; }
+  /* gene tree */
+  .tabs { display:flex; background:var(--raised); border-radius:12px; padding:3px; margin:12px 0 14px; }
+  .tabs span { flex:1; height:36px; display:grid; place-items:center; border-radius:9px; font:600 14px var(--display); color:var(--text2); }
+  .tabs span.on { background:var(--surface); color:var(--text); box-shadow:0 0 0 1px var(--outline); }
+  .tree { display:grid; grid-template-columns:repeat(3, 108px); gap:14px 8px; justify-content:center; }
+  .node { width:108px; height:88px; border-radius:14px; background:var(--raised); border:1.5px solid var(--outline); padding:8px; position:relative; }
+  .node b { display:block; font:600 13px/16px var(--display); margin-top:14px; padding-right:4px; }
+  .node .t { position:absolute; right:8px; top:6px; font:600 11px/14px var(--body); color:var(--text2); }
+  .node .s { position:absolute; left:8px; right:6px; bottom:7px; font:500 11px/14px var(--body); }
+  .node.owned { background:rgba(61,219,183,.18); border-color:var(--accent); }
+  .node.dev { border-color:var(--accent); }
+  .node.blocked { opacity:.5; }
+  .node.unknown { border-style:dashed; display:grid; place-items:center; font:600 26px var(--display); color:var(--dis); }
+  .node.combo { box-shadow:0 0 0 3px var(--surface), 0 0 0 4.5px var(--outline); }
+  .ring { position:absolute; right:4px; top:2px; }
+  /* origin */
+  .origin { margin:12px 16px; padding:20px; border-radius:20px; background:var(--surface); border:1px solid var(--outline); }
+  .dots { display:flex; justify-content:center; gap:8px; margin:8px 0; }
+  .dots i { width:8px; height:8px; border-radius:4px; background:var(--outline); } .dots i.on { background:var(--accent); }
+  .tl { display:grid; grid-template-columns:repeat(24,1fr); gap:2px; margin:10px 0 4px; }
+  .tl i { height:18px; border-radius:3px; background:var(--raised); }
+  .tl i.a { background:rgba(61,219,183,.35); } .tl i.w { background:rgba(94,166,240,.45); } .tl i.h { background:rgba(242,178,76,.45); }
+  .tl i.m { background:var(--accent); }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Evolution Inc. — key screens</h1>
+  <p>Phase 3 mockups (D3.2). 375 × 812 pt, dark theme, tokens from 06-design-system.md, texts from 07-ui-copy.md, names and numbers from the approved content. Fonts fall back to system fonts if Space Grotesk isn't installed.</p>
+</header>
+<div class="grid" id="grid"></div>
+
+<script>
+// ---------- data ----------
+const TEMP = {'-3':'#DDEEFF','-2':'#9CCBFF','-1':'#5EA6F0','0':'#6CCB8E','1':'#F2B24C','2':'#F07A3E','3':'#E0475A'};
+const TLABEL = {'-3':'Glacial','-2':'Frozen','-1':'Cold','0':'Mild','1':'Hot','2':'Scorching','3':'Infernal'};
+const R = {
+  pale_crown:     {n:'Pale Crown',      x:0,  y:0,   T:-2,H:1,F:2},
+  chill_drift:    {n:'Chill Drift',     x:1,  y:.10, T:-1,H:0,F:4},
+  brimming_basin: {n:'Brimming Basin',  x:.5, y:.34, T:0, H:0,F:5},
+  folded_ridges:  {n:'Folded Ridges',   x:0,  y:.46, T:0, H:2,F:4},
+  glare_flats:    {n:'Glare Flats',     x:1,  y:.56, T:0, H:0,F:3},
+  cinder_terraces:{n:'Cinder Terraces', x:.5, y:.74, T:1, H:1,F:3},
+  furnace_spires: {n:'Furnace Spires',  x:0,  y:.92, T:2, H:3,F:2},
+};
+const ROUTES = [['pale_crown','chill_drift'],['pale_crown','folded_ridges'],['pale_crown','brimming_basin'],['chill_drift','brimming_basin',true],
+  ['folded_ridges','brimming_basin'],['brimming_basin','cinder_terraces'],['brimming_basin','glare_flats'],['folded_ridges','furnace_spires'],
+  ['furnace_spires','cinder_terraces'],['cinder_terraces','glare_flats']];
+function mix(hex, a){ const c=parseInt(hex.slice(1),16), b=[0x0E,0x10,0x20]; const f=[(c>>16)&255,(c>>8)&255,c&255];
+  return 'rgb('+f.map((v,i)=>Math.round(v*a+b[i]*(1-a))).join(',')+')'; }
+
+// opts: {G, pops:{id:[{k:'p'|'d'|'s', size, band}]}, highlight:[ids], dim:true, selected:id, warned:{id:icon}, moved:true}
+function mapSVG(w, h, o={}) {
+  const G = o.G||0, W=106, Hh=88, m=14;
+  const px = r => m + W/2 + r.x*(w-2*m-W) , py = r => m + Hh/2 + r.y*(h-2*m-Hh);
+  let s = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg"><defs>`;
+  s += `<pattern id="frost" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="rgba(220,238,255,.35)" stroke-width="1"/></pattern>`;
+  s += `<pattern id="frost2" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0L8 8M8 0L0 8" stroke="rgba(220,238,255,.35)" stroke-width="1"/></pattern>`;
+  s += `<pattern id="heat" width="16" height="10" patternUnits="userSpaceOnUse"><path d="M0 5 Q4 1 8 5 T16 5" fill="none" stroke="rgba(255,200,140,.35)" stroke-width="1"/></pattern></defs>`;
+  for (const [a,b,closed] of ROUTES) {
+    const A=R[a],B=R[b]; const x1=px(A),y1=py(A),x2=px(B),y2=py(B);
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#646C9C" stroke-width="3" ${closed?'stroke-dasharray="6 6"':''} opacity="${o.dim?.5:1}"/>`;
+    if (closed) { const mx=(x1+x2)/2,my=(y1+y2)/2; s+=`<path d="M${mx-5} ${my-5}L${mx+5} ${my+5}M${mx+5} ${my-5}L${mx-5} ${my+5}" stroke="#FF6B78" stroke-width="2.5"/>`; }
+  }
+  for (const id in R) {
+    const r=R[id]; const T=Math.max(-3,Math.min(3,r.T+G)); const col=TEMP[T];
+    const x=px(r)-W/2, y=py(r)-Hh/2; const isHi = o.highlight && o.highlight.includes(id); const dim = o.dim && !isHi;
+    s += `<g opacity="${dim?.4:1}">`;
+    if (o.selected===id) s += `<rect x="${x-4}" y="${y-4}" width="${W+8}" height="${Hh+8}" rx="27" fill="none" stroke="#3DDBB7" stroke-width="3"/>`;
+    s += `<rect x="${x}" y="${y}" width="${W}" height="${Hh}" rx="24" fill="${mix(col,.4)}" stroke="${mix(col,.85)}" stroke-width="1.5"/>`;
+    const pat = T<=-2?'frost2':T==-1?'frost':T>=1?'heat':null;
+    if (pat) s += `<rect x="${x}" y="${y}" width="${W}" height="${Hh}" rx="24" fill="url(#${pat})"/>`;
+    if (isHi && o.startChip) s += `<rect x="${x}" y="${y}" width="${W}" height="${Hh}" rx="24" fill="none" stroke="#3DDBB7" stroke-width="2" stroke-dasharray="6 4"/>`;
+    s += `<text x="${x+12}" y="${y+18}" class="rname">${r.n}</text>`;
+    // dial chips
+    const moved = G!==0;
+    const tl = TLABEL[T] + (moved?(G<0?' ▼':' ▲'):''); const tw = 10 + tl.length*5.6;
+    s += `<rect x="${x+6}" y="${y+Hh-24}" width="${tw}" height="18" rx="9" fill="#20243D" stroke="${moved?'#FFC857':'none'}"/><text x="${x+11}" y="${y+Hh-11.5}" class="dial">${tl}</text>`;
+    s += `<rect x="${x+W-30}" y="${y+Hh-24}" width="24" height="18" rx="9" fill="#20243D"/><path d="M${x+W-26} ${y+Hh-10} l3 -6 l2 3 l2 -4 l4 7 z" fill="#F2F3F8"/><text x="${x+W-14}" y="${y+Hh-11.5}" class="dial">${r.H}</text>`;
+    // food bar
+    const track=(W-20)*r.F/5; s += `<rect x="${x+10}" y="${y+Hh-31}" width="${track}" height="3" rx="1.5" fill="#0E1020"/><rect x="${x+10}" y="${y+Hh-31}" width="${track*(o.food&&o.food[id]!=null?o.food[id]:.6)}" height="3" rx="1.5" fill="#3DDBB7"/>`;
+    if (isHi && o.startChip) s += `<rect x="${x+W/2-33}" y="${y+Hh/2-12}" width="66" height="20" rx="10" fill="#3DDBB7"/><text x="${x+W/2-26}" y="${y+Hh/2+2}" style="font:600 10px var(--body);fill:#062A22">Start here</text>`;
+    // pops
+    const pops=(o.pops&&o.pops[id])||[]; let i=0;
+    for (const p of pops) {
+      const rad = 4+4.5*Math.log10(1+p.size); const cx=x+26+i*34, cy=y+44; i++;
+      if (p.k==='p') {
+        s += `<circle cx="${cx}" cy="${cy}" r="${rad+2}" fill="#0E1020"/><circle cx="${cx}" cy="${cy}" r="${rad}" fill="#3DDBB7"/>`;
+        const frac = p.band==='t'?1:p.band==='c'?.75:.25; const C=2*Math.PI*(rad+4.5);
+        s += `<circle cx="${cx}" cy="${cy}" r="${rad+4.5}" fill="none" stroke="${p.band==='s'?'#FF6B78':'#3DDBB7'}" stroke-width="1.5" stroke-dasharray="${C*frac} ${C}" transform="rotate(-90 ${cx} ${cy})"/>`;
+        s += `<path d="M${cx} ${cy-5} C${cx+4} ${cy},${cx+3} ${cy+4},${cx} ${cy+4} C${cx-3} ${cy+4},${cx-4} ${cy},${cx} ${cy-5}Z" fill="#062A22"/>`;
+      } else {
+        const c = p.k==='d'?'#B8A6FF':'#FF7A9A'; const up = p.k==='d'; const a=rad*1.25;
+        const pts = up?`${cx},${cy-a} ${cx+a},${cy+a*.75} ${cx-a},${cy+a*.75}`:`${cx},${cy+a} ${cx+a},${cy-a*.75} ${cx-a},${cy-a*.75}`;
+        s += `<polygon points="${pts}" fill="${c}" stroke="#0E1020" stroke-width="2" stroke-linejoin="round"/>`;
+      }
+    }
+    if (o.warned && o.warned[id]) s += `<circle cx="${x+W-12}" cy="${y+12}" r="10" fill="#FFC857"/><text x="${x+W-16}" y="${y+16.5}" style="font:700 12px var(--body);fill:#0E1020">!</text>`;
+    s += `</g>`;
+  }
+  return s + `</svg>`;
+}
+
+const ICON = {
+  genes:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A9AEC8" stroke-width="2" stroke-linecap="round"><path d="M6 3c0 6 12 6 12 12s-12 6-12 6M18 3c0 6-12 6-12 12"/></svg>`,
+  log:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A9AEC8" stroke-width="2" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg>`,
+  pause:`<svg width="14" height="14" viewBox="0 0 14 14"><rect x="2" y="1" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="currentColor"/></svg>`,
+};
+const status = `<div class="status"><span>9:41</span><span>●●● ▮</span></div>`;
+function hud({epoch=11, stage='Complex life', ep=142, inc='1.3', pop='640k', trend='▼', society=false}={}) {
+  return `<div class="hud"><div class="era"><i style="width:${epoch/24*100}%"></i></div>
+   <div class="hudrow" style="margin-top:6px">
+     <div class="stat">${epoch}<small>/24</small></div>
+     <span class="chip">${stage} ›</span><span class="sp"></span>
+     <div class="stat">${ep}<small>EP</small> <small style="color:var(--accent)">+${inc}/s</small></div>
+   </div>
+   <div class="hudrow" style="position:absolute;right:12px;top:-2px;display:none"></div></div>`;
+}
+function hud2(o={}) { // second line merged into first for space: population on the right side of the stage chip
+  const epoch=o.epoch||11;
+  return `<div class="hud" style="${o.society?'height:72px':''}"><div class="era"><i style="width:${epoch/24*100}%"></i></div>
+   <div class="hudrow" style="margin-top:8px">
+     <div class="stat">${epoch}<small>/24</small></div>
+     <span class="chip">${o.stage||'Complex life'} ›</span>
+     <span class="sp"></span>
+     <div class="stat">${o.pop||'640k'}<small style="color:${(o.trend||'▼')==='▲'?'var(--accent)':'var(--danger)'}">${o.trend||'▼'}</small></div>
+     <div class="stat" style="margin-left:6px">${o.ep||142}<small>EP</small></div>
+   </div>
+   ${o.society?`<div style="display:flex;gap:10px;align-items:center;margin-top:6px"><small class="sub" style="font-size:11px">Cohesion</small><div class="bar" style="width:64px;position:relative"><i style="width:56%"></i><b style="position:absolute;left:50%;top:-2px;width:1.5px;height:10px;background:#F2F3F8"></b></div><small class="sub" style="font-size:11px;margin-left:6px">Knowledge</small><div class="bar" style="width:64px"><i style="width:62%;background:#B8A6FF"></i></div></div>`:''}</div>`;
+}
+function dock(speed=1, genesBadge='2', logBadge='3') {
+  const seg = ['p','1×','2×','4×'].map((t,i)=> `<span class="${(speed===0&&i===0)||(i===speed)?'on':''}">${i===0?ICON.pause:t}</span>`).join('');
+  return `<div class="dock"><div class="seg">${seg}</div><span class="sp"></span>
+    <div class="dockbtn">${ICON.genes}Genes${genesBadge?`<span class="badge">${genesBadge}</span>`:''}</div>
+    <div class="dockbtn">${ICON.log}Log${logBadge?`<span class="badge">${logBadge}</span>`:''}</div></div>`;
+}
+const MID = { pops:{
+  brimming_basin:[{k:'p',size:165,band:'c'},{k:'d',size:42}], folded_ridges:[{k:'p',size:58,band:'t'}],
+  glare_flats:[{k:'p',size:72,band:'c'}], cinder_terraces:[{k:'p',size:40,band:'t'},{k:'s',size:15}],
+  pale_crown:[{k:'d',size:38}], chill_drift:[{k:'d',size:96}] }, food:{brimming_basin:.62, glare_flats:.4} };
+
+function phone(caption, inner) { return `<div><p class="cap">${caption}</p><div class="phone">${status}${inner}<div class="home"></div></div></div>`; }
+const screens = [];
+
+// 1 Origin pick
+screens.push(phone('1 · Origin pick', `
+  <div style="display:flex;align-items:center;gap:12px;padding:4px 16px"><span style="font-size:22px;color:var(--text2)">‹</span><p class="title">Choose your origin</p></div>
+  <div class="origin">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#F07A3E" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3-1-3-1-6 0-8z"/></svg>
+    <p class="title" style="margin-top:8px">Fire</p>
+    <p class="flavor" style="margin:4px 0 14px">Life kindled in hot vents. Heat is its food as much as its danger.</p>
+    <span class="chip accent">☀ Starts with Heat resistance +1</span>
+    <p class="lab">Ability</p>
+    <p class="body" style="margin:4px 0 0"><b>Heat Feeding</b></p>
+    <p class="sub" style="margin:2px 0 0">In Hot or Scorching regions, heat covers 20% of the food you need, so you take less from the region.</p>
+    <p class="lab">Shines when</p><p class="body" style="margin:2px 0 0">It's hot: heat feeds it, and the Warm Pulse helps.</p>
+    <p class="lab">Struggles when</p><p class="body" style="margin:2px 0 0">The Long Winter comes: its heat food stops.</p>
+    <p class="lab">Can start in</p>
+    <div style="display:flex;gap:6px;margin-top:6px"><span class="chip">Cinder Terraces</span><span class="chip">Furnace Spires</span></div>
+  </div>
+  <div class="dots"><i></i><i class="on"></i><i></i><i></i></div>
+  <div style="position:absolute;left:16px;right:16px;bottom:44px"><div class="btn primary">Choose Fire</div></div>`));
+
+// 2 Placement
+screens.push(phone('2 · Start placement (Fire)', `
+  <p class="title" style="padding:6px 16px 0;font-size:20px">Where does life begin?</p>
+  <div class="map" style="top:84px;bottom:250px">${mapSVG(375, 478, {dim:true, highlight:['cinder_terraces','furnace_spires'], startChip:true, selected:'cinder_terraces'})}</div>
+  <div class="sheet" style="height:250px"><div class="grab"></div>
+    <p class="title" style="font-size:20px">Cinder Terraces</p>
+    <div style="display:flex;gap:6px;margin:8px 0"><span class="chip">🌡 Hot</span><span class="chip">▲ Broken</span><span class="chip">◆ Food 3</span></div>
+    <p class="body" style="margin:6px 0 0;color:var(--accent)">Your life fits well here.</p>
+    <p class="sub" style="margin:2px 0 0">Rough ground: you reach 75% of the food.</p>
+    <div class="btn primary" style="margin-top:14px">Place life in Cinder Terraces</div>
+  </div>`));
+
+// 3 Game
+screens.push(phone('3 · Game, epoch 11, Long Winter (Water)', hud2({}) +
+  `<div class="map">${mapSVG(375, 614, {G:-1, ...MID, warned:{glare_flats:1}})}</div>
+   <div class="banner"><span style="color:var(--warning)">!</span><span>Drought next epoch: Glare Flats</span></div>` + dock(1)));
+
+// 4 Region sheet
+screens.push(phone('4 · Region sheet (half) with «Why?»', hud2({}) +
+  `<div class="map">${mapSVG(375, 614, {G:-1, ...MID, selected:'brimming_basin'})}</div>
+   <div class="sheet" style="height:470px"><div class="grab"></div>
+    <div style="display:flex;justify-content:space-between"><p class="title">Brimming Basin</p><span style="color:var(--text2);font-size:20px">✕</span></div>
+    <div style="display:flex;gap:6px;margin:10px 0"><span class="chip warn">🌡 Cold ▼</span><span class="chip">▲ Open</span><span class="chip">◆ Food 5</span></div>
+    <div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><i style="width:62%"></i></div><span class="sub">Food 62%</span></div>
+    <p class="h">Who lives here</p>
+    <div class="row" style="display:block">
+      <div style="display:flex;align-items:center;gap:10px"><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#3DDBB7"/></svg><b style="flex:1">Your species</b><span class="num">165k</span><span class="minus">▼</span><span class="chip" style="height:24px">◔ At capacity</span></div>
+      <div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--outline)">
+        <div class="cause"><span>Births</span><span class="plus">+2.1k</span></div>
+        <div class="cause"><span>Cold</span><span class="minus">−1.6k</span></div>
+        <div class="cause"><span>Hunger</span><span class="minus">−0.4k</span></div>
+        <div class="cause"><span>Left for Folded Ridges</span><span class="minus">−0.3k</span></div>
+        <p class="sub" style="margin:6px 0 0">Fit 75% (cold 1) · Reach 100% · Food received: 88% of need</p>
+      </div>
+    </div>
+    <div class="row"><svg width="16" height="16"><polygon points="8,1 15,14 1,14" fill="#B8A6FF"/></svg><b style="flex:1">Pale Drifters</b><span class="num">42k</span><span class="plus">▲</span><span class="chip" style="height:24px">● Thriving</span><span class="sub">›</span></div>
+   </div>`));
+
+// 5 Genes
+const N = (name, t, s, cls='', extra='') => `<div class="node ${cls}"><b>${name}</b><div class="t">${t}</div><div class="s">${s}</div>${extra}</div>`;
+const ring = `<svg class="ring" width="22" height="22"><circle cx="11" cy="11" r="9" fill="none" stroke="#20243D" stroke-width="2.5"/><circle cx="11" cy="11" r="9" fill="none" stroke="#3DDBB7" stroke-width="2.5" stroke-dasharray="34 57" transform="rotate(-90 11 11)"/></svg>`;
+screens.push(phone('5 · Genes, Survival tree', `
+  <div class="sheet" style="top:52px;padding-top:10px"><div class="grab"></div>
+   <div style="display:flex;justify-content:space-between"><p class="title">Genes</p><span style="color:var(--text2);font-size:20px">✕</span></div>
+   <div style="display:flex;gap:12px;align-items:center;margin-top:8px"><span class="num" style="font-size:17px">142 EP</span><span class="sub">Developing: 1 of 2 ● ○</span><span class="sp" style="flex:1"></span><span class="sub" style="color:var(--accent)">Your species ›</span></div>
+   <div class="tabs"><span class="on">Survival</span><span>Body</span><span>Mind</span></div>
+   <div class="tree">
+     ${N('Ember Skin','☀ 1','<span style="color:var(--accent)">46 EP</span>')}
+     ${N('Frost Lattice','❄ 1','<span style="color:var(--accent)">✓ Developed</span>','owned')}
+     ${N('Slow Burn','◐ 2','<span style="color:var(--accent)">✓ Developed</span>','owned')}
+     <div class="node unknown">?</div>
+     ${N('Ice Mantle','❄ 2','<span style="color:var(--accent)">0.4 epochs</span>','dev', ring)}
+     ${N('Thrift Cells','◐ 3','<span style="color:var(--text2)">92 EP</span>')}
+     <div class="node unknown">?</div>
+     ${N('Glacier Core','❄ 3','<span>🔒 Needs Ice Mantle</span>','blocked')}
+     <div class="node unknown">?</div>
+     <div class="node unknown combo" style="grid-column:1 / span 2;width:auto">?</div>
+   </div>
+   <p class="sub" style="text-align:center;margin-top:18px;color:var(--accent)">What the marks mean</p>
+  </div>`));
+
+// 6 Gene sheet
+screens.push(phone('6 · Gene sheet (before the Long Winter)', hud2({epoch:9, pop:'720k', trend:'▲'}) +
+  `<div class="map">${mapSVG(375, 614, {G:0, ...MID})}</div><div class="scrim" style="background:rgba(0,0,0,.35)"></div>
+  <div class="sheet" style="height:600px"><div class="grab"></div>
+   <p class="sub" style="margin:0">Survival · tier 2</p>
+   <p class="title">Ice Mantle</p>
+   <p class="flavor" style="margin:4px 0 10px">A shell of slow ice that the cold has to wear through before it reaches anything alive.</p>
+   <div class="row" style="display:block;margin:0">
+     <div class="body">❄ Cold resistance +1 (level 2)</div>
+     <div class="body" style="color:var(--text2)">◆ Food need +8%</div>
+   </div>
+   <div style="display:flex;gap:14px;margin:12px 0 4px"><span class="plus">▲ Helps 3</span><span class="sub">● No change 1</span><span class="minus">▼ Hurts 0</span></div>
+   <p class="body" style="margin:4px 0;color:var(--accent)">Ready before Long Winter starts</p>
+   <p class="lab">Good when</p><p class="body" style="margin:2px 0">Cold still hurts you, or the Long Winter is coming.</p>
+   <p class="lab">Bad when</p><p class="body" style="margin:2px 0">Cold no longer hurts you, or the Warm Pulse is coming.</p>
+   <p class="sub" style="margin-top:12px">Develops in 0.8 epochs</p>
+   <div class="btn primary">Develop for 52 EP</div>
+  </div>`));
+
+// 7 Offer
+screens.push(phone('7 · Offer card (game paused)', hud2({}) +
+  `<div class="map">${mapSVG(375, 614, {G:-1, ...MID})}</div><div class="scrim"></div>
+  <div class="card">
+    <div style="display:flex;gap:10px;align-items:center"><span style="font-size:22px;color:var(--accent)">✺</span><p class="title">A free mutation</p></div>
+    <p class="h" style="margin-top:14px">Stone Sinew</p>
+    <div class="body">⬢ Strength +1 (level 1)</div><div class="body" style="color:var(--text2)">◆ Food need +12%</div>
+    <div style="display:flex;gap:14px;margin:8px 0 0"><span class="plus">▲ Helps 2</span><span class="sub">● No change 3</span><span class="minus">▼ Hurts 0</span></div>
+    <p class="lab">Comes with</p>
+    <p class="body" style="margin:2px 0 0"><b>Slow births</b> · 20% fewer births for three epochs.</p>
+    <p class="sub" style="margin-top:12px">⏱ Expires in 0.5 epochs</p>
+    <div class="btn primary">Accept</div><div class="btn secondary">Decline</div>
+  </div>`));
+
+// 8 Warning
+screens.push(phone('8 · Warning card: Long Winter', hud2({epoch:9, pop:'720k', trend:'▲'}) +
+  `<div class="map">${mapSVG(375, 614, {G:0, ...MID})}</div><div class="scrim" style="background:rgba(0,0,0,.45)"></div>
+  <div class="card">
+    <p class="lab" style="margin-top:0;color:var(--warning)">Next epoch</p>
+    <div style="display:flex;gap:10px;align-items:center"><span style="font-size:26px;color:#9CCBFF">❄</span><p class="title">Long Winter</p></div>
+    <p class="body" style="margin:10px 0 0">The Long Winter starts next epoch: every region one step colder for four epochs.</p>
+    <div class="btn primary" style="margin-top:20px">See genes</div><div class="btn secondary">Got it</div>
+  </div>`));
+
+// 9 Society
+screens.push(phone('9 · Society sheet (stage 3)', hud2({epoch:15, stage:'Society', pop:'760k', trend:'▲', society:true}) +
+  `<div class="map" style="top:116px">${mapSVG(375, 614, {G:0, ...MID})}</div>
+  <div class="sheet" style="height:470px"><div class="grab"></div>
+   <div style="display:flex;justify-content:space-between"><p class="title">Society</p><span style="color:var(--text2);font-size:20px">✕</span></div>
+   <span class="chip accent" style="margin-top:8px">Holding together</span>
+   <p class="h">Cohesion 0.56 · needs 0.50</p>
+   <div class="bar" style="position:relative;height:8px"><i style="width:56%;height:8px"></i><b style="position:absolute;left:50%;top:-3px;width:2px;height:14px;background:#F2F3F8"></b></div>
+   <div style="margin-top:8px">
+     <div class="cause"><span>Base</span><span class="plus">+0.38</span></div>
+     <div class="cause"><span>Cooperation</span><span class="plus">+0.24</span></div>
+     <div class="cause"><span>Communication</span><span class="plus">+0.08</span></div>
+     <div class="cause"><span>Hunger below normal</span><span class="minus">−0.06</span></div>
+     <div class="cause"><span>Spread over 6 regions</span><span class="minus">−0.18</span></div>
+   </div>
+   <p class="h">Knowledge toward Civilization</p>
+   <div class="bar" style="height:8px"><i style="width:62%;height:8px;background:#B8A6FF"></i></div>
+   <p class="sub" style="margin-top:6px">+0.9 per second</p>
+   <p class="body" style="margin-top:10px;color:var(--text2)">Your species is spread thin. Fewer regions, Cooperation or Communication will steady it.</p>
+  </div>`));
+
+// 10 Summary
+const tl = Array.from({length:24},(_,i)=> `<i class="${[3,9,18].includes(i)?'m':(i>=9&&i<13)?'w':(i>=17&&i<20)?'h':'a'}"></i>`).join('');
+screens.push(phone('10 · Run summary', `
+  <div style="padding:20px 20px 0">
+   <p class="sub" style="margin:8px 0 0">Era over</p>
+   <p style="font:600 34px/40px var(--display);margin:4px 0;color:var(--accent)">Civilization</p>
+   <p class="body" style="margin:6px 0 18px">Your Water species built a civilization in epoch 19 and lasted to the end of the era.</p>
+   <p class="lab">Score</p>
+   <p style="font:600 44px/50px var(--display);margin:2px 0 8px;font-variant-numeric:tabular-nums">4,862</p>
+   <div class="row"><span style="flex:1">Stage reached <span class="sub">· Civilization</span></span><span class="num">4,500</span></div>
+   <div class="row"><span style="flex:1">Epochs survived <span class="sub">· 24</span></span><span class="num">240</span></div>
+   <div class="row"><span style="flex:1">Peak population <span class="sub">· 812k</span></span><span class="num">122</span></div>
+   <p class="lab">The era</p>
+   <div class="tl">${tl}</div>
+   <p class="sub">● Complex life 4 · Society 10 · Civilization 19 · ❄ Long Winter · ☀ Warm Pulse</p>
+   <p class="sub" style="margin-top:10px">Water · seed 2841 · 15 genes · peak 812k</p>
+   <p class="body" style="color:var(--accent);margin-top:10px">Your best era yet.</p>
+  </div>
+  <div style="position:absolute;left:16px;right:16px;bottom:40px"><div class="btn primary">New era</div><div class="btn secondary">Best eras</div></div>`));
+
+document.getElementById('grid').innerHTML = screens.join('');
+</script>
+</body>
+</html>

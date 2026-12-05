@@ -84,7 +84,6 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 |:--|:--|:--|:--|:--|
 | `hud.epoch` | always | {epoch}/{total} | {epoch}/{total} | 6 |
 | `hud.ep` | always | {ep} EP | {ep} PE | 9 |
-| `hud.epIncome` | always | +{rate}/s | +{rate}/s | 7 |
 | `hud.population` | always | {population} | {population} | 7 |
 | `hud.paused` | paused | Paused | En pausa | 10 |
 | `dock.genes` | label under the icon | Genes | Genes | 10 |
@@ -158,12 +157,12 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 | `genes.legend` | link at the end | What the marks mean | Qué significan las marcas | 30 |
 | `gene.unknown` | node status | Not found yet | Sin descubrir | 16 |
 | `gene.owned` | node status | Developed | Desarrollado | 16 |
-| `gene.readyIn` | developing | Ready in {epochs} | Listo en {epochs} | 20 |
-| `gene.dropsIn` | dropping | Drops in {epochs} | Se descarta en {epochs} | 26 |
+| `gene.readyIn` | developing: node status (with the ring) / sheet | {epochs} / Ready in {epochs} | {epochs} / Listo en {epochs} | 12 / 20 |
+| `gene.dropsIn` | dropping: node status (with the ring) / sheet | {epochs} / Drops in {epochs} | {epochs} / Se descarta en {epochs} | 12 / 26 |
 | `gene.cost` | revealed | {cost} EP | {cost} PE | 10 |
 | `gene.crossParent` | cross-tree parent chip; the tree is shown by its icon | + {gene} | + {gene} | 24 |
 | `gene.needs` | screen reader, node | needs {gene} | necesita {gene} | |
-| Blocked reasons (node status, ≤ 16 / button label, ≤ 30) | revealed but not available | Needs {gene} / Needs {gene} · Opens at {stage} / Opens at {stage} · At its highest / {trait} is at its highest · Slots busy / Both slots are busy · {n} EP short / Needs {n} more EP | Necesita {gene} / Necesita {gene} · Se abre en {stage} / Se abre en {stage} · En su máximo / {trait} está en su máximo · Huecos llenos / Los dos huecos están ocupados · Faltan {n} PE / Faltan {n} PE | 16 / 30 |
+| Blocked reasons (node status, 2 lines ≤ 26 / button label, ≤ 30) | revealed but not available | Needs {gene} / Needs {gene} · Opens at {stage} / Opens at {stage} · At its highest / {trait} is at its highest · Slots busy / Both slots are busy · {n} EP short / Needs {n} more EP | Necesita {gene} / Necesita {gene} · Se abre en {stage} / Se abre en {stage} · En su máximo / {trait} está en su máximo · Huecos llenos / Los dos huecos están ocupados · Faltan {n} PE / Faltan {n} PE | 16 / 30 |
 | `gene.effect.trait` | effects | {trait} +1 (level {level}) | {trait} +1 (nivel {level}) | 40 |
 | `gene.effect.upkeep` | effects | Food need +{pct} | Necesidad de alimento +{pct} | 40 |
 | `gene.effect.modifier` | effects (OI-31), one per modifier key | Births · Hunger deaths · Deaths from heat and cold · Migration · Losses on the way · Cohesion gain · Knowledge · Upkeep, each {sign}{pct} | Nacimientos · Muertes por hambre · Muertes por calor y frío · Migración · Pérdidas por el camino · Cohesión ganada · Conocimiento · Mantenimiento, cada uno {sign}{pct} | 40 |
@@ -284,7 +283,8 @@ Rival names are plural in both languages (the Pale Drifters / los Errantes Páli
 | `summary.story.survivor` | Survivor | Your {origin} species lived to the end of the era. | Tu especie de {origin} vivió hasta el final de la era. | 110 |
 | `summary.story.extinct` | Extinct | Your {origin} species died out in epoch {epoch}: {cause}. | Tu especie de {origin} se extinguió en la época {epoch}: {cause}. | 110 |
 | `summary.score` | | Score | Puntuación | 16 |
-| `summary.part.stage` / `.epochs` / `.peak` | score parts (stage first, OI-02) | Stage reached · Epochs survived · Peak population | Etapa alcanzada · Épocas sobrevividas · Población máxima | 24 |
+| `summary.part.stage` / `.epochs` / `.peak` | score parts (stage first, OI-02), each followed by its detail (the stage, the epochs, the peak population) and its points | Stage reached · Epochs survived · Peak population | Etapa alcanzada · Épocas sobrevividas · Población máxima | 24 |
+| `a11y.summary.part` | screen reader | {part}, {detail}, {points} points | {part}, {detail}, {points} puntos | |
 | `summary.facts` | | {origin} · seed {seed} · {genes} genes | {origin} · semilla {seed} · {genes} genes | 50 |
 | `summary.newBest` | first place | Your best era yet. | Tu mejor era hasta ahora. | 40 |
 | `summary.rank` | in the list | Number {rank} in Best eras. | Puesto {rank} en Mejores eras. | 40 |

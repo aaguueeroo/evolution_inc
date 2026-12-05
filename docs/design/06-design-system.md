@@ -112,9 +112,9 @@ Every population shape has a 2 pt **halo** in `canvas` around it, so it stands o
 | `radiusSheet` | 20 (top corners) |
 | `radiusRegion` | 24 |
 | Minimum touch target | 48 × 48 (regions 64) |
-| HUD height | 56 + safe area |
+| HUD height | 56 + safe area (72 from stage 3, with the society row) |
 | Dock height | 64 + home indicator |
-| Gene node | 104 × 76 |
+| Gene node | 108 × 88 (3 columns + 2 gaps of 8 = 340 pt) |
 | Button height | 52 (primary, secondary), 44 (text button, chip button) |
 
 **Elevation:** two levels on the dark canvas, shown by surface color and a soft shadow (0, 8, 24, black 40%): level 1 sheets and dock; level 2 modal cards and the selected region.
@@ -173,12 +173,12 @@ Each component lives in `lib/ui/widgets/` and takes its colors and sizes from th
 | `RegionShape` (Flame) | New | §2.3 fill, stroke and texture; name label; `DialChipRow`; `FoodBar`; selection outline 3 pt `accent` + elevation 2 |
 | `PopulationMark` (Flame) | New | Circle or triangle, area by log₁₀ (05 §4), 2 pt `canvas` halo, fed-band ring for the player |
 | `RouteLine` (Flame) | New | 3 pt `outline`; closed: dashed 6/6 + ✕; warned: pulse |
-| `DialChip` | New | `surfaceRaised` pill, icon + short label or dots; moved dial: `warning` outline + ▲/▼ |
-| `FoodBar` | New | 4 pt bar, `accent` fill on `surfaceRaised` track |
+| `DialChip` | New | `surfaceRaised` pill, 18 high, icon + band name (temperature) or number (terrain); moved dial: `warning` outline + ▲/▼. On the map only temperature and terrain; the region sheet adds food |
+| `FoodBar` | New | On the map: 3 pt bar whose track length is the Food dial (1–5 fifths of the region's inner width) and whose fill is stock ÷ capacity. In sheets: 6 pt bar at full width with «Food {pct}» |
 | `FedBandChip` | New | Ring icon + band name; thriving `accent`, at capacity `textSecondary`, starving `danger` |
 | `PopulationRow` | New | Shape icon · species name · size · trend · `FedBandChip` · «Why?» chevron; expands to `CauseList` |
 | `CauseList` | New | Signed rows (icon, cause, amount) that add up to the change; gains in `accent`, losses in `danger`, each with a +/− sign |
-| `GeneNode` | New | 104 × 76 card; states in 05 §5.6; progress ring 2 pt around the trait icon |
+| `GeneNode` | New | 108 × 88 card: trait icon + level top-right, name (2 lines, `headline` 13/16), status (2 lines, `caption` 11/14); states in 05 §5.6; progress ring 2 pt around the trait icon |
 | `TreeConnector` | New | 1.5 pt lines in `outline`; owned paths in `accent` |
 | `EffectList` | New | One line per effect from data (OI-31): icon + signed text |
 | `FitPreview` | New | Three counts with icons (helped `accent`, unchanged `textSecondary`, hurt `danger`), tapping highlights the regions on the map |
