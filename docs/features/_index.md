@@ -11,7 +11,7 @@ Every user-facing capability of Evolution Inc, grouped by area. Agents read this
 
 ## simulation
 
-- [[content-catalog]]: loads and validates the seven content files · M1 · `in-progress`
+- [[content-catalog]]: loads and validates the seven content files · M1 · `shipped`
 - [[sim-core]]: the pure-Dart engine: API, commands, pipeline, random streams, snapshot, events · M1 · `in-progress`
 - [[growth-and-migration]]: fit, competition, growth, migration, causes · M1 · `in-progress`
 - [[batch-simulator]]: headless batch runs with scripted players for balance · M1 · `in-progress`
