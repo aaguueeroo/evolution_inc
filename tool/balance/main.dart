@@ -76,6 +76,7 @@ Options parse(List<String> args) {
 Policy makePolicy(String name, String build) => switch (name) {
   'random' => RandomPolicy(),
   'greedy' => GreedyPolicy(),
+  'idle' => IdlePolicy(),
   _ => CompetentPolicy(build),
 };
 
@@ -110,6 +111,8 @@ void main(List<String> args) {
       runScenarios(c);
     case 'diag':
       diag(c, o);
+    case 'risk':
+      risk(c, o);
     default:
       throw ArgumentError('mode $mode');
   }
@@ -309,5 +312,25 @@ void diag(Content c, Options o) {
         '${f1(mean([for (final r in rs) if (r.regionsByEpoch.length > 11) r.regionsByEpoch[11].toDouble()]))} | '
         '${f1(mean(soc))} | ${pc(cohOk, cohAll)} | '
         '${f0(mean([for (final r in rs) if (!r.civ) r.finalK]))} | ${pc(rs.where((r) => r.civ).length, rs.length)} |');
+  }
+}
+
+/// How close runs come to extinction: lowest total population after e4.
+void risk(Content c, Options o) {
+  for (final pol in [o.policy ?? 'idle', 'random']) {
+    final mins = <double>[];
+    var ext = 0, n = 0;
+    for (final org in ['air', 'fire', 'earth', 'water']) {
+      for (var s = 1; s <= o.seeds; s++) {
+        final r = runOne(c, org, pol, s, o);
+        n++;
+        if (r.extinct) ext++;
+        final after = r.popByEpoch.skip(4).toList();
+        mins.add(after.isEmpty ? 0 : after.reduce(math.min));
+      }
+    }
+    stdout.writeln('$pol: extinct ${pc(ext, n)}; lowest total population after e4 '
+        '(at epoch starts): p5 ${f0(pct(mins, 0.05))}, p25 ${f0(pct(mins, 0.25))}, '
+        'p50 ${f0(pct(mins, 0.5))}; civ n/a here');
   }
 }

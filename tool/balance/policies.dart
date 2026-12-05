@@ -300,3 +300,13 @@ final class CompetentPolicy implements Policy {
     return true;
   }
 }
+
+/// Buys nothing, rejects every offer: how gentle is the world on its own?
+final class IdlePolicy implements Policy {
+  @override
+  String get name => 'idle';
+  @override
+  void decide(Model m) {}
+  @override
+  bool answerOffer(Model m, String gene, J drawback) => false;
+}
