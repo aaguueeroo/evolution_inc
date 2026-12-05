@@ -1,7 +1,7 @@
 ---
 type: design
 document: D2.1 content catalogue
-status: in review (round 1 fixes applied, for G2)
+status: approved v1 (G2, Julia, 2026-12-05)
 owner: Game Content Designer
 date: 2026-12-05
 inputs:
@@ -377,7 +377,7 @@ Typical scores: Survivor ≈ 1,860 (Complex life + 24 epochs + peak), Society �
 - **Writer (texts):** every good when / bad when rewritten to ≤ 60 characters in both languages, without numbers and relative to the player's situation; renames (Glacier Core, Rowing Cilia, Echo Loops, Burning Hail, Heavy gene, Slow births, and Spanish names that clashed with game words or other names); descriptions and warnings shortened and aligned with the events' names; no Spanish text genders the reader. Terminology in §15.
 - **Re-measured:** balance report v1.1 (competent 94% Civilization, random 0.3%, origins 90–98%).
 
-**Left for G2 (Julia):** how hard Civilization should be (balance report §5.1–5.2) and how dangerous survival should feel (§5.3). Phase 3 inputs from the review are OI-31 to OI-37.
+**Decided at G2 (Julia, 2026-12-05):** keep today's difficulty and set the final one in phase 7 from playtests, fixing any origin gap it exposes (OI-38); keep survival gentle and decide on more danger in phase 7 (OI-39). Phase 3 inputs from the review are OI-31 to OI-37.
 
 ## 14. Input for phase 3: tutorial beats
 

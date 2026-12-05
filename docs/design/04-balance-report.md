@@ -1,7 +1,7 @@
 ---
 type: design
 document: D2.3 balance report v1.1
-status: in review (round 1 fixes applied, for G2 with 03-content-catalogue.md)
+status: approved v1.1 (G2, Julia, 2026-12-05)
 owner: Game Content Designer
 date: 2026-12-05
 inputs:
@@ -234,6 +234,8 @@ The constants behind the curve: `EP_START` 25 (first gene at placement), `K_EP` 
 | Random | 0% | 198 / 270 / 316 |
 
 ## 5. Targets at risk, and why
+
+**Decided at G2 (Julia, 2026-12-05):** keep the v1.1 difficulty and tune it in phase 7 with playtests (§5.1–5.2, OI-38); keep survival gentle for now and decide on the §5.3 levers in phase 7 (OI-39).
 
 ### 5.1 E6 holds at a ceiling (main risk)
 

@@ -56,6 +56,8 @@ Status after review round 1 (2026-12-05): the team lead decided every team-lead 
 | OI-35 | Trait names are too long for narrow chips | Short trait names (e.g. Heat / Calor, Cold / Frío) | Open → phase 3 |
 | OI-36 | Labels for good when / bad when | "Good when / Bad when", "Conviene / No conviene" | Decided — team lead (phase 2 review), 2026-12-05 → phase 3 |
 | OI-37 | Texts that contain tunable numbers | Listed in the balance report (§9); every tuning pass checks them against the data | Decided — team lead (phase 2 review), 2026-12-05 → phases 3 and 7 |
+| OI-38 | How hard should Civilization be? | Keep the v1.1 difficulty (scripted competent 94%); set the final one in phase 7 from playtests and fix any origin gap it exposes (balance report §5.1–5.2) | Decided — Julia (G2), 2026-12-05 → phase 7 |
+| OI-39 | How dangerous should survival be? | Keep it gentle now (only idle or very spread-out play dies out); decide in phase 7 playtests whether to use the §5.3 levers | Decided — Julia (G2), 2026-12-05 → phase 7 |
 
 ## Details
 
