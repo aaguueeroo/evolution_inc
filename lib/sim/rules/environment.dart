@@ -39,8 +39,7 @@ int globalClimate(RunState s) {
 int overlayDelta(RunState s, RegionId region, Dial dial) {
   var d = 0;
   for (final e in activeEvents(s)) {
-    final hits = e.target.allRegions || e.target.region == region;
-    if (!hits) continue;
+    if (!e.target.hits(region)) continue;
     for (final x in e.def.effects) {
       if (x is DialDeltaEffect && !x.permanent && x.dial == dial) d += x.delta;
     }

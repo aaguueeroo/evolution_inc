@@ -108,7 +108,7 @@ final class SnapshotBuilder {
       ],
       activeEvents: [
         for (final e in activeEvents(s))
-          if (e.target.allRegions || e.target.region == r.id) e.def.id,
+          if (e.target.hits(r.id)) e.def.id,
       ],
     );
   }

@@ -9,18 +9,19 @@ import 'helpers/scenario.dart';
 
 void main() {
   final content = shippedContent();
+  final quiet = quietContent();
 
   test('a food-limited region settles its stock at the equilibrium share x*', () {
-    final sim = newRun(content)
+    final sim = newRun(quiet)
       ..submit(const PlaceLife(RegionId('brimming_basin')))
       ..closeAllRoutes();
     sim.run(1200);
     final basin = sim.snapshot.regions.firstWhere((r) => r.id == const RegionId('brimming_basin'));
-    expect(basin.stock / basin.capacity, closeTo(equilibriumStockShare(content.balance), 0.01));
+    expect(basin.stock / basin.capacity, closeTo(equilibriumStockShare(quiet.balance), 0.01));
   });
 
   test('growth then crash: the stock buffer is eaten, then the population settles', () {
-    final sim = newRun(content)
+    final sim = newRun(quiet)
       ..submit(const PlaceLife(RegionId('brimming_basin')))
       ..closeAllRoutes();
     var peak = 0.0;
@@ -85,7 +86,7 @@ void main() {
   });
 
   test('at rest nothing migrates (MIG_GAIN < 1, static world)', () {
-    final calm = twinRivalContent(shiftEveryEpochs: 1000, epochsPerEra: 100);
+    final calm = twinRivalContent(shiftEveryEpochs: 1000, epochsPerEra: 100, quiet: true);
     final sim = newRun(calm, seed: 2)..submit(const PlaceLife(RegionId('brimming_basin')));
     sim.run(3000);
     var moved = 0.0;
