@@ -1,6 +1,6 @@
 // THROWAWAY SPIKE (phase 1): the ecological core of the systems spec, small
-// enough to read in one sitting. It implements rules FOOD-1..3, DER-1..6,
-// COMP-1..3, GROW-1..3 and MIG-1..5 of docs/design/01-systems-spec.md with
+// enough to read in one sitting. It implements rules FOOD-1, FOOD-3, DER-1..6,
+// DER-8, COMP-1..4, GROW-1..3 and MIG-1..6 of docs/design/01-systems-spec.md with
 // placeholder numbers. Production code is written from the spec in phase 5,
 // not copied from here.
 
@@ -92,7 +92,7 @@ final class Breakdown {
       dwindled;
 }
 
-/// Per population values derived at the start of a tick (spec DER-1..6).
+/// Per population values derived at the start of a tick (spec DER-1..6, DER-8).
 final class Derived {
   Derived({
     required this.stressHeat,
@@ -204,7 +204,7 @@ final class World {
     );
   }
 
-  /// FOOD-2: logistic regrowth with a floor, so an empty region recovers.
+  /// FOOD-3: logistic regrowth with a floor, so an empty region recovers.
   double regrowth(Region r) {
     final cap = r.capacity(k);
     final x = cap == 0 ? 0.0 : r.stock / cap;
@@ -275,7 +275,7 @@ final class World {
       p.breakdown = Breakdown();
     }
 
-    // FOOD-2, then COMP: regrow, split, consume.
+    // FOOD-3, then COMP: regrow, split, consume.
     for (var ri = 0; ri < regions.length; ri++) {
       final r = regions[ri];
       final grown = regrowth(r);
@@ -340,7 +340,7 @@ final class World {
     // MIG: plan every flow from the post-growth state, then apply all.
     _migrate(ledger);
 
-    // MIG-5: remove populations below P_MIN, unless migrants arrived this
+    // MIG-6: remove populations below P_MIN, unless migrants arrived this
     // tick (a colony being founded by a steady trickle).
     populations.removeWhere((p) {
       if (p.size < k.pMin && p.breakdown.migrationIn == 0) {
@@ -402,7 +402,7 @@ final class World {
       }
       if (options.isEmpty) continue;
       // MIG-3: flow grows with hunger, mobility and how much better the
-      // neighbour looks, so it fades as regions even out.
+      // neighbor looks, so it fades as regions even out.
       final base = k.kMig * push * (1 + k.kMob * p.species.mobility);
       final totalGain = options.fold(0.0, (s, o) => s + o.gain);
       final rate = base * totalGain;

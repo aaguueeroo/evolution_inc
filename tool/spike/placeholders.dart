@@ -103,7 +103,7 @@ final class Placeholders {
   /// MIG_MAX_SHARE: most of a population that can leave in one tick. PLACEHOLDER.
   final double migMaxShare;
 
-  /// MIG_MARGIN: how much better a neighbour must look. PLACEHOLDER.
+  /// MIG_MARGIN: how much better a neighbor must look. PLACEHOLDER.
   final double migMargin;
 
   /// K_TRANSIT: transit loss per unit of effective route cost. PLACEHOLDER.
