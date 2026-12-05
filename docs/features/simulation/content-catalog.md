@@ -17,7 +17,7 @@ The game reads its whole world from `assets/data/*.json` (world, origins, traits
 - **Loading:** `ContentCatalog.load()` parses the seven files into the definition classes of docs/design/02-architecture.md §3.1 (`*Def`), with hand-written `fromJson` (no code generation, docs/design/02-architecture.md §17). Every player-facing text is a `LocalizedText {en, es}` (OI-12).
 - **Validation:** `ContentValidator` applies the JSON Schemas' structural rules and the cross-file rules V-01 to V-19 of `docs/design/schemas/README.md`, including the CR-03 private-food bound and the `MIG_GAIN` worst case. It returns a list of errors and warnings with the file, id and rule.
 - **Identity:** the catalog exposes `contentVersion` (from `balance.json`) and `contentHash` (FNV-1a 64 of the seven files in fixed order, docs/design/02-architecture.md D9).
-- **Invalid content:** in debug builds the app shows the validator's errors on a plain screen instead of starting; release builds ship only content the content test has passed.
+- **Invalid content:** the catalog throws `ContentFormatException` (with the JSON path) for a broken shape and the validator lists rule violations; release builds ship only content the content test has passed. Showing the errors in debug builds is the app's job ([[app-shell]]).
 - **Replaces** the throwaway checker `tool/balance/check_content.dart` as the real gate (the throwaway stays until phase 7, then is deleted with `tool/balance/` and `tool/spike/`).
 
 ## How to test
