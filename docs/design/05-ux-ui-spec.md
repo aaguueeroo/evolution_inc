@@ -205,7 +205,7 @@ Each screen: purpose, layout from top to bottom (components from `06-design-syst
   [Tree: tiers as rows (1 at top), chains as columns, connector lines]
   [Legend link at the end: genes.legend]
   ```
-- **Tree layout on a 375 pt phone.** Each tree is at most three chains wide, so a tree is a **3-column grid** of gene nodes (column width ≈ 108 pt), tiers 1–4 as rows, scrolling vertically. Survival: Heat · Cold · Efficiency chains, Tempered Hide under the Heat and Cold columns, linked to both. Body: Mobility · Strength chains, Trail Song in the third column with a link label «+ Signal Glow (Mind)». Mind: Spark Nodes at the top spanning, then Intelligence · Cooperation · Communication columns; Common Larder in the Cooperation column with «+ Thrift Cells (Survival)». A cross-tree parent is shown as a small chip, not a line.
+- **Tree layout on a 375 pt phone.** Each tree is at most three chains wide, so a tree is a **3-column grid** of gene nodes (column width ≈ 108 pt), tiers 1–4 as rows, scrolling vertically. Survival: Heat · Cold · Efficiency chains, Tempered Hide under the Heat and Cold columns, linked to both. Body: Mobility · Strength chains, Trail Song in the third column with a chip «+ Signal Glow» and the Mind tree icon. Mind: Spark Nodes at the top spanning, then Intelligence · Cooperation · Communication columns; Common Larder in the Cooperation column with a chip «+ Thrift Cells» and the Survival tree icon. A cross-tree parent is shown as a small chip (tapping it jumps to that tree), not a line.
 - **Gene node** (`GeneNode`, 104 × 76 pt): name (2 lines), trait icon with the level it gives («Cold 2»), and one status line:
   | Display (architecture §9) | Look | Status line |
   |---|---|---|
