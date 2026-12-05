@@ -45,7 +45,7 @@
     "crowdingCap",
     "devSlots",
     "kComplex",
-    "dropFactor",
+    "dropPercent",
     "kFree",
     "offerTtlTicks",
     "kEp",
@@ -117,7 +117,7 @@
       "maximum": 100
     },
     "pStart": {
-      "description": "P_START [pop] (RUN-2). Size of the first population.",
+      "description": "P_START [pop] (RUN-2). Size of the first population; must be >= P_MIN (V-15) or the species dies on tick 0.",
       "type": "number",
       "exclusiveMinimum": 0
     },
@@ -155,9 +155,9 @@
       "minimum": 0
     },
     "tEffLimit": {
-      "description": "T_EFF_LIMIT [level] (ENV-1). Bound on |T + event deltas + G|.",
+      "description": "T_EFF_LIMIT [level] (ENV-1). Bound on |T + event deltas + G|. 3 or 4: never 2, or an ice age would not reach Frozen regions.",
       "type": "integer",
-      "minimum": 2,
+      "minimum": 3,
       "maximum": 4
     },
     "kT": {
@@ -251,7 +251,7 @@
       "minimum": 0
     },
     "kMig": {
-      "description": "K_MIG [1/tick] (MIG-3). Outflow per unit of push and attractiveness gap.",
+      "description": "K_MIG [1/tick] (MIG-3). Outflow per unit of push and of relative growth gap.",
       "type": "number",
       "minimum": 0
     },
@@ -261,7 +261,7 @@
       "minimum": 0
     },
     "migMargin": {
-      "description": "MIG_MARGIN [-] (MIG-3). How much better a destination must look.",
+      "description": "MIG_MARGIN [share of K_BIRTH] (MIG-3). How much faster a migrant must grow at the destination than at home.",
       "type": "number",
       "minimum": 0,
       "maximum": 1
@@ -308,10 +308,11 @@
       "type": "number",
       "minimum": 0
     },
-    "dropFactor": {
-      "description": "DROP_FACTOR [-] (GENE-7). Drop time as a share of development time.",
-      "type": "number",
-      "exclusiveMinimum": 0
+    "dropPercent": {
+      "description": "DROP_PERCENT [%] (GENE-7). Drop time as a percentage of development time (integer, so durations use integer arithmetic).",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500
     },
     "kFree": {
       "description": "K_FREE [1/epoch] (OFFER-1, OFFER-4). Chance of a free-mutation offer per epoch.",

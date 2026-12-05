@@ -111,7 +111,7 @@
           "$ref": "common.schema.json#/$defs/positiveInt"
         },
         "upkeep": {
-          "description": "Upkeep of a gene with no trait_level effect (spec DER-1); required and > 0 for those (V-10, pillar P1).",
+          "description": "Upkeep of a gene with no trait_level effect (spec DER-1); required and > 0 for those, forbidden on trait genes (V-10, pillar P1).",
           "$ref": "common.schema.json#/$defs/nonNegative"
         },
         "effects": {
@@ -175,7 +175,7 @@
           }
         },
         {
-          "$comment": "A gene raises at most one trait; a gene that raises none must carry its own upkeep (V-10, pillar P1).",
+          "$comment": "A gene raises at most one trait and then has no upkeep field (its upkeep is the trait's upkeepPerLevel); a gene that raises none must carry its own upkeep > 0 (V-10, pillar P1).",
           "if": {
             "properties": {
               "effects": {
@@ -190,6 +190,11 @@
             }
           },
           "then": {
+            "not": {
+              "required": [
+                "upkeep"
+              ]
+            },
             "properties": {
               "effects": {
                 "contains": {
