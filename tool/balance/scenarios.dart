@@ -214,7 +214,7 @@ void runScenarios(Content c) {
   final calm = Content.load('assets/data', overrides: {'shiftEveryEpochs': 100000});
   final m = Model(calm, originId: 'water', seed: 7, policy: _Idle());
   m.instances.clear(); // no climate or route schedule: a static world
-  var moved = 0.0, lostAfter = 0.0;
+  var moved = 0.0;
   for (var t = 0; t < 900; t++) {
     m.step();
   }
@@ -246,7 +246,6 @@ void runScenarios(Content c) {
     }
     if (net.abs() > 0.05) lastSign = net.sign;
     if (t % 30 == 0) trace.add('t+$t ${s1.toStringAsFixed(0)}');
-    lostAfter += 0;
   }
   _l('Basin cut to 20%: ${trace.join(', ')}; sign reversals of its net change: '
       '$reversals.');
