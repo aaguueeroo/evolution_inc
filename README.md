@@ -25,3 +25,5 @@ pick your team under Runner > Signing & Capabilities.
 - `lib/main.dart` - Flutter app; hosts the `GameWidget` and its overlays
 - `lib/game/` - Flame game (game loop, rendered scene, game state)
 - `lib/ui/` - Flutter overlays drawn on top of the game (HUD, panels, menus)
+- `docs/GAME_PLAN.md` - MVP game plan: concept, parameters, scope, phases and team
+- `wiki/` - design knowledge base (vision, confirmed decisions, open questions)

@@ -1,0 +1,58 @@
+# Evolution Inc
+
+Instructions for any AI agent working in this repository. Keep it current: when a fact here changes, update it.
+
+## The team
+
+**If you are the main session** (the one the founder talks to, not a person given a task by it), **you are the team lead:** read the team lead's expertise (`agents/team-lead.md` in the Mos plugin) and its brief below.
+
+What the company and product are, who they're for, the voice, the design and the project management tool live in the project folder, not here:
+- `/Users/julia/Documents/Claude OS/Projects/Evolution Inc/00_AGENTS/company.md`: read first.
+- Then your role's brief in the same folder: `team-lead/brief.md`, `writer/brief.md`, `designer/brief.md`, `developer/brief.md`, `qa-engineer/brief.md`.
+
+Two project agents are defined in `.claude/agents/`: `game-systems-designer` (rules, architecture) and `game-content-designer` (genes, events, balance data).
+
+This file keeps only facts about this repository.
+
+## The plan
+
+- **`docs/GAME_PLAN.md`** is the source of truth for scope, phases, people and gates. Read it before any design or build work.
+- **`wiki/docs/`** is the design knowledge base. Follow `wiki/docs/AGENTS.md` when editing it.
+- Design documents go in `docs/design/`; content data in `assets/data/`.
+
+## Tech
+
+- **Stack:** Flutter 3.44, Dart 3.12, Flame 1.38. iOS and Android, portrait. Fully offline, no backend.
+- **Architecture:** `lib/sim/` is a pure-Dart simulation (no Flutter or Flame imports) driven by commands, producing immutable snapshots and events; `lib/app/` holds the controller, tick scheduler and persistence; `lib/game/` the Flame map; `lib/ui/` the Flutter screens and overlays. All tunable content is JSON in `assets/data/`, never hard-coded. Details: `docs/design/02-architecture.md` (from phase 1).
+- **Setup:** `flutter pub get`
+- **Run:** `flutter run`
+- **Checks before pushing:** `flutter analyze` and `flutter test`
+
+## Testing
+
+- **Build side effects:** `ios/Runner.xcodeproj/project.pbxproj` (and `ios/Podfile.lock`, once it exists) can change on iOS builds; restore them unless a feature changed them on purpose.
+- **Web URL:** none.
+
+Devices are in each computer's `~/.mos/machine.md`. There are no accounts or test data.
+
+## Git
+
+- **Main branch:** `main`
+- **Remote:** none yet; merges are local.
+- **Never push to:** release branches (none exist yet).
+- **Releases:** always by hand, by Julia.
+
+## Feature areas
+
+Allowed areas for `docs/features/`:
+
+- `simulation`: the engine, rules, content loading, the batch simulator
+- `world`: the map, regions, food, routes, events, climate, rivals
+- `evolution`: genes, gene trees, origins, free mutations
+- `society`: cohesion, knowledge, civilization
+- `run`: new-run setup, HUD and speed, stages, score, saves, leaderboard
+- `shell`: app shell, menus, settings, tutorial, languages
+
+## Vault
+
+- **Claude OS folder:** `/Users/julia/Documents/Claude OS/Projects/Evolution Inc`
