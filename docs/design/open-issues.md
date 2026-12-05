@@ -41,7 +41,7 @@ Questions raised by the design, each with a recommended answer. **Decider:** *Ju
 | OI-22 | How far does determinism go? | Bit-identical for the same engine and content; no promise across engine or content versions | Team lead |
 | OI-23 | Architecture deviations from plan §6 | Accept (list below) | Team lead |
 | OI-24 | Cooperation's "less loss in crowded regions" | Implemented as fewer hunger losses | Team lead |
-| OI-25 | Phase 0 vault project is missing | Create `Projects/Evolution Inc/00_AGENTS/` (company.md, role briefs) | Team lead (phase 0, D0.4) |
+| OI-25 | Phase 0 vault project is missing | **Resolved 2026-12-05:** created by the secretary while phase 1 ran | Team lead (phase 0, D0.4) |
 
 ## Details
 
@@ -160,3 +160,5 @@ Plan §3.3: "less loss in crowded regions". A crowded region is a hungry region,
 ### OI-25 — Vault project missing
 
 `AGENTS.md` points to `/Users/julia/Documents/Claude OS/Projects/Evolution Inc/00_AGENTS/company.md` and the role briefs, but that folder does not exist (phase 0, D0.4). Phase 1 used the plan and the repository instead. The secretary's `project-setup` should create it before phase 2 briefs point to it.
+
+**Resolved 2026-12-05.** The secretary created the folder (company.md, role briefs for every role including both project agents) while phase 1 was running.
