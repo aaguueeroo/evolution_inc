@@ -126,6 +126,11 @@ final class GameController {
     _publish(r.snapshot, r.events);
   }
 
+  /// Publishes [events] with the current snapshot, as if a step had made
+  /// them (tests of reactions to rare moments).
+  @visibleForTesting
+  void debugPublish(List<SimEvent> events) => _publish(snapshot.value!, events);
+
   void _publish(Snapshot s, List<SimEvent> events) {
     snapshot.value = s;
     for (final e in events) {

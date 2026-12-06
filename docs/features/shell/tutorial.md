@@ -2,10 +2,10 @@
 type: feature
 project: Evolution Inc
 tags: [feature, project/evolution-inc]
-status: in-progress
+status: shipped
 milestone: M2
 depends: ["[[new-run-setup]]", "[[gene-trees-ui]]", "[[event-cards-and-offers]]", "[[society-panel]]"]
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 
 # First-run tutorial and How to play
@@ -16,6 +16,7 @@ A first run that teaches by doing.
 
 - **Six coach marks** (`docs/design/05-ux-ui-spec.md` §7) on a first run: your species, the Genes button, the first migration, Complex life, the first global warning, Society. The game pauses for beats 1–2 and 5. Each shows once; «Skip tutorial» ends them; Settings can show them again.
 - **How to play** (`docs/design/05-ux-ui-spec.md` §5.17): six short sections with small diagrams, from the pause menu and Settings.
+- **Decided while building:** one beat at a time, in order. Beat 1 outlines the population just placed and beat 3 the first new region; their card sits on the other half of the map from the region (the map tells the screen where each region is drawn). Beat 2 points down at Genes; its Next, or a tap on Genes, opens the Genes screen and starts the game at 1×. Beats 4 and 6 wait for the stage moment to finish, then point up at the stage chip and the society meter. Beat 5 is a tip inside the first global warning card (the card already pauses). A run reopened between beats 1 and 2 starts at beat 2. The placement screen starts the clock only when both opening beats were seen. How to play is a full-height sheet in the game and a screen from Settings; its pictures are the game's own icons.
 
 ## Copy
 
@@ -25,9 +26,17 @@ A first run that teaches by doing.
 
 `docs/design/05-ux-ui-spec.md` §5.17, §7; component `CoachMark` (`docs/design/06-design-system.md` §8).
 
+- **CoachMark:** a raised card with an accent border and shadow, the beat's text in body, «Skip tutorial» (label, secondary) and «Next» (button, accent) on the right; an 8 pt accent pointer toward its target; inside the screen margin; announced as a live region.
+- **Warning tip (beat 5):** an accent-bordered box with the genes icon and the tip, between the warning text and the buttons.
+- **How to play:** six rows, each a 48 pt raised tile with the section's icon and the text with its bold lead-in.
+
 ## Screens
 
-Added by QA when the feature passes (`tutorial-screens/`).
+iOS, Spanish. Beat 1 for a Fire start (population low, card on top) and an Air start (population high, card at the bottom), beat 2 pointing at Genes, and How to play from the pause menu.
+
+| Beat 1, Fire | Beat 1, Air | Beat 2 | How to play |
+|---|---|---|---|
+| ![](tutorial-screens/beat1-fire-es.png) | ![](tutorial-screens/beat1-air-es.png) | ![](tutorial-screens/beat2-genes-es.png) | ![](tutorial-screens/how-to-play-es.png) |
 
 ## How to test
 

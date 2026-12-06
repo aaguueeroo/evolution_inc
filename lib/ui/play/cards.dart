@@ -52,7 +52,8 @@ Future<T?> showAppCard<T>(BuildContext context, {required WidgetBuilder builder,
 enum WarningChoice { genes, ok }
 
 /// A warned world-wide or route event (05 §5.10).
-Future<WarningChoice?> showWarningCard(BuildContext context, EventDef event) => showAppCard<WarningChoice>(
+/// [tip]: the tutorial's beat on the first global warning (05 §7).
+Future<WarningChoice?> showWarningCard(BuildContext context, EventDef event, {String? tip}) => showAppCard<WarningChoice>(
       context,
       builder: (context) {
         final l10n = context.l10n;
@@ -77,6 +78,24 @@ Future<WarningChoice?> showWarningCard(BuildContext context, EventDef event) => 
             ),
             const SizedBox(height: AppSpace.m),
             Text(context.tr(event.warningText ?? event.description), style: AppType.body),
+            if (tip != null) ...[
+              const SizedBox(height: AppSpace.m),
+              Container(
+                padding: const EdgeInsets.all(AppSpace.m),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  border: Border.all(color: AppColors.accent),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const GameIconView(GameIcon.genes, color: AppColors.accent, size: 20),
+                    const SizedBox(width: AppSpace.s),
+                    Expanded(child: Text(tip, style: AppType.body.copyWith(color: AppColors.textPrimary))),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: AppSpace.xl),
             PrimaryButton(label: l10n.warningOk, onPressed: () => Navigator.of(context).pop(WarningChoice.ok)),
             const SizedBox(height: AppSpace.s),
