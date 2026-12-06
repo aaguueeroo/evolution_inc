@@ -15,12 +15,13 @@ final class Genome {
   Genome._(this.levels, this.modifiers, this.upkeepSum);
 
   /// GENE-1 levels, GENE-9 modifier products and DER-1's `U(x)` for [sp] at
-  /// [epoch]. [extraGene] adds a gene as if owned (previews, PREVIEW-1).
-  factory Genome.of(SpeciesState sp, ContentCatalog c, int epoch, {GeneDef? extraGene}) {
+  /// [epoch]. [extraGene] adds a gene as if owned (previews, PREVIEW-1);
+  /// [extraLevel] adds one level of a trait (the rival AI's look-ahead, RIV-3).
+  factory Genome.of(SpeciesState sp, ContentCatalog c, int epoch, {GeneDef? extraGene, TraitId? extraLevel}) {
     final owned = [for (final g in sp.owned) c.geneById[g]!, ?extraGene];
     final levels = <TraitId, int>{};
     for (final t in c.traits) {
-      var l = sp.baseLevels[t.id] ?? 0;
+      var l = (sp.baseLevels[t.id] ?? 0) + (t.id == extraLevel ? 1 : 0);
       for (final g in owned) {
         if (g.trait == t.id) l++;
       }

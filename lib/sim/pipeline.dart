@@ -3,6 +3,7 @@ import 'systems/core_systems.dart';
 import 'systems/ecology_systems.dart';
 import 'systems/event_systems.dart';
 import 'systems/gene_systems.dart';
+import 'systems/rival_systems.dart';
 import 'systems/system.dart';
 import 'systems/world_systems.dart';
 import 'tick_context.dart';
@@ -23,9 +24,11 @@ final class Pipeline {
         EventEndSystem(),
         EventStartSystem(),
         ClimateShiftSystem(),
+        RivalArrivalSystem(),
         DeckSystem(),
         WarningSystem(),
         OfferSystem(),
+        RivalAiSystem(),
         EpochBookkeepingSystem(),
         GeneSystem(),
         SpoilageSystem(),
