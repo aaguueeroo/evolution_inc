@@ -47,7 +47,7 @@ Every user-facing capability of Evolution Inc, grouped by area. Agents read this
 
 ## shell
 
-- [[app-shell]]: app frame, theme, languages, navigation, Title · M2 · `in-progress`
+- [[app-shell]]: app frame, theme, languages, navigation, Title · M2 · `shipped`
 - [[settings-and-languages]]: settings, haptics, reduce motion · M2 · `in-progress`
 - [[tutorial]]: first-run coach marks and How to play · M2 · `in-progress`
 

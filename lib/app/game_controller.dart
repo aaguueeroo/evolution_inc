@@ -1,0 +1,130 @@
+// Owns the simulation and the clock (architecture §13.2). The UI holds no
+// copy of the game state: it reads the latest snapshot, listens to events,
+// and submits commands here.
+
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../sim/sim.dart';
+import 'services.dart';
+import 'tick_scheduler.dart';
+
+/// Paused, 1×, 2× or 4× (plan §1.4).
+@immutable
+final class ClockState {
+  const ClockState({this.paused = true, this.speed = 1});
+
+  final bool paused;
+  final int speed;
+
+  ClockState copyWith({bool? paused, int? speed}) => ClockState(paused: paused ?? this.paused, speed: speed ?? this.speed);
+
+  @override
+  bool operator ==(Object other) => other is ClockState && other.paused == paused && other.speed == speed;
+
+  @override
+  int get hashCode => Object.hash(paused, speed);
+}
+
+final class GameController {
+  GameController({required this.content, required this.seeds, required this.ticks})
+      : _scheduler = TickScheduler(tickSeconds: content.balance.tickSeconds);
+
+  final ContentCatalog content;
+  final SeedSource seeds;
+  final TickSource ticks;
+  final TickScheduler _scheduler;
+
+  Simulation? _sim;
+
+  /// The latest snapshot: one notification per batch of steps.
+  final ValueNotifier<Snapshot?> snapshot = ValueNotifier(null);
+  final ValueNotifier<ClockState> clock = ValueNotifier(const ClockState());
+  final StreamController<SimEvent> _events = StreamController.broadcast(sync: true);
+
+  /// One-off reactions (cards, banners, haptics, autosave), in order.
+  Stream<SimEvent> get events => _events.stream;
+
+  Simulation? get simulation => _sim;
+
+  /// RUN-1: a new run, awaiting placement, paused.
+  void newRun(OriginId origin, {int? seed}) {
+    ticks.stop();
+    _sim = Simulation.newRun(content, NewRunParams(origin: origin, seed: seed ?? seeds.nextSeed()));
+    clock.value = const ClockState();
+    snapshot.value = _sim!.snapshot;
+  }
+
+  /// Applies [command] at once, paused or not (OI-26), and publishes.
+  StepResult submit(Command command) {
+    final r = _sim!.submit(command);
+    _publish(r.snapshot, r.events);
+    if (r.snapshot.status != RunStatus.running) _stopClock();
+    return r;
+  }
+
+  void pause() {
+    if (clock.value.paused) return;
+    clock.value = clock.value.copyWith(paused: true);
+    ticks.stop();
+  }
+
+  /// Runs at [speed] (1, 2, 4); also resumes.
+  void play([int? speed]) {
+    final sim = _sim;
+    if (sim == null || sim.snapshot.status != RunStatus.running) return;
+    clock.value = ClockState(paused: false, speed: speed ?? clock.value.speed);
+    _scheduler.reset();
+    ticks.start(_onFrame);
+  }
+
+  void _onFrame(Duration elapsed) {
+    final sim = _sim;
+    if (sim == null || clock.value.paused) return;
+    final steps = _scheduler.stepsFor(elapsed, clock.value.speed);
+    if (steps == 0) return;
+    final events = <SimEvent>[];
+    var last = sim.snapshot;
+    for (var i = 0; i < steps && last.status == RunStatus.running; i++) {
+      final r = sim.step();
+      events.addAll(r.events);
+      last = r.snapshot;
+    }
+    _publish(last, events);
+    if (last.status != RunStatus.running) _stopClock();
+  }
+
+  /// Steps once, for tests and the debug menu.
+  @visibleForTesting
+  void stepOnce() {
+    final r = _sim!.step();
+    _publish(r.snapshot, r.events);
+  }
+
+  void _publish(Snapshot s, List<SimEvent> events) {
+    snapshot.value = s;
+    for (final e in events) {
+      _events.add(e);
+    }
+  }
+
+  void _stopClock() {
+    ticks.stop();
+    clock.value = clock.value.copyWith(paused: true);
+  }
+
+  /// Leaves the run (Save and quit, or after the summary).
+  void close() {
+    _stopClock();
+    _sim = null;
+    snapshot.value = null;
+  }
+
+  void dispose() {
+    ticks.stop();
+    _events.close();
+    snapshot.dispose();
+    clock.dispose();
+  }
+}

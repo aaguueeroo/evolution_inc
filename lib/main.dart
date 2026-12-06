@@ -1,36 +1,33 @@
-import 'package:flame/game.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-import 'game/evolution_inc_game.dart';
-import 'ui/hud_overlay.dart';
+import 'app/app_scope.dart';
+import 'app/content_loader.dart';
+import 'app/game_controller.dart';
+import 'app/persistence/repositories.dart';
+import 'app/services.dart';
+import 'app/settings.dart';
+import 'ui/app.dart';
+import 'ui/screens/content_error_screen.dart';
 
-void main() {
-  runApp(const EvolutionIncApp());
-}
-
-class EvolutionIncApp extends StatelessWidget {
-  const EvolutionIncApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Evolution Inc',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: Colors.teal,
-        brightness: Brightness.dark,
-      ),
-      // The Flame game renders the "world"; Flutter widgets are layered on
-      // top as overlays. GUI-heavy games live mostly in those overlays.
-      home: Scaffold(
-        body: GameWidget<EvolutionIncGame>.controlled(
-          gameFactory: EvolutionIncGame.new,
-          overlayBuilderMap: {
-            HudOverlay.id: (context, game) => HudOverlay(game: game),
-          },
-          initialActiveOverlays: const [HudOverlay.id],
-        ),
-      ),
-    );
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  final content = await loadContent(rootBundle, validate: kDebugMode);
+  final catalog = content.catalog;
+  if (catalog == null) {
+    runApp(ContentErrorApp(problems: content.problems));
+    return;
   }
+  final settingsRepository = PreferencesSettingsRepository();
+  final services = AppServices(
+    content: catalog,
+    controller: GameController(content: catalog, seeds: SecureSeedSource(), ticks: FrameTickSource()),
+    settings: SettingsController(settingsRepository, await settingsRepository.load()),
+    saves: FileSaveRepository(),
+    leaderboard: FileLeaderboardRepository(),
+    clock: const SystemClock(),
+  );
+  runApp(EvolutionIncApp(services: services));
 }
