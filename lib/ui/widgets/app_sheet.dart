@@ -77,10 +77,3 @@ final class SheetHeader extends StatelessWidget {
         ),
       );
 }
-
-/// A sheet whose feature isn't built yet: its title only.
-Future<void> showPendingSheet(BuildContext context, String title) => showAppSheet<void>(
-      context,
-      initial: SheetHeight.peek,
-      builder: (context, scroll) => ListView(controller: scroll, children: [SheetHeader(title: title)]),
-    );
