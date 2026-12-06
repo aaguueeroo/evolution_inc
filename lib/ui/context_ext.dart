@@ -12,6 +12,9 @@ extension UiContext on BuildContext {
 
   AppServices get services => AppScope.of(this);
 
+  /// The services without subscribing (initState, callbacks).
+  AppServices get readServices => AppScope.read(this);
+
   /// A content text (names, flavor, good when / bad when) in the app's
   /// language.
   String tr(LocalizedText text) => text.inLanguage(Localizations.localeOf(this).languageCode);

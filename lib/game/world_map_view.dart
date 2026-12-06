@@ -53,7 +53,10 @@ final class _WorldMapViewState extends State<WorldMapView> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion = resolveReduceMotion(s.settings.value, system: MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    _reduceMotion = resolveReduceMotion(
+      s.settings.value,
+      system: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
+    );
     _language = Localizations.localeOf(context).languageCode;
     _textScaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: AppSize.maxTextScaleHud);
   }
@@ -73,10 +76,12 @@ final class _WorldMapViewState extends State<WorldMapView> {
             explicitChildNodes: true,
             child: Stack(
               children: [
-                Positioned.fill(child: ExcludeSemantics(child: GameWidget(game: _game))),
+                Positioned.fill(
+                  child: ExcludeSemantics(child: GameWidget(game: _game)),
+                ),
                 Positioned.fill(
                   child: AnimatedBuilder(
-                    animation: Listenable.merge([s.controller.snapshot, s.map.highlight]),
+                    animation: Listenable.merge([s.controller.snapshot, s.map.highlight, s.map.shake]),
                     builder: (context, _) {
                       final snap = s.controller.snapshot.value;
                       if (snap == null) return const SizedBox.shrink();
@@ -86,14 +91,29 @@ final class _WorldMapViewState extends State<WorldMapView> {
                           for (final r in snap.regions)
                             Positioned.fromRect(
                               rect: layout.rects[r.id]!,
-                              child: _RegionOverlay(
-                                region: r,
-                                def: s.content.regionById[r.id]!,
-                                content: s.content,
-                                formats: f,
-                                startHere: highlight.kind == MapHighlightKind.startRegions && highlight.regions.contains(r.id),
-                                warnedHere: snap.events.any((e) => e.phase == EventPhase.warned && e.target.hits(r.id)),
-                                onTap: () => s.map.tap(r.id),
+                              child: _Shake(
+                                trigger: s.map.shake.value?.$1 == r.id ? s.map.shake.value!.$2 : 0,
+                                still: _reduceMotion,
+                                child: Opacity(
+                                  opacity:
+                                      highlight.kind == MapHighlightKind.startRegions &&
+                                          !highlight.regions.contains(r.id)
+                                      ? 0.4
+                                      : 1,
+                                  child: _RegionOverlay(
+                                    region: r,
+                                    def: s.content.regionById[r.id]!,
+                                    content: s.content,
+                                    formats: f,
+                                    startHere:
+                                        highlight.kind == MapHighlightKind.startRegions &&
+                                        highlight.regions.contains(r.id),
+                                    warnedHere: snap.events.any(
+                                      (e) => e.phase == EventPhase.warned && e.target.hits(r.id),
+                                    ),
+                                    onTap: () => s.map.tap(r.id),
+                                  ),
+                                ),
                               ),
                             ),
                         ],
@@ -146,7 +166,9 @@ final class _RegionOverlay extends StatelessWidget {
       formats.temperature(d.temperature),
       formats.terrain(d.terrain),
       '${d.food}',
-      mine == null ? l10n.a11yRegionNoneYours : l10n.a11yRegionYours(formats.population(mine.size), formats.fedBand(mine.fedBand)),
+      mine == null
+          ? l10n.a11yRegionNoneYours
+          : l10n.a11yRegionYours(formats.population(mine.size), formats.fedBand(mine.fedBand)),
       l10n.a11yRegionRivals(rivals),
     );
     return Semantics(
@@ -185,7 +207,10 @@ final class _RegionOverlay extends StatelessWidget {
                 alignment: const Alignment(0, 0.05),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: AppSpace.s, vertical: 2),
-                  decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(AppRadius.card)),
+                  decoration: BoxDecoration(
+                    color: AppColors.accent,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                  ),
                   child: Text(l10n.placementStartHere, style: AppType.chip.copyWith(color: AppColors.onAccent)),
                 ),
               ),
@@ -194,4 +219,44 @@ final class _RegionOverlay extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Shakes its child sideways when [trigger] changes (the same motion as the
+/// region's shape in the game).
+final class _Shake extends StatefulWidget {
+  const _Shake({required this.trigger, required this.still, required this.child});
+
+  final int trigger;
+  final bool still;
+  final Widget child;
+
+  @override
+  State<_Shake> createState() => _ShakeState();
+}
+
+final class _ShakeState extends State<_Shake> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: Duration(milliseconds: (shakeSeconds * 1000).round()),
+  );
+
+  @override
+  void didUpdateWidget(_Shake old) {
+    super.didUpdateWidget(old);
+    if (widget.trigger != old.trigger && widget.trigger != 0 && !widget.still) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _c,
+    builder: (context, child) =>
+        Transform.translate(offset: Offset(_c.isAnimating ? shakeOffset(_c.value * shakeSeconds) : 0, 0), child: child),
+    child: widget.child,
+  );
 }

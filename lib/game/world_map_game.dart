@@ -72,6 +72,7 @@ final class WorldMapGame extends FlameGame {
     clock.addListener(_wake);
     map.selected.addListener(_wake);
     map.highlight.addListener(_wake);
+    map.shake.addListener(_onShake);
     _onSnapshot();
   }
 
@@ -81,6 +82,7 @@ final class WorldMapGame extends FlameGame {
     clock.removeListener(_wake);
     map.selected.removeListener(_wake);
     map.highlight.removeListener(_wake);
+    map.shake.removeListener(_onShake);
     super.onRemove();
   }
 
@@ -88,6 +90,17 @@ final class WorldMapGame extends FlameGame {
   void onGameResize(Vector2 size) {
     super.onGameResize(size);
     _layout = MapLayout(Size(size.x, size.y), content.regions);
+    _wake();
+  }
+
+  RegionId? _shaking;
+  double _shakeStart = 0;
+
+  void _onShake() {
+    final v = map.shake.value;
+    if (v == null || reduceMotion()) return;
+    _shaking = v.$1;
+    _shakeStart = _time;
     _wake();
   }
 
@@ -154,12 +167,18 @@ final class WorldMapGame extends FlameGame {
     final pulse = still ? 1.0 : 0.6 + 0.4 * math.sin(2 * math.pi * _time / (AppMotion.pulse.inMilliseconds / 1000));
     _routes(canvas, s, layout, pulse);
     for (final r in s.regions) {
-      final rect = layout.rects[r.id]!;
+      final dx = r.id == _shaking ? shakeOffset(_time - _shakeStart) : 0.0;
+      final rect = layout.rects[r.id]!.shift(Offset(dx, 0));
       final dim = highlight.kind == MapHighlightKind.startRegions && !highlight.regions.contains(r.id);
-      if (dim) canvas.saveLayer(rect.inflate(MapGeometry.selectionInset * 2), Paint()..color = const Color(0x66000000));
       _region(canvas, s, r, rect, highlight, pulse);
       _marks(canvas, r, rect, sizes);
-      if (dim) canvas.restore();
+      if (dim) {
+        // Dimmed to 40%, but still opaque: routes never show through.
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect.inflate(1), const Radius.circular(AppRadius.region)),
+          Paint()..color = AppColors.canvas.withValues(alpha: 0.6),
+        );
+      }
     }
     _migration(canvas, s, layout);
   }

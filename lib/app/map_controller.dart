@@ -42,6 +42,12 @@ final class MapController {
   /// screen can react to a repeated tap, like a shake on a dim region).
   final ValueNotifier<int> taps = ValueNotifier(0);
 
+  /// A region to shake (a tap the screen refuses), with a counter so the same
+  /// region can shake again.
+  final ValueNotifier<(RegionId, int)?> shake = ValueNotifier(null);
+
+  void shakeRegion(RegionId region) => shake.value = (region, (shake.value?.$2 ?? 0) + 1);
+
   void tap(RegionId region) {
     selected.value = region;
     taps.value++;
@@ -50,5 +56,6 @@ final class MapController {
   void reset() {
     selected.value = null;
     highlight.value = MapHighlight.none;
+    shake.value = null;
   }
 }
