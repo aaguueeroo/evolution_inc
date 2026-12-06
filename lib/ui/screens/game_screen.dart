@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../app/game_controller.dart';
+import '../../app/map_controller.dart';
 import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
@@ -14,6 +15,7 @@ import '../play/banners.dart';
 import '../play/dock.dart';
 import '../play/hud.dart';
 import '../play/pause_menu.dart';
+import '../play/region_sheet.dart';
 import '../play/stage_sheet.dart';
 import '../haptics.dart';
 import '../names.dart';
@@ -37,9 +39,21 @@ final class _GameScreenState extends State<GameScreen> {
 
   GameController get _c => context.readServices.controller;
 
+  bool _regionOpen = false;
+  late final MapController _map;
+
+  /// A tap on the map opens the region sheet at peek; it then follows the
+  /// selection (05 §5.5).
+  void _onMapTap() {
+    if (_regionOpen || !mounted) return;
+    _regionOpen = true;
+    showRegionSheet(context).whenComplete(() => _regionOpen = false);
+  }
+
   @override
   void initState() {
     super.initState();
+    _map = context.readServices.map..taps.addListener(_onMapTap);
     _events = context.readServices.controller.events.listen(_onEvent);
     _logSeen = context.readServices.controller.snapshot.value?.log.length ?? 0;
   }
@@ -54,6 +68,7 @@ final class _GameScreenState extends State<GameScreen> {
 
   @override
   void dispose() {
+    _map.taps.removeListener(_onMapTap);
     _events?.cancel();
     _stageTimer?.cancel();
     _banners.dispose();

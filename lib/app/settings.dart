@@ -15,7 +15,11 @@ final class AppSettings {
     this.reduceMotion = ReduceMotionSetting.system,
     this.tutorialSeen = const {},
     this.lastOrigin,
+    this.hintsSeen = const {},
   });
+
+  /// One-time help lines already shown (e.g. «At capacity is normal…»).
+  final Set<String> hintsSeen;
 
   final LanguageSetting language;
   final bool pauseForDecisions;
@@ -35,6 +39,7 @@ final class AppSettings {
     ReduceMotionSetting? reduceMotion,
     Set<int>? tutorialSeen,
     String? lastOrigin,
+    Set<String>? hintsSeen,
   }) =>
       AppSettings(
         language: language ?? this.language,
@@ -43,6 +48,7 @@ final class AppSettings {
         reduceMotion: reduceMotion ?? this.reduceMotion,
         tutorialSeen: tutorialSeen ?? this.tutorialSeen,
         lastOrigin: lastOrigin ?? this.lastOrigin,
+        hintsSeen: hintsSeen ?? this.hintsSeen,
       );
 
   Map<String, Object?> toJson() => {
@@ -52,6 +58,7 @@ final class AppSettings {
         'reduceMotion': reduceMotion.name,
         'tutorialSeen': (tutorialSeen.toList()..sort()),
         'lastOrigin': lastOrigin,
+        'hintsSeen': (hintsSeen.toList()..sort()),
       };
 
   factory AppSettings.fromJson(Map<String, Object?> j) {
@@ -64,6 +71,7 @@ final class AppSettings {
       reduceMotion: byName(ReduceMotionSetting.values, j['reduceMotion'], ReduceMotionSetting.system),
       tutorialSeen: {for (final b in (j['tutorialSeen'] as List?) ?? const []) b as int},
       lastOrigin: j['lastOrigin'] as String?,
+      hintsSeen: {for (final h in (j['hintsSeen'] as List?) ?? const []) h as String},
     );
   }
 }
