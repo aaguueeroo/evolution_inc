@@ -2,10 +2,10 @@
 type: feature
 project: Evolution Inc
 tags: [feature, project/evolution-inc]
-status: in-progress
+status: shipped
 milestone: M2
 depends: ["[[hud-and-speed]]", "[[society-and-civilization]]"]
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 
 # Society meter and sheet
@@ -27,7 +27,11 @@ Keeping a society together.
 
 ## Screens
 
-Added by QA when the feature passes (`society-panel-screens/`).
+iOS, Spanish phone, a Water run in Society at epoch 16 (debug preview).
+
+| HUD with the society meter | Society sheet |
+|---|---|
+| ![](society-panel-screens/hud-society-es.png) | ![](society-panel-screens/society-sheet-es.png) |
 
 ## How to test
 

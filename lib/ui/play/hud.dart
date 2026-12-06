@@ -150,9 +150,16 @@ final class Hud extends StatelessWidget {
                   f.percent(society.knowledge / society.knowledgeMax),
                 ),
                 excludeSemantics: true,
-                child: _Tappable(
+                // The meter's row keeps its 16 pt; it is tappable across the
+                // whole HUD width.
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: onSociety,
-                  child: SizedBox(height: AppSize.hudHeightSociety - AppSize.hudHeight, child: SocietyMeter(view: society)),
+                  child: SizedBox(
+                    height: AppSize.hudHeightSociety - AppSize.hudHeight,
+                    width: double.infinity,
+                    child: SocietyMeter(view: society),
+                  ),
                 ),
               ),
           ],

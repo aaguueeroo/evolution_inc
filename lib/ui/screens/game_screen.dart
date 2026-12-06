@@ -19,6 +19,7 @@ import '../play/pause_menu.dart';
 import '../play/gene_texts.dart';
 import '../play/genes_sheet.dart';
 import '../play/region_sheet.dart';
+import '../play/society_sheet.dart';
 import '../play/species_sheet.dart';
 import '../play/stage_sheet.dart';
 import '../haptics.dart';
@@ -296,7 +297,7 @@ final class _GameScreenState extends State<GameScreen> {
                           paused: clock.paused,
                           onStage: () => showStageSheet(context),
                           onSpecies: () => showSpeciesSheet(context),
-                          onSociety: () => showPendingSheet(context, l10n.societyTitle),
+                          onSociety: () => showSocietySheet(context),
                         ),
                         Expanded(
                           child: Stack(
