@@ -47,7 +47,10 @@ final class _EvolutionIncAppState extends State<EvolutionIncApp> {
           builder: (context, settings, _) => MaterialApp(
             title: 'Evolution Inc.',
             debugShowCheckedModeBanner: false,
-            theme: buildAppTheme(),
+            theme: resolveReduceMotion(settings, system: MediaQueryData.fromView(View.of(context)).disableAnimations)
+                // Reduce motion: screens change in place (05 §6).
+                ? buildAppTheme().copyWith(pageTransitionsTheme: const PageTransitionsTheme(builders: _instant))
+                : buildAppTheme(),
             locale: switch (settings.language) {
               LanguageSetting.system => null,
               LanguageSetting.english => const Locale('en'),
@@ -75,4 +78,23 @@ final class _EvolutionIncAppState extends State<EvolutionIncApp> {
           ),
         ),
       );
+}
+
+const _instant = {
+  TargetPlatform.iOS: _InstantTransitions(),
+  TargetPlatform.android: _InstantTransitions(),
+};
+
+final class _InstantTransitions extends PageTransitionsBuilder {
+  const _InstantTransitions();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) =>
+      child;
 }

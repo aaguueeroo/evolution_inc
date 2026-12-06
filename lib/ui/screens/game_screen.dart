@@ -351,7 +351,14 @@ final class _GameScreenState extends State<GameScreen> {
                     SafeArea(
                       child: Align(
                         alignment: Alignment.topCenter,
-                        child: StageMoment(title: _stageMoment!.$1, line: _stageMoment!.$2),
+                        // Slides from the top; in place with reduce motion.
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween(begin: context.reduceMotion ? 0 : -1, end: 0),
+                          duration: AppMotion.medium,
+                          curve: AppMotion.mediumCurve,
+                          builder: (context, t, child) => FractionalTranslation(translation: Offset(0, t), child: child),
+                          child: StageMoment(title: _stageMoment!.$1, line: _stageMoment!.$2),
+                        ),
                       ),
                     ),
                 ],
