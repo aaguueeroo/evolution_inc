@@ -68,6 +68,13 @@ final class AppSettings {
   }
 }
 
+/// Reduce motion: the setting when on or off, else the system's choice.
+bool resolveReduceMotion(AppSettings s, {required bool system}) => switch (s.reduceMotion) {
+      ReduceMotionSetting.on => true,
+      ReduceMotionSetting.off => false,
+      ReduceMotionSetting.system => system,
+    };
+
 abstract interface class SettingsRepository {
   Future<AppSettings> load();
   Future<void> save(AppSettings settings);

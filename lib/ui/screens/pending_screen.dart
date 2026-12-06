@@ -3,7 +3,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../theme/tokens.dart';
+import '../../theme/tokens.dart';
 
 final class PendingScreen extends StatelessWidget {
   const PendingScreen({super.key, required this.title});

@@ -46,6 +46,13 @@ abstract final class AppType {
   /// Gene node status: caption at 11/14.
   static const nodeStatus = TextStyle(fontSize: 11, height: 14 / 11, fontWeight: FontWeight.w400);
 
+  /// Map dial chips (mockup): 10 pt, semibold, a little tight so the longest
+  /// Spanish band with its arrow fits.
+  static const chip = TextStyle(fontSize: 10, height: 1.2, fontWeight: FontWeight.w600, letterSpacing: -0.2);
+
+  /// Region names on the map (mockup): 12 pt, medium.
+  static const mapName = TextStyle(fontSize: 12, height: 14 / 12, fontWeight: FontWeight.w500);
+
   /// Primary and secondary button labels: label bold at 15.
   static const button = TextStyle(fontSize: 15, height: 20 / 15, fontWeight: FontWeight.w600);
 }

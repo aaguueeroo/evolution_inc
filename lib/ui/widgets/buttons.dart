@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../theme/tokens.dart';
+import '../../theme/tokens.dart';
 
 final class PrimaryButton extends StatelessWidget {
   const PrimaryButton({super.key, required this.label, required this.onPressed});

@@ -4,9 +4,13 @@
 import 'package:flutter/material.dart';
 
 import 'context_ext.dart';
+import 'screens/game_screen.dart';
 import 'screens/pending_screen.dart';
 
 abstract final class Routes {
+  static Future<void> game(BuildContext context) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GameScreen()));
+
   static Future<void> newRun(BuildContext context) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (c) => PendingScreen(title: c.l10n.originTitle)));
 
