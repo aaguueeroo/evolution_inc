@@ -1,0 +1,128 @@
+// Best eras (architecture §14): finished eras by score, kept in the
+// LeaderboardRepository as JSON.
+
+import '../sim/sim.dart';
+import 'app_limits.dart';
+import 'persistence/repositories.dart';
+
+/// One finished era. [outcome] is null for a save that couldn't continue
+/// (it counts as alive, §11.3).
+final class EraRecord {
+  const EraRecord({
+    required this.score,
+    required this.tier,
+    required this.maxStage,
+    required this.epochsSurvived,
+    required this.peakPopulation,
+    required this.origin,
+    required this.seed,
+    required this.contentVersion,
+    required this.endedAt,
+    this.outcome,
+    this.civilizationReached = false,
+  });
+
+  /// A run that just ended, from its last snapshot.
+  factory EraRecord.ended(OutcomeView o, {required String contentVersion, required DateTime endedAt}) => EraRecord(
+        score: o.score,
+        tier: o.tier,
+        maxStage: o.maxStage,
+        epochsSurvived: o.epochsSurvived,
+        peakPopulation: o.peakPopulation,
+        origin: o.origin,
+        seed: o.seed,
+        contentVersion: contentVersion,
+        endedAt: endedAt,
+        outcome: o.outcome,
+        civilizationReached: o.civilizationReached,
+      );
+
+  /// A save that can't continue, scored as it stood.
+  factory EraRecord.saved(SavedRunScore s, {required DateTime endedAt}) => EraRecord(
+        score: s.score,
+        tier: s.tier,
+        maxStage: s.maxStage,
+        epochsSurvived: s.epochsSurvived,
+        peakPopulation: s.peakPopulation,
+        origin: OriginId(s.origin),
+        seed: s.seed,
+        contentVersion: s.contentVersion,
+        endedAt: endedAt,
+      );
+
+  factory EraRecord.fromJson(Map<String, Object?> j) => EraRecord(
+        score: j['score']! as int,
+        tier: Tier.fromId(j['tier']! as String),
+        maxStage: Stage.fromId(j['maxStage']! as String),
+        epochsSurvived: j['epochsSurvived']! as int,
+        peakPopulation: (j['peakPopulation']! as num).toDouble(),
+        origin: OriginId(j['origin']! as String),
+        seed: j['seed']! as int,
+        contentVersion: j['contentVersion']! as String,
+        endedAt: DateTime.parse(j['endedAt']! as String),
+        outcome: j['outcome'] == null ? null : RunOutcome.fromId(j['outcome']! as String),
+        civilizationReached: (j['civilizationReached'] as bool?) ?? false,
+      );
+
+  final int score;
+  final Tier tier;
+  final Stage maxStage;
+  final int epochsSurvived;
+  final double peakPopulation;
+  final OriginId origin;
+  final int seed;
+  final String contentVersion;
+  final DateTime endedAt;
+  final RunOutcome? outcome;
+  final bool civilizationReached;
+
+  Map<String, Object?> toJson() => {
+        'score': score,
+        'tier': tier.id,
+        'maxStage': maxStage.id,
+        'epochsSurvived': epochsSurvived,
+        'peakPopulation': peakPopulation,
+        'origin': origin.value,
+        'seed': seed,
+        'contentVersion': contentVersion,
+        'endedAt': endedAt.toUtc().toIso8601String(),
+        'outcome': outcome?.id,
+        'civilizationReached': civilizationReached,
+      };
+}
+
+final class BestEras {
+  BestEras(this._repository);
+
+  final LeaderboardRepository _repository;
+
+  /// Best first; an entry that can't be read is skipped.
+  Future<List<EraRecord>> load() async {
+    final out = <EraRecord>[];
+    for (final j in await _repository.load()) {
+      try {
+        out.add(EraRecord.fromJson(j));
+      } on Object {
+        continue;
+      }
+    }
+    out.sort(_byScore);
+    return out;
+  }
+
+  /// Adds [era] and keeps the best [leaderboardSize]. Returns its rank
+  /// (1 is best), or null when it didn't make the list.
+  Future<int?> record(EraRecord era) async {
+    final all = [...await load(), era]..sort(_byScore);
+    final kept = all.take(leaderboardSize).toList();
+    await _repository.store([for (final e in kept) e.toJson()]);
+    final i = kept.indexOf(era);
+    return i < 0 ? null : i + 1;
+  }
+
+  /// Higher score first; on a tie, the earlier era keeps its place.
+  static int _byScore(EraRecord a, EraRecord b) {
+    final s = b.score.compareTo(a.score);
+    return s != 0 ? s : a.endedAt.compareTo(b.endedAt);
+  }
+}

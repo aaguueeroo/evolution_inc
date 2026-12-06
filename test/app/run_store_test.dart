@@ -1,0 +1,219 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:evolution_inc/app/app_limits.dart';
+import 'package:evolution_inc/app/app_scope.dart';
+import 'package:evolution_inc/app/best_eras.dart';
+import 'package:evolution_inc/app/persistence/repositories.dart';
+import 'package:evolution_inc/app/run_store.dart';
+import 'package:evolution_inc/sim/sim.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
+import 'package:flutter_test/flutter_test.dart';
+
+import '../ui/test_app.dart';
+
+/// A save slot in memory that counts its writes.
+final class CountingSaves implements SaveRepository {
+  final _slot = MemorySaveRepository();
+  var writes = 0;
+
+  Map<String, Object?>? get saved => _slot.saved;
+  set saved(Map<String, Object?>? v) => _slot.saved = v;
+
+  @override
+  Future<Map<String, Object?>?> read() => _slot.read();
+
+  @override
+  Future<void> write(Map<String, Object?> save) {
+    writes++;
+    return _slot.write(save);
+  }
+
+  @override
+  Future<void> clear() => _slot.clear();
+}
+
+void main() {
+  final perEpoch = testContent.balance.ticksPerEpoch;
+
+  /// A placed Water run on fresh fakes, with the store started.
+  Future<(AppServices, CountingSaves)> placed() async {
+    final saves = CountingSaves();
+    final base = testServices();
+    final s = AppServices(
+      content: base.content,
+      controller: base.controller,
+      settings: base.settings,
+      saves: saves,
+      leaderboard: MemoryLeaderboardRepository(),
+      clock: base.clock,
+    );
+    await s.runs.start();
+    s.controller
+      ..newRun(const OriginId('water'))
+      ..submit(const PlaceLife(RegionId('brimming_basin')));
+    return (s, saves);
+  }
+
+  String saveOf(AppServices s) => jsonEncode(s.controller.simulation!.toSave());
+
+  test('autosaves on every new epoch and when the app leaves the foreground, not before placement', () async {
+    final (s, saves) = await placed();
+    expect(saves.saved, isNull, reason: 'placing is not an epoch yet');
+    s.controller.advance(perEpoch * 2 + 5); // three epochs began
+    await Future<void>.delayed(Duration.zero);
+    expect(saves.writes, 3);
+    final afterEpochs = saves.writes;
+
+    s.controller.advance(3); // mid-epoch: no autosave
+    await Future<void>.delayed(Duration.zero);
+    expect(saves.writes, afterEpochs);
+    s.runs.onLifecycle(AppLifecycleState.inactive);
+    await s.runs.save();
+    expect(saves.saved!['tick'], s.controller.snapshot.value!.tick);
+    s.runs.onLifecycle(AppLifecycleState.resumed);
+    final before = saves.writes;
+    await Future<void>.delayed(Duration.zero);
+    expect(saves.writes, before, reason: 'coming back writes nothing');
+
+    s.controller.newRun(const OriginId('fire'));
+    s.runs.onLifecycle(AppLifecycleState.paused);
+    await Future<void>.delayed(Duration.zero);
+    expect(saves.writes, before, reason: 'a run awaiting placement is not saved');
+  });
+
+  test('killed mid-epoch and reopened: Continue restores the last autosave, paused', () async {
+    final (s, saves) = await placed();
+    s.controller.advance(perEpoch * 3);
+    await s.runs.save();
+    final atAutosave = saveOf(s);
+    s.controller
+      ..play()
+      ..advance(7); // lost with the kill
+
+    // A new process: the same slot, new services.
+    final base = testServices();
+    final reopened = AppServices(
+      content: base.content,
+      controller: base.controller,
+      settings: base.settings,
+      saves: saves,
+      leaderboard: MemoryLeaderboardRepository(),
+      clock: base.clock,
+    );
+    await reopened.runs.start();
+    final saved = reopened.runs.saved.value;
+    expect(saved, isA<ReadySave>());
+    expect((saved! as ReadySave).origin, const OriginId('water'));
+    reopened.runs.resumeSaved();
+    expect(saveOf(reopened), atAutosave);
+    expect(reopened.controller.clock.value.paused, isTrue);
+    expect(reopened.controller.origin, const OriginId('water'));
+  });
+
+  test('Save and quit writes the run, closes it, and offers it on the Title', () async {
+    final (s, saves) = await placed();
+    s.controller.advance(perEpoch + 5);
+    final now = saveOf(s);
+    await s.runs.saveAndClose();
+    expect(jsonEncode(saves.saved), now);
+    expect(s.controller.simulation, isNull);
+    expect(s.runs.saved.value, isA<ReadySave>());
+    s.runs.resumeSaved();
+    expect(saveOf(s), now);
+  });
+
+  test('a corrupt save file shows as unreadable, and a new era clears it', () async {
+    final dir = Directory.systemTemp.createTempSync('evo-save');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/current_run.json')..writeAsStringSync('{"format": "evolution-inc-run", "schemaVer');
+    final base = testServices();
+    final s = AppServices(
+      content: base.content,
+      controller: base.controller,
+      settings: base.settings,
+      saves: FileSaveRepository(dir),
+      leaderboard: MemoryLeaderboardRepository(),
+      clock: base.clock,
+    );
+    await s.runs.start();
+    expect(s.runs.saved.value, isA<UnreadableSave>());
+    await s.runs.replaceSaved();
+    expect(s.runs.saved.value, isA<NoSave>());
+    expect(file.existsSync(), isFalse);
+
+    // A readable file of the wrong shape is unreadable too.
+    file.writeAsStringSync('{"schemaVersion": 1, "format": "evolution-inc-run"}');
+    await s.runs.check();
+    expect(s.runs.saved.value, isA<UnreadableSave>());
+  });
+
+  test('a save from an incompatible version is scored into Best eras and cleared', () async {
+    final (s, saves) = await placed();
+    s.controller.advance(perEpoch * 4);
+    await s.runs.save();
+    final major = int.parse(testContent.contentVersion.split('.').first);
+    saves.saved = {...saves.saved!, 'contentVersion': '${major + 1}.0.0'};
+    await s.runs.check();
+    expect(s.runs.saved.value, isA<IncompatibleSave>());
+    expect(saves.saved, isNull);
+    final best = await s.bestEras.load();
+    expect(best, hasLength(1));
+    expect(best.single.origin, const OriginId('water'));
+    expect(best.single.outcome, isNull);
+    expect(best.single.epochsSurvived, greaterThanOrEqualTo(3));
+  });
+
+  test('a finished era goes to Best eras with its rank, and the slot is cleared', () async {
+    final (s, saves) = await placed();
+    s.controller.advance(perEpoch * 2);
+    await s.runs.save();
+    expect(saves.saved, isNotNull);
+    s.controller.submit(const EndRun());
+    await Future<void>.delayed(Duration.zero);
+    await s.runs.save();
+    await Future<void>.delayed(Duration.zero);
+    expect(saves.saved, isNull);
+    expect(s.runs.saved.value, isA<NoSave>());
+    final (era, rank) = s.runs.lastEra.value!;
+    expect(rank, 1);
+    expect(era.outcome, RunOutcome.endedByPlayer);
+    expect(era.endedAt, DateTime.utc(2026, 12, 6));
+    expect((await s.bestEras.load()).single.toJson(), era.toJson());
+  });
+
+  test('a new era over a saved run ends it and scores it', () async {
+    final (s, saves) = await placed();
+    s.controller.advance(perEpoch * 2);
+    await s.runs.saveAndClose();
+    await s.runs.replaceSaved();
+    expect(saves.saved, isNull);
+    expect(s.runs.saved.value, isA<NoSave>());
+    final best = await s.bestEras.load();
+    expect(best.single.outcome, RunOutcome.endedByPlayer);
+  });
+
+  test('Best eras keeps the best $leaderboardSize by score, earlier first on a tie', () async {
+    final eras = BestEras(MemoryLeaderboardRepository());
+    EraRecord era(int score, int day) => EraRecord(
+          score: score,
+          tier: Tier.survivor,
+          maxStage: Stage.complexLife,
+          epochsSurvived: 24,
+          peakPopulation: 100,
+          origin: const OriginId('air'),
+          seed: day,
+          contentVersion: '1.0.0',
+          endedAt: DateTime.utc(2026, 1, day),
+        );
+    for (var i = 0; i < leaderboardSize; i++) {
+      await eras.record(era(100 + i, 1));
+    }
+    expect(await eras.record(era(50, 2)), isNull, reason: 'below the list');
+    expect(await eras.record(era(1000, 3)), 1);
+    expect(await eras.record(era(1000, 4)), 2, reason: 'a tie goes after the earlier era');
+    final list = await eras.load();
+    expect(list, hasLength(leaderboardSize));
+    expect([for (final e in list.take(3)) e.score], [1000, 1000, 100 + leaderboardSize - 1]);
+  });
+}

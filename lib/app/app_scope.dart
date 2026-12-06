@@ -4,9 +4,11 @@
 import 'package:flutter/widgets.dart';
 
 import '../sim/sim.dart';
+import 'best_eras.dart';
 import 'game_controller.dart';
 import 'map_controller.dart';
 import 'persistence/repositories.dart';
+import 'run_store.dart';
 import 'services.dart';
 import 'settings.dart';
 
@@ -28,6 +30,12 @@ final class AppServices {
   final LeaderboardRepository leaderboard;
   final Clock clock;
   final MapController map = MapController();
+
+  /// Best eras, over [leaderboard].
+  late final BestEras bestEras = BestEras(leaderboard);
+
+  /// Autosave and Continue; the app calls [RunStore.start].
+  late final RunStore runs = RunStore(controller: controller, saves: saves, eras: bestEras, clock: clock, content: content);
 
   /// Builds the world map (lib/game), injected by main.dart so lib/ui never
   /// imports lib/game.

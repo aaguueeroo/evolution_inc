@@ -42,7 +42,7 @@ Every user-facing capability of Evolution Inc, grouped by area. Agents read this
 - [[new-run-setup]]: origin pick and start placement · M2 · `shipped`
 - [[hud-and-speed]]: HUD, dock, speed, pause menu, banners, stage sheet · M2 · `shipped`
 - [[event-log]]: the run's log · M2 · `shipped`
-- [[save-and-resume]]: autosave, Continue, save errors · M2 · `in-progress`
+- [[save-and-resume]]: autosave, Continue, save errors · M2 · `shipped`
 - [[summary-and-leaderboard]]: run summary and Best eras · M2 · `in-progress`
 
 ## shell
