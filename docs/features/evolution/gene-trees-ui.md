@@ -2,10 +2,10 @@
 type: feature
 project: Evolution Inc
 tags: [feature, project/evolution-inc]
-status: in-progress
+status: shipped
 milestone: M2
 depends: ["[[hud-and-speed]]", "[[genes-and-trees]]"]
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 
 # Genes, gene sheet and species sheet
@@ -29,7 +29,11 @@ Choosing genes.
 
 ## Screens
 
-Added by QA when the feature passes (`gene-trees-ui-screens/`).
+iOS, Spanish phone, a Water run at epoch 16 with no genes yet. The gene sheet shot predates the fix that limits the event line to world-wide warnings.
+
+| Genes, Mind tree | Gene sheet |
+|---|---|
+| ![](gene-trees-ui-screens/genes-mind-es.png) | ![](gene-trees-ui-screens/gene-sheet-es.png) |
 
 ## How to test
 
