@@ -38,7 +38,7 @@ Every user-facing capability of Evolution Inc, grouped by area. Agents read this
 ## run
 
 - [[stages-and-score]]: stages, end of run, score and tiers · M1 · `shipped`
-- [[save-format]]: save JSON, versions, replay · M1 · `in-progress`
+- [[save-format]]: save JSON, versions, replay · M1 · `shipped`
 - [[new-run-setup]]: origin pick and start placement · M2 · `in-progress`
 - [[hud-and-speed]]: HUD, dock, speed, pause menu, banners, stage sheet · M2 · `in-progress`
 - [[event-log]]: the run's log · M2 · `in-progress`

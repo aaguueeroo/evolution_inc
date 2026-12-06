@@ -35,6 +35,8 @@ enum Tier {
   const Tier(this.id);
 
   final String id;
+
+  static Tier fromId(String id) => values.firstWhere((v) => v.id == id);
 }
 
 /// Society states (spec §8.5).
@@ -61,6 +63,8 @@ enum OfferResult {
   const OfferResult(this.id);
 
   final String id;
+
+  static OfferResult fromId(String id) => values.firstWhere((v) => v.id == id);
 }
 
 /// The snapshot's fed band (GROW-4, OI-11): never raw hunger.
