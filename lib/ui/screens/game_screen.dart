@@ -255,8 +255,8 @@ final class _GameScreenState extends State<GameScreen> {
         }
         if (wasRunning) c.play();
       case PauseChoice.saveQuit:
-        c.close();
-        Navigator.of(context).popUntil((r) => r.isFirst);
+        await context.readServices.runs.saveAndClose();
+        if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
       case PauseChoice.howToPlay:
         await showPendingSheet(context, context.l10n.howtoTitle);
       case PauseChoice.settings:

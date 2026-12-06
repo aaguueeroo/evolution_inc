@@ -888,7 +888,7 @@ Example values are illustrative, not content: tick 734 with 60 ticks per epoch i
 - `submit(command)`: forwards to `Simulation.submit`, which applies it at once whether the clock runs or is paused (team-lead decision OI-26), then publishes the returned snapshot and events. A gene bought while paused shows as developing at once.
 - Time: wall-clock dates (leaderboard `endedAt`) come from the injected `Clock`. With `SeedSource`, `Clock`, `TickSource` and the repositories injected, the controller is fully testable without real time or randomness.
 - After each batch of steps: publishes the last snapshot once, then the events in order.
-- Autosave: on `EpochStarted` and on `AppLifecycleState.paused`/`inactive` (the controller listens through an injected lifecycle source). Run end: writes the leaderboard entry, clears the save.
+- Autosave: on `EpochStarted` and on `AppLifecycleState.paused`/`inactive`. Built as `RunStore` (`app/run_store.dart`), beside the controller: it listens to the controller's events, the app root forwards lifecycle changes to it, and it owns the slot's state for the Title (no save, ready, unreadable, incompatible). Run end: writes the Best eras entry (`app/best_eras.dart`), clears the save. A run awaiting placement is not saved.
 
 ### 13.3 TickScheduler
 

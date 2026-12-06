@@ -10,10 +10,34 @@ import 'screens/title_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 
-final class EvolutionIncApp extends StatelessWidget {
+final class EvolutionIncApp extends StatefulWidget {
   const EvolutionIncApp({super.key, required this.services});
 
   final AppServices services;
+
+  @override
+  State<EvolutionIncApp> createState() => _EvolutionIncAppState();
+}
+
+final class _EvolutionIncAppState extends State<EvolutionIncApp> {
+  late final AppLifecycleListener _lifecycle;
+
+  AppServices get services => widget.services;
+
+  @override
+  void initState() {
+    super.initState();
+    // Autosave on every epoch and when the app leaves the foreground; the
+    // Title learns about the slot (architecture §13.2).
+    services.runs.start();
+    _lifecycle = AppLifecycleListener(onStateChange: services.runs.onLifecycle);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => AppScope(

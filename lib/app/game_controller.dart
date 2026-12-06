@@ -60,6 +60,15 @@ final class GameController {
     snapshot.value = _sim!.snapshot;
   }
 
+  /// Continues a saved run, paused (UX-14).
+  void resume(Simulation sim, OriginId origin) {
+    ticks.stop();
+    this.origin = origin;
+    _sim = sim;
+    clock.value = const ClockState();
+    snapshot.value = sim.snapshot;
+  }
+
   /// Applies [command] at once, paused or not (OI-26), and publishes.
   StepResult submit(Command command) {
     final r = _sim!.submit(command);
