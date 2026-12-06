@@ -1287,4 +1287,82 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get unitOneEpoch => '1 época';
+
+  @override
+  String logEpoch(String epoch) {
+    return 'Época $epoch';
+  }
+
+  @override
+  String get logEmpty => 'Todavía no ha pasado nada.';
+
+  @override
+  String logLifePlaced(String region) {
+    return 'La vida empezó en $region.';
+  }
+
+  @override
+  String logPopulation(String region, String from, String to) {
+    return '$region: $from → $to';
+  }
+
+  @override
+  String logBack(String region) {
+    return 'Tu especie ha vuelto a $region.';
+  }
+
+  @override
+  String logRivalSpread(String rival, String region) {
+    return 'Los $rival se han extendido a $region.';
+  }
+
+  @override
+  String logRivalLeft(String rival, String region) {
+    return 'Los $rival han dejado $region.';
+  }
+
+  @override
+  String logOfferMade(String gene) {
+    return 'Se ofreció una mutación gratuita: $gene.';
+  }
+
+  @override
+  String logStage(String stage) {
+    return 'Nueva etapa: $stage.';
+  }
+
+  @override
+  String logSociety(String status) {
+    return 'Sociedad: $status.';
+  }
+
+  @override
+  String logWarmer(String region, String temperature) {
+    return 'Más calor en $region: $temperature.';
+  }
+
+  @override
+  String logColder(String region, String temperature) {
+    return 'Más frío en $region: $temperature.';
+  }
+
+  @override
+  String logMoreFood(String region) {
+    return 'Más alimento en $region.';
+  }
+
+  @override
+  String logLessFood(String region) {
+    return 'Menos alimento en $region.';
+  }
+
+  @override
+  String a11yLogPopulation(
+    String region,
+    String from,
+    String to,
+    String causes,
+  ) {
+    return '$region: de $from a $to. $causes';
+  }
 }

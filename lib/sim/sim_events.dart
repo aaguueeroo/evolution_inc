@@ -225,6 +225,11 @@ final class PopulationChanged extends SimEvent {
         'to': to,
         'causes': [for (final c in causes) c.toJson()],
       };
+
+  /// Only the player's populations go in the log; rivals' show through
+  /// their arrivals, spread and the causes of the player's changes.
+  @override
+  bool get significant => species == SpeciesId.player;
 }
 
 final class RegionSettled extends SimEvent {

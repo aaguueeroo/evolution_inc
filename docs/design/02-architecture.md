@@ -689,7 +689,7 @@ final class Cause { final CauseKind kind; final double amount; final String? ref
 | `CommandRejected` | command, reason, ref | CMD |
 | `RunEnded` | outcome, tier, score | END-3 |
 
-Every SimEvent is a plain immutable value with `toJson()`. The run keeps a bounded log of the significant ones (`RunState.log`, last `LOG_SIZE` entries, part of the save) so the event-log screen survives a resume. `LOG_SIZE`, `MAX_STEPS_PER_FRAME` and `LEADERBOARD_SIZE` are engineering limits, defined once in code (`sim/limits.dart`, `app/app_limits.dart`), not balance.
+Every SimEvent is a plain immutable value with `toJson()`. The run keeps a bounded log of the significant ones (`RunState.log`, last `LOG_SIZE` entries, part of the save) so the event-log screen survives a resume. Only the player's `PopulationChanged` are significant, and a region's reports within one epoch fold into one log line (first `from`, latest `to`, causes summed by kind and ref, so CAUSE-1 still holds); the event stream still carries every report. `LOG_SIZE` is 300: a whole era of a typical run. `LOG_SIZE`, `MAX_STEPS_PER_FRAME` and `LEADERBOARD_SIZE` are engineering limits, defined once in code (`sim/limits.dart`, `app/app_limits.dart`), not balance.
 
 ## 9. Snapshot
 

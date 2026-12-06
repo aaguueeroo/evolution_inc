@@ -229,6 +229,25 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 
 Rival names are plural in both languages (the Pale Drifters / los Errantes Pálidos).
 
+**Log (05 §5.10).** Lines reuse the banner texts above (`banner.*`, `offer.expired`, `offer.withdrawn`, `warning.rival`, `region.warnedBanner` for a world-wide warning, `region.lost`). These are the Log's own:
+
+| Element | When it shows | EN | ES | Limit |
+|:--|:--|:--|:--|:--|
+| `log.epoch` | group header | Epoch {epoch} | Época {epoch} | 12 |
+| `log.empty` | no lines yet | Nothing has happened yet. | Todavía no ha pasado nada. | 40 |
+| `log.lifePlaced` | LifePlaced | Life began in {region}. | La vida empezó en {region}. | 50 |
+| `log.population` | PopulationChanged (yours, one line per region and epoch) | {region}: {from} → {to} | {region}: {from} → {to} | 40 |
+| (second line) | its two main causes | Hunger −30k · Births +12k | Hambre −30 mil · Nacimientos +12 mil | 50 |
+| `log.back` | RegionSettled, not the first time | Your species is back in {region}. | Tu especie ha vuelto a {region}. | 50 |
+| `log.rivalSpread` | a rival settles | The {rival} spread to {region}. | Los {rival} se han extendido a {region}. | 60 |
+| `log.rivalLeft` | a rival leaves | The {rival} left {region}. | Los {rival} han dejado {region}. | 60 |
+| `log.offerMade` | OfferMade | A free mutation was offered: {gene}. | Se ofreció una mutación gratuita: {gene}. | 60 |
+| `log.stage` | StageReached | New stage: {stage}. | Nueva etapa: {stage}. | 40 |
+| `log.society` | SocietyStateChanged | Society: {status}. | Sociedad: {status}. | 40 |
+| `log.warmer` / `log.colder` | climate shift, temperature | Warmer in {region}: {temperature}. · Colder in {region}: {temperature}. | Más calor en {region}: {temperature}. · Más frío en {region}: {temperature}. | 50 |
+| `log.moreFood` / `log.lessFood` | climate shift, food | More food in {region}. · Less food in {region}. | Más alimento en {region}. · Menos alimento en {region}. | 50 |
+| `a11y.log.population` | screen reader | {region}: from {from} to {to}. {causes} | {region}: de {from} a {to}. {causes} | |
+
 ## 11. Stages, society and Civilization
 
 | Element | When it shows | EN | ES | Limit |

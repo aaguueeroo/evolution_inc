@@ -1299,5 +1299,145 @@
       }
     }
   },
-  "unitOneEpoch": "1 epoch"
+  "unitOneEpoch": "1 epoch",
+  "logEpoch": "Epoch {epoch}",
+  "@logEpoch": {
+    "placeholders": {
+      "epoch": {
+        "type": "String"
+      }
+    }
+  },
+  "logEmpty": "Nothing has happened yet.",
+  "logLifePlaced": "Life began in {region}.",
+  "@logLifePlaced": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "logPopulation": "{region}: {from} → {to}",
+  "@logPopulation": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "logBack": "Your species is back in {region}.",
+  "@logBack": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "logRivalSpread": "The {rival} spread to {region}.",
+  "@logRivalSpread": {
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      },
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "logRivalLeft": "The {rival} left {region}.",
+  "@logRivalLeft": {
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      },
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "logOfferMade": "A free mutation was offered: {gene}.",
+  "@logOfferMade": {
+    "placeholders": {
+      "gene": {
+        "type": "String"
+      }
+    }
+  },
+  "logStage": "New stage: {stage}.",
+  "@logStage": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "logSociety": "Society: {status}.",
+  "@logSociety": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "logWarmer": "Warmer in {region}: {temperature}.",
+  "@logWarmer": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
+  "logColder": "Colder in {region}: {temperature}.",
+  "@logColder": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
+  "logMoreFood": "More food in {region}.",
+  "@logMoreFood": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "logLessFood": "Less food in {region}.",
+  "@logLessFood": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yLogPopulation": "{region}: from {from} to {to}. {causes}",
+  "@a11yLogPopulation": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "causes": {
+        "type": "String"
+      }
+    }
+  }
 }

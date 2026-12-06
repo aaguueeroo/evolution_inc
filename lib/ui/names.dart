@@ -29,6 +29,24 @@ final class Names {
   /// A species: «Your species» or the rival's name.
   String species(SpeciesId id) => id == SpeciesId.player ? l10n.regionYouLabel : rival(RivalId(id.value));
 
+  /// A route: «Brimming Basin–Glare Flats».
+  String route(RouteId id) {
+    final r = _content.routeById[id];
+    return r == null ? id.value : '${region(r.a)}–${region(r.b)}';
+  }
+
+  /// Where an event happens when it is one place: a region or a route.
+  String? place(EventTargetRef t) => t.region != null ? region(t.region!) : (t.route != null ? route(t.route!) : null);
+
+  /// [cause] inside a sentence («You've left Pale Crown: too few to last»):
+  /// lower case first, unless it starts with an event's name.
+  String causeInSentence(Cause c) {
+    final s = cause(c);
+    final named = c.kind == CauseKind.event ||
+        ((c.kind == CauseKind.climateShift || c.kind == CauseKind.globalClimate) && (c.ref ?? '').isNotEmpty);
+    return named || s.isEmpty ? s : s[0].toLowerCase() + s.substring(1);
+  }
+
   /// A cause row's label (07 §7).
   String cause(Cause c) {
     final ref = c.ref ?? '';

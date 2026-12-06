@@ -229,7 +229,7 @@ final class Simulation {
   StepResult submit(Command command) {
     _state.commandLog.add(LoggedCommand(_state.tick, command));
     final events = CommandSystem.apply(command, PlayerSide(_state, content), content);
-    appendLog(_state, _state.tick, events);
+    appendLog(_state, _state.tick, events, content.balance.ticksPerEpoch);
     _snapshot = _builder.build(_state);
     return StepResult(_snapshot, events);
   }
