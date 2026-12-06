@@ -70,6 +70,9 @@ final class _WorldMapViewState extends State<WorldMapView> {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final layout = MapLayout(constraints.biggest, s.content.regions);
+          if (s.map.layout.value?.$1 != constraints.biggest) {
+            WidgetsBinding.instance.addPostFrameCallback((_) => s.map.layout.value = (constraints.biggest, layout.rects));
+          }
           return Semantics(
             container: true,
             label: l10n.a11yMap('${s.content.regions.length}'),

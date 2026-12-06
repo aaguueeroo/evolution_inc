@@ -72,8 +72,8 @@ final class _PlacementScreenState extends State<PlacementScreen> {
     final s = context.readServices;
     s.controller.submit(PlaceLife(_chosen!));
     _map.reset();
-    // A first run opens paused for the tutorial's first beat (05 §5.3, §7).
-    if (s.settings.value.tutorialSeen.contains(1)) s.controller.play(1);
+    // A first run opens paused for the tutorial's first beats (05 §5.3, §7).
+    if (s.settings.value.tutorialSeen.containsAll(const {1, 2})) s.controller.play(1);
     Routes.startGame(context);
   }
 

@@ -88,11 +88,13 @@ void main() {
     expect(snap.status, RunStatus.running);
     expect(snap.species.first.total, greaterThan(0));
     expect(s.controller.clock.value.paused, isTrue); // first run: paused for the tutorial
-    expect(s.map.highlight.value, MapHighlight.none);
+    // The tutorial's first beat outlines the population just placed.
+    expect(s.map.highlight.value, const MapHighlight(MapHighlightKind.regions, {RegionId('cinder_terraces')}));
+    expect(find.text('This is your species. It grows and spreads on its own.'), findsOneWidget);
   });
 
   testWidgets('a returning player starts running at 1×', (tester) async {
-    final s = services(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1}));
+    final s = services(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 3, 4, 5, 6}));
     await openOriginPick(tester, s);
     await tester.tap(find.text('Choose Air'));
     await tester.pumpAndSettle();

@@ -36,6 +36,8 @@ final class Hud extends StatelessWidget {
     required this.onStage,
     required this.onSpecies,
     required this.onSociety,
+    this.stageKey,
+    this.societyKey,
   });
 
   final Snapshot snapshot;
@@ -43,6 +45,10 @@ final class Hud extends StatelessWidget {
   final VoidCallback onStage;
   final VoidCallback onSpecies;
   final VoidCallback onSociety;
+
+  /// Where the tutorial's coach marks point (05 §7).
+  final GlobalKey? stageKey;
+  final GlobalKey? societyKey;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +98,7 @@ final class Hud extends StatelessWidget {
                         child: Semantics(
                           sortKey: const OrdinalSortKey(2),
                           button: true,
-                          child: StageChip(text: f.stage(s.stage), onTap: onStage),
+                          child: KeyedSubtree(key: stageKey, child: StageChip(text: f.stage(s.stage), onTap: onStage)),
                         ),
                       ),
                     ),
@@ -158,7 +164,7 @@ final class Hud extends StatelessWidget {
                   child: SizedBox(
                     height: AppSize.hudHeightSociety - AppSize.hudHeight,
                     width: double.infinity,
-                    child: SocietyMeter(view: society),
+                    child: KeyedSubtree(key: societyKey, child: SocietyMeter(view: society)),
                   ),
                 ),
               ),

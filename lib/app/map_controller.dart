@@ -2,6 +2,8 @@
 // region and any regions the screens want lit. The map sets the selection;
 // screens read it and set the highlight. The map never submits commands.
 
+import 'dart:ui' show Rect, Size;
+
 import 'package:flutter/foundation.dart';
 
 import '../sim/sim.dart';
@@ -45,6 +47,10 @@ final class MapController {
   /// A region to shake (a tap the screen refuses), with a counter so the same
   /// region can shake again.
   final ValueNotifier<(RegionId, int)?> shake = ValueNotifier(null);
+
+  /// Where the map draws each region, in the map's own box (and that box's
+  /// size): screens place things beside a region without knowing the map.
+  final ValueNotifier<(Size, Map<RegionId, Rect>)?> layout = ValueNotifier(null);
 
   void shakeRegion(RegionId region) => shake.value = (region, (shake.value?.$2 ?? 0) + 1);
 

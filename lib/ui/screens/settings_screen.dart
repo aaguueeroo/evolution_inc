@@ -8,6 +8,7 @@ import '../../app/app_version.dart';
 import '../../app/settings.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../play/how_to_play.dart';
 import '../widgets/screen_header.dart';
 
 final class SettingsScreen extends StatelessWidget {
@@ -68,6 +69,19 @@ final class SettingsScreen extends StatelessWidget {
                     onChanged: (v) => set((s) => s.copyWith(reduceMotion: v)),
                   ),
                   const SizedBox(height: AppSpace.l),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HowToPlayScreen())),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.accent,
+                        minimumSize: const Size(0, AppSize.touchTarget),
+                        padding: EdgeInsets.zero,
+                        textStyle: AppType.button,
+                      ),
+                      child: Text(l10n.howtoTitle),
+                    ),
+                  ),
                   // Off once the tutorial will show again anyway.
                   Align(
                     alignment: Alignment.centerLeft,

@@ -19,6 +19,7 @@ final class Dock extends StatelessWidget {
     required this.onLog,
     required this.genesBadge,
     required this.logBadge,
+    this.genesKey,
   });
 
   final ClockState clock;
@@ -29,6 +30,9 @@ final class Dock extends StatelessWidget {
   final VoidCallback onLog;
   final int genesBadge;
   final int logBadge;
+
+  /// Where the tutorial's second beat points (05 §7).
+  final GlobalKey? genesKey;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +49,7 @@ final class Dock extends StatelessWidget {
             SpeedControl(clock: clock, onPause: onPause, onPlay: onPlay, onSpeed: onSpeed),
             const Spacer(),
             DockButton(
+              key: genesKey,
               icon: GameIcon.genes,
               label: l10n.dockGenes,
               badge: genesBadge,
