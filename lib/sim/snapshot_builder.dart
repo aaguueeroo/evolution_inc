@@ -9,6 +9,7 @@ import 'math.dart';
 import 'rules/derive.dart';
 import 'rules/environment.dart';
 import 'rules/genes.dart' as genes;
+import 'rules/society.dart';
 import 'run_types.dart';
 import 'snapshot.dart';
 import 'state/run_state.dart';
@@ -61,12 +62,8 @@ final class SnapshotBuilder {
       ],
       genes: [for (final gene in c.genes) _gene(s, gene, previews)],
       offer: _offer(s, previews),
-      society: null,
-      stageProgress: StageProgressView(
-        current: s.stage,
-        next: s.stage == Stage.civilization ? null : Stage.values[s.stage.index + 1],
-        checks: const [],
-      ),
+      society: _society(s, genomes[SpeciesId.player]!),
+      stageProgress: _stageProgress(s, genomes[SpeciesId.player]!),
       events: [
         for (final e in s.events)
           if (e.phase != EventPhase.scheduled)
@@ -200,6 +197,87 @@ final class SnapshotBuilder {
       hurt: p.hurt,
       helpedRegions: p.helpedRegions,
       hurtRegions: p.hurtRegions,
+    );
+  }
+
+  /// SOC-2/3 as of the last tick: each population's start-of-tick size and
+  /// fed ratio from its last report, with today's genome.
+  SocietyView? _society(RunState s, Genome genome) {
+    final society = s.society;
+    if (society == null) return null;
+    final inputs = <SocietyInput>[
+      for (final p in s.playerSpecies.populations)
+        if (p.last case final last? when last.sizeLastTick > 0)
+          (
+            size: last.sizeLastTick,
+            fed: last.fed,
+            fedRef: fedReference(sigmaStar(genome, unitValues(genome, s.origin, effectiveDials(s, s.region(p.region.id), b), b), b)),
+          ),
+    ];
+    final terms = cohesionTerms(inputs, genome, settledRegions(s), b);
+    final total = inputs.fold(0.0, (a, p) => a + p.size);
+    final double perTick;
+    if (society.status == SocietyStatus.civilized) {
+      perTick = 0;
+    } else if (societyPrerequisites(genome, b) && society.cohesion >= b.cMin) {
+      final gain = knowledgeGain(total, genome, b);
+      perTick = society.knowledge + gain < b.kCiv ? gain : b.kCiv - society.knowledge;
+    } else {
+      perTick = -society.knowledge * b.kDecay;
+    }
+    return SocietyView(
+      status: society.status,
+      cohesion: society.cohesion,
+      cohesionTarget: terms.target,
+      cohesionNeeded: b.cMin,
+      knowledge: society.knowledge,
+      knowledgeMax: b.kCiv,
+      knowledgePerTick: perTick,
+      cohesionTerms: [
+        CohesionTerm(CohesionTermKind.base, terms.base),
+        CohesionTerm(CohesionTermKind.cooperation, terms.cooperation),
+        CohesionTerm(CohesionTermKind.communication, terms.communication),
+        CohesionTerm(CohesionTermKind.hunger, terms.hunger),
+        CohesionTerm(CohesionTermKind.spread, terms.spread, terms.settled),
+      ],
+    );
+  }
+
+  /// What the next stage needs and what the player has (STAGE).
+  StageProgressView _stageProgress(RunState s, Genome genome) {
+    final society = s.society;
+    final checks = switch (s.stage) {
+      Stage.cells => [
+          StageCheck(kind: StageCheckKind.population, required: b.pComplex, current: s.playerSpecies.total),
+          StageCheck(
+            kind: StageCheckKind.settledRegions,
+            required: b.complexRegions.toDouble(),
+            current: settledRegions(s).toDouble(),
+          ),
+        ],
+      Stage.complexLife => [
+          for (final (trait, needed) in [
+            (Traits.intelligence, b.socInt),
+            (Traits.cooperation, b.socCoop),
+            (Traits.communication, b.socComm),
+          ])
+            StageCheck(
+              kind: StageCheckKind.trait,
+              required: needed.toDouble(),
+              current: genome.level(trait).toDouble(),
+              trait: trait,
+            ),
+        ],
+      Stage.society => [
+          StageCheck(kind: StageCheckKind.knowledge, required: b.kCiv, current: society?.knowledge ?? 0),
+          StageCheck(kind: StageCheckKind.cohesion, required: b.cMin, current: society?.cohesion ?? 0),
+        ],
+      Stage.civilization => const <StageCheck>[],
+    };
+    return StageProgressView(
+      current: s.stage,
+      next: s.stage == Stage.civilization ? null : Stage.values[s.stage.index + 1],
+      checks: checks,
     );
   }
 

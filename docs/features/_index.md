@@ -32,12 +32,12 @@ Every user-facing capability of Evolution Inc, grouped by area. Agents read this
 
 ## society
 
-- [[society-and-civilization]]: society, cohesion, knowledge, civilization · M1 · `in-progress`
+- [[society-and-civilization]]: society, cohesion, knowledge, civilization · M1 · `shipped`
 - [[society-panel]]: society meter and sheet · M2 · `in-progress`
 
 ## run
 
-- [[stages-and-score]]: stages, end of run, score and tiers · M1 · `in-progress`
+- [[stages-and-score]]: stages, end of run, score and tiers · M1 · `shipped`
 - [[save-format]]: save JSON, versions, replay · M1 · `in-progress`
 - [[new-run-setup]]: origin pick and start placement · M2 · `in-progress`
 - [[hud-and-speed]]: HUD, dock, speed, pause menu, banners, stage sheet · M2 · `in-progress`

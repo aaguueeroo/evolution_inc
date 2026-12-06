@@ -4,6 +4,7 @@ import 'systems/ecology_systems.dart';
 import 'systems/event_systems.dart';
 import 'systems/gene_systems.dart';
 import 'systems/rival_systems.dart';
+import 'systems/society_systems.dart';
 import 'systems/system.dart';
 import 'systems/world_systems.dart';
 import 'tick_context.dart';
@@ -39,6 +40,8 @@ final class Pipeline {
         GrowthSystem(),
         MigrationSystem(),
         EpSystem(),
+        SocietySystem(),
+        StageSystem(),
         OfferExpirySystem(),
         EndSystem(),
         ReportSystem(),
