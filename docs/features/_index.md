@@ -23,7 +23,7 @@ Every user-facing capability of Evolution Inc, grouped by area. Agents read this
 - [[rivals]]: the two rival species, their AI and predation · M1 · `shipped`
 - [[world-map]]: the Flame world map · M2 · `shipped`
 - [[region-sheet]]: one region's conditions, populations and causes · M2 · `shipped`
-- [[event-cards-and-offers]]: warning, offer and Civilization cards; pausing for decisions · M2 · `in-progress`
+- [[event-cards-and-offers]]: warning, offer and Civilization cards; pausing for decisions · M2 · `shipped`
 
 ## evolution
 
