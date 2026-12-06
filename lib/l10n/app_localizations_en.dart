@@ -1284,4 +1284,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unitOneEpoch => '1 epoch';
+
+  @override
+  String logEpoch(String epoch) {
+    return 'Epoch $epoch';
+  }
+
+  @override
+  String get logEmpty => 'Nothing has happened yet.';
+
+  @override
+  String logLifePlaced(String region) {
+    return 'Life began in $region.';
+  }
+
+  @override
+  String logPopulation(String region, String from, String to) {
+    return '$region: $from → $to';
+  }
+
+  @override
+  String logBack(String region) {
+    return 'Your species is back in $region.';
+  }
+
+  @override
+  String logRivalSpread(String rival, String region) {
+    return 'The $rival spread to $region.';
+  }
+
+  @override
+  String logRivalLeft(String rival, String region) {
+    return 'The $rival left $region.';
+  }
+
+  @override
+  String logOfferMade(String gene) {
+    return 'A free mutation was offered: $gene.';
+  }
+
+  @override
+  String logStage(String stage) {
+    return 'New stage: $stage.';
+  }
+
+  @override
+  String logSociety(String status) {
+    return 'Society: $status.';
+  }
+
+  @override
+  String logWarmer(String region, String temperature) {
+    return 'Warmer in $region: $temperature.';
+  }
+
+  @override
+  String logColder(String region, String temperature) {
+    return 'Colder in $region: $temperature.';
+  }
+
+  @override
+  String logMoreFood(String region) {
+    return 'More food in $region.';
+  }
+
+  @override
+  String logLessFood(String region) {
+    return 'Less food in $region.';
+  }
+
+  @override
+  String a11yLogPopulation(
+    String region,
+    String from,
+    String to,
+    String causes,
+  ) {
+    return '$region: from $from to $to. $causes';
+  }
 }

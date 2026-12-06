@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:evolution_inc/sim/sim.dart';
+import 'package:evolution_inc/sim/systems/core_systems.dart' show mergeCauses;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/content_files.dart';
@@ -105,5 +106,37 @@ void main() {
     final s = newRun(content).snapshot;
     expect(() => s.regions.add(s.regions.first), throwsUnsupportedError);
     expect(() => s.species.first.levels[Traits.mobility] = 3, throwsUnsupportedError);
+  });
+
+  test('the log keeps one population line per region and epoch, the player\'s only, with causes that add up', () {
+    final sim = newRun(content);
+    sim.submit(PlaceLife(sim.snapshot.startRegions.first.region));
+    final perEpoch = content.balance.ticksPerEpoch;
+    var reports = 0;
+    for (var t = 0; t < perEpoch * 8 && sim.snapshot.status == RunStatus.running; t++) {
+      reports += sim.step().events.whereType<PopulationChanged>().length;
+    }
+    final lines = [for (final l in sim.snapshot.log) if (l.event is PopulationChanged) (l.tick, l.event as PopulationChanged)];
+    expect(lines, isNotEmpty);
+    expect(lines.length, lessThan(reports), reason: 'reports fold');
+    final seen = <(int, RegionId)>{};
+    for (final (tick, e) in lines) {
+      expect(e.species, SpeciesId.player);
+      expect(seen.add((tick ~/ perEpoch, e.region)), isTrue, reason: 'one line per region and epoch');
+      final sum = e.causes.fold(0.0, (a, c) => a + c.amount);
+      expect(sum, closeTo(e.to - e.from, 1e-6 * (1 + e.to.abs())));
+    }
+  });
+
+  test('mergeCauses sums by kind and ref and drops zero sums', () {
+    final merged = mergeCauses(
+      const [Cause(CauseKind.births, 5), Cause(CauseKind.hunger, -2), Cause(CauseKind.migrationOut, -1, 'a')],
+      const [Cause(CauseKind.births, 3), Cause(CauseKind.hunger, 2), Cause(CauseKind.migrationOut, -1, 'b')],
+    );
+    expect([for (final c in merged) (c.kind, c.amount, c.ref)], [
+      (CauseKind.births, 8.0, null),
+      (CauseKind.migrationOut, -1.0, 'a'),
+      (CauseKind.migrationOut, -1.0, 'b'),
+    ]);
   });
 }

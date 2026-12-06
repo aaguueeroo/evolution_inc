@@ -2051,6 +2051,101 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'1 epoch'**
   String get unitOneEpoch;
+
+  /// No description provided for @logEpoch.
+  ///
+  /// In en, this message translates to:
+  /// **'Epoch {epoch}'**
+  String logEpoch(String epoch);
+
+  /// No description provided for @logEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has happened yet.'**
+  String get logEmpty;
+
+  /// No description provided for @logLifePlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Life began in {region}.'**
+  String logLifePlaced(String region);
+
+  /// No description provided for @logPopulation.
+  ///
+  /// In en, this message translates to:
+  /// **'{region}: {from} → {to}'**
+  String logPopulation(String region, String from, String to);
+
+  /// No description provided for @logBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Your species is back in {region}.'**
+  String logBack(String region);
+
+  /// No description provided for @logRivalSpread.
+  ///
+  /// In en, this message translates to:
+  /// **'The {rival} spread to {region}.'**
+  String logRivalSpread(String rival, String region);
+
+  /// No description provided for @logRivalLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'The {rival} left {region}.'**
+  String logRivalLeft(String rival, String region);
+
+  /// No description provided for @logOfferMade.
+  ///
+  /// In en, this message translates to:
+  /// **'A free mutation was offered: {gene}.'**
+  String logOfferMade(String gene);
+
+  /// No description provided for @logStage.
+  ///
+  /// In en, this message translates to:
+  /// **'New stage: {stage}.'**
+  String logStage(String stage);
+
+  /// No description provided for @logSociety.
+  ///
+  /// In en, this message translates to:
+  /// **'Society: {status}.'**
+  String logSociety(String status);
+
+  /// No description provided for @logWarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Warmer in {region}: {temperature}.'**
+  String logWarmer(String region, String temperature);
+
+  /// No description provided for @logColder.
+  ///
+  /// In en, this message translates to:
+  /// **'Colder in {region}: {temperature}.'**
+  String logColder(String region, String temperature);
+
+  /// No description provided for @logMoreFood.
+  ///
+  /// In en, this message translates to:
+  /// **'More food in {region}.'**
+  String logMoreFood(String region);
+
+  /// No description provided for @logLessFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Less food in {region}.'**
+  String logLessFood(String region);
+
+  /// No description provided for @a11yLogPopulation.
+  ///
+  /// In en, this message translates to:
+  /// **'{region}: from {from} to {to}. {causes}'**
+  String a11yLogPopulation(
+    String region,
+    String from,
+    String to,
+    String causes,
+  );
 }
 
 class _AppLocalizationsDelegate

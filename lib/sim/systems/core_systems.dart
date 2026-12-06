@@ -67,7 +67,7 @@ final class ReportSystem implements TickSystem {
         p.reportedSize = p.size;
       }
     }
-    appendLog(ctx.state, ctx.tick, ctx.events);
+    appendLog(ctx.state, ctx.tick, ctx.events, b.ticksPerEpoch);
   }
 
   /// What this tick did to [p], kept for the between-ticks snapshot.
@@ -94,12 +94,44 @@ final class ReportSystem implements TickSystem {
   }
 }
 
-/// Keeps the last [logSize] significant events (architecture §8).
-void appendLog(RunState s, int tick, Iterable<SimEvent> events) {
+/// Keeps the last [logSize] significant events (architecture §8). A
+/// region's population reports within one epoch fold into one line, moved to
+/// the newest place: from the first `from` to the latest `to`, causes summed
+/// by kind and ref, so they still add up to the change (CAUSE-1).
+void appendLog(RunState s, int tick, Iterable<SimEvent> events, int ticksPerEpoch) {
   for (final e in events) {
-    if (e.significant) s.log.add(LogEntry(tick, e));
+    if (!e.significant) continue;
+    if (e is PopulationChanged) {
+      final i = _sameEpochReport(s.log, e, tick ~/ ticksPerEpoch, ticksPerEpoch);
+      if (i >= 0) {
+        final earlier = s.log.removeAt(i).event as PopulationChanged;
+        s.log.add(LogEntry(tick, PopulationChanged(e.region, e.species, earlier.from, e.to, mergeCauses(earlier.causes, e.causes))));
+        continue;
+      }
+    }
+    s.log.add(LogEntry(tick, e));
   }
   if (s.log.length > logSize) s.log.removeRange(0, s.log.length - logSize);
+}
+
+int _sameEpochReport(List<LogEntry> log, PopulationChanged e, int epoch, int ticksPerEpoch) {
+  for (var i = log.length - 1; i >= 0; i--) {
+    if (log[i].tick ~/ ticksPerEpoch != epoch) return -1;
+    final other = log[i].event;
+    if (other is PopulationChanged && other.region == e.region && other.species == e.species) return i;
+  }
+  return -1;
+}
+
+/// [a] and [b] summed by kind and ref, in key order; zero sums dropped.
+List<Cause> mergeCauses(List<Cause> a, List<Cause> b) {
+  final sums = <String, double>{};
+  for (final c in [...a, ...b]) {
+    final k = causeKey(c.kind, c.ref);
+    sums[k] = (sums[k] ?? 0) + c.amount;
+  }
+  final keys = sums.keys.toList()..sort();
+  return [for (final k in keys) if (sums[k] != 0) causeFromKey(k, sums[k]!)];
 }
 
 /// Sum of a population report's causes (they add up to the change, CAUSE-1).

@@ -15,6 +15,7 @@ import '../play/banners.dart';
 import '../play/cards.dart';
 import '../play/dock.dart';
 import '../play/hud.dart';
+import '../play/log_sheet.dart';
 import '../play/pause_menu.dart';
 import '../play/gene_texts.dart';
 import '../play/genes_sheet.dart';
@@ -39,7 +40,7 @@ final class _GameScreenState extends State<GameScreen> {
   StreamSubscription<SimEvent>? _events;
   (String, String)? _stageMoment;
   Timer? _stageTimer;
-  int _logSeen = 0;
+  LogMark _logMark = LogMark.none;
 
   /// Affordable genes the player has seen (the Genes badge counts new ones).
   Set<GeneId> _genesSeen = {};
@@ -67,7 +68,7 @@ final class _GameScreenState extends State<GameScreen> {
     super.initState();
     _map = context.readServices.map..taps.addListener(_onMapTap);
     _events = context.readServices.controller.events.listen(_onEvent);
-    _logSeen = context.readServices.controller.snapshot.value?.log.length ?? 0;
+    _logMark = LogMark.of(visibleLog(context.readServices.controller.snapshot.value?.log ?? const []));
   }
 
   @override
@@ -92,7 +93,7 @@ final class _GameScreenState extends State<GameScreen> {
     final names = Names(context);
     final l10n = context.l10n;
     final epColony = context.readServices.content.balance.epColony;
-    String inRegion(EventTargetRef t) => t.region == null ? '' : ' ${l10n.bannerInRegion(names.region(t.region!))}';
+    String inRegion(EventTargetRef t) => names.place(t) == null ? '' : ' ${l10n.bannerInRegion(names.place(t)!)}';
     BannerItem? banner;
     switch (e) {
       case EventWarned(:final event, :final target) when target.region == null:
@@ -134,7 +135,7 @@ final class _GameScreenState extends State<GameScreen> {
         banner = BannerItem(
           kind: 'lost',
           warning: true,
-          text: losses.isEmpty ? l10n.regionLost(names.region(region)) : l10n.bannerLost(names.region(region), names.cause(losses.first)),
+          text: losses.isEmpty ? l10n.regionLost(names.region(region)) : l10n.bannerLost(names.region(region), names.causeInSentence(losses.first)),
           onTap: () => context.readServices.map.tap(region),
         );
       case GeneDeveloped(:final species, :final target) when species == SpeciesId.player:
@@ -273,7 +274,6 @@ final class _GameScreenState extends State<GameScreen> {
   Widget build(BuildContext context) {
     final s = context.services;
     final map = s.mapBuilder;
-    final l10n = context.l10n;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -330,11 +330,19 @@ final class _GameScreenState extends State<GameScreen> {
                             showGenesSheet(context);
                           },
                           onLog: () {
-                            setState(() => _logSeen = snap.log.length);
-                            showPendingSheet(context, l10n.dockLog);
+                            // Read on opening, and again on closing for what
+                            // arrived while it was open.
+                            void markRead() {
+                              if (!mounted) return;
+                              final log = visibleLog(s.controller.snapshot.value?.log ?? const []);
+                              setState(() => _logMark = LogMark.of(log));
+                            }
+
+                            markRead();
+                            showLogSheet(context).whenComplete(markRead);
                           },
                           genesBadge: snap.genes.where((g) => g.affordable && !_genesSeen.contains(g.id)).length,
-                          logBadge: (snap.log.length - _logSeen).clamp(0, 99),
+                          logBadge: _logMark.unseen(visibleLog(snap.log)),
                         ),
                       ],
                     ),

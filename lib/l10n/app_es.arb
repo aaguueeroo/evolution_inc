@@ -322,5 +322,20 @@
   "originEarth": "Tierra",
   "originWater": "Agua",
   "unitEpochs": "{value} épocas",
-  "unitOneEpoch": "1 época"
+  "unitOneEpoch": "1 época",
+  "logEpoch": "Época {epoch}",
+  "logEmpty": "Todavía no ha pasado nada.",
+  "logLifePlaced": "La vida empezó en {region}.",
+  "logPopulation": "{region}: {from} → {to}",
+  "logBack": "Tu especie ha vuelto a {region}.",
+  "logRivalSpread": "Los {rival} se han extendido a {region}.",
+  "logRivalLeft": "Los {rival} han dejado {region}.",
+  "logOfferMade": "Se ofreció una mutación gratuita: {gene}.",
+  "logStage": "Nueva etapa: {stage}.",
+  "logSociety": "Sociedad: {status}.",
+  "logWarmer": "Más calor en {region}: {temperature}.",
+  "logColder": "Más frío en {region}: {temperature}.",
+  "logMoreFood": "Más alimento en {region}.",
+  "logLessFood": "Menos alimento en {region}.",
+  "a11yLogPopulation": "{region}: de {from} a {to}. {causes}"
 }
