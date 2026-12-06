@@ -1,59 +1,15 @@
-import 'package:evolution_inc/app/app_scope.dart';
 import 'package:evolution_inc/app/game_controller.dart';
-import 'package:evolution_inc/app/settings.dart';
-import 'package:evolution_inc/game/world_map_view.dart';
-import 'package:evolution_inc/l10n/app_localizations.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:evolution_inc/sim/state/run_state.dart';
-import 'package:evolution_inc/theme/app_theme.dart';
 import 'package:evolution_inc/ui/play/banners.dart';
 import 'package:evolution_inc/ui/screens/game_screen.dart';
 import 'package:evolution_inc/ui/screens/pending_screen.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'test_app.dart';
+import 'game_harness.dart';
 
 void main() {
-  Future<(AppServices, ManualTicks)> pumpGame(WidgetTester tester) async {
-    final ticks = ManualTicks();
-    final base = testServices(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on), ticks: ticks);
-    final s = AppServices(
-      content: base.content,
-      controller: base.controller,
-      settings: base.settings,
-      saves: base.saves,
-      leaderboard: base.leaderboard,
-      clock: base.clock,
-      mapBuilder: (context) => WorldMapView(services: AppScope.of(context)),
-    );
-    s.controller
-      ..newRun(const OriginId('water'))
-      ..submit(const PlaceLife(RegionId('brimming_basin')));
-    tester.view.physicalSize = const Size(375 * 3, 812 * 3);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(AppScope(services: s, child: MaterialApp(
-      theme: buildAppTheme(),
-      locale: const Locale('en'),
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: const _Host(),
-    )));
-    await tester.pump();
-    await tester.tap(find.text('open'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    return (s, ticks);
-  }
-
   testWidgets('the HUD shows epoch, stage, population and EP; the society row only from Society', (tester) async {
     final (s, _) = await pumpGame(tester);
     expect(find.text('Cells'), findsOneWidget);
@@ -121,7 +77,9 @@ void main() {
     expect(find.byType(PendingScreen), findsOneWidget);
   });
 
-  testWidgets('banners show one at a time, a newer one of a kind replaces a queued one, and they time out', (tester) async {
+  testWidgets('banners show one at a time, a newer one of a kind replaces a queued one, and they time out', (
+    tester,
+  ) async {
     final (s, _) = await pumpGame(tester);
     final c = s.controller;
     c.advance(1);
@@ -155,7 +113,9 @@ void main() {
     expect(find.text('Frost Lattice is ready.'), findsNothing);
   });
 
-  testWidgets('reaching Complex life shows the stage moment for 3 s; the stage sheet lists what Society needs', (tester) async {
+  testWidgets('reaching Complex life shows the stage moment for 3 s; the stage sheet lists what Society needs', (
+    tester,
+  ) async {
     final (s, _) = await pumpGame(tester);
     final c = s.controller;
     final st = debugStateOf(c.simulation!);
@@ -177,18 +137,4 @@ void main() {
     expect(find.text('Cooperation 1 · you have 0'), findsOneWidget);
     expect(find.text('Tier 4 genes are open. Keep it together and knowledge will grow.'), findsOneWidget);
   });
-}
-
-final class _Host extends StatelessWidget {
-  const _Host();
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        body: Center(
-          child: TextButton(
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GameScreen())),
-            child: const Text('open'),
-          ),
-        ),
-      );
 }

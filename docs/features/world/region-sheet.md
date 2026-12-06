@@ -2,10 +2,10 @@
 type: feature
 project: Evolution Inc
 tags: [feature, project/evolution-inc]
-status: in-progress
+status: shipped
 milestone: M2
 depends: ["[[hud-and-speed]]"]
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 
 # Region sheet
@@ -28,7 +28,9 @@ Everything about one region, one tap away from the map.
 
 ## Screens
 
-Added by QA when the feature passes (`region-sheet-screens/`).
+iOS, Spanish phone: Glare Flats in the Long Winter, with a Mineral Bloom active and a Drought warned.
+
+![](region-sheet-screens/region-sheet-es.png)
 
 ## How to test
 
