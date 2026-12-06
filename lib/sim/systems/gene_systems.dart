@@ -7,6 +7,7 @@ import '../content/defs.dart';
 import '../ids.dart';
 import '../math.dart';
 import '../rules/genes.dart';
+import '../rules/rivals.dart';
 import '../run_types.dart';
 import '../sim_events.dart';
 import '../state/run_state.dart';
@@ -85,16 +86,23 @@ final class EpSystem implements TickSystem {
   }
 }
 
-/// B7 (OFFER-1): at each boundary e ≥ 1, a chance of a free gene with a
-/// drawback, from the `offers` stream.
+/// B7 (OFFER-1, OFFER-4): at each boundary e ≥ 1, a chance of a free gene
+/// with a drawback for the player (`offers` stream), and a chance of a free
+/// level for each present rival (its own stream).
 final class OfferSystem implements TickSystem {
   @override
   String get step => 'B7';
 
   @override
   void run(TickContext ctx) {
+    if (!ctx.boundary || ctx.epoch < 1) return;
+    _playerOffer(ctx);
+    _rivalMutations(ctx);
+  }
+
+  void _playerOffer(TickContext ctx) {
     final s = ctx.state;
-    if (!ctx.boundary || ctx.epoch < 1 || s.player.offer != null) return;
+    if (s.player.offer != null) return;
     final rng = s.rng.offers;
     if (!rng.chance(ctx.b.kFree)) return;
     final candidates = [
@@ -109,6 +117,21 @@ final class OfferSystem implements TickSystem {
     s.player.offer = offer;
     if (s.player.revealed.add(gene.id)) ctx.emit(GeneRevealed(gene.id));
     ctx.emit(OfferMade(gene.id, drawback.id, offer.expiresAt));
+  }
+
+  /// OFFER-4: no drawback; completion emits RivalEvolved(free_mutation).
+  void _rivalMutations(TickContext ctx) {
+    final s = ctx.state;
+    for (final slot in s.rivals) {
+      if (slot.status != RivalStatus.present) continue;
+      final rng = s.rng.rivals[slot.def.id]!;
+      if (!rng.chance(ctx.b.kFree)) continue;
+      final sp = s.species[slot.def.index + 1];
+      final traits = freeMutationTraits(sp, ctx.genomeOf(sp), ctx.content);
+      if (traits.isEmpty) continue;
+      final trait = traits[rng.uniformInt(traits.length)];
+      sp.progress.add(GeneProgress.rivalTrait(trait, ctx.b.rivalDevTicks, ProgressSource.freeMutation));
+    }
   }
 }
 

@@ -34,7 +34,13 @@ void main() {
   });
 
   test('relabel: two identical species with swapped indices mirror bit for bit', () {
-    final twins = twinRivalContent();
+    // Rival randomness off: each rival draws from a stream named by its id,
+    // so only the ecology is compared here (the rivals' by-id relabel test
+    // is in rivals_test.dart).
+    final twins = twinRivalContent(
+      edit: (r, i) => r['ai'] = {...r['ai'] as Map, 'noise': 0},
+      balance: (j) => j['kFree'] = 0.0,
+    );
     Simulation world({required bool swapped}) {
       final sim = newRun(twins, seed: 3)..submit(const PlaceLife(RegionId('folded_ridges')));
       sim.put(swapped ? 2 : 1, 'brimming_basin', 30);

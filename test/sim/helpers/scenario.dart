@@ -13,6 +13,7 @@ ContentCatalog twinRivalContent({
   int? shiftEveryEpochs,
   int? epochsPerEra,
   bool quiet = false,
+  void Function(Map<String, dynamic> balance)? balance,
 }) {
   var files = shippedContentFiles();
   if (quiet) files = _quiet(files);
@@ -25,6 +26,7 @@ ContentCatalog twinRivalContent({
       rivals[i] = copy;
     }
   });
+  if (balance != null) files = mutated(files, 'balance.json', balance);
   if (shiftEveryEpochs != null || epochsPerEra != null) {
     files = mutated(files, 'balance.json', (j) {
       if (shiftEveryEpochs != null) j['shiftEveryEpochs'] = shiftEveryEpochs;
@@ -50,11 +52,19 @@ Map<String, String> _quiet(Map<String, String> files) {
 extension ScenarioSim on Simulation {
   RunState get state => debugStateOf(this);
 
-  /// Places a population of species [index] (0 = player) directly.
+  /// Places a population of species [index] (0 = player) directly. A rival
+  /// put this way counts as arrived now (RIV-2), so it never arrives again.
   void put(int index, String region, double size) {
     final s = state;
     final def = content.regionById[RegionId(region)]!;
     s.species[index].addPopulation(def, size).reportedSize = size;
+    if (index > 0 && s.rivals[index - 1].status != RivalStatus.present) {
+      final slot = s.rivals[index - 1];
+      slot
+        ..status = RivalStatus.present
+        ..arrivesAt = s.tick ~/ content.balance.ticksPerEpoch
+        ..nextThinkEpoch = s.tick ~/ content.balance.ticksPerEpoch + slot.def.thinkEveryEpochs;
+    }
   }
 
   double sizeOf(int index, String region) => state.species[index].populationIn(RegionId(region))?.size ?? 0;

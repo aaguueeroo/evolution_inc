@@ -7,7 +7,9 @@ import '../ids.dart';
 import '../math.dart';
 import '../rules/derive.dart';
 import '../rules/ecology.dart';
+import '../rules/rivals.dart';
 import '../content/defs.dart';
+import '../run_types.dart';
 import '../sim_events.dart';
 import '../state/run_state.dart';
 import '../tick_context.dart';
@@ -43,6 +45,27 @@ final class PredationAndClaimsSystem implements TickSystem {
 
   @override
   void run(TickContext ctx) {
+    // PRED-1..3: each predator population hunts every other species in its
+    // region, from start-of-tick sizes.
+    for (final q in ctx.pops.values) {
+      if (!(q.species.rival?.predator ?? false)) continue;
+      final prey = [
+        for (final t in ctx.pops.values)
+          if (t.population.region.id == q.population.region.id && t.species.id != q.species.id) t,
+      ];
+      if (prey.isEmpty) continue;
+      final hunt = predation(
+        q.sizeAtFreeze,
+        q.need,
+        [for (final t in prey) t.sizeAtFreeze],
+        [for (final t in prey) t.genome],
+        ctx.b,
+      );
+      for (var i = 0; i < prey.length; i++) {
+        prey[i].kills += hunt.kills[i];
+      }
+      q.preyFood = hunt.preyFood;
+    }
     for (final t in ctx.pops.values) {
       t.claim = max(0.0, t.need - t.privateFood - t.preyFood) / t.unit.reach;
     }
@@ -208,6 +231,15 @@ final class MigrationSystem implements TickSystem {
           sp.populations.remove(p);
           ctx.removed.add(p);
           if (p.settled) ctx.emit(RegionLost(p.region.id, sp.id, _drainCauses(p)));
+        }
+      }
+      // RIV-5: a rival with no population left is extinct for good.
+      if (!sp.isPlayer && sp.populations.isEmpty) {
+        final slot = s.rivals[sp.index - 1];
+        if (slot.status == RivalStatus.present) {
+          slot.status = RivalStatus.extinct;
+          sp.progress.clear();
+          ctx.emit(SpeciesExtinct(sp.id));
         }
       }
       // MIG-7: settled the first time a population reaches P_COLONY.
