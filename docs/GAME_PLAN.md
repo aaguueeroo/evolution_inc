@@ -1,9 +1,9 @@
 ---
 type: game-plan
 project: Evolution Inc
-status: core (G0), systems (G1), content (G2) and UX/UI (G3) approved; feature specs written (G4), 2026-12-05 — phase 5 next
+status: core (G0), systems (G1), content (G2) and UX/UI (G3) approved; feature specs written (G4), 2026-12-05; headless engine built (G5), 2026-12-06 — phase 6 next
 version: 0.2
-updated: 2026-12-05
+updated: 2026-12-06
 owner: Team lead (main session)
 approver: Julia (founder / product owner)
 ---

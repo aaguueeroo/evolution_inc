@@ -161,4 +161,21 @@ void main() {
     }
     expect(() => jsonEncode(sim.toSave()), returnsNormally);
   });
+
+  test('with migration on, every report explains its change, founding included', () {
+    for (final seed in [1, 2, 3]) {
+      final sim = newRun(content, seed: seed)..submit(const PlaceLife(RegionId('brimming_basin')));
+      var founded = 0;
+      for (var i = 0; i < content.balance.eraTicks && sim.snapshot.status == RunStatus.running; i++) {
+        final before = {for (final r in sim.state.playerSpecies.populations) r.region.id};
+        final r = sim.step();
+        founded += sim.state.playerSpecies.populations.where((p) => !before.contains(p.region.id)).length;
+        for (final p in r.events.whereType<PopulationChanged>()) {
+          final sum = p.causes.fold(0.0, (a, c) => a + c.amount);
+          expect(sum, closeTo(p.to - p.from, 1e-6 * (p.to.abs() + 1)), reason: 'seed $seed tick ${sim.state.tick} ${p.region.value}');
+        }
+      }
+      expect(founded, greaterThan(0), reason: 'seed $seed founded no population');
+    }
+  });
 }

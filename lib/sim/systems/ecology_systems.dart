@@ -220,8 +220,10 @@ final class MigrationSystem implements TickSystem {
       ctx.record(src, CauseKind.migrationOut, -f.arrive, f.to.id.value);
       ctx.record(src, CauseKind.transit, f.arrive - f.sent);
       final sp = f.from.species;
-      final dest = sp.populationIn(f.to.id) ?? (sp.addPopulation(f.to.def, 0)..reportedSize = f.arrive);
+      final existing = sp.populationIn(f.to.id);
+      final dest = existing ?? sp.addPopulation(f.to.def, 0);
       ctx.change(dest, CauseKind.migrationIn, f.arrive, src.region.id.value);
+      if (existing == null) founded(dest);
       ctx.received[dest] = (ctx.received[dest] ?? 0) + f.arrive;
     }
     for (final sp in s.species) {
@@ -316,4 +318,13 @@ final class _Flow {
   final RegionState to;
   final double sent;
   final double arrive;
+}
+
+/// CAUSE-2: a population's creation is its first report's baseline (creation
+/// is reported by RegionSettled, RivalArrived or LifePlaced), so the amount it
+/// was created with is in the tick's books but not pending for a report.
+void founded(Population p) {
+  p
+    ..reportedSize = p.size
+    ..pending.clear();
 }
