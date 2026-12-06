@@ -12,6 +12,7 @@ import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../play/banners.dart';
+import '../play/cards.dart';
 import '../play/dock.dart';
 import '../play/hud.dart';
 import '../play/pause_menu.dart';
@@ -42,6 +43,10 @@ final class _GameScreenState extends State<GameScreen> {
   /// Affordable genes the player has seen (the Genes badge counts new ones).
   Set<GeneId> _genesSeen = {};
   bool _ending = false;
+
+  // Cards (05 §5.10): one at a time, offers last.
+  final List<_Card> _cards = [];
+  bool _showingCards = false;
 
   GameController get _c => context.readServices.controller;
 
@@ -89,6 +94,20 @@ final class _GameScreenState extends State<GameScreen> {
     String inRegion(EventTargetRef t) => t.region == null ? '' : ' ${l10n.bannerInRegion(names.region(t.region!))}';
     BannerItem? banner;
     switch (e) {
+      case EventWarned(:final event, :final target) when target.region == null:
+        _queueCard(_Card.warning(event, target));
+      case RivalWarned(:final rival):
+        _queueCard(_Card.rival(rival));
+      case OfferMade():
+        _queueCard(const _Card.offer());
+      case OfferResolved(:final result) when result == OfferResult.expired || result == OfferResult.withdrawn:
+        banner = BannerItem(
+          kind: 'offer',
+          icon: GameIcon.spiral,
+          text: result == OfferResult.expired ? l10n.offerExpired : l10n.offerWithdrawn,
+        );
+      case CivilizationReached():
+        _queueCard(const _Card.civilization());
       case EventWarned(:final event, :final target) when target.region != null:
         banner = BannerItem(
           kind: 'warned:${event.value}',
@@ -135,6 +154,67 @@ final class _GameScreenState extends State<GameScreen> {
         break;
     }
     if (banner != null) _banners.add(banner);
+  }
+
+  void _queueCard(_Card card) {
+    if (card.kind == _CardKind.offer) {
+      _cards.add(card);
+    } else {
+      final firstOffer = _cards.indexWhere((c) => c.kind == _CardKind.offer);
+      _cards.insert(firstOffer < 0 ? _cards.length : firstOffer, card);
+    }
+    if (!_showingCards) _drainCards();
+  }
+
+  /// Shows the queued cards one after another. With «Pause for offers and
+  /// warnings» on (and always for Civilization) the game pauses, then resumes
+  /// at the previous speed (05 §6).
+  Future<void> _drainCards() async {
+    _showingCards = true;
+    final c = _c;
+    final pauseFor = context.readServices.settings.value.pauseForDecisions;
+    final wasRunning = !c.clock.value.paused;
+    var paused = false;
+    while (_cards.isNotEmpty && mounted && !_ending) {
+      final card = _cards.removeAt(0);
+      if ((pauseFor || card.kind == _CardKind.civilization) && !c.clock.value.paused) {
+        c.pause();
+        paused = true;
+      }
+      await _showCard(card);
+    }
+    _showingCards = false;
+    if (paused && wasRunning && mounted && c.snapshot.value?.status == RunStatus.running) c.play();
+  }
+
+  Future<void> _showCard(_Card card) async {
+    final s = context.readServices;
+    switch (card.kind) {
+      case _CardKind.warning:
+        final def = s.content.eventById[card.event!]!;
+        final target = card.target!;
+        final regions = target.route != null
+            ? {for (final r in s.content.routes) if (r.id == target.route) ...[r.a, r.b]}
+            : {...(target.regions ?? [for (final r in s.content.regions) r.id])};
+        s.map.highlight.value = MapHighlight(MapHighlightKind.regions, regions);
+        haptic(context, Haptic.medium);
+        final choice = await showWarningCard(context, def);
+        s.map.highlight.value = MapHighlight.none;
+        if (choice == WarningChoice.genes && mounted) {
+          final tree = target.route != null ? const TreeId('body') : const TreeId('survival');
+          await showGenesSheet(context, tree: s.content.treeById.containsKey(tree) ? tree : null);
+        }
+      case _CardKind.rival:
+        haptic(context, Haptic.medium);
+        await showRivalCard(context, s.content.rivalById[card.rival!]!);
+      case _CardKind.offer:
+        if (s.controller.snapshot.value?.offer == null) return; // answered or gone meanwhile
+        await showOfferCard(context);
+      case _CardKind.civilization:
+        haptic(context, Haptic.success);
+        final choice = await showCivilizationCard(context);
+        if (choice == CivChoice.endNow) s.controller.submit(const EndRun());
+    }
   }
 
   void _showStageMoment(Stage stage) {
@@ -273,4 +353,31 @@ final class _GameScreenState extends State<GameScreen> {
       ),
     );
   }
+}
+
+enum _CardKind { warning, rival, offer, civilization }
+
+final class _Card {
+  const _Card.warning(EventId this.event, EventTargetRef this.target)
+      : kind = _CardKind.warning,
+        rival = null;
+  const _Card.rival(RivalId this.rival)
+      : kind = _CardKind.rival,
+        event = null,
+        target = null;
+  const _Card.offer()
+      : kind = _CardKind.offer,
+        event = null,
+        target = null,
+        rival = null;
+  const _Card.civilization()
+      : kind = _CardKind.civilization,
+        event = null,
+        target = null,
+        rival = null;
+
+  final _CardKind kind;
+  final EventId? event;
+  final EventTargetRef? target;
+  final RivalId? rival;
 }

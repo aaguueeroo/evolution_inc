@@ -2,10 +2,10 @@
 type: feature
 project: Evolution Inc
 tags: [feature, project/evolution-inc]
-status: in-progress
+status: shipped
 milestone: M2
 depends: ["[[hud-and-speed]]", "[[genes-and-trees]]", "[[events-and-climate]]"]
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 
 # Warning, offer and Civilization cards
@@ -29,7 +29,9 @@ The moments the game asks for attention.
 
 ## Screens
 
-Added by QA when the feature passes (`event-cards-and-offers-screens/`).
+iOS, Spanish phone: the Great Flood warned at epoch 16, the game paused, both ends of the route lit behind the scrim.
+
+![](event-cards-and-offers-screens/warning-card-es.png)
 
 ## How to test
 

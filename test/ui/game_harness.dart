@@ -16,9 +16,10 @@ import 'test_app.dart';
 Future<(AppServices, ManualTicks)> pumpGame(
   WidgetTester tester, {
   AppSettings settings = const AppSettings(reduceMotion: ReduceMotionSetting.on),
+  ContentCatalog? content,
 }) async {
   final ticks = ManualTicks();
-  final base = testServices(settings: settings, ticks: ticks);
+  final base = testServices(settings: settings, ticks: ticks, content: content);
   final s = AppServices(
     content: base.content,
     controller: base.controller,
