@@ -3,11 +3,14 @@
 
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import '../../sim/sim.dart';
 
 import '../context_ext.dart';
 import '../routes.dart';
-import '../theme/tokens.dart';
+import '../../theme/tokens.dart';
 import '../widgets/buttons.dart';
 
 final class TitleScreen extends StatelessWidget {
@@ -26,7 +29,10 @@ final class TitleScreen extends StatelessWidget {
               child: Column(
                 children: [
                   const Spacer(flex: 3),
-                  const Wordmark(),
+                  GestureDetector(
+                    onLongPress: kDebugMode ? () => _debugPreview(context) : null,
+                    child: const Wordmark(),
+                  ),
                   const SizedBox(height: AppSpace.m),
                   Text(
                     l10n.titleTagline,
@@ -53,6 +59,15 @@ final class TitleScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Debug builds only: a sample run 15 epochs in, to look at a lived-in map
+/// before the new-run screens exist.
+void _debugPreview(BuildContext context) {
+  final c = context.services.controller..newRun(const OriginId('water'), seed: 7);
+  c.submit(const PlaceLife(RegionId('brimming_basin')));
+  c.advance(15 * context.services.content.balance.ticksPerEpoch);
+  Routes.game(context);
 }
 
 /// «Evolution Inc.» with the dot in accent teal (06 §1).

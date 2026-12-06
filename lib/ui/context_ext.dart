@@ -17,9 +17,6 @@ extension UiContext on BuildContext {
   String tr(LocalizedText text) => text.inLanguage(Localizations.localeOf(this).languageCode);
 
   /// Reduce motion: the setting when on or off, else the system's choice.
-  bool get reduceMotion => switch (services.settings.value.reduceMotion) {
-        ReduceMotionSetting.on => true,
-        ReduceMotionSetting.off => false,
-        ReduceMotionSetting.system => MediaQuery.maybeDisableAnimationsOf(this) ?? false,
-      };
+  bool get reduceMotion =>
+      resolveReduceMotion(services.settings.value, system: MediaQuery.maybeDisableAnimationsOf(this) ?? false);
 }

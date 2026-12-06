@@ -5,16 +5,10 @@ import 'package:flutter/widgets.dart';
 
 import '../sim/sim.dart';
 import 'game_controller.dart';
+import 'map_controller.dart';
 import 'persistence/repositories.dart';
 import 'services.dart';
 import 'settings.dart';
-
-/// The selected region on the map (architecture §13.4): set by the map,
-/// read by sheets. Lives in the app layer so the map and the screens never
-/// import each other.
-final class SelectionController extends ValueNotifier<RegionId?> {
-  SelectionController() : super(null);
-}
 
 final class AppServices {
   AppServices({
@@ -33,7 +27,7 @@ final class AppServices {
   final SaveRepository saves;
   final LeaderboardRepository leaderboard;
   final Clock clock;
-  final SelectionController selection = SelectionController();
+  final MapController map = MapController();
 
   /// Builds the world map (lib/game), injected by main.dart so lib/ui never
   /// imports lib/game.

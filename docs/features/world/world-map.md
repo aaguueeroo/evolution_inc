@@ -2,10 +2,10 @@
 type: feature
 project: Evolution Inc
 tags: [feature, project/evolution-inc]
-status: in-progress
+status: shipped
 milestone: M2
 depends: ["[[app-shell]]"]
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 
 # World map
@@ -31,7 +31,11 @@ The schematic world, drawn by Flame from the latest snapshot: the player's home 
 
 ## Screens
 
-Added by QA when the feature passes (`world-map-screens/`).
+Epoch 15 of a Water run during the Long Winter (debug preview).
+
+| iOS, Spanish | Android, English |
+|---|---|
+| ![](world-map-screens/map-ios-es.png) | ![](world-map-screens/map-android-en.png) |
 
 ## How to test
 

@@ -3,8 +3,8 @@
 
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
-import '../theme/tokens.dart';
+import '../../theme/app_theme.dart';
+import '../../theme/tokens.dart';
 
 final class ContentErrorApp extends StatelessWidget {
   const ContentErrorApp({super.key, required this.problems});

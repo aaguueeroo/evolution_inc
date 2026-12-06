@@ -48,9 +48,13 @@ final class GameController {
 
   Simulation? get simulation => _sim;
 
+  /// The run's origin (the snapshot carries it only once the run ends).
+  OriginId? origin;
+
   /// RUN-1: a new run, awaiting placement, paused.
   void newRun(OriginId origin, {int? seed}) {
     ticks.stop();
+    this.origin = origin;
     _sim = Simulation.newRun(content, NewRunParams(origin: origin, seed: seed ?? seeds.nextSeed()));
     clock.value = const ClockState();
     snapshot.value = _sim!.snapshot;
@@ -93,6 +97,17 @@ final class GameController {
     }
     _publish(last, events);
     if (last.status != RunStatus.running) _stopClock();
+  }
+
+  /// Runs [ticks] ticks at once and publishes the result (debug preview,
+  /// tests).
+  void advance(int ticks) {
+    final sim = _sim!;
+    final events = <SimEvent>[];
+    for (var i = 0; i < ticks && sim.snapshot.status == RunStatus.running; i++) {
+      events.addAll(sim.step().events);
+    }
+    _publish(sim.snapshot, events);
   }
 
   /// Steps once, for tests and the debug menu.

@@ -93,7 +93,7 @@ void main() {
   test('no hard-coded color or duration in lib/ui outside the theme (06: tokens only)', () {
     final forbidden = RegExp(r'\bColor\(0x|\bColors\.|\bDuration\(');
     for (final f in Directory('lib/ui').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
-      if (f.path.contains('lib/ui/theme/')) continue;
+      // tokens live in lib/theme, outside lib/ui
       final code = f.readAsLinesSync().where((l) => !l.trimLeft().startsWith('//')).join('\n');
       expect(forbidden.hasMatch(code), isFalse, reason: '${f.path}: ${forbidden.firstMatch(code)?.group(0)}');
     }

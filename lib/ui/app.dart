@@ -7,8 +7,8 @@ import '../app/app_scope.dart';
 import '../app/settings.dart';
 import '../l10n/app_localizations.dart';
 import 'screens/title_screen.dart';
-import 'theme/app_theme.dart';
-import 'theme/tokens.dart';
+import '../theme/app_theme.dart';
+import '../theme/tokens.dart';
 
 final class EvolutionIncApp extends StatelessWidget {
   const EvolutionIncApp({super.key, required this.services});
