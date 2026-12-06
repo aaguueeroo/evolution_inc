@@ -20,6 +20,8 @@ Future<T?> showAppSheet<T>(
 }) =>
     showModalBottomSheet<T>(
       context: context,
+      // Reduce motion: the sheet appears in place (05 §6).
+      sheetAnimationStyle: context.reduceMotion ? AnimationStyle.noAnimation : null,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: false,

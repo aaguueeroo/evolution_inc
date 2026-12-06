@@ -3,12 +3,11 @@
 
 import 'package:flutter/material.dart';
 
-import 'context_ext.dart';
 import 'screens/best_eras_screen.dart';
 import 'screens/game_screen.dart';
 import 'screens/origin_pick_screen.dart';
-import 'screens/pending_screen.dart';
 import 'screens/placement_screen.dart';
+import 'screens/settings_screen.dart';
 import 'screens/summary_screen.dart';
 
 abstract final class Routes {
@@ -35,5 +34,5 @@ abstract final class Routes {
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BestErasScreen()));
 
   static Future<void> settings(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (c) => PendingScreen(title: c.l10n.settingsTitle)));
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
 }
