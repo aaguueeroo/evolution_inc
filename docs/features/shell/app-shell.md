@@ -2,10 +2,10 @@
 type: feature
 project: Evolution Inc
 tags: [feature, project/evolution-inc]
-status: in-progress
+status: shipped
 milestone: M2
 depends: ["[[sim-core]]"]
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 
 # App shell, theme and Title
@@ -32,7 +32,9 @@ The app's frame: it starts, looks like Evolution Inc., speaks English or Spanish
 
 ## Screens
 
-Added by QA when the feature passes (`app-shell-screens/`).
+| Title, iOS, Spanish phone | Title, Android, English phone |
+|---|---|
+| ![](app-shell-screens/title-ios-es.png) | ![](app-shell-screens/title-android-en.png) |
 
 ## How to test
 

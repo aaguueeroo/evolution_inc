@@ -1,0 +1,1290 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class AppLocalizationsEs extends AppLocalizations {
+  AppLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get titleTagline =>
+      'Siembra un mundo. Guía sus genes. Deja que decida la naturaleza.';
+
+  @override
+  String titleSaveCard(
+    String origin,
+    String epoch,
+    String total,
+    String stage,
+  ) {
+    return 'Era guardada · $origin · Época $epoch de $total · $stage';
+  }
+
+  @override
+  String get titleContinue => 'Continuar';
+
+  @override
+  String get titleNewRun => 'Nueva era';
+
+  @override
+  String get titleLeaderboard => 'Mejores eras';
+
+  @override
+  String get titleSettings => 'Ajustes';
+
+  @override
+  String get titleSaveError =>
+      'No se ha podido cargar tu era guardada. Puedes empezar una nueva.';
+
+  @override
+  String get titleSaveIncompatible =>
+      'Tu era guardada es de una versión anterior y no puede continuar. Su puntuación está en Mejores eras.';
+
+  @override
+  String get dialogReplaceSaveTitle => '¿Empezar una nueva era?';
+
+  @override
+  String get dialogReplaceSaveBody =>
+      'Tu era guardada termina ahora y recibe su puntuación.';
+
+  @override
+  String get dialogReplaceSaveConfirm => 'Empezar nueva era';
+
+  @override
+  String get dialogReplaceSaveCancel => 'Seguir jugándola';
+
+  @override
+  String get originTitle => 'Elige tu origen';
+
+  @override
+  String originStartsWith(String trait) {
+    return 'Empieza con $trait +1';
+  }
+
+  @override
+  String get originAbility => 'Habilidad';
+
+  @override
+  String get originStartRegions => 'Puede empezar en';
+
+  @override
+  String get originShines => 'Brilla cuando';
+
+  @override
+  String get originStruggles => 'Sufre cuando';
+
+  @override
+  String originChoose(String origin) {
+    return 'Elegir $origin';
+  }
+
+  @override
+  String get originAirShines =>
+      'El mapa está cortado: llega a donde otros no llegan.';
+
+  @override
+  String get originAirStruggles =>
+      'Escasea el alimento: no tiene ventaja de alimento.';
+
+  @override
+  String get originFireShines =>
+      'Hace calor: el calor la alimenta y el Pulso Cálido ayuda.';
+
+  @override
+  String get originFireStruggles =>
+      'Llega el Largo Invierno: su alimento de calor se apaga.';
+
+  @override
+  String get originEarthShines =>
+      'Domina el terreno escarpado, haga el clima que haga.';
+
+  @override
+  String get originEarthStruggles =>
+      'Necesita Movilidad para aprovechar su hogar.';
+
+  @override
+  String get originWaterShines =>
+      'El clima cambia: sus genes térmicos llegan rápido.';
+
+  @override
+  String get originWaterStruggles => 'Los rivales abarrotan su rico hogar.';
+
+  @override
+  String a11yOriginPager(String index, String count, String origin) {
+    return 'Origen $index de $count, $origin';
+  }
+
+  @override
+  String get placementTitle => '¿Dónde empieza la vida?';
+
+  @override
+  String get placementHint => 'Toca una región iluminada para verla.';
+
+  @override
+  String placementNotStart(String origin) {
+    return 'La vida de $origin no puede empezar ahí.';
+  }
+
+  @override
+  String get placementStartHere => 'Empieza aquí';
+
+  @override
+  String get placementFitGood => 'Tu vida encaja bien aquí.';
+
+  @override
+  String get placementFitCold => 'El frío frenará tu vida aquí.';
+
+  @override
+  String get placementFitHeat => 'El calor frenará tu vida aquí.';
+
+  @override
+  String placementFitReach(String pct) {
+    return 'Terreno abrupto: alcanzas el $pct del alimento.';
+  }
+
+  @override
+  String placementPlace(String region) {
+    return 'Poner vida en $region';
+  }
+
+  @override
+  String hudEpoch(String epoch, String total) {
+    return '$epoch/$total';
+  }
+
+  @override
+  String hudEp(String ep) {
+    return '$ep PE';
+  }
+
+  @override
+  String hudPopulation(String population) {
+    return '$population';
+  }
+
+  @override
+  String get hudPaused => 'En pausa';
+
+  @override
+  String get dockGenes => 'Genes';
+
+  @override
+  String get dockLog => 'Registro';
+
+  @override
+  String a11yHudEpoch(String epoch, String total) {
+    return 'Época $epoch de $total';
+  }
+
+  @override
+  String a11yHudEp(String ep, String rate) {
+    return '$ep Puntos de Evolución, más $rate por segundo';
+  }
+
+  @override
+  String a11yHudPopulation(String population, String trend) {
+    return 'Tu especie: $population, $trend';
+  }
+
+  @override
+  String get a11yTrendUp => 'creciendo';
+
+  @override
+  String get a11yTrendDown => 'menguando';
+
+  @override
+  String get a11yTrendFlat => 'estable';
+
+  @override
+  String a11yHudSociety(String cohesionState, String pct) {
+    return 'Sociedad: cohesión $cohesionState, conocimiento al $pct del camino a la Civilización';
+  }
+
+  @override
+  String get a11yCohesionOk => 'suficiente';
+
+  @override
+  String get a11yCohesionLow => 'demasiado baja';
+
+  @override
+  String a11ySpeed(String speed, String selected) {
+    String _temp0 = intl.Intl.selectLogic(selected, {
+      'true': ', seleccionada',
+      'other': '',
+    });
+    return 'Velocidad, $speed$_temp0';
+  }
+
+  @override
+  String get speedPause => 'Pausa';
+
+  @override
+  String get speedPlay => 'Reanudar';
+
+  @override
+  String a11yGenesBadge(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n genes que puedes desarrollar',
+      one: '1 gen que puedes desarrollar',
+      zero: '',
+    );
+    return 'Genes, $_temp0';
+  }
+
+  @override
+  String a11yLogBadge(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n entradas nuevas',
+      one: '1 entrada nueva',
+      zero: '',
+    );
+    return 'Registro, $_temp0';
+  }
+
+  @override
+  String mapDialMoved(String dial, String now, String normal, String cause) {
+    return '$dial $now, normalmente $normal, por $cause';
+  }
+
+  @override
+  String a11yRegion(
+    String region,
+    String temperature,
+    String terrain,
+    String food,
+    String yourPopulation,
+    String rivals,
+  ) {
+    return '$region, $temperature, $terrain, alimento $food de 5, $yourPopulation, $rivals';
+  }
+
+  @override
+  String a11yRegionYours(String population, String band) {
+    return 'tu población $population, $band';
+  }
+
+  @override
+  String get a11yRegionNoneYours => 'sin población tuya';
+
+  @override
+  String a11yRegionRivals(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n poblaciones rivales',
+      one: '1 población rival',
+      zero: 'sin rivales',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String a11yRoute(String a, String b, String state) {
+    return 'Ruta de $a a $b, $state';
+  }
+
+  @override
+  String get routeOpen => 'abierta';
+
+  @override
+  String get routeClosed => 'cerrada';
+
+  @override
+  String get routeOpensNext => 'se abre la próxima época';
+
+  @override
+  String get routeClosesNext => 'se cierra la próxima época';
+
+  @override
+  String regionFoodLevel(String pct) {
+    return 'Alimento $pct';
+  }
+
+  @override
+  String get regionEmpty => 'Aquí no hay vida tuya.';
+
+  @override
+  String regionLost(String region) {
+    return 'Has dejado $region.';
+  }
+
+  @override
+  String get regionWhoLives => 'Quién vive aquí';
+
+  @override
+  String get regionConditions => 'Condiciones';
+
+  @override
+  String get regionEvents => 'Eventos aquí';
+
+  @override
+  String get regionRoutes => 'Rutas';
+
+  @override
+  String get regionWhy => '¿Por qué?';
+
+  @override
+  String get regionYouLabel => 'Tu especie';
+
+  @override
+  String regionDialNormal(String now, String normal) {
+    return '$now (normalmente $normal)';
+  }
+
+  @override
+  String regionDialCause(String cause) {
+    return 'Por $cause';
+  }
+
+  @override
+  String regionWarnedBanner(String event) {
+    return '$event la próxima época';
+  }
+
+  @override
+  String regionActiveEvent(String event, String epochs) {
+    return '$event · termina en $epochs';
+  }
+
+  @override
+  String get fedBandAtCapacityHelp =>
+      'Al límite es normal en una región llena: nacimientos y muertes se equilibran.';
+
+  @override
+  String whyFit(String pct, String reason) {
+    return 'Encaje $pct$reason';
+  }
+
+  @override
+  String whyFitReasonCold(String n) {
+    return '(frío $n)';
+  }
+
+  @override
+  String whyFitReasonHeat(String n) {
+    return '(calor $n)';
+  }
+
+  @override
+  String whyReach(String pct) {
+    return 'Alcance $pct';
+  }
+
+  @override
+  String whyFood(String pct) {
+    return 'Alimento recibido: $pct de lo necesario';
+  }
+
+  @override
+  String a11yCause(String cause, String sign, String amount) {
+    String _temp0 = intl.Intl.selectLogic(sign, {
+      'plus': 'más',
+      'other': 'menos',
+    });
+    return '$cause, $_temp0 $amount';
+  }
+
+  @override
+  String get genesTitle => 'Genes';
+
+  @override
+  String genesSlots(String used, String total) {
+    return 'Desarrollando: $used de $total';
+  }
+
+  @override
+  String get genesYourSpecies => 'Tu especie';
+
+  @override
+  String genesNextAffordable(String epochs) {
+    return 'Próximo gen asequible en unas $epochs.';
+  }
+
+  @override
+  String get genesSlotsBusy =>
+      'Los dos huecos están ocupados. Podrás empezar otro gen cuando acabe uno.';
+
+  @override
+  String get genesLegend => 'Qué significan las marcas';
+
+  @override
+  String get geneUnknown => 'Sin descubrir';
+
+  @override
+  String get geneOwned => 'Desarrollado';
+
+  @override
+  String geneCost(String cost) {
+    return '$cost PE';
+  }
+
+  @override
+  String geneCrossParent(String gene) {
+    return '+ $gene';
+  }
+
+  @override
+  String geneNeeds(String gene) {
+    return 'necesita $gene';
+  }
+
+  @override
+  String geneEffectTrait(String trait, String level) {
+    return '$trait +1 (nivel $level)';
+  }
+
+  @override
+  String geneEffectUpkeep(String pct) {
+    return 'Necesidad de alimento +$pct';
+  }
+
+  @override
+  String genePreview(String helped, String unchanged, String hurt) {
+    return 'Ayuda a $helped · Sin cambio $unchanged · Perjudica a $hurt';
+  }
+
+  @override
+  String a11yGenePreview(int helped, String hurt) {
+    String _temp0 = intl.Intl.pluralLogic(
+      helped,
+      locale: localeName,
+      other: '$helped de tus poblaciones',
+      one: '1 de tus poblaciones',
+    );
+    return 'Ayuda a $_temp0, perjudica a $hurt';
+  }
+
+  @override
+  String geneEventBefore(String event) {
+    return 'Listo antes de que empiece $event';
+  }
+
+  @override
+  String geneEventAfter(String event) {
+    return 'Listo después de que empiece $event';
+  }
+
+  @override
+  String get geneGoodWhen => 'Conviene';
+
+  @override
+  String get geneBadWhen => 'No conviene';
+
+  @override
+  String genePermanent(String parentA, String parentB) {
+    return 'Permanente. Ya no podrás descartar $parentA ni $parentB.';
+  }
+
+  @override
+  String genePermanentOwned(String parentA, String parentB) {
+    return 'Permanente. Mantiene $parentA y $parentB.';
+  }
+
+  @override
+  String geneDevelopsIn(String epochs) {
+    return 'Se desarrolla en $epochs';
+  }
+
+  @override
+  String geneDevelop(String cost) {
+    return 'Desarrollar por $cost PE';
+  }
+
+  @override
+  String get geneDrop => 'Descartar gen';
+
+  @override
+  String geneRequiredBy(String gene) {
+    return 'Lo necesita $gene: no se puede descartar.';
+  }
+
+  @override
+  String dialogDropTitle(String gene) {
+    return '¿Descartar $gene?';
+  }
+
+  @override
+  String dialogDropBody(String epochs) {
+    return 'Su mantenimiento se acaba cuando desaparezca, en $epochs. No recuperas PE.';
+  }
+
+  @override
+  String get dialogDropConfirm => 'Descartar gen';
+
+  @override
+  String get dialogDropCancel => 'Conservarlo';
+
+  @override
+  String bannerGeneReady(String gene) {
+    return '$gene está listo.';
+  }
+
+  @override
+  String bannerGeneDropped(String gene) {
+    return '$gene ha desaparecido.';
+  }
+
+  @override
+  String get speciesTitle => 'Tu especie';
+
+  @override
+  String get speciesTraits => 'Rasgos';
+
+  @override
+  String get speciesUpkeep => 'Mantenimiento';
+
+  @override
+  String speciesUpkeepLine(String pct) {
+    return 'Cada individuo necesita el $pct del alimento base.';
+  }
+
+  @override
+  String get speciesIncome => 'Ingresos';
+
+  @override
+  String speciesIncomeLine(
+    String rate,
+    String fromPopulation,
+    String fromHarsh,
+  ) {
+    return '+$rate PE por segundo: $fromPopulation de tu población, $fromHarsh de lugares duros';
+  }
+
+  @override
+  String get speciesDeveloping => 'En desarrollo';
+
+  @override
+  String a11yTraitRow(String trait, String level, String max) {
+    return '$trait, nivel $level de $max';
+  }
+
+  @override
+  String get offerTitle => 'Una mutación gratuita';
+
+  @override
+  String get offerDrawback => 'Viene con';
+
+  @override
+  String offerExpires(String epochs) {
+    return 'Caduca en $epochs';
+  }
+
+  @override
+  String get offerAccept => 'Aceptar';
+
+  @override
+  String get offerDecline => 'Rechazar';
+
+  @override
+  String get offerDismiss => 'Cerrar';
+
+  @override
+  String offerBlocked(String reason) {
+    return 'Ahora no puedes aceptarla: $reason.';
+  }
+
+  @override
+  String get offerExpired => 'La mutación gratuita se ha desvanecido.';
+
+  @override
+  String get offerWithdrawn => 'La mutación gratuita ya no es posible.';
+
+  @override
+  String get warningTitle => 'La próxima época';
+
+  @override
+  String get warningGenes => 'Ver genes';
+
+  @override
+  String get warningOk => 'Entendido';
+
+  @override
+  String get warningRival => 'Una nueva especie llega la próxima época.';
+
+  @override
+  String bannerEventWarned(String event, String region) {
+    return '$event la próxima época: $region';
+  }
+
+  @override
+  String bannerEventStarted(String event, String inRegion) {
+    return 'Ha empezado $event$inRegion';
+  }
+
+  @override
+  String bannerEventEnded(String event, String inRegion) {
+    return 'Ha terminado $event$inRegion';
+  }
+
+  @override
+  String bannerInRegion(String region) {
+    return 'en $region';
+  }
+
+  @override
+  String bannerRivalArrived(String rival, String region) {
+    return 'Los $rival han llegado a $region.';
+  }
+
+  @override
+  String bannerRivalEvolved(String rival, String trait) {
+    return 'Los $rival han ganado $trait.';
+  }
+
+  @override
+  String bannerRivalExtinct(String rival) {
+    return 'Los $rival se han extinguido.';
+  }
+
+  @override
+  String bannerSettled(String region, String ep) {
+    return 'Nueva región: $region · +$ep PE';
+  }
+
+  @override
+  String bannerLost(String region, String cause) {
+    return 'Has dejado $region: $cause.';
+  }
+
+  @override
+  String bannerRejected(String reason) {
+    return 'Eso ya no es posible: $reason.';
+  }
+
+  @override
+  String get stageComplexTitle => 'Vida compleja';
+
+  @override
+  String get stageComplexUnlocks =>
+      'Se abren los genes de nivel 3. Empieza el camino a una sociedad.';
+
+  @override
+  String get stageSocietyTitle => 'Sociedad';
+
+  @override
+  String get stageSocietyUnlocks =>
+      'Se abren los genes de nivel 4. Mantenla unida y el conocimiento crecerá.';
+
+  @override
+  String stageSheetNext(String stage) {
+    return 'Siguiente: $stage';
+  }
+
+  @override
+  String stageCheckPopulation(
+    String population,
+    String regions,
+    String current,
+    String currentRegions,
+  ) {
+    return '$population en $regions regiones · tienes $current en $currentRegions';
+  }
+
+  @override
+  String stageCheckTrait(String trait, String level, String current) {
+    return '$trait $level · tienes $current';
+  }
+
+  @override
+  String get stageCheckKnowledge =>
+      'Conocimiento lleno mientras la cohesión aguante';
+
+  @override
+  String get stageCheckDone => 'hecho';
+
+  @override
+  String stageCivSince(String epoch) {
+    return 'Civilización desde la época $epoch';
+  }
+
+  @override
+  String get societyTitle => 'Sociedad';
+
+  @override
+  String get societyStatusForming => 'Formándose';
+
+  @override
+  String get societyStatusHolding => 'Se mantiene unida';
+
+  @override
+  String get societyStatusFalling => 'Se está deshaciendo';
+
+  @override
+  String societyCohesion(String value, String min) {
+    return 'Cohesión $value · necesita $min';
+  }
+
+  @override
+  String get societyKnowledge => 'Conocimiento hacia la Civilización';
+
+  @override
+  String societyKnowledgeRate(String rate) {
+    return '+$rate por segundo';
+  }
+
+  @override
+  String get societyKnowledgeStopped =>
+      'Detenido: la cohesión es demasiado baja';
+
+  @override
+  String get societyTipHunger =>
+      'Tus poblaciones pasan hambre. Menos bocas o más alimento la estabilizarán.';
+
+  @override
+  String get societyTipSpread =>
+      'Tu especie está muy repartida. Menos regiones, Cooperación o Comunicación la estabilizarán.';
+
+  @override
+  String get civTitle => 'Civilización';
+
+  @override
+  String get civBody =>
+      'Tu sociedad se ha convertido en una civilización. Cada época a partir de ahora sigue sumando a tu puntuación.';
+
+  @override
+  String get civKeepGoing => 'Seguir';
+
+  @override
+  String get civEndNow => 'Terminar la era ahora';
+
+  @override
+  String get pauseTitle => 'En pausa';
+
+  @override
+  String get pauseResume => 'Reanudar';
+
+  @override
+  String get pauseHowToPlay => 'Cómo se juega';
+
+  @override
+  String get pauseSettings => 'Ajustes';
+
+  @override
+  String get pauseEndRun => 'Terminar esta era';
+
+  @override
+  String get pauseSaveQuit => 'Guardar y salir';
+
+  @override
+  String get dialogEndRunTitle => '¿Terminar esta era?';
+
+  @override
+  String get dialogEndRunBody =>
+      'Tu era termina ahora y recibe su puntuación. No podrás continuarla.';
+
+  @override
+  String get dialogEndRunConfirm => 'Terminar era';
+
+  @override
+  String get dialogEndRunCancel => 'Seguir jugando';
+
+  @override
+  String summaryStoryCiv(String origin, String epoch) {
+    return 'Tu especie de $origin construyó una civilización en la época $epoch y aguantó hasta el final de la era.';
+  }
+
+  @override
+  String summaryStoryCivEnded(String origin, String epoch, String end) {
+    return 'Tu especie de $origin construyó una civilización en la época $epoch. Cerraste la era en la época $end.';
+  }
+
+  @override
+  String summaryStorySociety(String origin) {
+    return 'Tu especie de $origin formó una sociedad y vivió hasta el final de la era.';
+  }
+
+  @override
+  String summaryStorySurvivor(String origin) {
+    return 'Tu especie de $origin vivió hasta el final de la era.';
+  }
+
+  @override
+  String summaryStoryExtinct(String origin, String epoch, String cause) {
+    return 'Tu especie de $origin se extinguió en la época $epoch: $cause.';
+  }
+
+  @override
+  String get summaryScore => 'Puntuación';
+
+  @override
+  String get summaryPartStage => 'Etapa alcanzada';
+
+  @override
+  String get summaryPartEpochs => 'Épocas sobrevividas';
+
+  @override
+  String get summaryPartPeak => 'Población máxima';
+
+  @override
+  String a11ySummaryPart(String part, String detail, String points) {
+    return '$part, $detail, $points puntos';
+  }
+
+  @override
+  String summaryFacts(String origin, String seed, String genes) {
+    return '$origin · semilla $seed · $genes genes';
+  }
+
+  @override
+  String get summaryNewBest => 'Tu mejor era hasta ahora.';
+
+  @override
+  String summaryRank(String rank) {
+    return 'Puesto $rank en Mejores eras.';
+  }
+
+  @override
+  String get summaryNewRun => 'Nueva era';
+
+  @override
+  String get summaryLeaderboard => 'Mejores eras';
+
+  @override
+  String get summaryTitle => 'Volver al inicio';
+
+  @override
+  String get leaderboardTitle => 'Mejores eras';
+
+  @override
+  String get leaderboardAll => 'Todas';
+
+  @override
+  String leaderboardRow(String epochs, String peak) {
+    return 'Época $epochs · máx. $peak';
+  }
+
+  @override
+  String get leaderboardEmpty =>
+      'Termina una era y tu puntuación aparecerá aquí.';
+
+  @override
+  String get leaderboardNewRun => 'Empezar una era';
+
+  @override
+  String get settingsTitle => 'Ajustes';
+
+  @override
+  String get settingsLanguage => 'Idioma';
+
+  @override
+  String get settingsLanguageSystem => 'Igual que el teléfono';
+
+  @override
+  String get settingsPauseForDecisions => 'Pausar con ofertas y avisos';
+
+  @override
+  String get settingsPauseForDecisionsHelp =>
+      'El juego se detiene cuando una mutación gratuita o un aviso importante necesitan tu respuesta.';
+
+  @override
+  String get settingsHaptics => 'Vibración';
+
+  @override
+  String get settingsReduceMotion => 'Reducir movimiento';
+
+  @override
+  String get settingsReduceMotionSystem => 'Igual que el teléfono';
+
+  @override
+  String get settingsReduceMotionOn => 'Activado';
+
+  @override
+  String get settingsReduceMotionOff => 'Desactivado';
+
+  @override
+  String get settingsTutorialAgain => 'Volver a mostrar el tutorial';
+
+  @override
+  String settingsAbout(String version, String content) {
+    return 'Versión $version · contenido $content';
+  }
+
+  @override
+  String get howtoTitle => 'Cómo se juega';
+
+  @override
+  String get howto1 =>
+      '**Coloca la vida.** Tu especie empieza como una población. Crece, se extiende y muere por sí sola.';
+
+  @override
+  String get howto2 =>
+      '**Desarrolla genes.** Gasta PE en genes. Cada uno ayuda en algunos sitios y cuesta alimento en todos.';
+
+  @override
+  String get howto3 =>
+      '**Observa el mundo.** El clima cambia, las rutas se abren y se cierran, llegan rivales. Los grandes eventos se avisan una época antes.';
+
+  @override
+  String get howto4 =>
+      '**Lee el porqué.** Toca una región y «¿Por qué?» para ver qué mueve tus números.';
+
+  @override
+  String get howto5 =>
+      '**Crea una sociedad.** Inteligencia 3, Cooperación y Comunicación forman una sociedad. Mantenla unida y el conocimiento crece.';
+
+  @override
+  String get howto6 =>
+      '**El tiempo.** Una era tiene 24 épocas; una época es un minuto a velocidad normal.';
+
+  @override
+  String get tutorial1 =>
+      'Esta es tu especie. Crece y se extiende por sí sola.';
+
+  @override
+  String get tutorial2 =>
+      'Tienes PE para un gen. Los genes ayudan en algunos sitios y cuestan alimento en todos.';
+
+  @override
+  String get tutorial3 =>
+      'El hambre y el estrés empujan la vida a nuevas regiones. Cada región nueva da PE.';
+
+  @override
+  String get tutorial4 =>
+      'Vida compleja: hay genes nuevos. Toca aquí para ver qué necesita una sociedad.';
+
+  @override
+  String get tutorial5 =>
+      'Un gen que desarrolles ahora estará listo antes de que empiece. Descártalo cuando termine.';
+
+  @override
+  String get tutorial6 =>
+      'Extenderse cuesta cohesión. El conocimiento solo crece mientras tu sociedad se mantenga unida.';
+
+  @override
+  String get tutorialNext => 'Siguiente';
+
+  @override
+  String get tutorialSkip => 'Saltar tutorial';
+
+  @override
+  String geneReadyInNode(String epochs) {
+    return '$epochs';
+  }
+
+  @override
+  String geneReadyIn(String epochs) {
+    return 'Listo en $epochs';
+  }
+
+  @override
+  String geneDropsInNode(String epochs) {
+    return '$epochs';
+  }
+
+  @override
+  String geneDropsIn(String epochs) {
+    return 'Se descarta en $epochs';
+  }
+
+  @override
+  String blockedNeedsNode(String gene) {
+    return 'Necesita $gene';
+  }
+
+  @override
+  String blockedNeeds(String gene) {
+    return 'Necesita $gene';
+  }
+
+  @override
+  String blockedStageNode(String stage) {
+    return 'Se abre en $stage';
+  }
+
+  @override
+  String blockedStage(String stage) {
+    return 'Se abre en $stage';
+  }
+
+  @override
+  String get blockedMaxedNode => 'En su máximo';
+
+  @override
+  String blockedMaxed(String trait) {
+    return '$trait está en su máximo';
+  }
+
+  @override
+  String get blockedSlotsNode => 'Huecos llenos';
+
+  @override
+  String get blockedSlots => 'Los dos huecos están ocupados';
+
+  @override
+  String blockedEpNode(String n) {
+    return 'Faltan $n PE';
+  }
+
+  @override
+  String blockedEp(String n) {
+    return 'Faltan $n PE';
+  }
+
+  @override
+  String get modBirths => 'Nacimientos';
+
+  @override
+  String get modStarvation => 'Muertes por hambre';
+
+  @override
+  String get modStressDeaths => 'Muertes por calor y frío';
+
+  @override
+  String get modMigration => 'Migración';
+
+  @override
+  String get modTransitLoss => 'Pérdidas por el camino';
+
+  @override
+  String get modCohesion => 'Cohesión ganada';
+
+  @override
+  String get modKnowledge => 'Conocimiento';
+
+  @override
+  String get modUpkeep => 'Mantenimiento';
+
+  @override
+  String get modPredationLoss => 'Pérdidas por caza';
+
+  @override
+  String geneEffectModifier(String name, String change) {
+    return '$name $change';
+  }
+
+  @override
+  String get causeBirths => 'Nacimientos';
+
+  @override
+  String get causeNatural => 'Vejez';
+
+  @override
+  String get causeHeat => 'Calor';
+
+  @override
+  String get causeCold => 'Frío';
+
+  @override
+  String get causeHunger => 'Hambre';
+
+  @override
+  String causePredation(String rival) {
+    return 'Cazada por $rival';
+  }
+
+  @override
+  String causeEvent(String event) {
+    return '$event';
+  }
+
+  @override
+  String causeMigrationIn(String region) {
+    return 'Llegada desde $region';
+  }
+
+  @override
+  String causeMigrationOut(String region) {
+    return 'Marcha a $region';
+  }
+
+  @override
+  String get causeTransit => 'Perdida por el camino';
+
+  @override
+  String get causeDwindled => 'Demasiado pocas para durar';
+
+  @override
+  String get causeMutation => 'Mutación gratuita';
+
+  @override
+  String get causePlacement => 'Colocada';
+
+  @override
+  String get tempM3 => 'Glacial';
+
+  @override
+  String get tempM2 => 'Helado';
+
+  @override
+  String get tempM1 => 'Frío';
+
+  @override
+  String get temp0 => 'Templado';
+
+  @override
+  String get tempP1 => 'Cálido';
+
+  @override
+  String get tempP2 => 'Abrasador';
+
+  @override
+  String get tempP3 => 'Infernal';
+
+  @override
+  String get terrain0 => 'Abierto';
+
+  @override
+  String get terrain1 => 'Quebrado';
+
+  @override
+  String get terrain2 => 'Escarpado';
+
+  @override
+  String get terrain3 => 'Extremo';
+
+  @override
+  String foodN(String n) {
+    return 'Alimento $n';
+  }
+
+  @override
+  String get stageCells => 'Células';
+
+  @override
+  String get stageComplexLife => 'Vida compleja';
+
+  @override
+  String get stageSociety => 'Sociedad';
+
+  @override
+  String get stageCivilization => 'Civilización';
+
+  @override
+  String get fedThriving => 'Prospera';
+
+  @override
+  String get fedAtCapacity => 'Al límite';
+
+  @override
+  String get fedStarving => 'Hambrienta';
+
+  @override
+  String get traitShortHeat => 'Calor';
+
+  @override
+  String get traitShortCold => 'Frío';
+
+  @override
+  String get cohesionTermBase => 'Base';
+
+  @override
+  String get cohesionTermCooperation => 'Cooperación';
+
+  @override
+  String get cohesionTermCommunication => 'Comunicación';
+
+  @override
+  String get cohesionTermHunger => 'Hambre por debajo de lo normal';
+
+  @override
+  String cohesionTermSpread(String n) {
+    return 'Repartida en $n regiones';
+  }
+
+  @override
+  String get tierExtinct => 'Extinta';
+
+  @override
+  String get tierSurvivor => 'Superviviente';
+
+  @override
+  String get tierSociety => 'Sociedad';
+
+  @override
+  String get tierCivilization => 'Civilización';
+
+  @override
+  String get extinctCauseCold => 'el frío acabó con su última población';
+
+  @override
+  String get extinctCauseHeat => 'el calor acabó con su última población';
+
+  @override
+  String get extinctCauseHunger => 'el hambre acabó con su última población';
+
+  @override
+  String extinctCauseRival(String rival) {
+    return 'los $rival cazaron su última población';
+  }
+
+  @override
+  String extinctCauseEvent(String event) {
+    return '$event acabó con su última población';
+  }
+
+  @override
+  String get legendUnknown => '? Aún sin descubrir';
+
+  @override
+  String get legendLock => 'Candado: aún no disponible, se muestra el motivo';
+
+  @override
+  String get legendRing => 'Anillo: en desarrollo';
+
+  @override
+  String get legendCheck => 'Marca: desarrollado';
+
+  @override
+  String get legendDouble => 'Doble borde: gen combinado, permanente';
+
+  @override
+  String a11yMap(String count) {
+    return 'Mapa, $count regiones';
+  }
+
+  @override
+  String a11yPopulationMark(String species, String population, String band) {
+    return '$species, $population, $band';
+  }
+
+  @override
+  String a11yGeneNode(String gene, String trait, String level, String status) {
+    return '$gene, $trait nivel $level, $status';
+  }
+
+  @override
+  String get a11yFedAtCapacity => 'Al límite, normal en una región llena';
+
+  @override
+  String a11yEraBar(String done, String total) {
+    return 'Han pasado $done de $total épocas';
+  }
+
+  @override
+  String get a11yClose => 'Cerrar';
+
+  @override
+  String get a11yBack => 'Atrás';
+
+  @override
+  String get a11yWhyShow => 'Por qué, mostrar causas';
+
+  @override
+  String get a11yWhyHide => 'Por qué, ocultar causas';
+
+  @override
+  String get originAir => 'Aire';
+
+  @override
+  String get originFire => 'Fuego';
+
+  @override
+  String get originEarth => 'Tierra';
+
+  @override
+  String get originWater => 'Agua';
+
+  @override
+  String unitEpochs(String value) {
+    return '$value épocas';
+  }
+
+  @override
+  String get unitOneEpoch => '1 época';
+}

@@ -1,0 +1,1303 @@
+{
+  "@@locale": "en",
+  "titleTagline": "Seed a world. Guide its genes. Let nature decide.",
+  "titleSaveCard": "Saved era · {origin} · Epoch {epoch} of {total} · {stage}",
+  "@titleSaveCard": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "epoch": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "titleContinue": "Continue",
+  "titleNewRun": "New era",
+  "titleLeaderboard": "Best eras",
+  "titleSettings": "Settings",
+  "titleSaveError": "Your saved era couldn't be loaded. You can start a new one.",
+  "titleSaveIncompatible": "Your saved era is from an older version and can't continue. Its score is in Best eras.",
+  "dialogReplaceSaveTitle": "Start a new era?",
+  "dialogReplaceSaveBody": "Your saved era ends now and gets its score.",
+  "dialogReplaceSaveConfirm": "Start new era",
+  "dialogReplaceSaveCancel": "Keep playing it",
+  "originTitle": "Choose your origin",
+  "originStartsWith": "Starts with {trait} +1",
+  "@originStartsWith": {
+    "placeholders": {
+      "trait": {
+        "type": "String"
+      }
+    }
+  },
+  "originAbility": "Ability",
+  "originStartRegions": "Can start in",
+  "originShines": "Shines when",
+  "originStruggles": "Struggles when",
+  "originChoose": "Choose {origin}",
+  "@originChoose": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      }
+    }
+  },
+  "originAirShines": "The map is cut: it reaches places others can't.",
+  "originAirStruggles": "Food is scarce: it has no food bonus.",
+  "originFireShines": "It's hot: heat feeds it, and the Warm Pulse helps.",
+  "originFireStruggles": "The Long Winter comes: its heat food stops.",
+  "originEarthShines": "It holds rugged ground, whatever the climate.",
+  "originEarthStruggles": "It needs Mobility before its home pays off.",
+  "originWaterShines": "The climate turns: its thermal genes come fast.",
+  "originWaterStruggles": "Rivals crowd its rich home.",
+  "a11yOriginPager": "Origin {index} of {count}, {origin}",
+  "@a11yOriginPager": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "origin": {
+        "type": "String"
+      }
+    }
+  },
+  "placementTitle": "Where does life begin?",
+  "placementHint": "Tap a bright region to see it.",
+  "placementNotStart": "{origin} life can't start there.",
+  "@placementNotStart": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      }
+    }
+  },
+  "placementStartHere": "Start here",
+  "placementFitGood": "Your life fits well here.",
+  "placementFitCold": "Cold will slow your life here.",
+  "placementFitHeat": "Heat will slow your life here.",
+  "placementFitReach": "Rough ground: you reach {pct} of the food.",
+  "@placementFitReach": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "placementPlace": "Place life in {region}",
+  "@placementPlace": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "hudEpoch": "{epoch}/{total}",
+  "@hudEpoch": {
+    "placeholders": {
+      "epoch": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "hudEp": "{ep} EP",
+  "@hudEp": {
+    "placeholders": {
+      "ep": {
+        "type": "String"
+      }
+    }
+  },
+  "hudPopulation": "{population}",
+  "@hudPopulation": {
+    "placeholders": {
+      "population": {
+        "type": "String"
+      }
+    }
+  },
+  "hudPaused": "Paused",
+  "dockGenes": "Genes",
+  "dockLog": "Log",
+  "a11yHudEpoch": "Epoch {epoch} of {total}",
+  "@a11yHudEpoch": {
+    "placeholders": {
+      "epoch": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yHudEp": "{ep} Evolution Points, plus {rate} per second",
+  "@a11yHudEp": {
+    "placeholders": {
+      "ep": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yHudPopulation": "Your species: {population}, {trend}",
+  "@a11yHudPopulation": {
+    "placeholders": {
+      "population": {
+        "type": "String"
+      },
+      "trend": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yTrendUp": "growing",
+  "a11yTrendDown": "shrinking",
+  "a11yTrendFlat": "steady",
+  "a11yHudSociety": "Society: cohesion {cohesionState}, knowledge {pct} of the way to Civilization",
+  "@a11yHudSociety": {
+    "placeholders": {
+      "cohesionState": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yCohesionOk": "enough",
+  "a11yCohesionLow": "too low",
+  "a11ySpeed": "Speed, {speed}{selected, select, true{, selected} other{}}",
+  "@a11ySpeed": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      },
+      "selected": {
+        "type": "String"
+      }
+    }
+  },
+  "speedPause": "Pause",
+  "speedPlay": "Play",
+  "a11yGenesBadge": "Genes, {n, plural, =0{} one{1 gene you can develop} other{{n} genes you can develop}}",
+  "@a11yGenesBadge": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "a11yLogBadge": "Log, {n, plural, =0{} one{1 new entry} other{{n} new entries}}",
+  "@a11yLogBadge": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mapDialMoved": "{dial} {now}, normally {normal}, because of {cause}",
+  "@mapDialMoved": {
+    "placeholders": {
+      "dial": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      },
+      "normal": {
+        "type": "String"
+      },
+      "cause": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yRegion": "{region}, {temperature}, {terrain}, food {food} of 5, {yourPopulation}, {rivals}",
+  "@a11yRegion": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "temperature": {
+        "type": "String"
+      },
+      "terrain": {
+        "type": "String"
+      },
+      "food": {
+        "type": "String"
+      },
+      "yourPopulation": {
+        "type": "String"
+      },
+      "rivals": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yRegionYours": "your population {population}, {band}",
+  "@a11yRegionYours": {
+    "placeholders": {
+      "population": {
+        "type": "String"
+      },
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yRegionNoneYours": "no population of yours",
+  "a11yRegionRivals": "{n, plural, =0{no rivals} one{1 rival population} other{{n} rival populations}}",
+  "@a11yRegionRivals": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "a11yRoute": "Route from {a} to {b}, {state}",
+  "@a11yRoute": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "routeOpen": "open",
+  "routeClosed": "closed",
+  "routeOpensNext": "opens next epoch",
+  "routeClosesNext": "closes next epoch",
+  "regionFoodLevel": "Food {pct}",
+  "@regionFoodLevel": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "regionEmpty": "No life of yours here.",
+  "regionLost": "You've left {region}.",
+  "@regionLost": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "regionWhoLives": "Who lives here",
+  "regionConditions": "Conditions",
+  "regionEvents": "Events here",
+  "regionRoutes": "Routes",
+  "regionWhy": "Why?",
+  "regionYouLabel": "Your species",
+  "regionDialNormal": "{now} (normally {normal})",
+  "@regionDialNormal": {
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "normal": {
+        "type": "String"
+      }
+    }
+  },
+  "regionDialCause": "Because of {cause}",
+  "@regionDialCause": {
+    "placeholders": {
+      "cause": {
+        "type": "String"
+      }
+    }
+  },
+  "regionWarnedBanner": "{event} next epoch",
+  "@regionWarnedBanner": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "regionActiveEvent": "{event} · ends in {epochs}",
+  "@regionActiveEvent": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "epochs": {
+        "type": "String"
+      }
+    }
+  },
+  "fedBandAtCapacityHelp": "At capacity is normal for a full region: births and deaths balance.",
+  "whyFit": "Fit {pct}{reason}",
+  "@whyFit": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "whyFitReasonCold": "(cold {n})",
+  "@whyFitReasonCold": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "whyFitReasonHeat": "(heat {n})",
+  "@whyFitReasonHeat": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "whyReach": "Reach {pct}",
+  "@whyReach": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "whyFood": "Food received: {pct} of need",
+  "@whyFood": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yCause": "{cause}, {sign, select, plus{plus} other{minus}} {amount}",
+  "@a11yCause": {
+    "placeholders": {
+      "cause": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "genesTitle": "Genes",
+  "genesSlots": "Developing: {used} of {total}",
+  "@genesSlots": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "genesYourSpecies": "Your species",
+  "genesNextAffordable": "Next gene affordable in about {epochs}.",
+  "@genesNextAffordable": {
+    "placeholders": {
+      "epochs": {
+        "type": "String"
+      }
+    }
+  },
+  "genesSlotsBusy": "Both slots are busy. A gene can start when one finishes.",
+  "genesLegend": "What the marks mean",
+  "geneUnknown": "Not found yet",
+  "geneOwned": "Developed",
+  "geneCost": "{cost} EP",
+  "@geneCost": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "geneCrossParent": "+ {gene}",
+  "@geneCrossParent": {
+    "placeholders": {
+      "gene": {
+        "type": "String"
+      }
+    }
+  },
+  "geneNeeds": "needs {gene}",
+  "@geneNeeds": {
+    "placeholders": {
+      "gene": {
+        "type": "String"
+      }
+    }
+  },
+  "geneEffectTrait": "{trait} +1 (level {level})",
+  "@geneEffectTrait": {
+    "placeholders": {
+      "trait": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "geneEffectUpkeep": "Food need +{pct}",
+  "@geneEffectUpkeep": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "genePreview": "Helps {helped} · No change {unchanged} · Hurts {hurt}",
+  "@genePreview": {
+    "placeholders": {
+      "helped": {
+        "type": "String"
+      },
+      "unchanged": {
+        "type": "String"
+      },
+      "hurt": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yGenePreview": "Helps {helped, plural, one{1 of your populations} other{{helped} of your populations}}, hurts {hurt}",
+  "@a11yGenePreview": {
+    "placeholders": {
+      "helped": {
+        "type": "int"
+      },
+      "hurt": {
+        "type": "String"
+      }
+    }
+  },
+  "geneEventBefore": "Ready before {event} starts",
+  "@geneEventBefore": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "geneEventAfter": "Ready after {event} starts",
+  "@geneEventAfter": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "geneGoodWhen": "Good when",
+  "geneBadWhen": "Bad when",
+  "genePermanent": "Permanent. You can no longer drop {parentA} or {parentB}.",
+  "@genePermanent": {
+    "placeholders": {
+      "parentA": {
+        "type": "String"
+      },
+      "parentB": {
+        "type": "String"
+      }
+    }
+  },
+  "genePermanentOwned": "Permanent. It keeps {parentA} and {parentB}.",
+  "@genePermanentOwned": {
+    "placeholders": {
+      "parentA": {
+        "type": "String"
+      },
+      "parentB": {
+        "type": "String"
+      }
+    }
+  },
+  "geneDevelopsIn": "Develops in {epochs}",
+  "@geneDevelopsIn": {
+    "placeholders": {
+      "epochs": {
+        "type": "String"
+      }
+    }
+  },
+  "geneDevelop": "Develop for {cost} EP",
+  "@geneDevelop": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "geneDrop": "Drop gene",
+  "geneRequiredBy": "{gene} needs it, so it can't be dropped.",
+  "@geneRequiredBy": {
+    "placeholders": {
+      "gene": {
+        "type": "String"
+      }
+    }
+  },
+  "dialogDropTitle": "Drop {gene}?",
+  "@dialogDropTitle": {
+    "placeholders": {
+      "gene": {
+        "type": "String"
+      }
+    }
+  },
+  "dialogDropBody": "Its upkeep stops when it's gone, in {epochs}. You get no EP back.",
+  "@dialogDropBody": {
+    "placeholders": {
+      "epochs": {
+        "type": "String"
+      }
+    }
+  },
+  "dialogDropConfirm": "Drop gene",
+  "dialogDropCancel": "Keep it",
+  "bannerGeneReady": "{gene} is ready.",
+  "@bannerGeneReady": {
+    "placeholders": {
+      "gene": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerGeneDropped": "{gene} is gone.",
+  "@bannerGeneDropped": {
+    "placeholders": {
+      "gene": {
+        "type": "String"
+      }
+    }
+  },
+  "speciesTitle": "Your species",
+  "speciesTraits": "Traits",
+  "speciesUpkeep": "Upkeep",
+  "speciesUpkeepLine": "Each individual needs {pct} of base food.",
+  "@speciesUpkeepLine": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "speciesIncome": "Income",
+  "speciesIncomeLine": "+{rate} EP per second: {fromPopulation} from your population, {fromHarsh} from harsh places",
+  "@speciesIncomeLine": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "fromPopulation": {
+        "type": "String"
+      },
+      "fromHarsh": {
+        "type": "String"
+      }
+    }
+  },
+  "speciesDeveloping": "Developing now",
+  "a11yTraitRow": "{trait}, level {level} of {max}",
+  "@a11yTraitRow": {
+    "placeholders": {
+      "trait": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "offerTitle": "A free mutation",
+  "offerDrawback": "Comes with",
+  "offerExpires": "Expires in {epochs}",
+  "@offerExpires": {
+    "placeholders": {
+      "epochs": {
+        "type": "String"
+      }
+    }
+  },
+  "offerAccept": "Accept",
+  "offerDecline": "Decline",
+  "offerDismiss": "Close",
+  "offerBlocked": "You can't take it now: {reason}.",
+  "@offerBlocked": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "offerExpired": "The free mutation faded away.",
+  "offerWithdrawn": "The free mutation is no longer possible.",
+  "warningTitle": "Next epoch",
+  "warningGenes": "See genes",
+  "warningOk": "Got it",
+  "warningRival": "A new species arrives next epoch.",
+  "bannerEventWarned": "{event} next epoch: {region}",
+  "@bannerEventWarned": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerEventStarted": "{event} has begun{inRegion}",
+  "@bannerEventStarted": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "inRegion": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerEventEnded": "{event} is over{inRegion}",
+  "@bannerEventEnded": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "inRegion": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerInRegion": "in {region}",
+  "@bannerInRegion": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerRivalArrived": "The {rival} have arrived in {region}.",
+  "@bannerRivalArrived": {
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      },
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerRivalEvolved": "The {rival} gained {trait}.",
+  "@bannerRivalEvolved": {
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      },
+      "trait": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerRivalExtinct": "The {rival} have died out.",
+  "@bannerRivalExtinct": {
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerSettled": "New region: {region} · +{ep} EP",
+  "@bannerSettled": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "ep": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerLost": "You've left {region}: {cause}.",
+  "@bannerLost": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "cause": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerRejected": "That's no longer possible: {reason}.",
+  "@bannerRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "stageComplexTitle": "Complex life",
+  "stageComplexUnlocks": "Tier 3 genes are open. The path to a society begins.",
+  "stageSocietyTitle": "Society",
+  "stageSocietyUnlocks": "Tier 4 genes are open. Keep it together and knowledge will grow.",
+  "stageSheetNext": "Next: {stage}",
+  "@stageSheetNext": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "stageCheckPopulation": "{population} across {regions} regions · you have {current} in {currentRegions}",
+  "@stageCheckPopulation": {
+    "placeholders": {
+      "population": {
+        "type": "String"
+      },
+      "regions": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      },
+      "currentRegions": {
+        "type": "String"
+      }
+    }
+  },
+  "stageCheckTrait": "{trait} {level} · you have {current}",
+  "@stageCheckTrait": {
+    "placeholders": {
+      "trait": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "stageCheckKnowledge": "Knowledge full while cohesion holds",
+  "stageCheckDone": "done",
+  "stageCivSince": "Civilization since epoch {epoch}",
+  "@stageCivSince": {
+    "placeholders": {
+      "epoch": {
+        "type": "String"
+      }
+    }
+  },
+  "societyTitle": "Society",
+  "societyStatusForming": "Forming",
+  "societyStatusHolding": "Holding together",
+  "societyStatusFalling": "Falling apart",
+  "societyCohesion": "Cohesion {value} · needs {min}",
+  "@societyCohesion": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "societyKnowledge": "Knowledge toward Civilization",
+  "societyKnowledgeRate": "+{rate} per second",
+  "@societyKnowledgeRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "societyKnowledgeStopped": "Stopped: cohesion is too low",
+  "societyTipHunger": "Your populations are going hungry. Fewer mouths or more food will steady it.",
+  "societyTipSpread": "Your species is spread thin. Fewer regions, Cooperation or Communication will steady it.",
+  "civTitle": "Civilization",
+  "civBody": "Your society has become a civilization. Every epoch from now still adds to your score.",
+  "civKeepGoing": "Keep going",
+  "civEndNow": "End the era now",
+  "pauseTitle": "Paused",
+  "pauseResume": "Resume",
+  "pauseHowToPlay": "How to play",
+  "pauseSettings": "Settings",
+  "pauseEndRun": "End this era",
+  "pauseSaveQuit": "Save and quit",
+  "dialogEndRunTitle": "End this era?",
+  "dialogEndRunBody": "Your era ends now and gets its score. You can't continue it.",
+  "dialogEndRunConfirm": "End era",
+  "dialogEndRunCancel": "Keep playing",
+  "summaryStoryCiv": "Your {origin} species built a civilization in epoch {epoch} and lasted to the end of the era.",
+  "@summaryStoryCiv": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "epoch": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryStoryCivEnded": "Your {origin} species built a civilization in epoch {epoch}. You closed the era in epoch {end}.",
+  "@summaryStoryCivEnded": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "epoch": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryStorySociety": "Your {origin} species formed a society and lived to the end of the era.",
+  "@summaryStorySociety": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryStorySurvivor": "Your {origin} species lived to the end of the era.",
+  "@summaryStorySurvivor": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryStoryExtinct": "Your {origin} species died out in epoch {epoch}: {cause}.",
+  "@summaryStoryExtinct": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "epoch": {
+        "type": "String"
+      },
+      "cause": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryScore": "Score",
+  "summaryPartStage": "Stage reached",
+  "summaryPartEpochs": "Epochs survived",
+  "summaryPartPeak": "Peak population",
+  "a11ySummaryPart": "{part}, {detail}, {points} points",
+  "@a11ySummaryPart": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryFacts": "{origin} · seed {seed} · {genes} genes",
+  "@summaryFacts": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "seed": {
+        "type": "String"
+      },
+      "genes": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryNewBest": "Your best era yet.",
+  "summaryRank": "Number {rank} in Best eras.",
+  "@summaryRank": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryNewRun": "New era",
+  "summaryLeaderboard": "Best eras",
+  "summaryTitle": "Back to title",
+  "leaderboardTitle": "Best eras",
+  "leaderboardAll": "All",
+  "leaderboardRow": "Epoch {epochs} · peak {peak}",
+  "@leaderboardRow": {
+    "placeholders": {
+      "epochs": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardEmpty": "Finish an era and your score will appear here.",
+  "leaderboardNewRun": "Start an era",
+  "settingsTitle": "Settings",
+  "settingsLanguage": "Language",
+  "settingsLanguageSystem": "Same as the phone",
+  "settingsPauseForDecisions": "Pause for offers and warnings",
+  "settingsPauseForDecisionsHelp": "The game stops when a free mutation or a big warning needs your answer.",
+  "settingsHaptics": "Vibration",
+  "settingsReduceMotion": "Reduce motion",
+  "settingsReduceMotionSystem": "Same as the phone",
+  "settingsReduceMotionOn": "On",
+  "settingsReduceMotionOff": "Off",
+  "settingsTutorialAgain": "Show the tutorial again",
+  "settingsAbout": "Version {version} · content {content}",
+  "@settingsAbout": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "howtoTitle": "How to play",
+  "howto1": "**Place life.** Your species starts as one population. It grows, spreads and dies on its own.",
+  "howto2": "**Develop genes.** Spend EP on genes. Each one helps in some places and costs food everywhere.",
+  "howto3": "**Watch the world.** Climate shifts, routes open and close, rivals arrive. Big events are warned one epoch ahead.",
+  "howto4": "**Read the why.** Tap a region and «Why?» to see what moves your numbers.",
+  "howto5": "**Grow a society.** Intelligence 3, Cooperation and Communication make a society. Keep it together and knowledge grows.",
+  "howto6": "**Time.** An era has 24 epochs; an epoch is one minute at normal speed.",
+  "tutorial1": "This is your species. It grows and spreads on its own.",
+  "tutorial2": "You have EP for one gene. Genes help in some places and cost food everywhere.",
+  "tutorial3": "Hunger and stress push life into new regions. A new region gives EP.",
+  "tutorial4": "Complex life: new genes are open. Tap here to see what a society needs.",
+  "tutorial5": "A gene you develop now is ready before this starts. Drop it when it's over.",
+  "tutorial6": "Spreading costs cohesion. Knowledge only grows while your society holds together.",
+  "tutorialNext": "Next",
+  "tutorialSkip": "Skip tutorial",
+  "geneReadyInNode": "{epochs}",
+  "@geneReadyInNode": {
+    "placeholders": {
+      "epochs": {
+        "type": "String"
+      }
+    }
+  },
+  "geneReadyIn": "Ready in {epochs}",
+  "@geneReadyIn": {
+    "placeholders": {
+      "epochs": {
+        "type": "String"
+      }
+    }
+  },
+  "geneDropsInNode": "{epochs}",
+  "@geneDropsInNode": {
+    "placeholders": {
+      "epochs": {
+        "type": "String"
+      }
+    }
+  },
+  "geneDropsIn": "Drops in {epochs}",
+  "@geneDropsIn": {
+    "placeholders": {
+      "epochs": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedNeedsNode": "Needs {gene}",
+  "@blockedNeedsNode": {
+    "placeholders": {
+      "gene": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedNeeds": "Needs {gene}",
+  "@blockedNeeds": {
+    "placeholders": {
+      "gene": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedStageNode": "Opens at {stage}",
+  "@blockedStageNode": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedStage": "Opens at {stage}",
+  "@blockedStage": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedMaxedNode": "At its highest",
+  "blockedMaxed": "{trait} is at its highest",
+  "@blockedMaxed": {
+    "placeholders": {
+      "trait": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedSlotsNode": "Slots busy",
+  "blockedSlots": "Both slots are busy",
+  "blockedEpNode": "{n} EP short",
+  "@blockedEpNode": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedEp": "Needs {n} more EP",
+  "@blockedEp": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "modBirths": "Births",
+  "modStarvation": "Hunger deaths",
+  "modStressDeaths": "Deaths from heat and cold",
+  "modMigration": "Migration",
+  "modTransitLoss": "Losses on the way",
+  "modCohesion": "Cohesion gain",
+  "modKnowledge": "Knowledge",
+  "modUpkeep": "Upkeep",
+  "modPredationLoss": "Losses to hunters",
+  "geneEffectModifier": "{name} {change}",
+  "@geneEffectModifier": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "causeBirths": "Births",
+  "causeNatural": "Old age",
+  "causeHeat": "Heat",
+  "causeCold": "Cold",
+  "causeHunger": "Hunger",
+  "causePredation": "Hunted by {rival}",
+  "@causePredation": {
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "causeEvent": "{event}",
+  "@causeEvent": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "causeMigrationIn": "Arrived from {region}",
+  "@causeMigrationIn": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "causeMigrationOut": "Left for {region}",
+  "@causeMigrationOut": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "causeTransit": "Lost on the way",
+  "causeDwindled": "Too few to last",
+  "causeMutation": "Free mutation",
+  "causePlacement": "Placed",
+  "tempM3": "Glacial",
+  "tempM2": "Frozen",
+  "tempM1": "Cold",
+  "temp0": "Mild",
+  "tempP1": "Hot",
+  "tempP2": "Scorching",
+  "tempP3": "Infernal",
+  "terrain0": "Open",
+  "terrain1": "Broken",
+  "terrain2": "Rugged",
+  "terrain3": "Extreme",
+  "foodN": "Food {n}",
+  "@foodN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "stageCells": "Cells",
+  "stageComplexLife": "Complex life",
+  "stageSociety": "Society",
+  "stageCivilization": "Civilization",
+  "fedThriving": "Thriving",
+  "fedAtCapacity": "At capacity",
+  "fedStarving": "Starving",
+  "traitShortHeat": "Heat",
+  "traitShortCold": "Cold",
+  "cohesionTermBase": "Base",
+  "cohesionTermCooperation": "Cooperation",
+  "cohesionTermCommunication": "Communication",
+  "cohesionTermHunger": "Hunger below normal",
+  "cohesionTermSpread": "Spread over {n} regions",
+  "@cohesionTermSpread": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "tierExtinct": "Extinct",
+  "tierSurvivor": "Survivor",
+  "tierSociety": "Society",
+  "tierCivilization": "Civilization",
+  "extinctCauseCold": "the cold took its last population",
+  "extinctCauseHeat": "the heat took its last population",
+  "extinctCauseHunger": "hunger took its last population",
+  "extinctCauseRival": "the {rival} hunted its last population",
+  "@extinctCauseRival": {
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "extinctCauseEvent": "{event} took its last population",
+  "@extinctCauseEvent": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "legendUnknown": "? Not found yet",
+  "legendLock": "Lock: not available yet, the reason is shown",
+  "legendRing": "Ring: developing",
+  "legendCheck": "Check: developed",
+  "legendDouble": "Double border: combination gene, permanent",
+  "a11yMap": "Map, {count} regions",
+  "@a11yMap": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yPopulationMark": "{species}, {population}, {band}",
+  "@a11yPopulationMark": {
+    "placeholders": {
+      "species": {
+        "type": "String"
+      },
+      "population": {
+        "type": "String"
+      },
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yGeneNode": "{gene}, {trait} level {level}, {status}",
+  "@a11yGeneNode": {
+    "placeholders": {
+      "gene": {
+        "type": "String"
+      },
+      "trait": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yFedAtCapacity": "At capacity, normal for a full region",
+  "a11yEraBar": "{done} of {total} epochs passed",
+  "@a11yEraBar": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yClose": "Close",
+  "a11yBack": "Back",
+  "a11yWhyShow": "Why, show causes",
+  "a11yWhyHide": "Why, hide causes",
+  "originAir": "Air",
+  "originFire": "Fire",
+  "originEarth": "Earth",
+  "originWater": "Water",
+  "unitEpochs": "{value} epochs",
+  "@unitEpochs": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitOneEpoch": "1 epoch"
+}
