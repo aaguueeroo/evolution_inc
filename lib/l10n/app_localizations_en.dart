@@ -1362,4 +1362,74 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return '$region: from $from to $to. $causes';
   }
+
+  @override
+  String summaryStoryClosed(String end, String origin) {
+    return 'You closed the era in epoch $end, with your $origin species still alive.';
+  }
+
+  @override
+  String get summaryStorySaved =>
+      'This era was saved by an older version and scored as it stood.';
+
+  @override
+  String get summaryCauseCold => 'the cold took its last population';
+
+  @override
+  String get summaryCauseHeat => 'the heat took its last population';
+
+  @override
+  String get summaryCauseHunger => 'hunger took its last population';
+
+  @override
+  String summaryCausePredation(String rival) {
+    return 'the $rival hunted its last population';
+  }
+
+  @override
+  String summaryCauseEvent(String event) {
+    return '$event took its last population';
+  }
+
+  @override
+  String get summaryCauseDwindled =>
+      'its last population grew too small to last';
+
+  @override
+  String get summaryCauseOther => 'it lost its last population';
+
+  @override
+  String summaryFactsShort(String origin, String seed) {
+    return '$origin · seed $seed';
+  }
+
+  @override
+  String summaryMarkerArrival(String rival) {
+    return 'The $rival arrive';
+  }
+
+  @override
+  String get summaryMarkerExtinct => 'Extinction';
+
+  @override
+  String a11ySummaryMarker(String what, String epoch) {
+    return '$what, epoch $epoch';
+  }
+
+  @override
+  String a11ySummaryTimeline(String items) {
+    return 'Timeline: $items';
+  }
+
+  @override
+  String a11yLeaderboardRow(
+    String rank,
+    String tier,
+    String score,
+    String origin,
+    String details,
+    String date,
+  ) {
+    return 'Number $rank: $tier, $score points, $origin, $details, $date';
+  }
 }

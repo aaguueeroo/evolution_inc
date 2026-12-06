@@ -4,10 +4,12 @@
 import 'package:flutter/material.dart';
 
 import 'context_ext.dart';
+import 'screens/best_eras_screen.dart';
 import 'screens/game_screen.dart';
 import 'screens/origin_pick_screen.dart';
 import 'screens/pending_screen.dart';
 import 'screens/placement_screen.dart';
+import 'screens/summary_screen.dart';
 
 abstract final class Routes {
   static Future<void> game(BuildContext context) =>
@@ -25,13 +27,12 @@ abstract final class Routes {
         (route) => route.isFirst,
       );
 
-  /// The run summary (summary-and-leaderboard), replacing the game.
-  static Future<void> summary(BuildContext context) => Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (c) => PendingScreen(title: c.l10n.summaryScore)),
-      );
+  /// The run summary, replacing the game.
+  static Future<void> summary(BuildContext context) =>
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SummaryScreen()));
 
   static Future<void> leaderboard(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (c) => PendingScreen(title: c.l10n.leaderboardTitle)));
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BestErasScreen()));
 
   static Future<void> settings(BuildContext context) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (c) => PendingScreen(title: c.l10n.settingsTitle)));

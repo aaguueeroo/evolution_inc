@@ -337,5 +337,20 @@
   "logColder": "Más frío en {region}: {temperature}.",
   "logMoreFood": "Más alimento en {region}.",
   "logLessFood": "Menos alimento en {region}.",
-  "a11yLogPopulation": "{region}: de {from} a {to}. {causes}"
+  "a11yLogPopulation": "{region}: de {from} a {to}. {causes}",
+  "summaryStoryClosed": "Cerraste la era en la época {end}, con tu especie de {origin} aún viva.",
+  "summaryStorySaved": "Esta era la guardó una versión anterior y se puntuó tal como estaba.",
+  "summaryCauseCold": "el frío acabó con su última población",
+  "summaryCauseHeat": "el calor acabó con su última población",
+  "summaryCauseHunger": "el hambre acabó con su última población",
+  "summaryCausePredation": "los {rival} cazaron su última población",
+  "summaryCauseEvent": "{event} acabó con su última población",
+  "summaryCauseDwindled": "su última población quedó demasiado pequeña para durar",
+  "summaryCauseOther": "perdió su última población",
+  "summaryFactsShort": "{origin} · semilla {seed}",
+  "summaryMarkerArrival": "Llegan los {rival}",
+  "summaryMarkerExtinct": "Extinción",
+  "a11ySummaryMarker": "{what}, época {epoch}",
+  "a11ySummaryTimeline": "Cronología: {items}",
+  "a11yLeaderboardRow": "Puesto {rank}: {tier}, {score} puntos, {origin}, {details}, {date}"
 }

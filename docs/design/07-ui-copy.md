@@ -316,7 +316,15 @@ Rival names are plural in both languages (the Pale Drifters / los Errantes Páli
 | `leaderboard.empty` | no entries | Finish an era and your score will appear here. | Termina una era y tu puntuación aparecerá aquí. | 70 |
 | `leaderboard.newRun` | empty state button | Start an era | Empezar una era | 20 |
 
-Extinction causes for `{cause}` use the region's last `RegionLost` cause: «the cold took its last population» / «el frío acabó con su última población»; «hunger took its last population» / «el hambre acabó con su última población»; «the {rival} hunted its last population» / «los {rival} cazaron su última población»; «{event} took its last population» / «{event} acabó con su última población».
+| `summary.story.closed` | Society, Survivor or Cells, ended early | You closed the era in epoch {end}, with your {origin} species still alive. | Cerraste la era en la época {end}, con tu especie de {origin} aún viva. | 110 |
+| `summary.story.saved` | a save from an older version, scored | This era was saved by an older version and scored as it stood. | Esta era la guardó una versión anterior y se puntuó tal como estaba. | 110 |
+| `summary.factsShort` | no gene count (a save from an older version) | {origin} · seed {seed} | {origin} · semilla {seed} | 50 |
+| `summary.marker.arrival` / `.extinct` | timeline, screen reader | The {rival} arrive · Extinction | Llegan los {rival} · Extinción | |
+| `a11y.summary.marker` | timeline item | {what}, epoch {epoch} | {what}, época {epoch} | |
+| `a11y.summary.timeline` | timeline | Timeline: {items} | Cronología: {items} | |
+| `a11y.leaderboard.row` | row | Number {rank}: {tier}, {score} points, {origin}, {details}, {date} | Puesto {rank}: {tier}, {score} puntos, {origin}, {details}, {date} | |
+
+Extinction causes for `{cause}` use the region's last `RegionLost` cause: «the cold took its last population» / «el frío acabó con su última población»; «hunger took its last population» / «el hambre acabó con su última población»; «the {rival} hunted its last population» / «los {rival} cazaron su última población»; «{event} took its last population» / «{event} acabó con su última población»; «the heat took its last population» / «el calor acabó con su última población»; «its last population grew too small to last» / «su última población quedó demasiado pequeña para durar»; any other cause: «it lost its last population» / «perdió su última población» (`summary.cause.*`).
 
 ## 14. Settings, how to play and tutorial
 

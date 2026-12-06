@@ -1439,5 +1439,100 @@
         "type": "String"
       }
     }
+  },
+  "summaryStoryClosed": "You closed the era in epoch {end}, with your {origin} species still alive.",
+  "@summaryStoryClosed": {
+    "placeholders": {
+      "end": {
+        "type": "String"
+      },
+      "origin": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryStorySaved": "This era was saved by an older version and scored as it stood.",
+  "summaryCauseCold": "the cold took its last population",
+  "summaryCauseHeat": "the heat took its last population",
+  "summaryCauseHunger": "hunger took its last population",
+  "summaryCausePredation": "the {rival} hunted its last population",
+  "@summaryCausePredation": {
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryCauseEvent": "{event} took its last population",
+  "@summaryCauseEvent": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryCauseDwindled": "its last population grew too small to last",
+  "summaryCauseOther": "it lost its last population",
+  "summaryFactsShort": "{origin} · seed {seed}",
+  "@summaryFactsShort": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "seed": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryMarkerArrival": "The {rival} arrive",
+  "@summaryMarkerArrival": {
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryMarkerExtinct": "Extinction",
+  "a11ySummaryMarker": "{what}, epoch {epoch}",
+  "@a11ySummaryMarker": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "epoch": {
+        "type": "String"
+      }
+    }
+  },
+  "a11ySummaryTimeline": "Timeline: {items}",
+  "@a11ySummaryTimeline": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yLeaderboardRow": "Number {rank}: {tier}, {score} points, {origin}, {details}, {date}",
+  "@a11yLeaderboardRow": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      },
+      "score": {
+        "type": "String"
+      },
+      "origin": {
+        "type": "String"
+      },
+      "details": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

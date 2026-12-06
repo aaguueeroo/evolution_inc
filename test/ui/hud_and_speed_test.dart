@@ -4,7 +4,7 @@ import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:evolution_inc/sim/state/run_state.dart';
 import 'package:evolution_inc/ui/play/banners.dart';
 import 'package:evolution_inc/ui/screens/game_screen.dart';
-import 'package:evolution_inc/ui/screens/pending_screen.dart';
+import 'package:evolution_inc/ui/screens/summary_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'game_harness.dart';
@@ -74,7 +74,7 @@ void main() {
     await tester.tap(find.text('End era'));
     await tester.pumpAndSettle();
     expect(c.snapshot.value!.status, RunStatus.ended);
-    expect(find.byType(PendingScreen), findsOneWidget);
+    expect(find.byType(SummaryView), findsOneWidget);
   });
 
   testWidgets('banners show one at a time, a newer one of a kind replaces a queued one, and they time out', (

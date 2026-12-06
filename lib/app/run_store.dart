@@ -140,8 +140,9 @@ final class RunStore {
     if (s is ReadySave) {
       final sim = s.simulation;
       sim.submit(const EndRun());
-      final o = sim.snapshot.outcome;
-      if (o != null) await eras.record(EraRecord.ended(o, contentVersion: content.contentVersion, endedAt: clock.now()));
+      if (sim.snapshot.outcome != null) {
+        await eras.record(EraRecord.ended(sim.snapshot, contentVersion: content.contentVersion, endedAt: clock.now()));
+      }
     }
     await _writes;
     await saves.clear();
@@ -164,10 +165,12 @@ final class RunStore {
     }
   }
 
+  /// The summary reads [lastEra] at once; its rank follows the write.
   Future<void> _recordEnded() async {
-    final o = controller.snapshot.value?.outcome;
-    if (o == null) return;
-    final era = EraRecord.ended(o, contentVersion: content.contentVersion, endedAt: clock.now());
+    final snap = controller.snapshot.value;
+    if (snap?.outcome == null) return;
+    final era = EraRecord.ended(snap!, contentVersion: content.contentVersion, endedAt: clock.now());
+    lastEra.value = (era, null);
     final rank = await eras.record(era);
     lastEra.value = (era, rank);
     await _writes;
