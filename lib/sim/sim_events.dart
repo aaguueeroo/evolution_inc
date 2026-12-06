@@ -123,6 +123,60 @@ final class EventTargetRef {
 sealed class SimEvent {
   const SimEvent();
 
+  /// Reads an event written by [toJson] (the save's log, architecture §11).
+  factory SimEvent.fromJson(Map<String, Object?> j) {
+    String str(String k) => j[k]! as String;
+    int integer(String k) => j[k]! as int;
+    double dbl(String k) => (j[k]! as num).toDouble();
+    Map<String, Object?> map(String k) => (j[k]! as Map).cast<String, Object?>();
+    List<Cause> causes(String k) => [for (final c in j[k]! as List) Cause.fromJson((c as Map).cast<String, Object?>())];
+    EventTargetRef target() => EventTargetRef.fromJson(map('target'));
+    return switch (j['type']) {
+      'life_placed' => LifePlaced(RegionId(str('region')), dbl('size')),
+      'epoch_started' => EpochStarted(integer('epoch')),
+      'population_changed' =>
+        PopulationChanged(RegionId(str('region')), SpeciesId(str('species')), dbl('from'), dbl('to'), causes('causes')),
+      'region_settled' =>
+        RegionSettled(RegionId(str('region')), SpeciesId(str('species')), firstTimeForPlayer: j['firstTimeForPlayer']! as bool),
+      'region_lost' => RegionLost(RegionId(str('region')), SpeciesId(str('species')), causes('causes')),
+      'gene_revealed' => GeneRevealed(GeneId(str('gene'))),
+      'gene_development_started' =>
+        GeneDevelopmentStarted(GeneId(str('gene')), dbl('cost'), integer('ticks'), ProgressSource.fromId(str('cause'))),
+      'gene_developed' => GeneDeveloped(SpeciesId(str('species')), str('target'), ProgressSource.fromId(str('cause'))),
+      'gene_drop_started' => GeneDropStarted(GeneId(str('gene')), integer('ticks')),
+      'gene_dropped' => GeneDropped(GeneId(str('gene'))),
+      'offer_made' => OfferMade(GeneId(str('gene')), DrawbackId(str('drawback')), integer('expiresAt')),
+      'offer_resolved' => OfferResolved(GeneId(str('gene')), OfferResult.fromId(str('result'))),
+      'ep_bonus' => EpBonus(dbl('amount'), EpBonusReason.fromId(str('reason')), str('ref')),
+      'event_warned' => EventWarned(integer('instance'), EventId(str('event')), target(), integer('startsAtEpoch')),
+      'event_started' => EventStarted(integer('instance'), EventId(str('event')), target()),
+      'event_ended' => EventEnded(integer('instance'), EventId(str('event')), target()),
+      'conditions_changed' => ConditionsChanged(
+          j['region'] == null ? null : RegionId(str('region')),
+          Dial.fromId(str('dial')),
+          integer('from'),
+          integer('to'),
+          Cause.fromJson(map('cause')),
+        ),
+      'route_changed' => RouteChanged(RouteId(str('route')), open: j['open']! as bool, cause: Cause.fromJson(map('cause'))),
+      'rival_warned' => RivalWarned(RivalId(str('rival')), integer('arrivesAtEpoch')),
+      'rival_arrived' => RivalArrived(RivalId(str('rival')), RegionId(str('region'))),
+      'rival_evolved' =>
+        RivalEvolved(RivalId(str('rival')), TraitId(str('trait')), integer('level'), ProgressSource.fromId(str('cause'))),
+      'stage_reached' => StageReached(Stage.fromId(str('stage'))),
+      'society_state_changed' => SocietyStateChanged(
+          j['from'] == null ? null : SocietyStatus.fromId(str('from')),
+          SocietyStatus.fromId(str('to')),
+        ),
+      'civilization_reached' => CivilizationReached(integer('tick')),
+      'species_extinct' => SpeciesExtinct(SpeciesId(str('species'))),
+      'command_rejected' =>
+        CommandRejected(Command.fromJson(map('command')), RejectionReason.fromId(str('reason')), j['ref'] as String?),
+      'run_ended' => RunEnded(RunOutcome.fromId(str('outcome')), Tier.fromId(str('tier')), integer('score')),
+      final t => throw FormatException('unknown event type $t'),
+    };
+  }
+
   String get type;
   Map<String, Object?> get fields;
 
@@ -281,6 +335,8 @@ enum EpBonusReason {
 
   const EpBonusReason(this.id);
   final String id;
+
+  static EpBonusReason fromId(String id) => values.firstWhere((v) => v.id == id);
 }
 
 final class EpBonus extends SimEvent {

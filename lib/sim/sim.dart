@@ -10,5 +10,7 @@ export 'content/json_reader.dart' show ContentFormatException;
 export 'ids.dart';
 export 'run_types.dart';
 export 'sim_events.dart';
-export 'simulation.dart' show NewRunParams, Simulation, StepResult, engineVersion;
+export 'simulation.dart'
+    show Incompatible, IncompatibleReason, LoadResult, NewRunParams, Resumed, SavedRunScore, Simulation, StepResult, engineVersion;
+export 'state/state_codec.dart' show SaveIncompatible, saveFormat, saveSchemaVersion;
 export 'snapshot.dart';

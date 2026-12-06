@@ -556,6 +556,11 @@ classDiagram
 ```dart
 final class Simulation {
   static Simulation newRun(ContentCatalog content, NewRunParams params); // origin, seed
+  /// The app's entry for a save (after its migrator): Resumed(simulation,
+  /// exact) or Incompatible(reason, detail, score) per §11.3. Throws
+  /// FormatException for a file that is not a save of this schema.
+  static LoadResult load(ContentCatalog content, Map<String, Object?> json);
+  /// load() for a save known to fit (tests, tools); throws SaveIncompatible.
   static Simulation fromSave(ContentCatalog content, Map<String, Object?> json);
   /// Rebuilds the run as it stood between tick untilTick − 1 and tick
   /// untilTick: runs every tick before untilTick and applies every logged
@@ -576,13 +581,12 @@ final class Simulation {
   StepResult step();
 
   Snapshot get snapshot;                 // latest, immutable
-  GenePreview preview(GeneId gene);      // read-only "what if I owned it" per region
   Map<String, Object?> toSave();
 }
 ```
 
 - There is no command queue: every moment between two `step()` calls is a tick boundary, so `submit` applies the command right there (spec CMD; team-lead decision OI-26). A gene bought while paused is developing at once; `PlaceLife` sets the run running and the next `step()` runs tick 0; `EndRun` ends the run immediately. `replay` applies each logged command just before the tick it was logged with. Because nothing ever waits, a save never holds pending commands.
-- `preview` computes, for every region, fit, reach, need and the equilibrium-size change with and without the gene, using `rules/` (no state change, no RNG). The gene detail's "helps in 3 regions, hurts in 1" comes from here, so widgets never compute rules.
+- The fit preview (CR-04, PREVIEW-1) is in the snapshot: every buyable gene's `GeneView.preview` and the offer's `OfferView.preview` count the player populations it would help, leave unchanged or hurt, computed by `rules/` (no state change, no RNG). The gene detail's "helps in 3 regions, hurts in 1" comes from there, so widgets never compute rules.
 
 ### 6.2 No command can edit the world
 
@@ -837,7 +841,7 @@ One slot: `<app documents>/saves/current_run.json`, written atomically (write `c
 }
 ```
 
-Example values are illustrative, not content: tick 734 with 60 ticks per epoch is epoch 12, so the ice age warned at the boundary of epoch 12 starts at 13. `ticksPerEpoch` is stored only to detect a time-constant change on load (§11.3). `deck` holds every deck event's draw count and the epoch its cooldown ends (spec EVT-2). There is no pending-command field: commands are applied when submitted (§6.1). The state is small (well under 50 KB).
+Example values are illustrative, not content: tick 734 with 60 ticks per epoch is epoch 12, so the ice age warned at the boundary of epoch 12 starts at 13. `ticksPerEpoch` is stored only to detect a time-constant change on load (§11.3). `deck` holds every deck event's draw count and the epoch its cooldown ends (spec EVT-2). Each population also keeps its last tick's results (`last`: fed ratio, food by source, causes) and `player.epIncome` the last tick's EP by source: no rule reads them, but a resumed run then shows the same sheets before its first tick. There is no pending-command field: commands are applied when submitted (§6.1). The state is small (well under 50 KB).
 
 ### 11.2 Schema versions
 

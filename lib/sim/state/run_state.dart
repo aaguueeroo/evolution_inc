@@ -1,7 +1,8 @@
 // Run state (architecture §3.2): mutable inside lib/sim only, serializable.
 // Derived values (fit, reach, need, eligibility, effective dials, G) are never
-// stored here; tick results kept for the between-ticks snapshot are transient
-// (not saved).
+// stored here. The last tick's results are kept for the between-ticks
+// snapshot; the save carries them so a resumed run shows the same sheets, but
+// no rule reads them.
 
 import '../commands.dart';
 import '../content/defs.dart';
@@ -43,7 +44,7 @@ final class RouteState {
 }
 
 /// What one tick did to a population, kept for the snapshot until the next
-/// tick (architecture §9). Not saved.
+/// tick (architecture §9).
 final class TickResult {
   TickResult.placed(double size)
       : sizeLastTick = 0,
@@ -77,6 +78,33 @@ final class TickResult {
   final double preyFood;
   final double takenByOthers;
   final List<Cause> causes;
+
+  factory TickResult.fromJson(Map<String, Object?> j) {
+    double d(String k) => (j[k]! as num).toDouble();
+    return TickResult(
+      sizeLastTick: d('sizeLastTick'),
+      fed: d('fed'),
+      rate: d('rate'),
+      gathered: d('gathered'),
+      foragingLoss: d('foragingLoss'),
+      privateFood: d('privateFood'),
+      preyFood: d('preyFood'),
+      takenByOthers: d('takenByOthers'),
+      causes: [for (final c in j['causes']! as List) Cause.fromJson((c as Map).cast<String, Object?>())],
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+        'sizeLastTick': sizeLastTick,
+        'fed': fed,
+        'rate': rate,
+        'gathered': gathered,
+        'foragingLoss': foragingLoss,
+        'privateFood': privateFood,
+        'preyFood': preyFood,
+        'takenByOthers': takenByOthers,
+        'causes': [for (final c in causes) c.toJson()],
+      };
 }
 
 /// Key of a cause in a population's pending report (`kind` or `kind:ref`).
@@ -114,6 +142,7 @@ final class Population {
         'settled': settled,
         'reportedSize': reportedSize,
         'pending': {for (final k in (pending.keys.toList()..sort())) k: pending[k]},
+        if (last != null) 'last': last!.toJson(),
       };
 }
 
@@ -374,8 +403,8 @@ final class RunState {
   final RngStreams rng;
   int nextEventInstance = 1;
 
-  /// EP earned per tick at the last tick, by source (transient, for the
-  /// snapshot's EP income).
+  /// EP earned per tick at the last tick, by source (for the snapshot's EP
+  /// income; saved, read by no rule).
   double lastEpFromPopulation = 0;
   double lastEpFromHarsh = 0;
 

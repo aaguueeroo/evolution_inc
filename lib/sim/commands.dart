@@ -82,6 +82,8 @@ enum RejectionReason {
   const RejectionReason(this.id);
 
   final String id;
+
+  static RejectionReason fromId(String id) => values.firstWhere((v) => v.id == id);
 }
 
 /// A command as the log keeps it: with the tick about to run (D7).
