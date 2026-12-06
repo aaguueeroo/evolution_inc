@@ -33,7 +33,7 @@ Every user-facing capability of Evolution Inc, grouped by area. Agents read this
 ## society
 
 - [[society-and-civilization]]: society, cohesion, knowledge, civilization · M1 · `shipped`
-- [[society-panel]]: society meter and sheet · M2 · `in-progress`
+- [[society-panel]]: society meter and sheet · M2 · `shipped`
 
 ## run
 

@@ -61,12 +61,24 @@ final class TitleScreen extends StatelessWidget {
   }
 }
 
-/// Debug builds only: a sample run 15 epochs in, to look at a lived-in map
-/// before the new-run screens exist.
+/// Debug builds only: a sample run 15 epochs in that took the society path,
+/// to look at a lived-in game without playing up to it.
 void _debugPreview(BuildContext context) {
-  final c = context.services.controller..newRun(const OriginId('water'), seed: 7);
+  final s = context.readServices;
+  final c = s.controller..newRun(const OriginId('water'), seed: 7);
   c.submit(const PlaceLife(RegionId('brimming_basin')));
-  c.advance(15 * context.services.content.balance.ticksPerEpoch);
+  // Cold resistance first, so the Long Winter doesn't end the sample.
+  const path = ['frost_lattice', 'ice_mantle', 'spark_nodes', 'kin_bonds', 'signal_glow', 'echo_loops', 'thought_web'];
+  final ticks = 15 * s.content.balance.ticksPerEpoch;
+  for (var t = 0; t < ticks; t += 10) {
+    for (final g in path) {
+      if (c.snapshot.value!.genes.firstWhere((v) => v.id == GeneId(g)).affordable) {
+        c.submit(BuyGene(GeneId(g)));
+        break; // one at a time
+      }
+    }
+    c.advance(10);
+  }
   Routes.game(context);
 }
 
