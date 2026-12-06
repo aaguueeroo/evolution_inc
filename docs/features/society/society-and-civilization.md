@@ -2,7 +2,7 @@
 type: feature
 project: Evolution Inc
 tags: [feature, project/evolution-inc]
-status: in-progress
+status: shipped
 milestone: M1
 depends: ["[[genes-and-trees]]"]
 updated: 2026-12-05

@@ -51,8 +51,17 @@ void main() {
       final early = seed.isEven;
       if (early) sim.state.stage = Stage.complexLife;
       final warned = <RivalId, int>{};
+      final due = <RivalId, int>{};
       while (sim.snapshot.status == RunStatus.running) {
         final epoch = sim.state.tick ~/ t;
+        if (sim.state.tick % t == 0) {
+          // RIV-1 with the stage as B4 sees it (before this tick's T11).
+          for (final def in content.rivals) {
+            final open = (epoch + 1 >= def.arrivalMinEpoch && sim.state.stage >= def.arrivalMinStage) ||
+                epoch + 1 >= def.arrivalMaxEpoch;
+            if (open) due.putIfAbsent(def.id, () => epoch + 1);
+          }
+        }
         final r = sim.step();
         for (final e in r.events) {
           if (e is RivalWarned) {
@@ -63,7 +72,9 @@ void main() {
             arrivals++;
             final def = content.rivals.firstWhere((x) => x.id == e.rival);
             expect(warned[e.rival], epoch, reason: 'seed $seed: ${e.rival.value} arrived unwarned');
-            expect(epoch, early ? def.arrivalMinEpoch : def.arrivalMaxEpoch);
+            expect(epoch, due[e.rival], reason: 'seed $seed: ${e.rival.value}');
+            expect(epoch, inInclusiveRange(def.arrivalMinEpoch, def.arrivalMaxEpoch));
+            if (early) expect(epoch, def.arrivalMinEpoch);
             final s = sim.state;
             final sp = s.species[def.index + 1];
             final choices = entryRegions(def, s);
