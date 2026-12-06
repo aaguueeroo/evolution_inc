@@ -204,6 +204,16 @@ void main() {
       sim.run(t); // and it plays on
     });
 
+    test('a save resumed after a patch shortened the era still ends (END-3 ≥)', () {
+      final sim = started();
+      play(sim, 15 * t + 5);
+      final short = ContentCatalog.fromFiles(mutated(shippedContentFiles(), 'balance.json', (j) => j['epochsPerEra'] = 14));
+      final r = Simulation.load(short, roundTrip(sim)) as Resumed;
+      expect(r.exact, isFalse);
+      final end = r.simulation.step().events.whereType<RunEnded>().single;
+      expect(end.outcome, RunOutcome.eraEnd);
+    });
+
     test('a file that is not a save of this schema is refused', () {
       expect(() => Simulation.load(content, save()..['format'] = 'other'), throwsFormatException);
       expect(() => Simulation.load(content, save()..['schemaVersion'] = saveSchemaVersion + 1), throwsFormatException);

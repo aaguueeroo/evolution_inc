@@ -5,6 +5,7 @@ import '../run_types.dart';
 import '../sim_events.dart';
 import '../state/run_state.dart';
 import '../tick_context.dart';
+import 'ecology_systems.dart' show founded;
 import 'system.dart';
 
 /// B4 (RIV-2, then RIV-1): rivals warned for this boundary arrive, then
@@ -28,8 +29,10 @@ final class RivalArrivalSystem implements TickSystem {
     ];
     for (final (slot, region) in arriving) {
       final sp = s.species[slot.def.index + 1];
-      final p = sp.populationIn(region.id) ?? sp.addPopulation(region.def, 0);
+      final existing = sp.populationIn(region.id);
+      final p = existing ?? sp.addPopulation(region.def, 0);
       ctx.change(p, CauseKind.placement, slot.def.startPopulation);
+      if (existing == null) founded(p);
       slot
         ..status = RivalStatus.present
         ..nextThinkEpoch = e + slot.def.thinkEveryEpochs;
