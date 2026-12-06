@@ -2,10 +2,10 @@
 type: feature
 project: Evolution Inc
 tags: [feature, project/evolution-inc]
-status: in-progress
+status: shipped
 milestone: M2
 depends: ["[[app-shell]]", "[[world-map]]"]
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 
 # Origin pick and start placement
@@ -28,7 +28,11 @@ Starting an era: choose an origin, then tap where life begins.
 
 ## Screens
 
-Added by QA when the feature passes (`new-run-setup-screens/`).
+iOS, Spanish phone: Fire chosen, then Agujas del Horno (heat and rough ground warned), then the first population.
+
+| Origin pick | Start placement | Placed |
+|---|---|---|
+| ![](new-run-setup-screens/origin-pick-es.png) | ![](new-run-setup-screens/placement-sheet-es.png) | ![](new-run-setup-screens/placed-es.png) |
 
 ## How to test
 

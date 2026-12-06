@@ -60,6 +60,13 @@ double markCenterY(int lines) => lines > 1 ? MapGeometry.markCenterYTwoLines : M
 /// log₁₀(1 + size)), capped so the largest marks stay inside the region.
 double markRadius(double units) => math.min(MapGeometry.maxMarkRadius, 4 + 4.5 * math.log(1 + units) / math.ln10);
 
+/// A refused tap shakes the region sideways for [shakeSeconds].
+const double shakeSeconds = 0.35;
+
+/// The sideways offset of a shake [t] seconds in (0 after it ends).
+double shakeOffset(double t) =>
+    t < 0 || t >= shakeSeconds ? 0 : 6 * math.sin(t * 40) * (1 - t / shakeSeconds);
+
 /// Fixed geometry inside a region (06 §8, mockup).
 abstract final class MapGeometry {
   static const maxMarkRadius = 11.5;

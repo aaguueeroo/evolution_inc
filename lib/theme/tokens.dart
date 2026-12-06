@@ -93,11 +93,24 @@ abstract final class AppSize {
   static const maxTextScaleHud = 1.3;
 }
 
+/// §4 elevation: level 1 (sheets, dock) and level 2 (modal cards, the
+/// selected region) share one soft shadow (0, 8, 24, black 40%).
+abstract final class AppElevation {
+  static const shadow = [BoxShadow(color: AppColors.shadow, blurRadius: 24, offset: Offset(0, 8))];
+}
+
+/// The sheet grabber (05 §3).
+abstract final class AppGrabber {
+  static const width = 36.0;
+  static const height = 4.0;
+}
+
 abstract final class AppRadius {
   static const chip = 8.0;
   static const card = 14.0;
   static const sheet = 20.0;
   static const region = 24.0;
+  static const bar = 3.0;
 }
 
 /// §5 motion.

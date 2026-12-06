@@ -45,6 +45,13 @@ final class AppScope extends InheritedWidget {
     return scope!.services;
   }
 
+  /// Without subscribing: for initState and callbacks.
+  static AppServices read(BuildContext context) {
+    final scope = context.getInheritedWidgetOfExactType<AppScope>();
+    assert(scope != null, 'no AppScope above this widget');
+    return scope!.services;
+  }
+
   @override
   bool updateShouldNotify(AppScope oldWidget) => !identical(services, oldWidget.services);
 }
