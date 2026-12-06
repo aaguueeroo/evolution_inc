@@ -25,6 +25,11 @@ abstract final class Routes {
         (route) => route.isFirst,
       );
 
+  /// The run summary (summary-and-leaderboard), replacing the game.
+  static Future<void> summary(BuildContext context) => Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (c) => PendingScreen(title: c.l10n.summaryScore)),
+      );
+
   static Future<void> leaderboard(BuildContext context) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (c) => PendingScreen(title: c.l10n.leaderboardTitle)));
 
