@@ -1,12 +1,43 @@
 // Best eras (architecture §14): finished eras by score, kept in the
 // LeaderboardRepository as JSON.
 
+import 'dart:math' show min;
+
 import '../sim/sim.dart';
 import 'app_limits.dart';
 import 'persistence/repositories.dart';
 
+/// What the run summary's timeline marks (05 §5.14).
+enum EraMarkerKind {
+  stage('stage'),
+  climate('climate'),
+  rival('rival'),
+  extinct('extinct');
+
+  const EraMarkerKind(this.id);
+  final String id;
+
+  static EraMarkerKind fromId(String id) => values.firstWhere((v) => v.id == id);
+}
+
+/// A moment on the timeline: a stage reached (ref: the stage), a world-wide
+/// event (ref: the event), a rival's arrival (ref: the rival), extinction.
+final class EraMarker {
+  const EraMarker(this.epoch, this.kind, [this.ref]);
+
+  factory EraMarker.fromJson(Map<String, Object?> j) =>
+      EraMarker(j['epoch']! as int, EraMarkerKind.fromId(j['kind']! as String), j['ref'] as String?);
+
+  /// 1-based.
+  final int epoch;
+  final EraMarkerKind kind;
+  final String? ref;
+
+  Map<String, Object?> toJson() => {'epoch': epoch, 'kind': kind.id, if (ref != null) 'ref': ref};
+}
+
 /// One finished era. [outcome] is null for a save that couldn't continue
-/// (it counts as alive, §11.3).
+/// (it counts as alive, §11.3); such a record has no story or timeline.
 final class EraRecord {
   const EraRecord({
     required this.score,
@@ -20,22 +51,61 @@ final class EraRecord {
     required this.endedAt,
     this.outcome,
     this.civilizationReached = false,
+    this.endEpoch,
+    this.civilizationEpoch,
+    this.genes,
+    this.lastLoss,
+    this.markers = const [],
   });
 
-  /// A run that just ended, from its last snapshot.
-  factory EraRecord.ended(OutcomeView o, {required String contentVersion, required DateTime endedAt}) => EraRecord(
-        score: o.score,
-        tier: o.tier,
-        maxStage: o.maxStage,
-        epochsSurvived: o.epochsSurvived,
-        peakPopulation: o.peakPopulation,
-        origin: o.origin,
-        seed: o.seed,
-        contentVersion: contentVersion,
-        endedAt: endedAt,
-        outcome: o.outcome,
-        civilizationReached: o.civilizationReached,
-      );
+  /// A run that just ended, from its last snapshot and log.
+  factory EraRecord.ended(Snapshot s, {required String contentVersion, required DateTime endedAt}) {
+    final o = s.outcome!;
+    int epochOf(int tick) => min(tick ~/ s.ticksPerEpoch + 1, s.epochsPerEra);
+    var endTick = s.tick;
+    int? civ;
+    Cause? lastLoss;
+    final markers = <EraMarker>[];
+    for (final l in s.log) {
+      switch (l.event) {
+        case StageReached(:final stage) when stage != Stage.cells:
+          markers.add(EraMarker(epochOf(l.tick), EraMarkerKind.stage, stage.id));
+        case EventStarted(:final event, :final target) when target.region == null && target.route == null:
+          markers.add(EraMarker(epochOf(l.tick), EraMarkerKind.climate, event.value));
+        case RivalArrived(:final rival):
+          markers.add(EraMarker(epochOf(l.tick), EraMarkerKind.rival, rival.value));
+        case SpeciesExtinct(:final species) when species == SpeciesId.player:
+          markers.add(EraMarker(epochOf(l.tick), EraMarkerKind.extinct));
+        case CivilizationReached(:final tick):
+          civ = epochOf(tick);
+        case RegionLost(:final species, :final causes) when species == SpeciesId.player:
+          final losses = [for (final c in causes) if (c.amount < 0) c]..sort((a, b) => a.amount.compareTo(b.amount));
+          if (losses.isNotEmpty) lastLoss = losses.first;
+        case RunEnded():
+          endTick = l.tick;
+        default:
+          break;
+      }
+    }
+    return EraRecord(
+      score: o.score,
+      tier: o.tier,
+      maxStage: o.maxStage,
+      epochsSurvived: o.epochsSurvived,
+      peakPopulation: o.peakPopulation,
+      origin: o.origin,
+      seed: o.seed,
+      contentVersion: contentVersion,
+      endedAt: endedAt,
+      outcome: o.outcome,
+      civilizationReached: o.civilizationReached,
+      endEpoch: epochOf(endTick),
+      civilizationEpoch: civ,
+      genes: s.genes.where((g) => g.display == GeneDisplay.owned || g.display == GeneDisplay.dropping).length,
+      lastLoss: lastLoss,
+      markers: markers,
+    );
+  }
 
   /// A save that can't continue, scored as it stood.
   factory EraRecord.saved(SavedRunScore s, {required DateTime endedAt}) => EraRecord(
@@ -62,6 +132,13 @@ final class EraRecord {
         endedAt: DateTime.parse(j['endedAt']! as String),
         outcome: j['outcome'] == null ? null : RunOutcome.fromId(j['outcome']! as String),
         civilizationReached: (j['civilizationReached'] as bool?) ?? false,
+        endEpoch: j['endEpoch'] as int?,
+        civilizationEpoch: j['civilizationEpoch'] as int?,
+        genes: j['genes'] as int?,
+        lastLoss: j['lastLoss'] == null ? null : Cause.fromJson((j['lastLoss']! as Map).cast<String, Object?>()),
+        markers: [
+          for (final m in (j['markers'] as List?) ?? const []) EraMarker.fromJson((m as Map).cast<String, Object?>()),
+        ],
       );
 
   final int score;
@@ -76,6 +153,18 @@ final class EraRecord {
   final RunOutcome? outcome;
   final bool civilizationReached;
 
+  /// The epoch the run ended in (1-based).
+  final int? endEpoch;
+  final int? civilizationEpoch;
+
+  /// Genes owned at the end.
+  final int? genes;
+
+  /// The largest cause of the last region the species left: for an
+  /// extinction, what took its last population.
+  final Cause? lastLoss;
+  final List<EraMarker> markers;
+
   Map<String, Object?> toJson() => {
         'score': score,
         'tier': tier.id,
@@ -88,6 +177,11 @@ final class EraRecord {
         'endedAt': endedAt.toUtc().toIso8601String(),
         'outcome': outcome?.id,
         'civilizationReached': civilizationReached,
+        if (endEpoch != null) 'endEpoch': endEpoch,
+        if (civilizationEpoch != null) 'civilizationEpoch': civilizationEpoch,
+        if (genes != null) 'genes': genes,
+        if (lastLoss != null) 'lastLoss': lastLoss!.toJson(),
+        if (markers.isNotEmpty) 'markers': [for (final m in markers) m.toJson()],
       };
 }
 

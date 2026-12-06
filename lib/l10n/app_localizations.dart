@@ -2146,6 +2146,103 @@ abstract class AppLocalizations {
     String to,
     String causes,
   );
+
+  /// No description provided for @summaryStoryClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'You closed the era in epoch {end}, with your {origin} species still alive.'**
+  String summaryStoryClosed(String end, String origin);
+
+  /// No description provided for @summaryStorySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'This era was saved by an older version and scored as it stood.'**
+  String get summaryStorySaved;
+
+  /// No description provided for @summaryCauseCold.
+  ///
+  /// In en, this message translates to:
+  /// **'the cold took its last population'**
+  String get summaryCauseCold;
+
+  /// No description provided for @summaryCauseHeat.
+  ///
+  /// In en, this message translates to:
+  /// **'the heat took its last population'**
+  String get summaryCauseHeat;
+
+  /// No description provided for @summaryCauseHunger.
+  ///
+  /// In en, this message translates to:
+  /// **'hunger took its last population'**
+  String get summaryCauseHunger;
+
+  /// No description provided for @summaryCausePredation.
+  ///
+  /// In en, this message translates to:
+  /// **'the {rival} hunted its last population'**
+  String summaryCausePredation(String rival);
+
+  /// No description provided for @summaryCauseEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'{event} took its last population'**
+  String summaryCauseEvent(String event);
+
+  /// No description provided for @summaryCauseDwindled.
+  ///
+  /// In en, this message translates to:
+  /// **'its last population grew too small to last'**
+  String get summaryCauseDwindled;
+
+  /// No description provided for @summaryCauseOther.
+  ///
+  /// In en, this message translates to:
+  /// **'it lost its last population'**
+  String get summaryCauseOther;
+
+  /// No description provided for @summaryFactsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{origin} · seed {seed}'**
+  String summaryFactsShort(String origin, String seed);
+
+  /// No description provided for @summaryMarkerArrival.
+  ///
+  /// In en, this message translates to:
+  /// **'The {rival} arrive'**
+  String summaryMarkerArrival(String rival);
+
+  /// No description provided for @summaryMarkerExtinct.
+  ///
+  /// In en, this message translates to:
+  /// **'Extinction'**
+  String get summaryMarkerExtinct;
+
+  /// No description provided for @a11ySummaryMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'{what}, epoch {epoch}'**
+  String a11ySummaryMarker(String what, String epoch);
+
+  /// No description provided for @a11ySummaryTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline: {items}'**
+  String a11ySummaryTimeline(String items);
+
+  /// No description provided for @a11yLeaderboardRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Number {rank}: {tier}, {score} points, {origin}, {details}, {date}'**
+  String a11yLeaderboardRow(
+    String rank,
+    String tier,
+    String score,
+    String origin,
+    String details,
+    String date,
+  );
 }
 
 class _AppLocalizationsDelegate

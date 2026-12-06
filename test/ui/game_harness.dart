@@ -29,6 +29,8 @@ Future<(AppServices, ManualTicks)> pumpGame(
     clock: base.clock,
     mapBuilder: (context) => WorldMapView(services: AppScope.of(context)),
   );
+  // As the app does: autosave and Best eras follow the run.
+  await s.runs.start();
   s.controller
     ..newRun(const OriginId('water'))
     ..submit(const PlaceLife(RegionId('brimming_basin')));

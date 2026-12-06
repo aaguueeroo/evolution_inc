@@ -1365,4 +1365,74 @@ class AppLocalizationsEs extends AppLocalizations {
   ) {
     return '$region: de $from a $to. $causes';
   }
+
+  @override
+  String summaryStoryClosed(String end, String origin) {
+    return 'Cerraste la era en la época $end, con tu especie de $origin aún viva.';
+  }
+
+  @override
+  String get summaryStorySaved =>
+      'Esta era la guardó una versión anterior y se puntuó tal como estaba.';
+
+  @override
+  String get summaryCauseCold => 'el frío acabó con su última población';
+
+  @override
+  String get summaryCauseHeat => 'el calor acabó con su última población';
+
+  @override
+  String get summaryCauseHunger => 'el hambre acabó con su última población';
+
+  @override
+  String summaryCausePredation(String rival) {
+    return 'los $rival cazaron su última población';
+  }
+
+  @override
+  String summaryCauseEvent(String event) {
+    return '$event acabó con su última población';
+  }
+
+  @override
+  String get summaryCauseDwindled =>
+      'su última población quedó demasiado pequeña para durar';
+
+  @override
+  String get summaryCauseOther => 'perdió su última población';
+
+  @override
+  String summaryFactsShort(String origin, String seed) {
+    return '$origin · semilla $seed';
+  }
+
+  @override
+  String summaryMarkerArrival(String rival) {
+    return 'Llegan los $rival';
+  }
+
+  @override
+  String get summaryMarkerExtinct => 'Extinción';
+
+  @override
+  String a11ySummaryMarker(String what, String epoch) {
+    return '$what, época $epoch';
+  }
+
+  @override
+  String a11ySummaryTimeline(String items) {
+    return 'Cronología: $items';
+  }
+
+  @override
+  String a11yLeaderboardRow(
+    String rank,
+    String tier,
+    String score,
+    String origin,
+    String details,
+    String date,
+  ) {
+    return 'Puesto $rank: $tier, $score puntos, $origin, $details, $date';
+  }
 }

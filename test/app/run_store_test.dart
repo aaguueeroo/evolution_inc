@@ -216,4 +216,25 @@ void main() {
     expect(list, hasLength(leaderboardSize));
     expect([for (final e in list.take(3)) e.score], [1000, 1000, 100 + leaderboardSize - 1]);
   });
+
+  test('a played era keeps its story and timeline through Best eras', () async {
+    final (s, _) = await placed();
+    final b = testContent.balance;
+    s.controller.advance(b.ticksPerEpoch * b.epochsPerEra + 1);
+    final snap = s.controller.snapshot.value!;
+    expect(snap.status, RunStatus.ended);
+    await Future<void>.delayed(Duration.zero);
+    final (era, _) = s.runs.lastEra.value!;
+    final stored = (await s.bestEras.load()).single;
+    expect(stored.toJson(), era.toJson());
+    if (snap.outcome!.outcome == RunOutcome.eraEnd) {
+      expect(era.endEpoch, b.epochsPerEra);
+    } else {
+      expect(era.lastLoss, isNotNull);
+      expect(era.markers.last.kind, EraMarkerKind.extinct);
+    }
+    expect(era.markers.where((m) => m.kind == EraMarkerKind.climate), isNotEmpty, reason: 'world events in an era');
+    expect(era.markers.every((m) => m.epoch >= 1 && m.epoch <= b.epochsPerEra), isTrue);
+    expect(era.genes, isNotNull);
+  });
 }
