@@ -373,4 +373,16 @@ void main() {
     expect(preview.helped + preview.unchanged + preview.hurt, pops.length);
     expect(preview.hurtRegions.toSet().intersection(stressed), isEmpty);
   });
+
+  test('the snapshot says which owned gene can be dropped and which gene pins it', () {
+    final sim = placed();
+    own(sim, ['frost_lattice', 'ice_mantle', 'ember_skin', 'tempered_hide']);
+    refresh(sim);
+    expect(gene(sim, 'ice_mantle').canDrop, isTrue); // the top of Cold
+    expect(gene(sim, 'ice_mantle').dropTicks, 12);
+    expect(gene(sim, 'frost_lattice').canDrop, isFalse); // not the top
+    expect(gene(sim, 'ember_skin').canDrop, isFalse);
+    expect(gene(sim, 'ember_skin').requiredBy, const GeneId('tempered_hide'));
+    expect(gene(sim, 'tempered_hide').canDrop, isFalse); // a combination never drops
+  });
 }

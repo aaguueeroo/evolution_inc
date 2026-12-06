@@ -255,10 +255,22 @@ final class GeneView {
     required this.ticksLeft,
     required this.devTicks,
     required this.preview,
+    this.canDrop = false,
+    this.requiredBy,
+    this.dropTicks,
   });
 
   final GeneId id;
   final GeneDisplay display;
+
+  /// Owned and `DropGene(its trait)` would drop it now (GENE-7).
+  final bool canDrop;
+
+  /// Owned, the top of its trait, and pinned by this held gene (GENE-7).
+  final GeneId? requiredBy;
+
+  /// Drop time if dropped now, with origin speed-ups (owned trait genes).
+  final int? dropTicks;
 
   /// GENE-4 conditions 1–6 hold.
   final bool eligible;

@@ -15,7 +15,10 @@ import '../play/banners.dart';
 import '../play/dock.dart';
 import '../play/hud.dart';
 import '../play/pause_menu.dart';
+import '../play/gene_texts.dart';
+import '../play/genes_sheet.dart';
 import '../play/region_sheet.dart';
+import '../play/species_sheet.dart';
 import '../play/stage_sheet.dart';
 import '../haptics.dart';
 import '../names.dart';
@@ -35,6 +38,9 @@ final class _GameScreenState extends State<GameScreen> {
   (String, String)? _stageMoment;
   Timer? _stageTimer;
   int _logSeen = 0;
+
+  /// Affordable genes the player has seen (the Genes badge counts new ones).
+  Set<GeneId> _genesSeen = {};
   bool _ending = false;
 
   GameController get _c => context.readServices.controller;
@@ -116,8 +122,10 @@ final class _GameScreenState extends State<GameScreen> {
         banner = BannerItem(kind: 'ready', icon: GameIcon.check, text: l10n.bannerGeneReady(names.gene(GeneId(target))));
       case GeneDropped(:final gene):
         banner = BannerItem(kind: 'dropped', text: l10n.bannerGeneDropped(names.gene(gene)));
-      case CommandRejected():
+      case CommandRejected(:final reason, :final ref):
         haptic(context, Haptic.error);
+        final text = GeneTexts(context).rejection(reason, ref);
+        if (text != null) banner = BannerItem(kind: 'rejected', warning: true, text: l10n.bannerRejected(text));
       case StageReached(:final stage) when stage == Stage.complexLife || stage == Stage.society:
         haptic(context, Haptic.medium);
         _showStageMoment(stage);
@@ -207,7 +215,7 @@ final class _GameScreenState extends State<GameScreen> {
                           snapshot: snap,
                           paused: clock.paused,
                           onStage: () => showStageSheet(context),
-                          onSpecies: () => showPendingSheet(context, l10n.speciesTitle),
+                          onSpecies: () => showSpeciesSheet(context),
                           onSociety: () => showPendingSheet(context, l10n.societyTitle),
                         ),
                         Expanded(
@@ -236,12 +244,15 @@ final class _GameScreenState extends State<GameScreen> {
                           onPause: _openPauseMenu,
                           onPlay: () => s.controller.play(),
                           onSpeed: _setSpeed,
-                          onGenes: () => showPendingSheet(context, l10n.genesTitle),
+                          onGenes: () {
+                            setState(() => _genesSeen = {for (final g in snap.genes) if (g.affordable) g.id});
+                            showGenesSheet(context);
+                          },
                           onLog: () {
                             setState(() => _logSeen = snap.log.length);
                             showPendingSheet(context, l10n.dockLog);
                           },
-                          genesBadge: snap.genes.where((g) => g.affordable).length,
+                          genesBadge: snap.genes.where((g) => g.affordable && !_genesSeen.contains(g.id)).length,
                           logBadge: (snap.log.length - _logSeen).clamp(0, 99),
                         ),
                       ],
