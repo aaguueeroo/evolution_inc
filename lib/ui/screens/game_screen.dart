@@ -1,25 +1,248 @@
-// The main screen (05 §5.4): HUD, map, dock. The map comes from AppScope
-// (lib/game), so this screen never imports it.
+// The main screen (05 §5.4): HUD, map, banners, dock. The map comes from
+// AppScope (lib/game), so this screen never imports it.
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../app/game_controller.dart';
+import '../../sim/sim.dart';
+import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../play/banners.dart';
+import '../play/dock.dart';
+import '../play/hud.dart';
+import '../play/pause_menu.dart';
+import '../play/stage_sheet.dart';
+import '../haptics.dart';
+import '../names.dart';
+import '../routes.dart';
+import '../widgets/app_sheet.dart';
 
-final class GameScreen extends StatelessWidget {
+final class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
 
   @override
+  State<GameScreen> createState() => _GameScreenState();
+}
+
+final class _GameScreenState extends State<GameScreen> {
+  final BannerQueue _banners = BannerQueue();
+  StreamSubscription<SimEvent>? _events;
+  (String, String)? _stageMoment;
+  Timer? _stageTimer;
+  int _logSeen = 0;
+  bool _ending = false;
+
+  GameController get _c => context.readServices.controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _events = context.readServices.controller.events.listen(_onEvent);
+    _logSeen = context.readServices.controller.snapshot.value?.log.length ?? 0;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Reading time doubles above 130% text (05 §5.4).
+    final large = MediaQuery.textScalerOf(context).scale(1) > AppSize.maxTextScaleHud;
+    _banners.showFor = large ? AppMotion.banner * 2 : AppMotion.banner;
+  }
+
+  @override
+  void dispose() {
+    _events?.cancel();
+    _stageTimer?.cancel();
+    _banners.dispose();
+    super.dispose();
+  }
+
+  void _onEvent(SimEvent e) {
+    if (!mounted) return;
+    final names = Names(context);
+    final l10n = context.l10n;
+    final epColony = context.readServices.content.balance.epColony;
+    String inRegion(EventTargetRef t) => t.region == null ? '' : ' ${l10n.bannerInRegion(names.region(t.region!))}';
+    BannerItem? banner;
+    switch (e) {
+      case EventWarned(:final event, :final target) when target.region != null:
+        banner = BannerItem(
+          kind: 'warned:${event.value}',
+          icon: iconForId(event.value),
+          warning: true,
+          text: l10n.bannerEventWarned(names.event(event), names.region(target.region!)),
+          onTap: () => context.readServices.map.tap(target.region!),
+        );
+      case EventStarted(:final event, :final target):
+        banner = BannerItem(kind: 'started:${event.value}', icon: iconForId(event.value), text: l10n.bannerEventStarted(names.event(event), inRegion(target)));
+      case EventEnded(:final event, :final target):
+        banner = BannerItem(kind: 'ended:${event.value}', icon: iconForId(event.value), text: l10n.bannerEventEnded(names.event(event), inRegion(target)));
+      case RivalArrived(:final rival, :final region):
+        banner = BannerItem(kind: 'arrived', text: l10n.bannerRivalArrived(names.rival(rival), names.region(region)));
+      case RivalEvolved(:final rival, :final trait):
+        banner = BannerItem(kind: 'evolved:${rival.value}', icon: iconForId(trait.value), text: l10n.bannerRivalEvolved(names.rival(rival), names.trait(trait)));
+      case SpeciesExtinct(:final species) when species != SpeciesId.player:
+        banner = BannerItem(kind: 'extinct', text: l10n.bannerRivalExtinct(names.rival(RivalId(species.value))));
+      case RegionSettled(:final region, :final species, firstTimeForPlayer: true) when species == SpeciesId.player:
+        banner = BannerItem(kind: 'settled', text: l10n.bannerSettled(names.region(region), names.formats.whole(epColony)));
+      case RegionLost(:final region, :final species, :final causes) when species == SpeciesId.player:
+        final losses = [for (final c in causes) if (c.amount < 0) c]..sort((a, b) => a.amount.compareTo(b.amount));
+        banner = BannerItem(
+          kind: 'lost',
+          warning: true,
+          text: losses.isEmpty ? l10n.regionLost(names.region(region)) : l10n.bannerLost(names.region(region), names.cause(losses.first)),
+          onTap: () => context.readServices.map.tap(region),
+        );
+      case GeneDeveloped(:final species, :final target) when species == SpeciesId.player:
+        haptic(context, Haptic.light);
+        banner = BannerItem(kind: 'ready', icon: GameIcon.check, text: l10n.bannerGeneReady(names.gene(GeneId(target))));
+      case GeneDropped(:final gene):
+        banner = BannerItem(kind: 'dropped', text: l10n.bannerGeneDropped(names.gene(gene)));
+      case CommandRejected():
+        haptic(context, Haptic.error);
+      case StageReached(:final stage) when stage == Stage.complexLife || stage == Stage.society:
+        haptic(context, Haptic.medium);
+        _showStageMoment(stage);
+      case RunEnded(:final outcome):
+        _endRun(outcome);
+      default:
+        break;
+    }
+    if (banner != null) _banners.add(banner);
+  }
+
+  void _showStageMoment(Stage stage) {
+    final l10n = context.l10n;
+    setState(() => _stageMoment = stage == Stage.complexLife
+        ? (l10n.stageComplexTitle, l10n.stageComplexUnlocks)
+        : (l10n.stageSocietyTitle, l10n.stageSocietyUnlocks));
+    _stageTimer?.cancel();
+    _stageTimer = Timer(AppMotion.stageMoment, () {
+      if (mounted) setState(() => _stageMoment = null);
+    });
+  }
+
+  /// Extinct: the map fades and the summary opens after 2 s; otherwise a short
+  /// moment, then the summary (05 §5.4).
+  void _endRun(RunOutcome outcome) {
+    if (_ending) return;
+    setState(() => _ending = true);
+    final wait = outcome == RunOutcome.endedByPlayer ? Duration.zero : AppMotion.runEndPause;
+    Timer(wait, () {
+      if (mounted) Routes.summary(context);
+    });
+  }
+
+  Future<void> _openPauseMenu() async {
+    final c = _c;
+    final wasRunning = !c.clock.value.paused;
+    c.pause();
+    final choice = await showPauseMenu(context);
+    if (!mounted) return;
+    switch (choice) {
+      case PauseChoice.endRun:
+        if (await confirmEndRun(context)) {
+          c.submit(const EndRun());
+          return;
+        }
+        if (wasRunning) c.play();
+      case PauseChoice.saveQuit:
+        c.close();
+        Navigator.of(context).popUntil((r) => r.isFirst);
+      case PauseChoice.howToPlay:
+        await showPendingSheet(context, context.l10n.howtoTitle);
+      case PauseChoice.settings:
+        await Routes.settings(context);
+      case PauseChoice.resume:
+        c.play();
+      case null:
+        if (wasRunning) c.play();
+    }
+  }
+
+  void _setSpeed(int speed) => _c.play(speed);
+
+  @override
   Widget build(BuildContext context) {
-    final map = context.services.mapBuilder;
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            const SizedBox(height: AppSize.hudHeight),
-            Expanded(child: map == null ? const SizedBox.expand() : map(context)),
-            const SizedBox(height: AppSize.dockHeight),
-          ],
+    final s = context.services;
+    final map = s.mapBuilder;
+    final l10n = context.l10n;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _openPauseMenu();
+      },
+      child: Scaffold(
+        body: ValueListenableBuilder<Snapshot?>(
+          valueListenable: s.controller.snapshot,
+          builder: (context, snap, _) {
+            if (snap == null) return const SizedBox.shrink();
+            return ValueListenableBuilder<ClockState>(
+              valueListenable: s.controller.clock,
+              builder: (context, clock, _) => Stack(
+                children: [
+                  SafeArea(
+                    bottom: false,
+                    child: Column(
+                      children: [
+                        Hud(
+                          snapshot: snap,
+                          paused: clock.paused,
+                          onStage: () => showStageSheet(context),
+                          onSpecies: () => showPendingSheet(context, l10n.speciesTitle),
+                          onSociety: () => showPendingSheet(context, l10n.societyTitle),
+                        ),
+                        Expanded(
+                          child: Stack(
+                            children: [
+                              Positioned.fill(child: map == null ? const SizedBox.shrink() : map(context)),
+                              // Paused: the map dims 10%; extinct: it fades.
+                              Positioned.fill(
+                                child: IgnorePointer(
+                                  child: AnimatedContainer(
+                                    duration: AppMotion.slow,
+                                    color: AppColors.canvas.withValues(
+                                      alpha: _ending && snap.outcome?.outcome == RunOutcome.extinct
+                                          ? 0.7
+                                          : (clock.paused ? 0.1 : 0),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Align(alignment: Alignment.bottomCenter, child: BannerArea(queue: _banners)),
+                            ],
+                          ),
+                        ),
+                        Dock(
+                          clock: clock,
+                          onPause: _openPauseMenu,
+                          onPlay: () => s.controller.play(),
+                          onSpeed: _setSpeed,
+                          onGenes: () => showPendingSheet(context, l10n.genesTitle),
+                          onLog: () {
+                            setState(() => _logSeen = snap.log.length);
+                            showPendingSheet(context, l10n.dockLog);
+                          },
+                          genesBadge: snap.genes.where((g) => g.affordable).length,
+                          logBadge: (snap.log.length - _logSeen).clamp(0, 99),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (_stageMoment != null)
+                    SafeArea(
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: StageMoment(title: _stageMoment!.$1, line: _stageMoment!.$2),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );

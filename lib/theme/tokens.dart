@@ -18,6 +18,9 @@ abstract final class AppColors {
   static const warning = Color(0xFFFFC857);
   static const danger = Color(0xFFFF6B78);
 
+  /// Nothing: an unselected segment, a sheet's own background.
+  static const none = Color(0x00000000);
+
   /// §4 elevation shadow (0, 8, 24, black 40%).
   static const shadow = Color(0x66000000);
 }
@@ -121,6 +124,9 @@ abstract final class AppMotion {
   static const pulse = Duration(milliseconds: 1600);
   static const banner = Duration(seconds: 4);
   static const stageMoment = Duration(seconds: 3);
+
+  /// From the end of a run to its summary (05 §5.4: extinct, 2 s).
+  static const runEndPause = Duration(seconds: 2);
 
   /// One loop of the Title's background drift (05 §5.1).
   static const titleDrift = Duration(seconds: 60);

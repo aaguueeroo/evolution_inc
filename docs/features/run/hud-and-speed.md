@@ -2,10 +2,10 @@
 type: feature
 project: Evolution Inc
 tags: [feature, project/evolution-inc]
-status: in-progress
+status: shipped
 milestone: M2
 depends: ["[[world-map]]"]
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 
 # HUD, dock, speed and pause menu
@@ -30,7 +30,11 @@ The frame around the map during play.
 
 ## Screens
 
-Added by QA when the feature passes (`hud-and-speed-screens/`).
+iOS, Spanish phone, epoch 16 of a Water run (debug preview). The running shot predates the fix that runs the dock under the home indicator.
+
+| Running at 2×, with a banner | Paused | Pause menu | Stage sheet |
+|---|---|---|---|
+| ![](hud-and-speed-screens/running-banner-es.png) | ![](hud-and-speed-screens/paused-es.png) | ![](hud-and-speed-screens/pause-menu-es.png) | ![](hud-and-speed-screens/stage-sheet-es.png) |
 
 ## How to test
 
