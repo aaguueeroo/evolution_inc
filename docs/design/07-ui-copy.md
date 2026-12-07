@@ -304,7 +304,7 @@ Rival names are plural in both languages (the Pale Drifters / los Errantes Páli
 | `summary.score` | | Score | Puntuación | 16 |
 | `summary.part.stage` / `.epochs` / `.peak` | score parts (stage first, OI-02), each followed by its detail (the stage, the epochs, the peak population) and its points | Stage reached · Epochs survived · Peak population | Etapa alcanzada · Épocas sobrevividas · Población máxima | 24 |
 | `a11y.summary.part` | screen reader | {part}, {detail}, {points} points | {part}, {detail}, {points} puntos | |
-| `summary.facts` | | {origin} · seed {seed} · {genes} genes | {origin} · semilla {seed} · {genes} genes | 50 |
+| `summary.facts` | | {origin} · seed {seed} · {genes, plural, =1{1 gene} other{{genes} genes}} | {origin} · semilla {seed} · {genes, plural, =1{1 gen} other{{genes} genes}} | 50 |
 | `summary.newBest` | first place | Your best era yet. | Tu mejor era hasta ahora. | 40 |
 | `summary.rank` | in the list | Number {rank} in Best eras. | Puesto {rank} en Mejores eras. | 40 |
 | `summary.newRun` | primary | New era | Nueva era | 20 |

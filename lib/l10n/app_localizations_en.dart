@@ -824,8 +824,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String summaryFacts(String origin, String seed, String genes) {
-    return '$origin · seed $seed · $genes genes';
+  String summaryFacts(String origin, String seed, int genes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      genes,
+      locale: localeName,
+      other: '$genes genes',
+      one: '1 gene',
+    );
+    return '$origin · seed $seed · $_temp0';
   }
 
   @override

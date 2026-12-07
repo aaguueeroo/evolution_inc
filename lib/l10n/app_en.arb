@@ -934,7 +934,7 @@
       }
     }
   },
-  "summaryFacts": "{origin} · seed {seed} · {genes} genes",
+  "summaryFacts": "{origin} · seed {seed} · {genes, plural, =1{1 gene} other{{genes} genes}}",
   "@summaryFacts": {
     "placeholders": {
       "origin": {
@@ -944,7 +944,7 @@
         "type": "String"
       },
       "genes": {
-        "type": "String"
+        "type": "int"
       }
     }
   },

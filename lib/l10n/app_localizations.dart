@@ -1275,8 +1275,8 @@ abstract class AppLocalizations {
   /// No description provided for @summaryFacts.
   ///
   /// In en, this message translates to:
-  /// **'{origin} · seed {seed} · {genes} genes'**
-  String summaryFacts(String origin, String seed, String genes);
+  /// **'{origin} · seed {seed} · {genes, plural, =1{1 gene} other{{genes} genes}}'**
+  String summaryFacts(String origin, String seed, int genes);
 
   /// No description provided for @summaryNewBest.
   ///

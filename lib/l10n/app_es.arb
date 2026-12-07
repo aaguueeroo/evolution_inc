@@ -193,7 +193,7 @@
   "summaryPartEpochs": "Épocas sobrevividas",
   "summaryPartPeak": "Población máxima",
   "a11ySummaryPart": "{part}, {detail}, {points} puntos",
-  "summaryFacts": "{origin} · semilla {seed} · {genes} genes",
+  "summaryFacts": "{origin} · semilla {seed} · {genes, plural, =1{1 gen} other{{genes} genes}}",
   "summaryNewBest": "Tu mejor era hasta ahora.",
   "summaryRank": "Puesto {rank} en Mejores eras.",
   "summaryNewRun": "Nueva era",
