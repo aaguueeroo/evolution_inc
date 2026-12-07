@@ -28,7 +28,7 @@
       "id": "mobility",
       "kind": "trait",
       "maxLevel": 3,
-      "upkeepPerLevel": 0.08,
+      "upkeepPerLevel": 0.05,
       "name": { "en": "Mobility", "es": "Movilidad" },
       "description": {
         "en": "Better reach on rough terrain, faster migration and fewer losses on the way.",

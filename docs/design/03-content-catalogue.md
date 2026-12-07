@@ -131,7 +131,7 @@ Each origin's context, in one line:
 |---|---|---|---|---|
 | Heat resistance / Resistencia al calor | 3 | 0.08 | Cancels one step of heat (DER-2) | |
 | Cold resistance / Resistencia al frío | 3 | 0.08 | Cancels one step of cold (DER-2) | |
-| Mobility / Movilidad | 3 | 0.08 | Reach on terrain, migration (+30%/level), cheaper crossings (DER-4, MIG-3, MIG-5) | |
+| Mobility / Movilidad | 3 | 0.05 | Reach on terrain, migration (+30%/level), cheaper crossings (DER-4, MIG-3, MIG-5) | 0.08 until phase 7: it pays only on rough ground (`04c` §2) |
 | Efficiency / Eficiencia | 3 | 0.10 | Need ÷ (1 + 0.15 × level) (DER-1) | Pays more the more upkeep you carry |
 | Strength / Fuerza | 3 | 0.12 | Weight +25%/level (DER-5); predator exposure ÷ (1 + 0.5 × level) (PRED-1) | "High upkeep" (plan §3.3); worthless alone |
 | Intelligence / Inteligencia | 4 | 0.14 | Reach +0.04/level (DER-4); society; knowledge | "Highest upkeep" (plan §3.3) |
@@ -178,9 +178,9 @@ Flavor (EN): Ember Skin "A glassy outer film that sheds heat before it can cook 
 
 | Gene (EN / ES) | Tier | Requires | Gate | Cost | Dev | Effect | Upkeep |
 |---|---|---|---|---|---|---|---|
-| Rowing Cilia / Cilios Remeros | 1 | — | Cells | 25 | 45 | Mobility +1 | 0.08 |
-| Stride Frame / Armazón Zancudo | 2 | Rowing Cilia | Cells | 50 | 60 | Mobility +1; transit losses ×0.8 | 0.08 |
-| Cliff Grip / Agarre de Risco | 3 | Stride Frame | Complex life | 80 | 75 | Mobility +1 | 0.08 |
+| Rowing Cilia / Cilios Remeros | 1 | — | Cells | 25 | 45 | Mobility +1 | 0.05 |
+| Stride Frame / Armazón Zancudo | 2 | Rowing Cilia | Cells | 50 | 60 | Mobility +1; transit losses ×0.8 | 0.05 |
+| Cliff Grip / Agarre de Risco | 3 | Stride Frame | Complex life | 80 | 75 | Mobility +1 | 0.05 |
 | Stone Sinew / Tendón de Piedra | 1 | — | Cells | 25 | 45 | Strength +1 | 0.12 |
 | Basalt Bulk / Masa de Basalto | 2 | Stone Sinew | Cells | 55 | 60 | Strength +1; births ×0.92 | 0.12 |
 | Crag Plates / Placas de Peñasco | 3 | Basalt Bulk | Complex life | 88 | 75 | Strength +1 | 0.12 |

@@ -1,7 +1,7 @@
 {
   "$schema": "../../docs/design/schemas/balance.schema.json",
   "schemaVersion": 1,
-  "contentVersion": "0.1.0",
+  "contentVersion": "0.2.0",
   "tickSeconds": 1,
   "ticksPerEpoch": 60,
   "epochsPerEra": 24,

@@ -287,6 +287,8 @@ Each step was measured with the batch (40 seeds while iterating, 200 for the fin
 
 ## 8. Reproduce
 
+*Phase 7 deleted `tool/balance/` (this report's model) after comparing it once with the real engine; the commands below work from the git history before that. The real engine's batch is `dart run tool/simulate.dart` (`04c-balance-report-v2.md`).*
+
 ```
 dart run tool/balance/check_content.dart
 dart run tool/balance/main.dart scenarios

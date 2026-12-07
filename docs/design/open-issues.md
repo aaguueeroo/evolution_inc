@@ -56,10 +56,10 @@ Status after review round 1 (2026-12-05): the team lead decided every team-lead 
 | OI-35 | Trait names are too long for narrow chips | Heat / Calor and Cold / Frío only where space is tight; elsewhere icon + full name; screen readers always get the full name (UX-10) | Resolved — phase 3, 2026-12-05 |
 | OI-36 | Labels for good when / bad when | "Good when / Bad when", "Conviene / No conviene" | Decided — team lead (phase 2 review), 2026-12-05 → phase 3 |
 | OI-37 | Texts that contain tunable numbers | Listed in the balance report (§9); every tuning pass checks them against the data | Decided — team lead (phase 2 review), 2026-12-05 → phases 3 and 7 |
-| OI-38 | How hard should Civilization be? | Keep the v1.1 difficulty (scripted competent 94%); set the final one in phase 7 from playtests and fix any origin gap it exposes (balance report §5.1–5.2) | Decided — Julia (G2), 2026-12-05 → phase 7 |
-| OI-39 | How dangerous should survival be? | Keep it gentle now (only idle or very spread-out play dies out); decide in phase 7 playtests whether to use the §5.3 levers | Decided — Julia (G2), 2026-12-05 → phase 7 |
+| OI-38 | How hard should Civilization be? | Keep the v1.1 difficulty (scripted competent 94%); set the final one in phase 7 from playtests and fix any origin gap it exposes (balance report §5.1–5.2). Phase 7 batch: competent 93%, origins within ±6 (`04c`); the final level waits for playtests | Decided — Julia (G2), 2026-12-05 → phase 7 playtests |
+| OI-39 | How dangerous should survival be? | Keep it gentle now (only idle or very spread-out play dies out); decide in phase 7 playtests whether to use the §5.3 levers. Phase 7 batch: only idle play dies out (4%) | Decided — Julia (G2), 2026-12-05 → phase 7 playtests |
 | OI-40 | Light theme? | Dark only in the MVP; a light theme only if players ask (UX-13) | Decided — Julia (G3), 2026-12-05 |
-| OI-41 | Air reaches Civilization far less often than the other origins on the real engine (E6) | Competent Air 41% against 96–97% for Fire and Water (mean 78%; `04b-engine-batch.md`). Tune in phase 7 with OI-38: Air's start, Windseed, or the wide build | Open → phase 7 |
+| OI-41 | Air reaches Civilization far less often than the other origins on the real engine (E6) | The cause was the wide build on open ground, which the batch played for Air without reading gene previews; Air tall was 97%. Mobility upkeep 0.08 → 0.05 and a preview-reading script: Air 88%, all origins within ±6 (`04c-balance-report-v2.md`). Playtests check whether people fall into the same trap | Resolved — team lead (phase 7), 2026-12-07 |
 
 ## Details
 

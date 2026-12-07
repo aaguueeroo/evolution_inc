@@ -1,6 +1,7 @@
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../tool/batch/policies.dart';
 import '../../tool/batch/report.dart';
 import '../../tool/batch/runner.dart';
 import '../sim/helpers/content_files.dart';
@@ -40,5 +41,17 @@ void main() {
     }
     expect(steps, content.balance.eraTicks);
     expect(watch.elapsedMilliseconds, lessThan(1000));
+  });
+
+  test('the competent policy skips a build gene its preview says hurts more populations than it helps', () {
+    // Air on open ground: more Mobility only costs food there.
+    final sim = Simulation.newRun(content, const NewRunParams(origin: OriginId('air'), seed: 3));
+    sim.submit(const PlaceLife(RegionId('brimming_basin')));
+    sim.step();
+    final snap = sim.snapshot;
+    final rowing = snap.genes.firstWhere((g) => g.id == const GeneId('rowing_cilia'));
+    expect(rowing.preview!.hurt, greaterThan(rowing.preview!.helped));
+    final wide = CompetentPolicy(content, const OriginId('air'), 'wide');
+    expect(wide.wishList(snap), isNot(contains('rowing_cilia')));
   });
 }

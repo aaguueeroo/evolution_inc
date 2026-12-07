@@ -135,4 +135,4 @@ On open ground Mobility buys a head start (Strider reaches the far region first,
 - **Relabeling with three species.** The spike has two species per region, where every two-term sum is exact; spec §7.2 adds ascending-value sums for three. The production relabel test covers it.
 - **Feel.** Whether a 50-tick takeover reads well at 1× is a phase 3 and playtest question.
 
-The spike stays in `tool/spike/` as evidence for this report; it is not imported by anything and can be deleted after G1.
+The spike stayed in `tool/spike/` as evidence for this report until phase 7, which deleted it once the real engine had been compared with the phase 2 model (`04c-balance-report-v2.md`); it is in the git history.

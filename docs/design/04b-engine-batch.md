@@ -10,6 +10,8 @@ inputs:
 
 # First batch on the real engine
 
+*Superseded by `04c-balance-report-v2.md` (phase 7, content 0.2.0), which resolves the E6 miss below.*
+
 The phase 5 batch simulator played 200 seeds × 4 origins × 4 policies (3,200 runs) on the production engine in 2 min 40 s on a laptop (8 isolates). The report below is the tool's output, unedited; the same command gives the same report.
 
 **Against the targets** (`docs/GAME_PLAN.md` §4.3):

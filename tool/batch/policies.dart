@@ -216,6 +216,14 @@ final class CompetentPolicy with _OfferOnce implements Policy {
     return (level(heatNeed), level(coldNeed));
   }
 
+  /// A build gene whose preview hurts more of the player's populations than
+  /// it helps: an attentive player reads the gene sheet and waits (Mobility
+  /// pays only on rough ground, Strength only against rivals).
+  bool _previewHurts(Snapshot s, String id) {
+    final p = _gene(s, id).preview;
+    return p != null && p.hurt > p.helped;
+  }
+
   List<String> wishList(Snapshot s) {
     final wish = <String>[];
     final (heat, cold) = _requiredThermal(s);
@@ -244,6 +252,7 @@ final class CompetentPolicy with _OfferOnce implements Policy {
     if (s.stage == Stage.complexLife && _level(s, Traits.intelligence) >= 2 && settled > 4) wish.add('rooted_kin');
     for (final id in builds[b]!.take(2)) {
       if (strengthGenes.contains(id) && !fight && b != 'strong') continue;
+      if (_previewHurts(s, id)) continue;
       wish.add(id);
     }
     final society = s.society;
@@ -255,6 +264,7 @@ final class CompetentPolicy with _OfferOnce implements Policy {
     }
     for (final id in builds[b]!) {
       if (strengthGenes.contains(id) && !fight && b != 'strong') continue;
+      if (_previewHurts(s, id)) continue;
       wish.add(id);
     }
     if (fight) wish.addAll(['stone_sinew', 'basalt_bulk']);
