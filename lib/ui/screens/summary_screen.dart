@@ -150,7 +150,7 @@ final class SummaryView extends StatelessWidget {
                   TimelineStrip(record: r, epochs: b.epochsPerEra),
                   const SizedBox(height: AppSpace.m),
                   Text(
-                    r.genes == null ? l10n.summaryFactsShort(origin, '${r.seed}') : l10n.summaryFacts(origin, '${r.seed}', '${r.genes}'),
+                    r.genes == null ? l10n.summaryFactsShort(origin, '${r.seed}') : l10n.summaryFacts(origin, '${r.seed}', r.genes!),
                     textAlign: TextAlign.center,
                     style: AppType.caption.copyWith(color: AppColors.textSecondary),
                   ),

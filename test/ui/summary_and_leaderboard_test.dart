@@ -126,6 +126,9 @@ void main() {
     expect(labels, orderedEquals([...labels]..sort()), reason: 'stage first');
     expect(find.text('Number 3 in Best eras.'), findsOneWidget);
     expect(find.text('Water · seed 42 · 9 genes'), findsOneWidget);
+    final one = EraRecord.fromJson({...record.toJson(), 'genes': 1});
+    await pumpScreen(tester, SummaryView(record: one));
+    expect(find.text('Water · seed 42 · 1 gene'), findsOneWidget);
     handle.dispose();
   });
 
