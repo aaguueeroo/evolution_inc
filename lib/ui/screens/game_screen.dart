@@ -360,7 +360,12 @@ final class _GameScreenState extends State<GameScreen> {
     setState(() => _ending = true);
     final wait = outcome == RunOutcome.endedByPlayer ? Duration.zero : AppMotion.runEndPause;
     Timer(wait, () {
-      if (mounted) Routes.summary(context);
+      if (!mounted) return;
+      // Close whatever is open over the game (a sheet, a card), so the
+      // summary replaces the game itself and back can't return to it.
+      final game = ModalRoute.of(context);
+      Navigator.of(context).popUntil((route) => route == game);
+      Routes.summary(context);
     });
   }
 
