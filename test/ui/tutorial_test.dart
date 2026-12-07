@@ -102,6 +102,11 @@ void main() {
     await settle(tester);
     expect(find.byType(CoachMark), findsNothing);
 
+    // The placed population settling at home is not a migration.
+    s.controller.debugPublish([const RegionSettled(RegionId('brimming_basin'), SpeciesId.player, firstTimeForPlayer: true)]);
+    await settle(tester);
+    expect(find.byType(CoachMark), findsNothing);
+
     s.controller.debugPublish([const RegionSettled(RegionId('glare_flats'), SpeciesId.player, firstTimeForPlayer: true)]);
     await settle(tester);
     expect(find.text('Hunger and stress push life into new regions. A new region gives EP.'), findsOneWidget);
@@ -146,13 +151,23 @@ void main() {
     expect(s.settings.value.tutorialSeen, contains(3));
   });
 
-  testWidgets('beat 5 rides on the first global warning card, once', (tester) async {
+  testWidgets('beat 5 rides on the first world-wide warning card, once, not on a route\'s', (tester) async {
     final (s, _) = await pumpGame(tester, settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2}));
     await settle(tester);
-    const warn = EventWarned(1, EventId('long_winter'), EventTargetRef.world(), 2);
+    const tip = "A gene you develop now is ready before this starts. Drop it when it's over.";
+    // Not on a route's warning: no gene gets you ready for a land bridge.
+    final route = s.content.routes.first.id;
+    s.controller.debugPublish([EventWarned(1, const EventId('land_bridge'), EventTargetRef.route(route), 2)]);
+    await settle(tester);
+    expect(find.text('Got it'), findsOneWidget);
+    expect(find.text(tip), findsNothing);
+    expect(s.settings.value.tutorialSeen, isNot(contains(5)));
+    await tester.tap(find.text('Got it'));
+    await settle(tester);
+
+    const warn = EventWarned(2, EventId('long_winter'), EventTargetRef.world(), 2);
     s.controller.debugPublish([warn]);
     await settle(tester);
-    const tip = "A gene you develop now is ready before this starts. Drop it when it's over.";
     expect(find.text(tip), findsOneWidget);
     expect(s.settings.value.tutorialSeen, contains(5));
     await tester.tap(find.text('Got it'));

@@ -93,6 +93,10 @@ final class _GameScreenState extends State<GameScreen> {
 
   Set<int> get _seenBeats => context.readServices.settings.value.tutorialSeen;
 
+  /// Where life was placed (the log's first line).
+  RegionId? get _homeRegion =>
+      _c.snapshot.value?.log.map((l) => l.event).whereType<LifePlaced>().firstOrNull?.region;
+
   void _queueBeat(int beat, {RegionId? region}) {
     if (!mounted || _seenBeats.contains(beat) || _beat == beat || _beats.contains(beat)) return;
     _beats.add(beat);
@@ -240,7 +244,9 @@ final class _GameScreenState extends State<GameScreen> {
         banner = BannerItem(kind: 'extinct', text: l10n.bannerRivalExtinct(names.rival(RivalId(species.value))));
       case RegionSettled(:final region, :final species, firstTimeForPlayer: true) when species == SpeciesId.player:
         banner = BannerItem(kind: 'settled', text: l10n.bannerSettled(names.region(region), names.formats.whole(epColony)));
-        _queueBeat(3, region: region);
+        // Beat 3 is about migrating: the placed population settling in its
+        // own region is not it.
+        if (region != _homeRegion) _queueBeat(3, region: region);
       case RegionLost(:final region, :final species, :final causes) when species == SpeciesId.player:
         final losses = [for (final c in causes) if (c.amount < 0) c]..sort((a, b) => a.amount.compareTo(b.amount));
         banner = BannerItem(
@@ -313,7 +319,9 @@ final class _GameScreenState extends State<GameScreen> {
             : {...(target.regions ?? [for (final r in s.content.regions) r.id])};
         s.map.highlight.value = MapHighlight(MapHighlightKind.regions, regions);
         haptic(context, Haptic.medium);
-        final beat5 = !_seenBeats.contains(5);
+        // Beat 5 is about getting ready for a climate change: not for a
+        // route opening or closing.
+        final beat5 = !_seenBeats.contains(5) && target.route == null;
         if (beat5) s.settings.update((v) => v.copyWith(tutorialSeen: {...v.tutorialSeen, 5}));
         final choice = await showWarningCard(context, def, tip: beat5 ? context.l10n.tutorial5 : null);
         s.map.highlight.value = MapHighlight.none;
