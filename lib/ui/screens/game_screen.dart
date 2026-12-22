@@ -697,7 +697,7 @@ final class _GameScreenState extends State<GameScreen> {
           ),
         ),
         if (!_showingCards) ...[
-          if (world != null)
+          if (world != null && _beat == null)
             Positioned(
               left: frame.side,
               // The chip is 10 under the strip, inside its touch height.
