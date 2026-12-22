@@ -1,10 +1,11 @@
 // What the map shows beyond the snapshot (architecture §13.4): the selected
-// region and any regions the screens want lit. The map sets the selection;
-// screens read it and set the highlight. The map never submits commands.
-
-import 'dart:ui' show Rect, Size;
+// region, any regions the screens want lit, and the camera (08 §3). The map
+// sets the selection, the zoom and the layout; screens read them, set the
+// highlight and the cover, and ask the camera to move. The map never submits
+// commands.
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart' show EdgeInsets, Rect, Size;
 
 import '../sim/sim.dart';
 
@@ -36,6 +37,41 @@ final class MapHighlight {
   int get hashCode => Object.hash(kind, Object.hashAllUnordered(regions));
 }
 
+/// What a screen asks of the camera (08 §3). The map carries it out with
+/// `motionMedium`, or at once with reduce motion.
+sealed class MapCameraRequest {
+  const MapCameraRequest();
+}
+
+/// Back to zoom 1, the whole world centered in the free area.
+final class ShowWholeWorld extends MapCameraRequest {
+  const ShowWholeWorld();
+}
+
+/// The map view button at zoom 1: zoom to 2 on the selected region, or on the
+/// player's largest population.
+final class ZoomIn extends MapCameraRequest {
+  const ZoomIn();
+}
+
+/// Bring [regions] fully into the free area (a card that points at them, a
+/// coach mark, a log line): pan first; zoom out as far as [minZoom] only if
+/// they don't fit at the current zoom. With [restore], the camera returns to
+/// where it was when the next [ReleaseFrame] arrives, unless the player moved
+/// the map meanwhile.
+final class FrameRegions extends MapCameraRequest {
+  const FrameRegions(this.regions, {this.minZoom = 1, this.restore = false});
+
+  final Set<RegionId> regions;
+  final double minZoom;
+  final bool restore;
+}
+
+/// Ends a [FrameRegions] with `restore`.
+final class ReleaseFrame extends MapCameraRequest {
+  const ReleaseFrame();
+}
+
 final class MapController {
   final ValueNotifier<RegionId?> selected = ValueNotifier(null);
   final ValueNotifier<MapHighlight> highlight = ValueNotifier(MapHighlight.none);
@@ -48,9 +84,25 @@ final class MapController {
   /// region can shake again.
   final ValueNotifier<(RegionId, int)?> shake = ValueNotifier(null);
 
-  /// Where the map draws each region, in the map's own box (and that box's
-  /// size): screens place things beside a region without knowing the map.
+  /// Where the map draws each region right now, in the map's own box (and
+  /// that box's size): the bounds of each land at the current camera. Screens
+  /// place things beside a region without knowing the map.
   final ValueNotifier<(Size, Map<RegionId, Rect>)?> layout = ValueNotifier(null);
+
+  /// The part of the map's box that the screen's chrome covers on each side
+  /// (the strip, an open side panel, the safe-area insets). The map is drawn
+  /// edge to edge; the camera frames the world, and keeps the selected region,
+  /// inside what is left: the free map area of 08 §2. Set by the screen.
+  final ValueNotifier<EdgeInsets> cover = ValueNotifier(EdgeInsets.zero);
+
+  /// The camera's zoom (1 = whole world, up to 3). Set by the map.
+  final ValueNotifier<double> zoom = ValueNotifier(1);
+
+  /// The latest camera request with a counter, so the same request can be
+  /// made twice in a row.
+  final ValueNotifier<(MapCameraRequest, int)?> camera = ValueNotifier(null);
+
+  void moveCamera(MapCameraRequest request) => camera.value = (request, (camera.value?.$2 ?? 0) + 1);
 
   void shakeRegion(RegionId region) => shake.value = (region, (shake.value?.$2 ?? 0) + 1);
 
@@ -59,9 +111,15 @@ final class MapController {
     taps.value++;
   }
 
+  /// A tap on the sea: nothing is selected, and the region panel closes.
+  void tapSea() => selected.value = null;
+
   void reset() {
     selected.value = null;
     highlight.value = MapHighlight.none;
     shake.value = null;
+    cover.value = EdgeInsets.zero;
+    camera.value = null;
+    zoom.value = 1;
   }
 }
