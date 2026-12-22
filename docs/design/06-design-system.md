@@ -12,6 +12,8 @@ inputs:
 
 # Evolution Inc. — Design system
 
+> **Landscape (CR-06):** new and changed tokens and components are in `08-landscape-ux.md` §8, and the map's drawing in its §4. Everything else here stays valid.
+
 The tokens and components every screen uses. Flutter reads them from one place: `lib/ui/theme/` (`AppColors`, `AppType`, `AppSpace`, `AppRadius`, `AppMotion`, mapped into one `ThemeData`, dark only). Widgets never hard-code a color, size or duration (Mos Flutter rules).
 
 ## 1. Brand direction

@@ -24,6 +24,8 @@ How the era ended, and the player's best eras.
 
 ## Design
 
+**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §6.10, §6.11; where it differs from the lines below, it wins.
+
 `docs/design/05-ux-ui-spec.md` §5.14, §5.15; components `TimelineStrip`, `LeaderboardRow`, `PrimaryButton` (`docs/design/06-design-system.md` §8).
 
 - **Summary:** the tier icon (48 pt; ✕ in danger for Extinct, ✓ Survivor, society, stage for Civilization) and name in display, the story centered in body secondary; the score card (surface, card radius, 24 pt padding): «Score» label, the number in display with tabular figures, three part rows (label · detail in secondary, points right in tabular); the timeline (24 cells of 10 pt, lived in accent, the extinct epoch in danger, markers 14 pt above, «1» and «24» under); facts in caption; the rank note in body strong accent; New era (primary), Best eras (secondary), Back to title (text).

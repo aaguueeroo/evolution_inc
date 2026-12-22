@@ -24,6 +24,8 @@ Starting an era: choose an origin, then tap where life begins.
 
 ## Design
 
+**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §6.2, §6.3; where it differs from the lines below, it wins.
+
 `docs/design/05-ux-ui-spec.md` §5.2, §5.3; components `OriginCard`, `AppSheet`, `PrimaryButton` (`docs/design/06-design-system.md` §8).
 
 ## Screens

@@ -27,6 +27,8 @@ The schematic world, drawn by Flame from the latest snapshot: the player's home 
 
 ## Design
 
+**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §3–§5; where it differs from the lines below, it wins.
+
 `docs/design/05-ux-ui-spec.md` §4; components `RegionShape`, `PopulationMark`, `RouteLine`, `DialChip`, `FoodBar` (`docs/design/06-design-system.md` §2.3, §8).
 
 ## Screens
