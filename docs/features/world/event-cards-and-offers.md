@@ -25,9 +25,9 @@ The moments the game asks for attention.
 
 ## Design
 
-**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §2.3, §6.8; where it differs from the lines below, it wins.
+`docs/design/08-landscape-ux.md` §2.3, §6.8; which event gets which presentation, in `docs/design/05-ux-ui-spec.md` §5.10.
 
-`docs/design/05-ux-ui-spec.md` §5.9, §5.10, §6; components `AppCard`, `AppBanner`, `EffectList`, `FitPreview` (`docs/design/06-design-system.md` §8).
+Components: `PointingCard` (docked, or `.centered` for Civilization), `ButtonPair`, `NewsLine`.
 
 ## Screens
 
@@ -47,3 +47,6 @@ iOS, Spanish phone: the Great Flood warned at epoch 16, the game paused, both en
 ## Context for agents
 
 - Warning texts come from `events.json` (`warningText`); regional banners name the region (OI-33).
+- A card points through `MapController`: `highlight` and `moveCamera(FrameRegions)`, then `ReleaseFrame`. World-wide events highlight nothing: every land stays bright.
+- On entering the game, the offer and the warnings still pending in the snapshot get their cards again. Which warnings were already read isn't saved, so after Continue a read one shows once more.
+- The time an offer has left sits with the buttons, so it never scrolls out of sight.

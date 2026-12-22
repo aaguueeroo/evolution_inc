@@ -27,14 +27,12 @@ What happened, and where, for players who look away.
 
 ## Design
 
-**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §6.7; where it differs from the lines below, it wins.
+`docs/design/08-landscape-ux.md` §6.7; wording in `docs/design/05-ux-ui-spec.md` §5.10.
 
-`docs/design/05-ux-ui-spec.md` §3 (navigation), §5.4 (dock badge), §5.10 (wording); components `AppSheet`, `AppBanner` styles for lines (`docs/design/06-design-system.md` §8).
-
-- **Sheet (full height):** header with the Log icon and «Log»; then groups newest first, each headed «Epoch N» (label, secondary, a screen reader heading); the empty state «Nothing has happened yet.»
-- **Line (`LogTile`):** the banner's card (raised surface, card radius, 12 pt padding) without its live region: an icon at 20 pt, its column kept on lines without one (rivals spreading or leaving, genes dropped) so every text starts at the same edge (the event's, the trait's, your species' glyph for your population lines, check for a gene ready, spiral for free mutations, stage, society, thermometer or food for climate), the text in body, a second line in caption secondary for a population's main causes, the warning edge (4 pt left, warning color) for warnings, regions you left, a population that fell by half or more in the epoch and a society falling apart, and a chevron when the line opens a region. At least 48 pt tall.
-- **Tap:** a line about a region closes the Log, selects the region and opens its Region sheet at peek.
-- **Badge:** opening the Log marks every line read, and closing it marks the lines that arrived while it was open.
+- **Log tab** of the World panel (`WorldPanel`, `LogTab`): groups newest first, each headed «Epoch N» (a screen reader heading); empty state «Nothing has happened yet.» The tab has a dot while it has something unseen.
+- **Line (`LogTile`):** a raised card with an icon column kept on lines without one, so every text starts at the same edge; lines about a region end in a chevron.
+- **Tap:** a line about a region selects it, and its panel takes the World panel's place.
+- **Badge:** on the World corner button. With something unseen, World opens on the Log. Showing the tab marks every line read, also those that arrive while it shows.
 
 ## Screens
 
@@ -56,3 +54,4 @@ iOS, Spanish phone, a Water run in Society at epoch 16 (debug preview).
 ## Context for agents
 
 - The log reuses the banner texts of the UI copy, so wording stays the same in both places.
+

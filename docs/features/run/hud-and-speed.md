@@ -26,9 +26,9 @@ The frame around the map during play.
 
 ## Design
 
-**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §2, §6.4, §6.7, §6.9; where it differs from the lines below, it wins.
+`docs/design/08-landscape-ux.md` §2 (frame), §6.4 (game screen), §6.7 (Stage tab), §6.9 (menu), §6.14 (failed save), §7.3 (reading order); wording and queue rules in `docs/design/05-ux-ui-spec.md` §5.10.
 
-`docs/design/05-ux-ui-spec.md` §5.4, §5.10 (banners, stage moment), §5.11, §5.13; components `HudStat`, `StageChip`, `EraBar`, `SpeedControl`, `DockButton`, `AppBanner`, `StageMoment` (`docs/design/06-design-system.md` §8).
+Components (`lib/ui/play/`): `GameStrip` (`StageChip`, `SpeedControl`, `EraBar`, `SocietyMeter`), `CornerButton`, `GenesButton`, `MapViewButton`, `WorldConditionChip`, `PausedChip`, `NewsArea`, `StageMoment`, `StageTab`, `showGameMenu`.
 
 ## Screens
 
@@ -50,3 +50,8 @@ iOS, Spanish phone, epoch 16 of a Water run (debug preview). The running shot pr
 ## Context for agents
 
 - The five-number rule is a constraint (plan §1.4): new information goes into a sheet.
+- `lib/ui/widgets/game_frame.dart` holds the frame's geometry: the side inset used on both sides, the strip, the panel and card widths, and what covers the map (`MapController.cover`). Nothing else computes it.
+- The game screen decides what may show: while a card is up, news, the stage moment and coach marks wait (`_drainCards`). An interrupted news line starts over.
+- The menu gives back the clock it found; only Resume plays. Pause never opens the menu.
+- The epoch stays in the strip while paused; «Paused» is a chip on the map, hidden while a coach mark shows.
+- A failed autosave is counted by `RunStore.failedAutosaves` and shown as news; `saveAndClose` keeps the run open when it fails, `closeUnsaved` leaves with the last good save.

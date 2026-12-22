@@ -23,9 +23,9 @@ Keeping a society together.
 
 ## Design
 
-**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §2.1, §6.7; where it differs from the lines below, it wins.
+`docs/design/08-landscape-ux.md` §2.1 (meter), §6.7 (Society tab); terms and tips in `docs/design/05-ux-ui-spec.md` §5.12.
 
-`docs/design/05-ux-ui-spec.md` §5.4 (meter), §5.12; components `SocietyMeter`, `CauseList`, `AppSheet` (`docs/design/06-design-system.md` §8).
+Components: `SocietyMeter`, `WorldPanel`, `SocietyTab`.
 
 ## Screens
 
@@ -46,3 +46,5 @@ iOS, Spanish phone, a Water run in Society at epoch 16 (debug preview).
 ## Context for agents
 
 - No culture sliders or innovations in the MVP (C34).
+- `visibleTerms` is the one rule for what counts: a term that rounds to 0.00 is not listed and never gets the tip (`largestLoss`).
+- Before Society the tab says what it is and links to the Stage tab.
