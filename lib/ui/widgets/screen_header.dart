@@ -14,7 +14,7 @@ final class ScreenHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: AppSize.hudHeight),
+        constraints: const BoxConstraints(minHeight: AppSize.stripHeight),
         child: Row(
           children: [
             IconButton(

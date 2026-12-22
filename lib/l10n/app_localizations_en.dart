@@ -149,18 +149,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String hudEpoch(String epoch, String total) {
-    return '$epoch/$total';
-  }
-
-  @override
   String hudEp(String ep) {
     return '$ep EP';
-  }
-
-  @override
-  String hudPopulation(String population) {
-    return '$population';
   }
 
   @override
@@ -168,9 +158,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dockGenes => 'Genes';
-
-  @override
-  String get dockLog => 'Log';
 
   @override
   String a11yHudEpoch(String epoch, String total) {
@@ -227,23 +214,11 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n genes you can develop',
-      one: '1 gene you can develop',
+      other: ', $n genes you can develop',
+      one: ', 1 gene you can develop',
       zero: '',
     );
-    return 'Genes, $_temp0';
-  }
-
-  @override
-  String a11yLogBadge(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n new entries',
-      one: '1 new entry',
-      zero: '',
-    );
-    return 'Log, $_temp0';
+    return 'Genes$_temp0';
   }
 
   @override
@@ -318,9 +293,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get regionConditions => 'Conditions';
-
-  @override
-  String get regionEvents => 'Events here';
 
   @override
   String get regionRoutes => 'Routes';
@@ -700,9 +672,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String stageCivSince(String epoch) {
     return 'Civilization since epoch $epoch';
   }
-
-  @override
-  String get societyTitle => 'Society';
 
   @override
   String get societyStatusForming => 'Forming';
@@ -1437,5 +1406,89 @@ class AppLocalizationsEn extends AppLocalizations {
     String date,
   ) {
     return 'Number $rank: $tier, $score points, $origin, $details, $date';
+  }
+
+  @override
+  String get dockWorld => 'World';
+
+  @override
+  String a11yGenesSlots(String used, String total) {
+    return '$used of $total genes developing';
+  }
+
+  @override
+  String get a11yMenu => 'Menu';
+
+  @override
+  String get a11yZoomIn => 'Zoom in';
+
+  @override
+  String get a11yWholeWorld => 'Show the whole world';
+
+  @override
+  String a11yWorldCondition(String event) {
+    return '$event over the whole world';
+  }
+
+  @override
+  String get worldTabStage => 'Stage';
+
+  @override
+  String get worldTabSociety => 'Society';
+
+  @override
+  String get worldTabLog => 'Log';
+
+  @override
+  String get a11yLogUnseen => 'Log, new entries';
+
+  @override
+  String get societyNotYet =>
+      'Your species doesn\'t have a society yet. It takes minds that think and work together.';
+
+  @override
+  String get societySeeStage => 'See what it needs';
+
+  @override
+  String geneHelps(String n) {
+    return 'Helps $n';
+  }
+
+  @override
+  String geneUnchanged(String n) {
+    return 'No change $n';
+  }
+
+  @override
+  String geneHurts(String n) {
+    return 'Hurts $n';
+  }
+
+  @override
+  String get saveFailed => 'Your era couldn\'t be saved.';
+
+  @override
+  String get saveFailedTitle => 'Your era isn\'t saved';
+
+  @override
+  String get saveFailedBody =>
+      'If you quit now, you lose what has happened since the last save.';
+
+  @override
+  String get saveFailedRetry => 'Try again';
+
+  @override
+  String get saveFailedQuit => 'Quit anyway';
+
+  @override
+  String a11yWorldBadge(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: ', $n new entries',
+      one: ', 1 new entry',
+      zero: '',
+    );
+    return 'World$_temp0';
   }
 }

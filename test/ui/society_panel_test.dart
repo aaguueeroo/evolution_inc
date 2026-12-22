@@ -2,10 +2,12 @@ import 'package:evolution_inc/app/app_scope.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:evolution_inc/sim/state/run_state.dart';
-import 'package:evolution_inc/ui/play/society_sheet.dart';
+import 'package:evolution_inc/ui/play/game_strip.dart';
+import 'package:evolution_inc/ui/play/society_tab.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'game_harness.dart';
+import 'test_app.dart';
 
 void main() {
   Future<SocietyView> society(WidgetTester tester, AppServices s, {required double cohesion, int spreadRegions = 0}) async {
@@ -30,7 +32,7 @@ void main() {
       ..society = SocietyState(status: SocietyStatus.active, cohesion: cohesion, knowledge: 200);
     c.advance(1);
     await tester.pump();
-    await tester.tap(find.bySemanticsLabel(RegExp(r'^Society:')));
+    await tester.tap(find.byType(StageChip));
     await tester.pumpAndSettle();
     return c.snapshot.value!.society!;
   }
@@ -46,6 +48,7 @@ void main() {
     expect(find.textContaining('Spread over'), findsOneWidget);
     final loss = largestLoss(v);
     expect(loss, isNotNull);
+    await scrollTo(tester, find.textContaining('will steady it'));
     expect(
       find.text(loss == CohesionTermKind.spread
           ? 'Your species is spread thin. Fewer regions, Cooperation or Communication will steady it.'
@@ -54,6 +57,27 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     handle.dispose();
+  });
+
+  test('a cause that rounds to 0.00 has no line, and hunger no advice unless it lowers cohesion (QA 6)', () {
+    SocietyView view(double hunger) => SocietyView(
+          status: SocietyStatus.active,
+          cohesion: 0.6,
+          cohesionTarget: 0.6,
+          cohesionNeeded: 0.5,
+          cohesionTerms: [
+            const CohesionTerm(CohesionTermKind.base, 0.6),
+            CohesionTerm(CohesionTermKind.hunger, hunger),
+            const CohesionTerm(CohesionTermKind.spread, 0, 2),
+          ],
+          knowledge: 0,
+          knowledgePerTick: 1,
+          knowledgeMax: 1000,
+        );
+    expect([for (final t in visibleTerms(view(-0.004))) t.kind], [CohesionTermKind.base]);
+    expect(largestLoss(view(-0.004)), isNull);
+    expect([for (final t in visibleTerms(view(-0.06))) t.kind], [CohesionTermKind.base, CohesionTermKind.hunger]);
+    expect(largestLoss(view(-0.06)), CohesionTermKind.hunger);
   });
 
   testWidgets('below C_MIN the society is falling apart and knowledge shows Stopped', (tester) async {

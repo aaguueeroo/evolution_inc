@@ -14,7 +14,6 @@ import '../widgets/species_bits.dart';
 
 Future<void> showHowToPlaySheet(BuildContext context) => showAppSheet<void>(
       context,
-      initial: SheetHeight.full,
       builder: (context, scroll) => ListView(
         controller: scroll,
         padding: EdgeInsets.zero,

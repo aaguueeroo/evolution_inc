@@ -1,4 +1,6 @@
 import 'package:evolution_inc/app/app_scope.dart';
+import 'package:evolution_inc/app/game_controller.dart';
+import 'package:evolution_inc/app/persistence/repositories.dart';
 import 'package:evolution_inc/app/settings.dart';
 import 'package:evolution_inc/game/world_map_view.dart';
 import 'package:evolution_inc/l10n/app_localizations.dart';
@@ -11,12 +13,21 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'test_app.dart';
 
-/// A placed Water run on the game screen, at 375 × 812 pt, English, reduce
-/// motion on, with the real map.
+/// A player who has seen the tutorial.
+const played = AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 3, 4, 5, 6});
+
+/// A placed Water run on the game screen, on the small phone, in English,
+/// reduce motion on, with the real map.
 Future<(AppServices, ManualTicks)> pumpGame(
   WidgetTester tester, {
   AppSettings settings = const AppSettings(reduceMotion: ReduceMotionSetting.on),
   ContentCatalog? content,
+  Size size = smallPhone,
+  String language = 'en',
+  double textScale = 1,
+  EdgeInsets insets = EdgeInsets.zero,
+  SaveRepository? saves,
+  void Function(GameController)? beforeOpening,
 }) async {
   final ticks = ManualTicks();
   final base = testServices(settings: settings, ticks: ticks, content: content);
@@ -24,7 +35,7 @@ Future<(AppServices, ManualTicks)> pumpGame(
     content: base.content,
     controller: base.controller,
     settings: base.settings,
-    saves: base.saves,
+    saves: saves ?? base.saves,
     leaderboard: base.leaderboard,
     clock: base.clock,
     mapBuilder: (context) => WorldMapView(services: AppScope.of(context)),
@@ -34,15 +45,20 @@ Future<(AppServices, ManualTicks)> pumpGame(
   s.controller
     ..newRun(const OriginId('water'))
     ..submit(const PlaceLife(RegionId('brimming_basin')));
-  tester.view.physicalSize = const Size(375 * 3, 812 * 3);
-  tester.view.devicePixelRatio = 3;
-  addTearDown(tester.view.reset);
+  beforeOpening?.call(s.controller);
+  onPhone(tester, size);
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  final padding = FakeViewPadding(left: insets.left * 3, right: insets.right * 3, bottom: insets.bottom * 3);
+  tester.view
+    ..padding = padding
+    ..viewPadding = padding;
   await tester.pumpWidget(
     AppScope(
       services: s,
       child: MaterialApp(
         theme: buildAppTheme(),
-        locale: const Locale('en'),
+        locale: Locale(language),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: const [
           AppLocalizations.delegate,
@@ -59,6 +75,13 @@ Future<(AppServices, ManualTicks)> pumpGame(
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
   return (s, ticks);
+}
+
+/// Lets things open and close while the clock (and so the map) runs.
+Future<void> settleFrames(WidgetTester tester) async {
+  for (var i = 0; i < 4; i++) {
+    await tester.pump(const Duration(milliseconds: 300));
+  }
 }
 
 final class GameHost extends StatelessWidget {

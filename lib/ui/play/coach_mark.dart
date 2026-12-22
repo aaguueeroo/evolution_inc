@@ -1,5 +1,5 @@
 // CoachMark (05 §7, 06 §8): a small card with one tutorial beat, pointing
-// at an element of the HUD or dock (or at a region the map outlines), with
+// at an element of the strip or the Genes button (or at a region the map outlines), with
 // Next and «Skip tutorial».
 
 import 'package:flutter/material.dart';
@@ -83,8 +83,9 @@ final class _CoachMarkState extends State<CoachMark> {
             padding: const EdgeInsets.only(right: AppSpace.s),
             child: Text(widget.text, style: AppType.body.copyWith(color: AppColors.textPrimary)),
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+          OverflowBar(
+            alignment: MainAxisAlignment.spaceBetween,
+            overflowAlignment: OverflowBarAlignment.end,
             children: [
               TextButton(
                 onPressed: widget.onSkip,

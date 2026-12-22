@@ -5,9 +5,10 @@ import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:evolution_inc/sim/state/run_state.dart';
 import 'package:evolution_inc/ui/names.dart';
-import 'package:evolution_inc/ui/play/log_sheet.dart';
+import 'package:evolution_inc/ui/play/log_tab.dart';
+import 'package:evolution_inc/ui/play/map_chrome.dart';
 import 'package:evolution_inc/ui/screens/game_screen.dart';
-import 'package:flutter/material.dart' hide Simulation;
+import 'package:flutter/widgets.dart' show Scrollable;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'game_harness.dart';
@@ -24,6 +25,14 @@ RegionId? regionOf(SimEvent e) => switch (e) {
       EventWarned(:final target) || EventStarted(:final target) || EventEnded(:final target) => target.region,
       _ => null,
     };
+
+/// The World panel, on its Log tab.
+Future<void> openLog(WidgetTester tester) async {
+  await tester.tap(find.text('World'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Log'));
+  await tester.pumpAndSettle();
+}
 
 void main() {
   /// Adds [events] to the run's log one tick after the newest line, and
@@ -96,8 +105,7 @@ void main() {
     expect(logItem(context, RegionLost(r0, SpeciesId.player, const [Cause(CauseKind.dwindled, -3)])).text, endsWith(': too few to last.'));
     expect(names.causeInSentence(const Cause(CauseKind.event, -3, 'long_winter')), 'Long Winter');
 
-    await tester.tap(find.text('Log'));
-    await tester.pumpAndSettle();
+    await openLog(tester);
     expect(find.text('Epoch 1'), findsWidgets);
     final arrived = logItem(context, lines.whereType<RivalArrived>().single);
     final tile = find.text(arrived.text);
@@ -152,29 +160,31 @@ void main() {
     expect(texts(sim), isNotEmpty);
   });
 
-  testWidgets('the Log badge counts new lines up to «9+» and clears when the Log opens', (tester) async {
+  testWidgets('the World badge counts new lines up to «9+» and clears when the Log opens', (tester) async {
     final handle = tester.ensureSemantics();
     final (s, _) = await pumpGame(tester);
     final r = s.content.regions.first.id;
-    Finder badge(String n) => find.descendant(of: find.byType(Badge), matching: find.text(n));
+    Finder badge(String n) => find.descendant(of: find.widgetWithText(CornerButton, 'World'), matching: find.text(n));
 
     await addLines(tester, s, [for (var i = 0; i < 3; i++) EventStarted(i, const EventId('drought'), EventTargetRef.region(r))]);
     final mark = LogMark.of(visibleLog(const []));
     final expected = mark.unseen(visibleLog(s.controller.snapshot.value!.log)) - 1; // LifePlaced was there on opening
     expect(expected, greaterThanOrEqualTo(3));
     expect(badge(expected > 9 ? '9+' : '$expected'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('^Log, $expected new entries')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^World, $expected new entries')), findsOneWidget);
 
     await addLines(tester, s, [for (var i = 0; i < 10; i++) EventEnded(i, const EventId('drought'), EventTargetRef.region(r))]);
     expect(badge('9+'), findsOneWidget);
 
-    await tester.tap(find.text('Log'));
+    // With something unseen, World opens on the Log.
+    await tester.tap(find.text('World'));
     await tester.pumpAndSettle();
-    await tester.tapAt(const Offset(10, 10)); // above the full-height sheet
+    expect(find.text('Epoch 1'), findsWidgets);
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    expect(find.text('Log'), findsOneWidget);
+    expect(find.text('World'), findsOneWidget);
     expect(badge('9+'), findsNothing);
-    expect(find.bySemanticsLabel(RegExp(r'^Log, \d')), findsNothing);
+    expect(find.bySemanticsLabel(RegExp(r'^World, \d')), findsNothing);
     handle.dispose();
   });
 
@@ -183,8 +193,7 @@ void main() {
     debugStateOf(s.controller.simulation!).log.clear();
     s.controller.submit(const BuyGene(GeneId('thought_web'))); // rejected: a new snapshot, no new line
     await tester.pump();
-    await tester.tap(find.text('Log'));
-    await tester.pumpAndSettle();
+    await openLog(tester);
     expect(find.text('Nothing has happened yet.'), findsOneWidget);
   });
 }

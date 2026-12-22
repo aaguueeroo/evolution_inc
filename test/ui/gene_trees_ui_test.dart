@@ -3,6 +3,7 @@ import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'game_harness.dart';
+import 'test_app.dart';
 
 void main() {
   Future<void> openGenes(WidgetTester tester) async {
@@ -87,7 +88,7 @@ void main() {
     expect(slow.display, GeneDisplay.dropping);
   });
 
-  testWidgets('the species sheet opens from the HUD with traits, upkeep and income', (tester) async {
+  testWidgets('the Species panel opens from the strip with traits, upkeep and income', (tester) async {
     final (s, _) = await pumpGame(tester);
     s.controller.advance(5);
     await tester.pump();
@@ -96,8 +97,8 @@ void main() {
     expect(find.text('Your species'), findsWidgets);
     expect(find.text('Fluid Shape'), findsOneWidget);
     expect(find.text('Efficiency'), findsOneWidget);
-    expect(find.textContaining('of base food'), findsOneWidget);
-    expect(find.textContaining('EP per second'), findsOneWidget);
+    await scrollTo(tester, find.textContaining('of base food'));
+    await scrollTo(tester, find.textContaining('EP per second'));
     expect(debugStateOf(s.controller.simulation!).stage, Stage.cells);
   });
 }

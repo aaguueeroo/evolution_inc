@@ -1,9 +1,15 @@
-// The main screen (05 §5.4): HUD, map, banners, dock. The map comes from
-// AppScope (lib/game), so this screen never imports it.
+// The main screen (08 §2, §6.4): the map edge to edge, and around it the
+// strip, the corner buttons, the news and one side panel at a time. The map
+// comes from AppScope (lib/game), so this screen never imports it.
+//
+// One thing at a time: while a card is up, the coach mark, the stage moment,
+// the panel and the news wait behind it.
 
 import 'dart:async';
 
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show OrdinalSortKey;
 
 import '../../app/game_controller.dart';
 import '../../app/map_controller.dart';
@@ -11,23 +17,24 @@ import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
-import '../play/banners.dart';
-import '../play/cards.dart';
-import '../play/coach_mark.dart';
-import '../play/dock.dart';
-import '../play/how_to_play.dart';
-import '../play/hud.dart';
-import '../play/log_sheet.dart';
-import '../play/pause_menu.dart';
-import '../play/gene_texts.dart';
-import '../play/genes_sheet.dart';
-import '../play/region_sheet.dart';
-import '../play/society_sheet.dart';
-import '../play/species_sheet.dart';
-import '../play/stage_sheet.dart';
 import '../haptics.dart';
 import '../names.dart';
+import '../play/cards.dart';
+import '../play/coach_mark.dart';
+import '../play/game_menu.dart';
+import '../play/game_strip.dart';
+import '../play/gene_texts.dart';
+import '../play/genes_sheet.dart';
+import '../play/how_to_play.dart';
+import '../play/log_tab.dart';
+import '../play/map_chrome.dart';
+import '../play/news.dart';
+import '../play/region_panel.dart';
+import '../play/species_panel.dart';
+import '../play/world_panel.dart';
 import '../routes.dart';
+import '../widgets/game_frame.dart';
+import '../widgets/side_panel.dart';
 
 final class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
@@ -37,58 +44,128 @@ final class GameScreen extends StatefulWidget {
 }
 
 final class _GameScreenState extends State<GameScreen> {
-  final BannerQueue _banners = BannerQueue();
+  final NewsQueue _news = NewsQueue();
   StreamSubscription<SimEvent>? _events;
-  (String, String)? _stageMoment;
-  Timer? _stageTimer;
   LogMark _logMark = LogMark.none;
 
-  /// Affordable genes the player has seen (the Genes badge counts new ones).
+  /// Genes within reach the player has seen (the Genes badge counts new ones).
   Set<GeneId> _genesSeen = {};
   bool _ending = false;
+
+  // The panel beside the map: the selected region's, or one of these.
+  _Panel? _panel;
+  WorldTab _worldTab = WorldTab.stage;
+
+  /// Where a touch on the map began.
+  Offset? _mapDown;
+
+  // The stage moment, and one that waits behind a card.
+  (String, String, int)? _stageMoment;
+  Timer? _stageTimer;
+
+  // EP that arrived in one go, for a moment beside the EP.
+  double? _epGain;
+  Timer? _epTimer;
 
   // Cards (05 §5.10): one at a time, offers last.
   final List<_Card> _cards = [];
   bool _showingCards = false;
 
-  GameController get _c => context.readServices.controller;
+  /// A card docked at the right: it covers that part of the map.
+  bool _docked = false;
 
-  bool _regionOpen = false;
+  GameController get _c => context.readServices.controller;
   late final MapController _map;
+  late final ValueNotifier<int> _failedAutosaves;
 
   // Tutorial (05 §7): six beats, each once, one at a time.
   final _stageKey = GlobalKey();
-  final _societyKey = GlobalKey();
   final _genesKey = GlobalKey();
   final List<int> _beats = [];
   final Map<int, RegionId> _beatRegions = {};
   int? _beat;
   bool _tutorialPaused = false;
-  final List<Timer> _beatTimers = [];
-
-  /// A tap on the map opens the region sheet at peek; it then follows the
-  /// selection (05 §5.5).
-  void _onMapTap() {
-    if (_regionOpen || !mounted) return;
-    _regionOpen = true;
-    showRegionSheet(context).whenComplete(() => _regionOpen = false);
-  }
 
   @override
   void initState() {
     super.initState();
-    _map = context.readServices.map..taps.addListener(_onMapTap);
-    _events = context.readServices.controller.events.listen(_onEvent);
-    _logMark = LogMark.of(visibleLog(context.readServices.controller.snapshot.value?.log ?? const []));
+    final s = context.readServices;
+    _map = s.map
+      ..selected.value = null
+      ..selected.addListener(_onSelected);
+    _failedAutosaves = s.runs.failedAutosaves..addListener(_onSaveFailed);
+    _events = s.controller.events.listen(_onEvent);
+    _logMark = LogMark.of(visibleLog(s.controller.snapshot.value?.log ?? const []));
     // Beat 1 on a first run: the population just placed (the game waits,
     // paused, from placement).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final snap = _c.snapshot.value;
       if (!mounted || snap == null || snap.status != RunStatus.running) return;
+      _queuePending(snap);
       final home = snap.regions.where((r) => r.populations.any((p) => p.species == SpeciesId.player)).firstOrNull;
       _queueBeat(1, region: home?.id);
       _queueBeat(2);
     });
+  }
+
+  /// Continue: the decisions the saved run still waits for show again: the
+  /// warnings for the next epoch, and the free mutation on offer.
+  void _queuePending(Snapshot s) {
+    for (final e in s.events.where((e) => e.phase == EventPhase.warned && e.target.region == null)) {
+      _queueCard(_Card.warning(e.event, e.target));
+    }
+    for (final e in s.log.map((l) => l.event).whereType<RivalWarned>().where((e) => e.arrivesAtEpoch > s.epoch)) {
+      _queueCard(_Card.rival(e.rival));
+    }
+    if (s.offer != null) _queueCard(const _Card.offer());
+  }
+
+  /// A land selected: its panel takes the place of any other.
+  void _onSelected() {
+    if (!mounted) return;
+    setState(() {
+      if (_map.selected.value != null) _setPanel(null);
+    });
+  }
+
+  void _onSaveFailed() {
+    if (!mounted) return;
+    _news.add(NewsItem(
+      kind: 'saveFailed',
+      icon: GameIcon.close,
+      warning: true,
+      text: context.l10n.saveFailed,
+      showFor: AppMotion.bannerLong,
+    ));
+  }
+
+  /// Leaving the Log marks as read what arrived while it was open.
+  void _setPanel(_Panel? panel) {
+    if (_logOpen) _markLogRead();
+    _panel = panel;
+  }
+
+  bool get _logOpen => _panel == _Panel.world && _worldTab == WorldTab.log;
+
+  void _markLogRead() => _logMark = LogMark.of(visibleLog(_c.snapshot.value?.log ?? const []));
+
+  void _openWorld(WorldTab tab) {
+    setState(() {
+      _setPanel(_Panel.world);
+      _worldTab = tab;
+      if (tab == WorldTab.log) _markLogRead();
+    });
+    _map.selected.value = null;
+  }
+
+  void _openSpecies() {
+    setState(() => _setPanel(_Panel.species));
+    _map.selected.value = null;
+  }
+
+  void _closePanel() {
+    setState(() => _setPanel(null));
+    _map.selected.value = null;
   }
 
   Set<int> get _seenBeats => context.readServices.settings.value.tutorialSeen;
@@ -101,20 +178,26 @@ final class _GameScreenState extends State<GameScreen> {
     if (!mounted || _seenBeats.contains(beat) || _beat == beat || _beats.contains(beat)) return;
     _beats.add(beat);
     if (region != null) _beatRegions[beat] = region;
-    if (_beat == null) _nextBeat();
+    _nextBeat();
   }
 
-  /// Beats 1 and 2 hold the game paused; the rest show while it runs.
+  /// Beats 1 and 2 hold the game paused; the rest show while it runs. None
+  /// starts while a card or a stage moment is up.
   void _nextBeat() {
-    if (_beats.isEmpty) return;
+    if (_beats.isEmpty || _beat != null || _showingCards || _stageMoment != null) return;
     final beat = _beats.removeAt(0);
-    final region = _beatRegions[beat];
-    if (region != null) _map.highlight.value = MapHighlight(MapHighlightKind.regions, {region});
+    _lightBeat(beat);
     if (beat <= 2) {
       _c.pause();
       _tutorialPaused = true;
     }
     setState(() => _beat = beat);
+  }
+
+  /// The land a beat is about, lit.
+  void _lightBeat(int beat) {
+    final region = _beatRegions[beat];
+    if (region != null) _map.highlight.value = MapHighlight(MapHighlightKind.regions, {region});
   }
 
   /// Next (or a tap on what the beat points at), or Skip for all of them.
@@ -140,11 +223,15 @@ final class _GameScreenState extends State<GameScreen> {
     _nextBeat();
   }
 
-  void _openGenes() {
+  Future<void> _openGenes({TreeId? tree}) async {
     final snap = _c.snapshot.value;
-    if (snap != null) setState(() => _genesSeen = {for (final g in snap.genes) if (g.affordable) g.id});
-    showGenesSheet(context);
+    if (snap != null) setState(() => _genesSeen = GenesButton.withinReach(snap));
+    final toSpecies = await showGenesSheet(context, tree: tree);
+    if (toSpecies == true && mounted) _openSpecies();
   }
+
+  /// The tree that holds [trait]'s genes.
+  TreeId? _treeOf(TraitId trait) => context.readServices.content.genes.where((g) => g.trait == trait).firstOrNull?.tree;
 
   Widget _coachMark() {
     final l10n = context.l10n;
@@ -164,21 +251,33 @@ final class _GameScreenState extends State<GameScreen> {
       onSkip: () => _beatDone(skip: true),
       target: switch (beat) {
         2 => _genesKey,
-        4 => _stageKey,
-        6 => _societyKey,
+        4 || 6 => _stageKey,
         _ => null,
       },
       pointUp: beat != 2,
     );
+    final frame = GameFrame.of(context);
+    const width = AppSize.coachMarkWidth + 2 * AppSpace.screenMargin;
+    if (beat == 2) {
+      return Positioned(
+        left: frame.side - AppSpace.s,
+        bottom: frame.cornerBottom + AppSize.cornerButtonHeight,
+        width: width,
+        child: mark,
+      );
+    }
     // A region's beat goes on the other half of the map from the region.
-    var top = beat != 2;
     final region = _beatRegions[beat];
     final layout = _map.layout.value;
-    if (region != null && layout != null) {
-      final rect = layout.$2[region];
-      if (rect != null) top = rect.center.dy > layout.$1.height / 2;
-    }
-    return Align(alignment: top ? Alignment.topCenter : Alignment.bottomCenter, child: mark);
+    final rect = region == null ? null : layout?.$2[region];
+    final right = region != null && (rect == null || rect.center.dx < layout!.$1.width / 2);
+    return Positioned(
+      top: frame.stripBottom,
+      left: right ? null : frame.side - AppSpace.s,
+      right: right ? frame.side - AppSpace.s : null,
+      width: width,
+      child: mark,
+    );
   }
 
   @override
@@ -186,19 +285,18 @@ final class _GameScreenState extends State<GameScreen> {
     super.didChangeDependencies();
     // Reading time doubles above 130% text (05 §5.4).
     final large = MediaQuery.textScalerOf(context).scale(1) > AppSize.maxTextScaleHud;
-    _banners.showFor = large ? AppMotion.banner * 2 : AppMotion.banner;
+    _news.showFor = large ? AppMotion.bannerLong : AppMotion.banner;
   }
 
   @override
   void dispose() {
-    _map.taps.removeListener(_onMapTap);
+    _map.selected.removeListener(_onSelected);
+    _failedAutosaves.removeListener(_onSaveFailed);
     _events?.cancel();
     _stageTimer?.cancel();
-    for (final t in _beatTimers) {
-      t.cancel();
-    }
+    _epTimer?.cancel();
     if (_beatRegions.isNotEmpty) _map.highlight.value = MapHighlight.none;
-    _banners.dispose();
+    _news.dispose();
     super.dispose();
   }
 
@@ -208,7 +306,7 @@ final class _GameScreenState extends State<GameScreen> {
     final l10n = context.l10n;
     final epColony = context.readServices.content.balance.epColony;
     String inRegion(EventTargetRef t) => names.place(t) == null ? '' : ' ${l10n.bannerInRegion(names.place(t)!)}';
-    BannerItem? banner;
+    NewsItem? news;
     switch (e) {
       case EventWarned(:final event, :final target) when target.region == null:
         _queueCard(_Card.warning(event, target));
@@ -217,7 +315,7 @@ final class _GameScreenState extends State<GameScreen> {
       case OfferMade():
         _queueCard(const _Card.offer());
       case OfferResolved(:final result) when result == OfferResult.expired || result == OfferResult.withdrawn:
-        banner = BannerItem(
+        news = NewsItem(
           kind: 'offer',
           icon: GameIcon.spiral,
           text: result == OfferResult.expired ? l10n.offerExpired : l10n.offerWithdrawn,
@@ -225,7 +323,7 @@ final class _GameScreenState extends State<GameScreen> {
       case CivilizationReached():
         _queueCard(const _Card.civilization());
       case EventWarned(:final event, :final target) when target.region != null:
-        banner = BannerItem(
+        news = NewsItem(
           kind: 'warned:${event.value}',
           icon: iconForId(event.value),
           warning: true,
@@ -233,23 +331,23 @@ final class _GameScreenState extends State<GameScreen> {
           onTap: () => context.readServices.map.tap(target.region!),
         );
       case EventStarted(:final event, :final target):
-        banner = BannerItem(kind: 'started:${event.value}', icon: iconForId(event.value), text: l10n.bannerEventStarted(names.event(event), inRegion(target)));
+        news = NewsItem(kind: 'started:${event.value}', icon: iconForId(event.value), text: l10n.bannerEventStarted(names.event(event), inRegion(target)));
       case EventEnded(:final event, :final target):
-        banner = BannerItem(kind: 'ended:${event.value}', icon: iconForId(event.value), text: l10n.bannerEventEnded(names.event(event), inRegion(target)));
+        news = NewsItem(kind: 'ended:${event.value}', icon: iconForId(event.value), text: l10n.bannerEventEnded(names.event(event), inRegion(target)));
       case RivalArrived(:final rival, :final region):
-        banner = BannerItem(kind: 'arrived', text: l10n.bannerRivalArrived(names.rival(rival), names.region(region)));
+        news = NewsItem(kind: 'arrived', text: l10n.bannerRivalArrived(names.rival(rival), names.region(region)));
       case RivalEvolved(:final rival, :final trait):
-        banner = BannerItem(kind: 'evolved:${rival.value}', icon: iconForId(trait.value), text: l10n.bannerRivalEvolved(names.rival(rival), names.trait(trait)));
+        news = NewsItem(kind: 'evolved:${rival.value}', icon: iconForId(trait.value), text: l10n.bannerRivalEvolved(names.rival(rival), names.trait(trait)));
       case SpeciesExtinct(:final species) when species != SpeciesId.player:
-        banner = BannerItem(kind: 'extinct', text: l10n.bannerRivalExtinct(names.rival(RivalId(species.value))));
+        news = NewsItem(kind: 'extinct', text: l10n.bannerRivalExtinct(names.rival(RivalId(species.value))));
       case RegionSettled(:final region, :final species, firstTimeForPlayer: true) when species == SpeciesId.player:
-        banner = BannerItem(kind: 'settled', text: l10n.bannerSettled(names.region(region), names.formats.whole(epColony)));
+        news = NewsItem(kind: 'settled', text: l10n.bannerSettled(names.region(region), names.formats.whole(epColony)));
         // Beat 3 is about migrating: the placed population settling in its
         // own region is not it.
         if (region != _homeRegion) _queueBeat(3, region: region);
       case RegionLost(:final region, :final species, :final causes) when species == SpeciesId.player:
         final losses = [for (final c in causes) if (c.amount < 0) c]..sort((a, b) => a.amount.compareTo(b.amount));
-        banner = BannerItem(
+        news = NewsItem(
           kind: 'lost',
           warning: true,
           text: losses.isEmpty ? l10n.regionLost(names.region(region)) : l10n.bannerLost(names.region(region), names.causeInSentence(losses.first)),
@@ -257,24 +355,26 @@ final class _GameScreenState extends State<GameScreen> {
         );
       case GeneDeveloped(:final species, :final target) when species == SpeciesId.player:
         haptic(context, Haptic.light);
-        banner = BannerItem(kind: 'ready', icon: GameIcon.check, text: l10n.bannerGeneReady(names.gene(GeneId(target))));
+        news = NewsItem(kind: 'ready', icon: GameIcon.check, text: l10n.bannerGeneReady(names.gene(GeneId(target))));
       case GeneDropped(:final gene):
-        banner = BannerItem(kind: 'dropped', text: l10n.bannerGeneDropped(names.gene(gene)));
+        news = NewsItem(kind: 'dropped', text: l10n.bannerGeneDropped(names.gene(gene)));
       case CommandRejected(:final reason, :final ref):
         haptic(context, Haptic.error);
         final text = GeneTexts(context).rejection(reason, ref);
-        if (text != null) banner = BannerItem(kind: 'rejected', warning: true, text: l10n.bannerRejected(text));
+        if (text != null) news = NewsItem(kind: 'rejected', warning: true, text: l10n.bannerRejected(text));
       case StageReached(:final stage) when stage == Stage.complexLife || stage == Stage.society:
         haptic(context, Haptic.medium);
         _showStageMoment(stage);
-        // Its beat follows the stage moment.
-        _beatTimers.add(Timer(AppMotion.stageMoment, () => _queueBeat(stage == Stage.complexLife ? 4 : 6)));
+      case EpBonus(:final amount):
+        setState(() => _epGain = (_epGain ?? 0) + amount);
+        _epTimer?.cancel();
+        _epTimer = Timer(AppMotion.epGain, () => setState(() => _epGain = null));
       case RunEnded(:final outcome):
         _endRun(outcome);
       default:
         break;
     }
-    if (banner != null) _banners.add(banner);
+    if (news != null) _news.add(news);
   }
 
   void _queueCard(_Card card) {
@@ -291,10 +391,11 @@ final class _GameScreenState extends State<GameScreen> {
   /// warnings» on (and always for Civilization) the game pauses, then resumes
   /// at the previous speed (05 §6).
   Future<void> _drainCards() async {
-    _showingCards = true;
+    setState(() => _showingCards = true);
+    _news.held = true;
+    _stageTimer?.cancel(); // a stage moment starts over after the cards
     final c = _c;
     final pauseFor = context.readServices.settings.value.pauseForDecisions;
-    final wasRunning = !c.clock.value.paused;
     var paused = false;
     while (_cards.isNotEmpty && mounted && !_ending) {
       final card = _cards.removeAt(0);
@@ -304,53 +405,118 @@ final class _GameScreenState extends State<GameScreen> {
       }
       await _showCard(card);
     }
-    _showingCards = false;
-    if (paused && wasRunning && mounted && c.snapshot.value?.status == RunStatus.running) c.play();
+    if (!mounted) return;
+    setState(() => _showingCards = false);
+    _news.held = false;
+    if (paused && c.snapshot.value?.status == RunStatus.running) c.play();
+    if (_beat case final beat?) _lightBeat(beat); // it waited behind the cards
+    if (_stageMoment != null) {
+      _timeStageMoment();
+    } else {
+      _nextBeat();
+    }
   }
 
   Future<void> _showCard(_Card card) async {
     final s = context.readServices;
+    final names = Names(context);
     switch (card.kind) {
       case _CardKind.warning:
         final def = s.content.eventById[card.event!]!;
         final target = card.target!;
+        // What reaches the whole world has no lands to point at.
         final regions = target.route != null
             ? {for (final r in s.content.routes) if (r.id == target.route) ...[r.a, r.b]}
-            : {...(target.regions ?? [for (final r in s.content.regions) r.id])};
-        s.map.highlight.value = MapHighlight(MapHighlightKind.regions, regions);
+            : {...?target.regions};
         haptic(context, Haptic.medium);
         // Beat 5 is about getting ready for a climate change: not for a
         // route opening or closing.
         final beat5 = !_seenBeats.contains(5) && target.route == null;
         if (beat5) s.settings.update((v) => v.copyWith(tutorialSeen: {...v.tutorialSeen, 5}));
-        final choice = await showWarningCard(context, def, tip: beat5 ? context.l10n.tutorial5 : null);
-        s.map.highlight.value = MapHighlight.none;
+        final choice = await _pointingAt(
+          regions,
+          () => showWarningCard(
+            context,
+            def,
+            places: [for (final r in regions) names.region(r)],
+            tip: beat5 ? context.l10n.tutorial5 : null,
+          ),
+        );
         if (choice == WarningChoice.genes && mounted) {
           final tree = target.route != null ? const TreeId('body') : const TreeId('survival');
-          await showGenesSheet(context, tree: s.content.treeById.containsKey(tree) ? tree : null);
+          await _openGenes(tree: s.content.treeById.containsKey(tree) ? tree : null);
         }
       case _CardKind.rival:
         haptic(context, Haptic.medium);
-        await showRivalCard(context, s.content.rivalById[card.rival!]!);
+        await _pointingAt(const {}, () => showRivalCard(context, s.content.rivalById[card.rival!]!));
       case _CardKind.offer:
-        if (s.controller.snapshot.value?.offer == null) return; // answered or gone meanwhile
-        await showOfferCard(context);
+        final offer = s.controller.snapshot.value?.offer;
+        if (offer == null) return; // answered or gone meanwhile
+        final regions = {if (offer.acceptable) ...?offer.preview?.helpedRegions};
+        await _pointingAt(regions, () => showOfferCard(context, places: [for (final r in regions) names.region(r)]));
       case _CardKind.civilization:
         haptic(context, Haptic.success);
-        final choice = await showCivilizationCard(context);
+        final regions = {
+          for (final r in s.controller.snapshot.value!.regions)
+            if (r.populations.any((p) => p.species == SpeciesId.player)) r.id,
+        };
+        final choice = await _pointingAt(
+          regions,
+          () => showCivilizationCard(context, places: [for (final r in regions) names.region(r)]),
+          docked: false,
+        );
         if (choice == CivChoice.endNow) s.controller.submit(const EndRun());
     }
   }
 
+  /// Shows a card with [regions] lit; a [docked] one brings them into the
+  /// map left of it, and gives the view back when it closes.
+  Future<T?> _pointingAt<T>(Set<RegionId> regions, Future<T?> Function() show, {bool docked = true}) async {
+    if (docked) {
+      setState(() => _docked = true);
+      _map.cover.value = _cover();
+    }
+    if (regions.isNotEmpty) {
+      _map.highlight.value = MapHighlight(MapHighlightKind.regions, regions);
+      if (docked) _map.moveCamera(FrameRegions(regions, minZoom: _cardMinZoom, restore: true));
+    }
+    final choice = await show();
+    if (!mounted) return choice;
+    if (regions.isNotEmpty) {
+      _map.highlight.value = MapHighlight.none;
+      if (docked) _map.moveCamera(const ReleaseFrame());
+    }
+    if (docked) {
+      setState(() => _docked = false);
+      _map.cover.value = _cover();
+    }
+    return choice;
+  }
+
+  /// How far the camera may zoom out for the lands a card points at (08 §6.8).
+  static const _cardMinZoom = 0.8;
+
   void _showStageMoment(Stage stage) {
     final l10n = context.l10n;
     setState(() => _stageMoment = stage == Stage.complexLife
-        ? (l10n.stageComplexTitle, l10n.stageComplexUnlocks)
-        : (l10n.stageSocietyTitle, l10n.stageSocietyUnlocks));
+        ? (l10n.stageComplexTitle, l10n.stageComplexUnlocks, 4)
+        : (l10n.stageSocietyTitle, l10n.stageSocietyUnlocks, 6));
+    if (!_showingCards) _timeStageMoment();
+  }
+
+  void _timeStageMoment() {
     _stageTimer?.cancel();
-    _stageTimer = Timer(AppMotion.stageMoment, () {
-      if (mounted) setState(() => _stageMoment = null);
-    });
+    _stageTimer = Timer(AppMotion.stageMoment, _endStageMoment);
+  }
+
+  /// Its beat of the tutorial follows it.
+  void _endStageMoment() {
+    _stageTimer?.cancel();
+    final moment = _stageMoment;
+    if (!mounted || moment == null) return;
+    setState(() => _stageMoment = null);
+    _queueBeat(moment.$3);
+    _nextBeat();
   }
 
   /// Extinct: the map fades and the summary opens after 2 s; otherwise a short
@@ -369,137 +535,303 @@ final class _GameScreenState extends State<GameScreen> {
     });
   }
 
-  Future<void> _openPauseMenu() async {
+  /// The menu pauses; however it closes, the game goes back to how it was,
+  /// and only Resume plays a game the player had paused (LX-02).
+  Future<void> _openMenu() async {
     final c = _c;
+    final snap = c.snapshot.value;
+    if (snap == null || _ending) return;
     final wasRunning = !c.clock.value.paused;
     c.pause();
-    final choice = await showPauseMenu(context);
+    final choice = await showGameMenu(context, snap);
     if (!mounted) return;
     switch (choice) {
-      case PauseChoice.endRun:
+      case MenuChoice.endRun:
         if (await confirmEndRun(context)) {
           c.submit(const EndRun());
           return;
         }
-        if (wasRunning) c.play();
-      case PauseChoice.saveQuit:
-        await context.readServices.runs.saveAndClose();
-        if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
-      case PauseChoice.howToPlay:
+      case MenuChoice.saveQuit:
+        if (await _saveAndQuit()) return;
+      case MenuChoice.howToPlay:
         await showHowToPlaySheet(context);
-      case PauseChoice.settings:
+      case MenuChoice.settings:
         await Routes.settings(context);
-      case PauseChoice.resume:
+      case MenuChoice.resume:
         c.play();
       case null:
-        if (wasRunning) c.play();
+        break;
+    }
+    if (wasRunning && mounted && c.clock.value.paused) c.play();
+  }
+
+  /// False when it couldn't save and the player goes back to the game.
+  Future<bool> _saveAndQuit() async {
+    final runs = context.readServices.runs;
+    while (!await runs.saveAndClose()) {
+      if (!mounted) return true;
+      final quit = await confirmQuitUnsaved(context);
+      if (quit == null) return false;
+      if (quit) {
+        await runs.closeUnsaved();
+        break;
+      }
+    }
+    if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+    return true;
+  }
+
+  /// Android's back: the panel, then the menu (a card or the menu closes
+  /// itself first).
+  void _back() {
+    if (_panelOpen) {
+      _closePanel();
+    } else {
+      _openMenu();
     }
   }
 
-  void _setSpeed(int speed) => _c.play(speed);
+  bool get _panelOpen => _panel != null || _map.selected.value != null;
+
+  /// The part of the map the chrome covers now (08 §2, free map area).
+  EdgeInsets _cover() {
+    final frame = GameFrame.of(context);
+    if (_docked) return frame.cover(right: frame.cardWidth + frame.cardMargin);
+    return frame.cover(right: _panelOpen && !_showingCards ? frame.panelTotal : null);
+  }
+
+  /// A tap on the map with World or Species open closes it: the sea shows
+  /// the whole map again, a land brings its own panel. Dragging the map
+  /// leaves the panel.
+  void _onMapUp(PointerUpEvent e) {
+    final down = _mapDown;
+    if (_panel != null && down != null && (e.position - down).distance < kTouchSlop) setState(() => _setPanel(null));
+  }
+
+  Widget? _panelView(Snapshot snap) {
+    final region = _map.selected.value;
+    return switch (_panel) {
+      _Panel.world => WorldPanel(
+          key: const ValueKey(_Panel.world),
+          snapshot: snap,
+          tab: _worldTab,
+          logUnseen: _logUnseen(snap) > 0,
+          onTab: _openWorld,
+          onTrait: (t) => _openGenes(tree: _treeOf(t)),
+          onRegion: _map.tap,
+          onClose: _closePanel,
+        ),
+      _Panel.species => SpeciesPanel(key: const ValueKey(_Panel.species), snapshot: snap, onClose: _closePanel),
+      null when region != null => RegionPanel(
+          key: ValueKey(region),
+          snapshot: snap,
+          region: region,
+          onRegion: _map.tap,
+          onClose: _closePanel,
+        ),
+      null => null,
+    };
+  }
+
+  int _logUnseen(Snapshot snap) => _logOpen ? 0 : _logMark.unseen(visibleLog(snap.log));
 
   @override
   Widget build(BuildContext context) {
     final s = context.services;
-    final map = s.mapBuilder;
+    // The map listens to its cover, so it hears of it after this build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _map.cover.value = _cover();
+    });
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _openPauseMenu();
+        if (!didPop) _back();
       },
       child: Scaffold(
-        body: ValueListenableBuilder<Snapshot?>(
-          valueListenable: s.controller.snapshot,
-          builder: (context, snap, _) {
-            if (snap == null) return const SizedBox.shrink();
-            return ValueListenableBuilder<ClockState>(
-              valueListenable: s.controller.clock,
-              builder: (context, clock, _) => Stack(
-                children: [
-                  SafeArea(
-                    bottom: false,
-                    child: Column(
-                      children: [
-                        Hud(
-                          snapshot: snap,
-                          paused: clock.paused,
-                          onStage: () => showStageSheet(context),
-                          onSpecies: () => showSpeciesSheet(context),
-                          onSociety: () => showSocietySheet(context),
-                          stageKey: _stageKey,
-                          societyKey: _societyKey,
-                        ),
-                        Expanded(
-                          child: Stack(
-                            children: [
-                              Positioned.fill(child: map == null ? const SizedBox.shrink() : map(context)),
-                              // Paused: the map dims 10%; extinct: it fades.
-                              Positioned.fill(
-                                child: IgnorePointer(
-                                  child: AnimatedContainer(
-                                    duration: AppMotion.slow,
-                                    color: AppColors.canvas.withValues(
-                                      alpha: _ending && snap.outcome?.outcome == RunOutcome.extinct
-                                          ? 0.7
-                                          : (clock.paused ? 0.1 : 0),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Align(alignment: Alignment.bottomCenter, child: BannerArea(queue: _banners)),
-                              if (_beat != null) _coachMark(),
-                            ],
-                          ),
-                        ),
-                        Dock(
-                          clock: clock,
-                          onPause: _openPauseMenu,
-                          onPlay: () => s.controller.play(),
-                          onSpeed: _setSpeed,
-                          // Tapping Genes during its beat is that beat's Next.
-                          onGenes: () => _beat == 2 ? _beatDone() : _openGenes(),
-                          genesKey: _genesKey,
-                          onLog: () {
-                            // Read on opening, and again on closing for what
-                            // arrived while it was open.
-                            void markRead() {
-                              if (!mounted) return;
-                              final log = visibleLog(s.controller.snapshot.value?.log ?? const []);
-                              setState(() => _logMark = LogMark.of(log));
-                            }
-
-                            markRead();
-                            showLogSheet(context).whenComplete(markRead);
-                          },
-                          genesBadge: snap.genes.where((g) => g.affordable && !_genesSeen.contains(g.id)).length,
-                          logBadge: _logMark.unseen(visibleLog(snap.log)),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (_stageMoment != null)
-                    SafeArea(
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        // Slides from the top; in place with reduce motion.
-                        child: TweenAnimationBuilder<double>(
-                          tween: Tween(begin: context.reduceMotion ? 0 : -1, end: 0),
-                          duration: AppMotion.medium,
-                          curve: AppMotion.mediumCurve,
-                          builder: (context, t, child) => FractionalTranslation(translation: Offset(0, t), child: child),
-                          child: StageMoment(title: _stageMoment!.$1, line: _stageMoment!.$2),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            );
+        body: ListenableBuilder(
+          listenable: Listenable.merge([s.controller.snapshot, s.controller.clock]),
+          builder: (context, _) {
+            final snap = s.controller.snapshot.value;
+            return snap == null ? const SizedBox.shrink() : _frame(context, snap, s.controller.clock.value);
           },
         ),
       ),
     );
   }
+
+  Widget _frame(BuildContext context, Snapshot snap, ClockState clock) {
+    final s = context.services;
+    final map = s.mapBuilder;
+    final frame = GameFrame.of(context);
+    final corner = CornerButton.widthOf(context);
+    final panel = _showingCards ? null : _panelView(snap);
+    final right = panel == null ? frame.side : frame.panelTotal + AppSpace.s;
+    final unseen = _logUnseen(snap);
+    final world = snap.events.where((e) => e.phase == EventPhase.active && e.target.isWorld).firstOrNull;
+    final extinct = _ending && snap.outcome?.outcome == RunOutcome.extinct;
+    final moment = _showingCards ? null : _stageMoment;
+
+    // The reader's order (08 §7.3), whatever is painted over what.
+    Widget ordered(double order, Widget child) =>
+        Semantics(container: true, explicitChildNodes: true, sortKey: OrdinalSortKey(order), child: child);
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: ordered(
+            3,
+            Listener(
+              onPointerDown: (e) => _mapDown = e.position,
+              onPointerUp: _onMapUp,
+              child: map == null ? const SizedBox.expand() : map(context),
+            ),
+          ),
+        ),
+        // Extinct: the lands lose their color before the summary.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: AnimatedContainer(
+              duration: context.reduceMotion ? Duration.zero : AppMotion.runEndPause,
+              color: AppColors.canvas.withValues(alpha: extinct ? 0.7 : 0),
+            ),
+          ),
+        ),
+        if (!_showingCards) ...[
+          if (world != null)
+            Positioned(
+              left: frame.side,
+              // The chip is 10 under the strip, inside its touch height.
+              top: frame.stripBottom,
+              child: ordered(2, WorldConditionChip(event: world.event, onTap: () => _openWorld(WorldTab.log))),
+            ),
+          Positioned(
+            left: frame.side,
+            bottom: frame.cornerBottom,
+            child: ordered(
+              5,
+              GenesButton(
+                key: _genesKey,
+                snapshot: snap,
+                newGenes: GenesButton.withinReach(snap).difference(_genesSeen).length,
+                // Tapping Genes during its beat is that beat's Next.
+                onTap: () => _beat == 2 ? _beatDone() : _openGenes(),
+              ),
+            ),
+          ),
+          if (panel == null)
+            Positioned(
+              right: frame.side,
+              bottom: frame.cornerBottom,
+              child: ordered(
+                6,
+                CornerButton(
+                  icon: GameIcon.world,
+                  label: context.l10n.dockWorld,
+                  badge: unseen == 0 ? null : badgeCount(unseen),
+                  semantics: context.l10n.a11yWorldBadge(unseen),
+                  onTap: () => _openWorld(unseen > 0 ? WorldTab.log : _worldTab),
+                ),
+              ),
+            ),
+          Positioned(
+            right: right,
+            bottom: frame.cornerBottom + (panel == null ? AppSize.cornerButtonHeight + AppSpace.s : 0),
+            child: ordered(
+              7,
+              ValueListenableBuilder<double>(
+                valueListenable: _map.zoom,
+                builder: (context, zoom, _) => MapViewButton(
+                  zoomedIn: zoom > 1,
+                  onTap: () => _map.moveCamera(zoom > 1 ? const ShowWholeWorld() : const ZoomIn()),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: frame.side + corner + AppSpace.s,
+            right: right + (panel == null ? corner : AppSize.touchTarget) + AppSpace.s,
+            bottom: frame.bottom + 6,
+            child: Center(heightFactor: 1, child: ordered(8, NewsArea(queue: _news))),
+          ),
+        ],
+        Positioned(
+          top: frame.stripBottom,
+          bottom: 0,
+          right: 0,
+          child: ordered(4, SidePanelSlot(panel: panel)),
+        ),
+        if (clock.paused && snap.status == RunStatus.running && !_showingCards && _beat == null && moment == null)
+          Positioned(
+            top: frame.stripBottom + 10,
+            left: 0,
+            right: panel == null ? 0 : frame.panelTotal,
+            child: const IgnorePointer(child: Center(child: PausedChip())),
+          ),
+        if (moment != null)
+          Positioned(
+            top: frame.stripBottom,
+            left: 0,
+            right: 0,
+            child: ClipRect(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(frame.side, AppSpace.s, frame.side, AppSpace.xl),
+                child: Center(
+                  child: SizedBox(
+                    width: frame.wide ? AppSize.stageMomentWidthWide : AppSize.stageMomentWidth,
+                    // Slides from the strip; in place with reduce motion.
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: context.reduceMotion ? 0 : -1, end: 0),
+                      duration: AppMotion.medium,
+                      curve: AppMotion.mediumCurve,
+                      builder: (context, t, child) => FractionalTranslation(translation: Offset(0, t), child: child),
+                      child: StageMoment(
+                        title: moment.$1,
+                        line: moment.$2,
+                        onTap: () {
+                          _endStageMoment();
+                          _openWorld(WorldTab.stage);
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        if (_beat != null && !_showingCards) _coachMark(),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: ordered(
+            1,
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GameStrip(
+                  snapshot: snap,
+                  clock: clock,
+                  epGain: _epGain,
+                  stageKey: _stageKey,
+                  onStage: () => _openWorld(snap.society == null ? WorldTab.stage : WorldTab.society),
+                  onSpecies: _openSpecies,
+                  onPause: _c.pause,
+                  onPlay: _c.play,
+                  onSpeed: _c.play,
+                  onMenu: _openMenu,
+                ),
+                EraBar(snapshot: snap),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
+
+/// The panels a button opens; a region's comes from the map's selection.
+enum _Panel { world, species }
 
 enum _CardKind { warning, rival, offer, civilization }
 

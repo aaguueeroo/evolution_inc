@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
+import '../widgets/centered_page.dart';
 
 final class ContentErrorApp extends StatelessWidget {
   const ContentErrorApp({super.key, required this.problems});
@@ -15,7 +16,7 @@ final class ContentErrorApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: buildAppTheme(),
-        home: Scaffold(
+        home: CenteredPage(child: Scaffold(
           body: SafeArea(
             child: ListView(
               padding: const EdgeInsets.all(AppSpace.screenMargin),
@@ -30,6 +31,6 @@ final class ContentErrorApp extends StatelessWidget {
               ],
             ),
           ),
-        ),
+        )),
       );
 }

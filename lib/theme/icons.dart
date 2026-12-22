@@ -53,6 +53,10 @@ enum GameIcon {
   society,
   leaderboard,
   settings,
+  world,
+  menu,
+  zoomIn,
+  wholeWorld,
 }
 
 /// The icon for a content id: origins, traits and events.
@@ -339,6 +343,29 @@ void _draw(Canvas c, GameIcon icon, Paint s, Paint f) {
         line(3, y, 21, y);
         circle(x, y, 2.2, f);
       }
+    case GameIcon.world:
+      circle(12, 12, 9);
+      for (final y in [9.0, 15.0]) {
+        c.drawPath(
+          p()
+            ..moveTo(3.8, y)
+            ..cubicTo(8, y - 3, 11, y + 3, 14, y)
+            ..cubicTo(16.5, y - 2, 18.5, y - 1, 20.2, y),
+          s,
+        );
+      }
+    case GameIcon.menu:
+      for (final y in [6.0, 12.0, 18.0]) {
+        line(3, y, 21, y);
+      }
+    case GameIcon.zoomIn:
+      circle(10, 10, 6.5);
+      line(15, 15, 21, 21);
+      line(7.2, 10, 12.8, 10);
+      line(10, 7.2, 10, 12.8);
+    case GameIcon.wholeWorld:
+      c.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(3, 5, 18, 14), const Radius.circular(3)), s);
+      circle(12, 12, 2.5, f);
   }
 }
 

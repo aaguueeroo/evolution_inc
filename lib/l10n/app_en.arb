@@ -101,17 +101,6 @@
       }
     }
   },
-  "hudEpoch": "{epoch}/{total}",
-  "@hudEpoch": {
-    "placeholders": {
-      "epoch": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
   "hudEp": "{ep} EP",
   "@hudEp": {
     "placeholders": {
@@ -120,17 +109,8 @@
       }
     }
   },
-  "hudPopulation": "{population}",
-  "@hudPopulation": {
-    "placeholders": {
-      "population": {
-        "type": "String"
-      }
-    }
-  },
   "hudPaused": "Paused",
   "dockGenes": "Genes",
-  "dockLog": "Log",
   "a11yHudEpoch": "Epoch {epoch} of {total}",
   "@a11yHudEpoch": {
     "placeholders": {
@@ -193,16 +173,8 @@
   },
   "speedPause": "Pause",
   "speedPlay": "Play",
-  "a11yGenesBadge": "Genes, {n, plural, =0{} one{1 gene you can develop} other{{n} genes you can develop}}",
+  "a11yGenesBadge": "Genes{n, plural, =0{} one{, 1 gene you can develop} other{, {n} genes you can develop}}",
   "@a11yGenesBadge": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "a11yLogBadge": "Log, {n, plural, =0{} one{1 new entry} other{{n} new entries}}",
-  "@a11yLogBadge": {
     "placeholders": {
       "n": {
         "type": "int"
@@ -306,7 +278,6 @@
   },
   "regionWhoLives": "Who lives here",
   "regionConditions": "Conditions",
-  "regionEvents": "Events here",
   "regionRoutes": "Routes",
   "regionWhy": "Why?",
   "regionYouLabel": "Your species",
@@ -820,7 +791,6 @@
       }
     }
   },
-  "societyTitle": "Society",
   "societyStatusForming": "Forming",
   "societyStatusHolding": "Holding together",
   "societyStatusFalling": "Falling apart",
@@ -1532,6 +1502,72 @@
       },
       "date": {
         "type": "String"
+      }
+    }
+  },
+  "dockWorld": "World",
+  "a11yGenesSlots": "{used} of {total} genes developing",
+  "@a11yGenesSlots": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yMenu": "Menu",
+  "a11yZoomIn": "Zoom in",
+  "a11yWholeWorld": "Show the whole world",
+  "a11yWorldCondition": "{event} over the whole world",
+  "@a11yWorldCondition": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "worldTabStage": "Stage",
+  "worldTabSociety": "Society",
+  "worldTabLog": "Log",
+  "a11yLogUnseen": "Log, new entries",
+  "societyNotYet": "Your species doesn't have a society yet. It takes minds that think and work together.",
+  "societySeeStage": "See what it needs",
+  "geneHelps": "Helps {n}",
+  "@geneHelps": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "geneUnchanged": "No change {n}",
+  "@geneUnchanged": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "geneHurts": "Hurts {n}",
+  "@geneHurts": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "saveFailed": "Your era couldn't be saved.",
+  "saveFailedTitle": "Your era isn't saved",
+  "saveFailedBody": "If you quit now, you lose what has happened since the last save.",
+  "saveFailedRetry": "Try again",
+  "saveFailedQuit": "Quit anyway",
+  "a11yWorldBadge": "World{n, plural, =0{} one{, 1 new entry} other{, {n} new entries}}",
+  "@a11yWorldBadge": {
+    "placeholders": {
+      "n": {
+        "type": "int"
       }
     }
   }
