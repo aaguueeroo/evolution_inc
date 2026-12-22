@@ -286,6 +286,32 @@ final class PendingOffer {
   Map<String, Object?> toJson() => {'gene': gene.value, 'drawback': drawback.value, 'expiresAt': expiresAt};
 }
 
+/// EP waiting on a region for the player to collect (spec PICK).
+final class Pickup {
+  const Pickup({required this.id, required this.region, required this.kind, required this.value, required this.expiresAt});
+
+  factory Pickup.fromJson(Map<String, Object?> j) => Pickup(
+        id: j['id']! as int,
+        region: RegionId(j['region']! as String),
+        kind: PickupKind.fromId(j['kind']! as String),
+        value: (j['value']! as num).toDouble(),
+        expiresAt: j['expiresAt']! as int,
+      );
+
+  final int id;
+  final RegionId region;
+  final PickupKind kind;
+
+  /// EP, a whole number.
+  final double value;
+
+  /// It can be collected before every tick below this.
+  final int expiresAt;
+
+  Map<String, Object?> toJson() =>
+      {'id': id, 'region': region.value, 'kind': kind.id, 'value': value, 'expiresAt': expiresAt};
+}
+
 final class PlayerState {
   PlayerState({required this.ep});
 
@@ -295,6 +321,25 @@ final class PlayerState {
   final Set<GeneId> revealed = {};
   final Set<RegionId> regionsEverSettled = {};
   PendingOffer? offer;
+
+  /// On the map now, in order of appearance; at most one per region.
+  final List<Pickup> pickups = [];
+  int nextPickup = 1;
+
+  /// Puts a pickup on [region] during tick [tick], collectable before each of
+  /// the next [ttlTicks] ticks (PICK-1, PICK-2).
+  PickupAppeared addPickup(PickupKind kind, RegionId region, double value, {required int tick, required int ttlTicks}) {
+    final p = Pickup(id: nextPickup++, region: region, kind: kind, value: value, expiresAt: tick + 1 + ttlTicks);
+    pickups.add(p);
+    return PickupAppeared(p.id, region, kind, value, p.expiresAt);
+  }
+
+  /// Pays [p] and takes it off the map: tapped, or by itself ([auto]).
+  PickupCollected collect(Pickup p, {required bool auto}) {
+    pickups.remove(p);
+    ep += p.value;
+    return PickupCollected(p.id, p.region, p.kind, p.value, auto: auto);
+  }
 }
 
 final class SocietyState {
@@ -404,7 +449,8 @@ final class RunState {
   int nextEventInstance = 1;
 
   /// EP earned per tick at the last tick, by source (for the snapshot's EP
-  /// income; saved, read by no rule).
+  /// income; saved). No later tick reads them: PICK-2 reads the ones T9 just
+  /// wrote.
   double lastEpFromPopulation = 0;
   double lastEpFromHarsh = 0;
 

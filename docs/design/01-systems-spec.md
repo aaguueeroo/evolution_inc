@@ -1,7 +1,7 @@
 ---
 type: design
 document: D1.1 systems spec
-status: approved v1.2 (G1, Julia, 2026-12-05; CR-01, CR-02, CR-03 accepted by the team lead, 2026-12-05; CR-07, CR-08 specified 2026-12-22, not yet built)
+status: approved v1.2 (G1, Julia, 2026-12-05; CR-01, CR-02, CR-03 accepted by the team lead, 2026-12-05; CR-07 (engine 1.1.0) and CR-08 specified 2026-12-22; CR-08 not yet built)
 owner: Game Systems Designer
 date: 2026-12-05
 inputs:

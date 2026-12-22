@@ -9,7 +9,16 @@ import '../../sim/sim.dart';
 typedef SaveMigration = ({int from, Map<String, Object?> Function(Map<String, Object?> save) migrate});
 
 /// The released steps, oldest first. Schema 1 is the first released shape.
-const List<SaveMigration> saveMigrations = [];
+const List<SaveMigration> saveMigrations = [
+  (from: 1, migrate: _addPickups),
+];
+
+/// CR-07: no pickups on the map; regions settled before were already paid.
+/// The engine seeds the missing random stream.
+Map<String, Object?> _addPickups(Map<String, Object?> save) => {
+      ...save,
+      'player': {...(save['player']! as Map).cast<String, Object?>(), 'pickups': <Object?>[], 'nextPickup': 1},
+    };
 
 /// Brings [save] up to [saveSchemaVersion] through [steps]. Throws
 /// [FormatException] for a save from a newer app or with a missing step.

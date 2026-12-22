@@ -48,6 +48,8 @@ void main() {
       BuyGene(GeneId('ember_skin')),
       DropGene(Traits.mobility),
       AnswerOffer(accept: true),
+      CollectPickup(1), // the start region's
+      CollectPickup(99),
       EndRun(),
     ];
     for (final placed in [false, true]) {
@@ -58,8 +60,11 @@ void main() {
           if (placed) sim.step();
           if (ended) sim.submit(const EndRun());
           final before = jsonEncode(sim.worldJson());
-          sim.submit(cmd);
-          expect(jsonEncode(sim.worldJson()), before, reason: '${cmd.runtimeType} placed=$placed ended=$ended');
+          // Twice: the second time most have nothing left to act on.
+          for (var i = 0; i < 2; i++) {
+            sim.submit(cmd);
+            expect(jsonEncode(sim.worldJson()), before, reason: '${cmd.toJson()} placed=$placed ended=$ended');
+          }
         }
       }
     }
@@ -77,6 +82,7 @@ void main() {
     expect(reason(sim, const PlaceLife(RegionId('cinder_terraces'))), RejectionReason.notAwaitingPlacement);
     expect(reason(sim, const AnswerOffer(accept: true)), RejectionReason.noOffer);
     expect(reason(sim, const DropGene(Traits.heatResistance)), RejectionReason.nothingToDrop);
+    expect(reason(sim, const CollectPickup(1)), RejectionReason.noPickup);
     expect(reason(sim, const EndRun()), isNull);
     expect(reason(sim, const EndRun()), RejectionReason.alreadyEnded);
   });

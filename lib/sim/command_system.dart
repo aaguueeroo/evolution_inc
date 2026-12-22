@@ -83,6 +83,9 @@ final class PlayerSide {
     return [OfferResolved(offer.gene, OfferResult.withdrawn)];
   }
 
+  /// PICK-3: takes [pickup] off the map and its EP.
+  List<SimEvent> collectPickup(Pickup pickup) => [player.collect(pickup, auto: false)];
+
   List<SimEvent> endRun() => run_end.endRun(_s, _b, RunOutcome.endedByPlayer);
 }
 
@@ -99,6 +102,7 @@ abstract final class CommandSystem {
       BuyGene(:final gene) => _buy(command, side, c, gene),
       DropGene(:final trait) => _drop(command, side, trait),
       AnswerOffer(:final accept) => _answer(command, side, c, accept: accept),
+      CollectPickup(:final id) => _collect(command, side, id),
       PlaceLife() || EndRun() => throw StateError('handled above'),
     };
   }
@@ -132,6 +136,11 @@ abstract final class CommandSystem {
       if (reason != null) return [..._reject(command, reason, offer.gene.value), ...side.withdrawOffer()];
     }
     return side.resolveOffer(accept: accept);
+  }
+
+  static List<SimEvent> _collect(Command command, PlayerSide side, int id) {
+    final pickup = side.player.pickups.where((p) => p.id == id).firstOrNull;
+    return pickup == null ? _reject(command, RejectionReason.noPickup) : side.collectPickup(pickup);
   }
 
   static List<SimEvent> _reject(Command command, RejectionReason reason, [String? ref]) =>

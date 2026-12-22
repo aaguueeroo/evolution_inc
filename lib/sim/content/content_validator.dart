@@ -18,7 +18,7 @@ final class ContentIssue {
   String toString() => '${level.name.toUpperCase()} $rule: $message';
 }
 
-/// The cross-file content rules V-01..V-19 (docs/design/schemas/README.md).
+/// The cross-file content rules V-01..V-20 (docs/design/schemas/README.md).
 /// Shapes and structural ranges are checked while parsing (ContentCatalog).
 final class ContentValidator {
   ContentValidator(this.c);
@@ -57,6 +57,7 @@ final class ContentValidator {
     _v17();
     _v18();
     _v19();
+    _v20();
   }
 
   // ---- world ----------------------------------------------------------------
@@ -561,6 +562,21 @@ final class ContentValidator {
       if (!supportedSchemaVersions.contains(e.value)) _error('V-19', '${e.key} has unsupported schemaVersion ${e.value}');
     }
     if (!_semver.hasMatch(c.contentVersion)) _error('V-19', 'contentVersion "${c.contentVersion}" is not a semantic version');
+  }
+
+  /// The fastest clock speed the app offers: a pickup must be catchable at it.
+  static const _fastestSpeed = 4;
+
+  /// Pickups (CR-07). `PICKUP_MIN_EP` is read as an integer already.
+  void _v20() {
+    if (b.pickupTtlTicks > b.pickupEveryTicks) {
+      _error('V-20', 'PICKUP_TTL_TICKS ${b.pickupTtlTicks} exceeds PICKUP_EVERY_TICKS ${b.pickupEveryTicks}: a pickup left late would block the next');
+    }
+    if (b.epColony != b.epColony.floorToDouble()) _error('V-20', 'EP_COLONY ${b.epColony} must be a whole number: the map prints it');
+    final share = b.pickupChance * b.pickupIncomeTicks / b.pickupEveryTicks;
+    if (share > 0.25) _warn('V-20', 'pickups are worth ${share.toStringAsFixed(2)} of passive income, above a quarter');
+    final seconds = b.pickupTtlTicks * b.tickSeconds / _fastestSpeed;
+    if (seconds < 8) _warn('V-20', 'a pickup lasts ${seconds.toStringAsFixed(1)} s at $_fastestSpeed×, too short to catch');
   }
 
   // ---- helpers -------------------------------------------------------------

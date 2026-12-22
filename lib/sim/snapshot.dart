@@ -24,6 +24,7 @@ final class Snapshot {
     required List<SpeciesView> species,
     required List<GeneView> genes,
     required this.offer,
+    required List<PickupView> pickups,
     required this.society,
     required this.stageProgress,
     required List<EventView> events,
@@ -35,6 +36,7 @@ final class Snapshot {
         routes = List.unmodifiable(routes),
         species = List.unmodifiable(species),
         genes = List.unmodifiable(genes),
+        pickups = List.unmodifiable(pickups),
         events = List.unmodifiable(events),
         startRegions = List.unmodifiable(startRegions),
         log = List.unmodifiable(log);
@@ -62,6 +64,9 @@ final class Snapshot {
   /// Every tree node with its display status.
   final List<GeneView> genes;
   final OfferView? offer;
+
+  /// On the map now, in order of appearance; empty once the run ended.
+  final List<PickupView> pickups;
   final SocietyView? society;
   final StageProgressView stageProgress;
 
@@ -311,6 +316,30 @@ final class OfferView {
   final bool acceptable;
   final RejectionReason? blockedBy;
   final GenePreview? preview;
+}
+
+/// EP waiting on a region (spec PICK).
+final class PickupView {
+  const PickupView({
+    required this.id,
+    required this.region,
+    required this.kind,
+    required this.value,
+    required this.ticksLeft,
+    required this.ttlTicks,
+  });
+
+  /// What `CollectPickup` takes.
+  final int id;
+  final RegionId region;
+  final PickupKind kind;
+
+  /// EP, a whole number.
+  final double value;
+
+  /// From [ttlTicks] down to 1, the last chance.
+  final int ticksLeft;
+  final int ttlTicks;
 }
 
 enum CohesionTermKind { base, cooperation, communication, hunger, spread }
