@@ -1,7 +1,7 @@
 ---
 type: design
 document: D1.2 architecture
-status: approved v1.1 (G1, Julia, 2026-12-05; CR-01 and CR-02 applied, 2026-12-05)
+status: approved v1.2 (G1, Julia, 2026-12-05; CR-01 and CR-02 applied, 2026-12-05; CR-07 and CR-08 specified 2026-12-22, not yet built)
 owner: Game Systems Designer
 date: 2026-12-05
 inputs:
@@ -70,7 +70,7 @@ lib/
       defs/                    RegionDef, RouteDef, OriginDef, AbilityDef, TraitDef,
                                GeneTreeDef, GeneDef, GeneEffect, EventDef, EventEffect,
                                TargetDef, DialFilter, RegionFilter, RivalDef, Balance, LocalizedText
-      content_validator.dart   cross-file rules V-01..V-19 (schemas/README.md)
+      content_validator.dart   cross-file rules V-01..V-21 (schemas/README.md)
     state/                     (internal) RunState and parts; state_codec.dart (save JSON)
     rules/                     (internal) pure formulas shared by systems and previews:
                                upkeep, stress, fit, reach, weight, water_fill, regrowth,
@@ -138,6 +138,7 @@ classDiagram
     +List~RivalDef~ rivals
     +Balance balance
     +gene(GeneId) GeneDef
+    +effective(Difficulty) ContentCatalog
   }
   class WorldDef {
     +List~RegionDef~ regions
@@ -258,6 +259,17 @@ classDiagram
     +double gatherShare
     +double etc
     +List~OfferDrawback~ offerDrawbacks
+    +Map~Difficulty, DifficultyDef~ difficulty
+    +Map~ModifierKey, double~ playerModifiers
+  }
+  class DifficultyDef {
+    +double epIncome
+    +double knowledgeNeeded
+    +double eventChance
+    +int rivalArrivalShift
+    +double rivalPopulation
+    +int rivalStrength
+    +Map~ModifierKey, double~ playerModifiers
   }
 
   ContentCatalog *-- WorldDef
@@ -268,6 +280,7 @@ classDiagram
   ContentCatalog *-- "*" EventDef
   ContentCatalog *-- "2" RivalDef
   ContentCatalog *-- Balance
+  Balance *-- "3" DifficultyDef
   WorldDef *-- "7" RegionDef
   WorldDef *-- "8..12" RouteDef
   WorldDef *-- "*" ScheduleEntry
@@ -290,7 +303,7 @@ classDiagram
   RegionFilter *-- DialFilter
 ```
 
-`EventEffect` subclasses: `DialDeltaEffect`, `GlobalClimateEffect`, `StockFractionEffect`, `PopulationLossEffect`, `RouteEffect` (spec EVT-1). `TargetDef`: kind + optional `RegionFilter` or `RouteId`. `DialFilter` (origin start rules, rival entry) is read on a region's normal dials from `RegionDef`, which never change; `RegionFilter` (event targets) adds occupancy and is read on the current effective dials (spec EVT-1, RIV-2, RUN-2; CR-02). Texts (`LocalizedText`) on every def are omitted above. `Balance` has one field per constant of spec §4.2. `newRun`, `fromSave` and `replay` are static factories.
+`EventEffect` subclasses: `DialDeltaEffect`, `GlobalClimateEffect`, `StockFractionEffect`, `PopulationLossEffect`, `RouteEffect` (spec EVT-1). `TargetDef`: kind + optional `RegionFilter` or `RouteId`. `DialFilter` (origin start rules, rival entry) is read on a region's normal dials from `RegionDef`, which never change; `RegionFilter` (event targets) adds occupancy and is read on the current effective dials (spec EVT-1, RIV-2, RUN-2; CR-02). Texts (`LocalizedText`) on every def are omitted above. `Balance` has one field per constant of spec §4.2, plus the `difficulty` block; `playerModifiers` is empty in the catalog read from the files and filled only by `effective` (§12). `newRun`, `fromSave` and `replay` are static factories.
 
 ### 3.2 Run state (mutable inside the simulation, serializable)
 
@@ -304,6 +317,7 @@ classDiagram
     +Outcome? outcome
     +int seed
     +OriginId origin
+    +Difficulty difficulty
     +RngStreams rng
     +List~LoggedCommand~ commandLog
     +List~LogEntry~ log
@@ -358,6 +372,14 @@ classDiagram
     +double ep
     +Set~GeneId~ revealed
     +Set~RegionId~ regionsEverSettled
+    +int nextPickup
+  }
+  class Pickup {
+    +int id
+    +RegionId region
+    +PickupKind kind
+    +double value
+    +int expiresAt
   }
   class Offer {
     +GeneId gene
@@ -392,6 +414,7 @@ classDiagram
     +Xoshiro128ss climate
     +Xoshiro128ss events
     +Xoshiro128ss offers
+    +Xoshiro128ss pickups
     +Map rivals
   }
 
@@ -410,7 +433,9 @@ classDiagram
   Species *-- "*" GeneProgress
   Species *-- "*" TimedModifier
   PlayerState *-- "0..1" Offer
+  PlayerState *-- "0..7" Pickup
   Population ..> RegionState : region (by id)
+  Pickup ..> RegionState : region (by id)
   EventInstance ..> RegionState : target (by id)
   EventInstance ..> RouteState : target (by id)
 ```
@@ -455,6 +480,7 @@ classDiagram
     +startDrop(TraitId)
     +spendEp(double)
     +answerOffer(bool)
+    +collectPickup(int)
     +endRun()
   }
   class StepResult {
@@ -473,7 +499,7 @@ classDiagram
     +ValueListenable~Snapshot~ snapshot
     +Stream~SimEvent~ events
     +ValueListenable~ClockState~ clock
-    +newRun(OriginId, int? seed)
+    +newRun(OriginId, Difficulty, int? seed)
     +resumeSaved() bool
     +submit(Command)
     +play()
@@ -504,7 +530,7 @@ classDiagram
   Simulation --> ContentCatalog
   Simulation *-- Pipeline
   Simulation *-- CommandSystem
-  Pipeline o-- "15" SimSystem
+  Pipeline o-- "17" SimSystem
   CommandSystem ..> PlayerSide : only access
   SimSystem ..> TickContext
   Simulation ..> StepResult
@@ -536,6 +562,10 @@ classDiagram
 | Species → OriginDef / RivalDef | Reference by id | 1 | Player → origin; rival → rival def. |
 | GeneProgress → GeneDef or TraitDef | Reference by id (`GeneTarget` sealed) | 1 | Player develops genes; rivals develop traits. |
 | PlayerState → Offer | Composition | 0..1 | One pending offer at most. |
+| PlayerState → Pickup | Composition | 0..7 | At most one per region (spec PICK). Owned by the player, not by the world: a command changes it. |
+| Pickup → RegionState | Reference by id | 1 | Where it is drawn; nothing in the region changes. |
+| Balance → DifficultyDef | Composition | 3 | One per level; `gentle` is neutral (V-21). |
+| Simulation → ContentCatalog | Reference | 1 effective catalog | `content.effective(difficulty)`, built once at run start or load (spec DIFF-1). |
 | RunState → DeckRecord | Composition | one per deck event | Draw count and cooldown end (spec EVT-2); saved. |
 | SocietyState | Composition | 0..1 | Player only; exists from stage `society`. |
 | EventInstance → EventDef, target | Reference by id | 1; 0..1 region or route | Phase per spec §8.4. |
@@ -555,7 +585,7 @@ classDiagram
 
 ```dart
 final class Simulation {
-  static Simulation newRun(ContentCatalog content, NewRunParams params); // origin, seed
+  static Simulation newRun(ContentCatalog content, NewRunParams params); // origin, seed, difficulty
   /// The app's entry for a save (after its migrator): Resumed(simulation,
   /// exact) or Incompatible(reason, detail, score) per §11.3. Throws
   /// FormatException for a file that is not a save of this schema.
@@ -596,11 +626,11 @@ final class Simulation {
 Rejection? apply(Command command, PlayerSide side, ContentCatalog content);
 ```
 
-`PlayerSide` exposes only: read access to the player species, player state and run status; `placeLife`, `startDevelopment`, `startDrop`, `spendEp`, `answerOffer`, `endRun`. It holds no reference to `WorldState`, `EventInstance` or rivals. A command therefore **cannot** change a dial, stock, route or event; the test in §15 checks it anyway by submitting every command kind and comparing `WorldState` right before and right after the `submit` (no tick in between).
+`PlayerSide` exposes only: read access to the player species, player state and run status; `placeLife`, `startDevelopment`, `startDrop`, `spendEp`, `answerOffer`, `collectPickup`, `endRun`. It holds no reference to `WorldState`, `EventInstance` or rivals. A command therefore **cannot** change a dial, stock, route or event; the test in §15 checks it anyway by submitting every command kind and comparing `WorldState` right before and right after the `submit` (no tick in between).
 
 ### 6.3 Pipeline
 
-`Pipeline` holds the 15 systems of `step()` in the fixed order of spec §7.1 (`CommandSystem` is not among them: `submit` calls it between ticks): `EpochBoundarySystem` (B1–B9; delegates to `EventSystem`, `ClimateSystem`, `RivalSystem`, `OfferSystem`), `GeneSystem` (T1), `EnvironmentSystem` (T2), `FoodSystem` (T3), `DeriveSystem` (T4), `PredationSystem` (T5), `CompetitionSystem` (T6), `GrowthSystem` (T7), `MigrationSystem` (T8), `EpSystem` (T9), `SocietySystem` (T10), `StageSystem` (T11), `OfferExpirySystem` (T12), `EndSystem` (T13), `ReportSystem` (T14). Each system:
+`Pipeline` holds the 17 systems of `step()` in the fixed order of spec §7.1 (`CommandSystem` is not among them: `submit` calls it between ticks): `EpochBoundarySystem` (B1–B9; delegates to `EventSystem`, `ClimateSystem`, `RivalSystem`, `OfferSystem`), `GeneSystem` (T1), `EnvironmentSystem` (T2), `FoodSystem` (T3), `DeriveSystem` (T4), `PredationSystem` (T5), `CompetitionSystem` (T6), `GrowthSystem` (T7), `MigrationSystem` (T8), `EpSystem` (T9), `SocietySystem` (T10), `StageSystem` (T11), `OfferExpirySystem` and `PickupExpirySystem` (T12), `PickupSystem` (T12b), `EndSystem` (T13), `ReportSystem` (T14). Each system:
 
 - reads `TickContext` (state, content, this tick's `DerivedTable` and `Allocation`),
 - writes only the state it owns (table below) and pushes `SimEvent`s to the context's sink,
@@ -617,8 +647,9 @@ Rejection? apply(Command command, PlayerSide side, ContentCatalog content);
 | DeriveSystem, PredationSystem | `DerivedTable` (tick-local) |
 | CompetitionSystem | `Allocation` (tick-local), `RegionState.stock` (consumption) |
 | GrowthSystem | `Population.size` (births, deaths) |
-| MigrationSystem | populations (flows, founding, removal, `settled`); reads each region's water level and each population's `rate` |
+| MigrationSystem | populations (flows, founding, removal, `settled`), the new-region pickup (PICK-1); reads each region's water level and each population's `rate` |
 | EpSystem | `PlayerState.ep` |
+| PickupExpirySystem, PickupSystem | `PlayerState.pickups`, `nextPickup`; `ep` (a new-region pickup that collects itself) |
 | SocietySystem | `SocietyState` |
 | StageSystem | `RunState.stage`, EP bonus, `ScoreCard.civilizationReached`, `SocietyState.status = civilized` (STAGE-3) |
 | EndSystem | `ScoreCard`, `status`, `outcome` |
@@ -632,18 +663,20 @@ final class PlaceLife extends Command { final RegionId region; }
 final class BuyGene extends Command { final GeneId gene; }
 final class DropGene extends Command { final TraitId trait; }
 final class AnswerOffer extends Command { final bool accept; }
+final class CollectPickup extends Command { final int id; }   // CR-07
 final class EndRun extends Command {}
 
 enum RejectionReason {
   notRunning, notAwaitingPlacement, invalidStartRegion, alreadyEnded,
   notRevealed, alreadyHas, needsParent, stageLocked, traitMaxed, noFreeSlot,
-  notEnoughEp, nothingToDrop, requiredBy, alreadyDropping, noOffer,
+  notEnoughEp, nothingToDrop, requiredBy, alreadyDropping, noOffer, noPickup,
 }
 ```
 
 - Serialized as `{"type": "buy_gene", "gene": "thick_hide"}`; logged as `{"tick": 412, "command": {...}}`, where `tick` is the tick about to run when it was submitted.
 - `AnswerOffer(accept: true)` re-checks GENE-4 conditions 2–5 and can be rejected with `alreadyHas`, `needsParent`, `stageLocked` or `traitMaxed`; the offer is then withdrawn (spec OFFER-2).
-- **Not commands:** starting a run (`Simulation.newRun`: its parameters are the log header), pause, resume and speed (app scheduler, §13). Plan §6.3 listed them; spec §5.17 and OI-07 give the reason.
+- `CollectPickup` is `{"type": "collect_pickup", "pickup": 12}`. The app also submits it for the player when the setting «collect pickups automatically» is on (§13.2).
+- **Not commands:** starting a run (`Simulation.newRun`: its parameters, origin, seed and difficulty, are the log header), pause, resume and speed (app scheduler, §13). Plan §6.3 listed them; spec §5.17 and OI-07 give the reason.
 
 ## 8. SimEvents and cause tags
 
@@ -673,7 +706,10 @@ final class Cause { final CauseKind kind; final double amount; final String? ref
 | `GeneDropped` | gene | GENE-7 |
 | `OfferMade` | gene, drawback, expiresAt | OFFER-1 |
 | `OfferResolved` | gene, result (`accepted`, `rejected`, `expired`, `withdrawn`) | OFFER-2 |
-| `EpBonus` | amount, reason (`stage`, `colony`), ref | EP-2 |
+| `EpBonus` | amount, reason (`stage`; `colony` only in logs of schema 1 saves), ref | EP-2 |
+| `PickupAppeared` | pickup, region, kind, value, expiresAt | PICK-1, PICK-2 |
+| `PickupCollected` | pickup, region, kind, value, auto (it collected itself) | PICK-3, PICK-4 |
+| `PickupExpired` | pickup, region, kind, value | PICK-4 |
 | `EventWarned` | instance, event, target, startsAtEpoch | EVT-3 |
 | `EventStarted` | instance, event, target | EVT-4 |
 | `EventEnded` | instance, event, target | EVT-5 |
@@ -689,7 +725,7 @@ final class Cause { final CauseKind kind; final double amount; final String? ref
 | `CommandRejected` | command, reason, ref | CMD |
 | `RunEnded` | outcome, tier, score | END-3 |
 
-Every SimEvent is a plain immutable value with `toJson()`. The run keeps a bounded log of the significant ones (`RunState.log`, last `LOG_SIZE` entries, part of the save) so the event-log screen survives a resume. Only the player's `PopulationChanged` are significant, and a region's reports within one epoch fold into one log line (first `from`, latest `to`, causes summed by kind and ref, so CAUSE-1 still holds); the event stream still carries every report. `LOG_SIZE` is 300: a whole era of a typical run. `LOG_SIZE`, `MAX_STEPS_PER_FRAME` and `LEADERBOARD_SIZE` are engineering limits, defined once in code (`sim/limits.dart`, `app/app_limits.dart`), not balance.
+Every SimEvent is a plain immutable value with `toJson()`. The run keeps a bounded log of the significant ones (`RunState.log`, last `LOG_SIZE` entries, part of the save) so the event-log screen survives a resume. The pickup events are not significant (up to 40 per era, and the map shows them). Only the player's `PopulationChanged` are significant, and a region's reports within one epoch fold into one log line (first `from`, latest `to`, causes summed by kind and ref, so CAUSE-1 still holds); the event stream still carries every report. `LOG_SIZE` is 300: a whole era of a typical run. `LOG_SIZE`, `MAX_STEPS_PER_FRAME` and `LEADERBOARD_SIZE` are engineering limits, defined once in code (`sim/limits.dart`, `app/app_limits.dart`), not balance.
 
 ## 9. Snapshot
 
@@ -700,7 +736,8 @@ final class Snapshot {
   final int tick, epoch, ticksPerEpoch, epochsPerEra;
   final RunStatus status;           // awaitingPlacement, running, ended
   final StageId stage;
-  final OutcomeView? outcome;       // tier, score, epochs, peak, seed, origin
+  final Difficulty difficulty;      // CR-08: for labels only
+  final OutcomeView? outcome;       // tier, score, epochs, peak, seed, origin, difficulty
   final double ep;
   final EpIncomeView epIncome;      // fromPopulation, fromHarsh, perTick
   final int globalClimate;          // G
@@ -709,6 +746,7 @@ final class Snapshot {
   final List<SpeciesView> species;  // player first
   final List<GeneView> genes;       // every tree node with display status
   final OfferView? offer;          // gene, drawback, expiresAt, ticksLeft, acceptable + blockedBy (OFFER-2 re-check), preview (CR-04)
+  final List<PickupView> pickups;   // CR-07: on the map now, in order of appearance; empty once ended
   final SocietyView? society;
   final StageProgressView stageProgress; // checklist toward the next stage
   final List<EventView> events;     // warned and active, with targets and ends
@@ -716,6 +754,16 @@ final class Snapshot {
   final List<LogEntry> log;
   final String contentVersion;
   final int seed;
+}
+
+/// CR-07. `ticksLeft` goes from `ttlTicks` down to 1 (the last chance), so a
+/// ring is `ticksLeft / ttlTicks`.
+final class PickupView {
+  final int id;                     // what CollectPickup takes
+  final RegionId region;
+  final PickupKind kind;            // newRegion, naturalSelection
+  final double value;               // EP, a whole number
+  final int ticksLeft, ttlTicks;
 }
 
 final class RegionView {
@@ -781,12 +829,12 @@ Interpolation: the snapshot carries `sizeLastTick` and the previous stock, so Fl
 
 ## 10. Determinism contract
 
-**Same engine version + same content (hash) + same seed + same origin + same command log (with ticks) ⇒ the same run, bit for bit: identical states, snapshots and SimEvents.**
+**Same engine version + same content (hash) + same seed + same origin + same difficulty + same command log (with ticks) ⇒ the same run, bit for bit: identical states, snapshots and SimEvents.**
 
 | # | Rule | Enforced by |
 |---|---|---|
-| D1 | One seed per run (32-bit unsigned). Named streams, each a `Xoshiro128ss` (32-bit, serializable state of 4 words): `climate`, `events`, `offers`, and **one per rival**. Each is seeded by SplitMix32 from `(seed, FNV-1a 32 of its name)`; a rival's stream is named `rival:<id>` (the prefix keeps a rival id such as `events` from colliding with a system stream), so its randomness never depends on its index or on the other rival. A system draws only from its own stream, so adding a draw in one system never shifts another's sequence. | Code review; determinism test; relabel test |
-| D2 | Random draws only at run start and at epoch boundaries (spec §7.2). The ecology draws none. | Spec; test that counts draws per tick |
+| D1 | One seed per run (32-bit unsigned). Named streams, each a `Xoshiro128ss` (32-bit, serializable state of 4 words): `climate`, `events`, `offers`, `pickups`, and **one per rival**. Each is seeded by SplitMix32 from `(seed, FNV-1a 32 of its name)`; a rival's stream is named `rival:<id>` (the prefix keeps a rival id such as `events` from colliding with a system stream), so its randomness never depends on its index or on the other rival. A system draws only from its own stream, so adding a draw in one system never shifts another's sequence. | Code review; determinism test; relabel test |
+| D2 | Random draws only at run start and at epoch boundaries, plus the `pickups` stream at its own beat (spec §7.2, PICK-2). The ecology draws none. | Spec; test that counts draws per tick |
 | D3 | `nextDouble()` = top 24 bits / 2²⁴; `uniformInt(n)` by rejection sampling (unbiased); `weightedPick` walks weights in content order. | Unit tests with known vectors |
 | D4 | Fixed pipeline order; canonical iteration (region order, species index, content order). Every sort has a **total** comparator (Dart's `List.sort` is not stable) whose last key is the index, reached only between otherwise identical entries; sums of more than two per-population terms are added in ascending order of value; shared totals are applied once (spec §7.2). No iteration over hash-ordered collections; no ordering by `hashCode`. | Relabel test (§15) |
 | D5 | Arithmetic: `+ − × ÷`, `sqrt`, `min`, `max`, `clamp`, `floor`, `ceil`, comparisons. **No `pow`, `exp`, `log`, trigonometry** (they come from the platform math library and may differ between iOS, Android, macOS and CI). | Purity test (`dart:math` only with `show sqrt, min, max`) |
@@ -807,15 +855,16 @@ One slot: `<app documents>/saves/current_run.json`, written atomically (write `c
 ```json
 {
   "format": "evolution-inc-run",
-  "schemaVersion": 1,
-  "engineVersion": "1.0.0",
-  "contentVersion": "0.1.0",
+  "schemaVersion": 3,
+  "engineVersion": "1.2.0",
+  "contentVersion": "0.3.0",
   "contentHash": "c3f1e0a29b7d4410",
   "seed": 3141592653,
   "origin": "fire",
+  "difficulty": "normal",
   "tick": 734,
   "ticksPerEpoch": 60,
-  "rng": { "climate": [1, 2, 3, 4], "events": [5, 6, 7, 8], "offers": [9, 10, 11, 12], "rivals": { "glass_grazers": [13, 14, 15, 16], "ember_stalkers": [17, 18, 19, 20] } },
+  "rng": { "climate": [1, 2, 3, 4], "events": [5, 6, 7, 8], "offers": [9, 10, 11, 12], "pickups": [21, 22, 23, 24], "rivals": { "glass_grazers": [13, 14, 15, 16], "ember_stalkers": [17, 18, 19, 20] } },
   "run": { "status": "running", "stage": "complex_life", "outcome": null },
   "world": {
     "regions": [ { "id": "ember_flats", "temperature": 1, "terrain": 0, "food": 4, "stock": 211.31 } ],
@@ -830,7 +879,7 @@ One slot: `<app documents>/saves/current_run.json`, written atomically (write `c
       "populations": [ { "region": "ember_flats", "size": 120.5, "settled": true, "reportedSize": 118.0, "pending": { "births": 4.1, "hunger": -1.6 } } ]
     }
   ],
-  "player": { "ep": 41.5, "revealed": ["thick_hide", "long_stride"], "regionsEverSettled": ["ember_flats"], "offer": null },
+  "player": { "ep": 41.5, "revealed": ["thick_hide", "long_stride"], "regionsEverSettled": ["ember_flats"], "offer": null, "nextPickup": 14, "pickups": [ { "id": 13, "region": "ember_flats", "kind": "natural_selection", "value": 6, "expiresAt": 761 } ] },
   "society": null,
   "events": [ { "event": "ice_age", "target": { "kind": "world" }, "startEpoch": 13, "endEpoch": 16, "phase": "warned" } ],
   "deck": [ { "event": "drought", "drawn": 2, "availableFrom": 14 }, { "event": "bloom", "drawn": 0, "availableFrom": 0 } ],
@@ -847,6 +896,14 @@ Example values are illustrative, not content: tick 734 with 60 ticks per epoch i
 
 `schemaVersion` changes only when the save shape changes. `app/persistence/save_migrator.dart` holds one pure function per step (`v1 → v2`, `v2 → v3`, …), applied in order on load; old steps are never edited. New fields are added with defaults; nothing a released version wrote is renamed or removed (compatibility rule).
 
+| Schema | Adds | Migration from the one before |
+|---|---|---|
+| 1 | First released shape | — |
+| 2 (CR-07) | `player.pickups`, `player.nextPickup`, `rng.pickups` | `pickups: []`, `nextPickup: 1`. `rng.pickups` is left out and `RngStreams.fromJson` seeds it from `(seed, "pickups")`, as it already does for a new rival (the migrator, in `app`, can't reach the engine's streams). Regions already settled were already paid, so they give no pickup. The run continues with the new, slightly lower passive income and pickups from the next beat. |
+| 3 (CR-08) | `difficulty` | `"gentle"`: the run was played at the neutral values (spec DIFF-5). |
+
+Two steps, because the two changes ship in different phases; if they ship together, both steps still run. An unknown `difficulty` id is `Incompatible(missingContent)`. A logged `EpBonus` with reason `colony` must keep decoding.
+
 ### 11.3 Content versions
 
 | Saved vs. installed content | On load |
@@ -859,8 +916,9 @@ Example values are illustrative, not content: tick 734 with 60 ticks per epoch i
 ## 12. Content loading and validation
 
 - `app/content/ContentRepository` reads the seven files from the asset bundle and calls `ContentCatalog.fromJson(Map<String, String> files)` (pure Dart). `tool/` and tests read the same files from disk.
-- `ContentCatalog.fromJson` parses into defs and fails fast with a `ContentException` listing every problem; `ContentValidator.validate(catalog)` applies the cross-file rules **V-01..V-19** in `schemas/README.md` and returns `List<ContentIssue>` (`error` or `warning`).
+- `ContentCatalog.fromJson` parses into defs and fails fast with a `ContentException` listing every problem; `ContentValidator.validate(catalog)` applies the cross-file rules **V-01..V-21** in `schemas/README.md` and returns `List<ContentIssue>` (`error` or `warning`).
 - The **content test** (`test/sim/content_test.dart`) loads `assets/data/` and expects no errors; one negative fixture per rule proves each check fires.
+- **Difficulty (CR-08, spec DIFF-1).** `ContentCatalog.effective(Difficulty)` is a pure function: same defs, with the levers applied to `Balance` and to the rivals' arrival, start population and base Strength. When every lever is neutral it returns `this`. `Simulation` calls it once and hands only the effective catalog to systems, rules, snapshot builder and codec, so nothing else knows levels exist. `contentVersion` and `contentHash` are those of the files at every level. The app keeps the neutral catalog for names, texts and definitions; a levered number on screen (knowledge needed, EP per second) comes from the snapshot.
 - The JSON Schemas in `docs/design/schemas/` are the contract for the content designer and for editors (each data file names its schema in `"$schema"`); the Dart validator implements the same rules, so the app needs no JSON-Schema library.
 - **Localized content texts** (names, flavor, good when / bad when, warnings) live inside the content JSON as `{ "en": "...", "es": "..." }`. UI chrome text lives in ARB files. Reason: a gene's data and its words stay in one place for the content designer and the writer (OI-12).
 - In release builds the app loads content once at startup; a content error is a crash in tests, never in players' hands (the content test gates every merge).
@@ -884,8 +942,9 @@ Example values are illustrative, not content: tick 734 with 60 ticks per epoch i
 ### 13.2 GameController
 
 - Owns the `Simulation`, the `TickScheduler`, the repositories (injected interfaces).
-- `newRun(origin, seed?)`: picks a seed if none from the injected `SeedSource` (production: `Random.secure()`; tests: a fixed sequence), creates the simulation, publishes its first snapshot (`awaiting_placement`).
+- `newRun(origin, difficulty, seed?)`: picks a seed if none from the injected `SeedSource` (production: `Random.secure()`; tests: a fixed sequence), creates the simulation, publishes its first snapshot (`awaiting_placement`).
 - `submit(command)`: forwards to `Simulation.submit`, which applies it at once whether the clock runs or is paused (team-lead decision OI-26), then publishes the returned snapshot and events. A gene bought while paused shows as developing at once.
+- Automatic collection (CR-07, setting `collectPickups`, off by default): before **each** `step()`, not once per frame, the controller submits `CollectPickup` for every natural-selection pickup with `ticksLeft == 1`. New-region pickups need nothing: they collect themselves. The commands are logged like taps, so replay needs no setting.
 - Time: wall-clock dates (leaderboard `endedAt`) come from the injected `Clock`. With `SeedSource`, `Clock`, `TickSource` and the repositories injected, the controller is fully testable without real time or randomness.
 - After each batch of steps: publishes the last snapshot once, then the events in order.
 - Autosave: on `EpochStarted` and on `AppLifecycleState.paused`/`inactive`. Built as `RunStore` (`app/run_store.dart`), beside the controller: it listens to the controller's events, the app root forwards lifecycle changes to it, and it owns the slot's state for the Title (no save, ready, unreadable, incompatible). Run end: writes the Best eras entry (`app/best_eras.dart`), clears the save. A run awaiting placement is not saved.
@@ -907,8 +966,8 @@ Example values are illustrative, not content: tick 734 with 60 ticks per epoch i
 | Store | Interface | Implementation | Contents |
 |---|---|---|---|
 | Save slot | `SaveRepository` | JSON file in app documents (`path_provider`), atomic write | §11 |
-| Leaderboard | `LeaderboardRepository` | JSON file `leaderboard.json` with `schemaVersion`; top `LEADERBOARD_SIZE` entries by score | score, tier, maxStage, epochsSurvived, peakPopulation, origin, seed, contentVersion, endedAt (from the injected `Clock`) |
-| Settings | `SettingsRepository` | `shared_preferences` | language, reduce motion, haptics, tutorial done |
+| Leaderboard | `LeaderboardRepository` | JSON file `leaderboard.json` with `schemaVersion`; top `LEADERBOARD_SIZE` entries by score **for each difficulty level** (spec DIFF-4) | difficulty (missing in older entries: `gentle`), score, tier, maxStage, epochsSurvived, peakPopulation, origin, seed, contentVersion, endedAt (from the injected `Clock`) |
+| Settings | `SettingsRepository` | `shared_preferences` | language, reduce motion, haptics, tutorial done, collect pickups automatically, last difficulty chosen |
 
 Each interface has an in-memory fake for tests. Stored files carry a `schemaVersion` and are read by migrators, so files from older versions keep loading.
 
@@ -923,12 +982,14 @@ Each interface has an in-memory fake for tests. Stored files carry a `schemaVers
 | Relabel (order gives no advantage) | Run the same world twice with the species' indices permuted (player stays the player; the two rivals swap indices, and in a fixture run two non-player species swap): each species' state is identical bit for bit at every tick, compared by species id, not index (spec §7.2). This holds with rivals because each rival draws from its own stream, seeded by its id (D1), and simultaneous arrivals do not see each other (spec RIV-2). Shuffling stored order is not enough: the code sorts before it iterates. |
 | Conservation | Food books per region and population books per species balance every tick within 1e-9 relative (spec FOOD, MIG). |
 | No command edits the world | Every command kind submitted in every run status, clock running or paused: `WorldState` JSON identical right before and right after `submit`. |
+| Pickups (CR-07) | Collecting or not never changes the world or a population while the player buys nothing; same seed and same commands, same run; a new-region pickup is paid exactly once. |
+| Difficulty (CR-08) | `effective(gentle)` is the catalog itself; each lever changes exactly its own values; V-14, V-15 hold for every level's effective catalog. |
 | No NaN | A run that dies out (including through a one-shot event at a boundary) saves without NaN or infinity. |
 | Deck history | Save in the middle of a cooldown, load, continue: the same draws as an uninterrupted run (covered by save → load → continue with a fixture that uses `maxCount` and `cooldownEpochs`). |
 | Life only by placement | Before `PlaceLife`, `step()` changes nothing; no population exists. |
 | Save → load → continue | Save at tick N, load, run M ticks: equals an uninterrupted N + M run. |
 | Explainability (E8) | Over a batch of seeded runs, every population change ≥ 10% between reports has a `PopulationChanged` whose causes sum to the change. |
-| Content | `assets/data/` passes V-01..V-19; each rule has a failing fixture. |
+| Content | `assets/data/` passes V-01..V-21; each rule has a failing fixture. |
 | Scenarios | The spike's three dynamics as scenario tests on fixture content (fixtures are test inputs, not balance). |
 | Benchmark | A full headless era < 1 s on a laptop; average step < 2 ms (budget §16). |
 | Controller (`test/app/`) | With a fake `TickSource`, `SeedSource`, `Clock` and fake repositories: speed changes, pause, commands while paused take effect at once, autosave on epoch and lifecycle, one snapshot notification per batch. |
