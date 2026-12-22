@@ -41,7 +41,7 @@ Devices are in each computer's `~/.mos/machine.md`. There are no accounts or tes
 ## Git
 
 - **Main branch:** `main`
-- **Remote:** none yet; merges are local.
+- **Remote:** `origin`, https://github.com/aaguueeroo/evolution_inc (**public**: never commit secrets, personal data or anything not meant for everyone). Merges are local, then `main` is pushed.
 - **Never push to:** release branches (none exist yet).
 - **Releases:** always by hand, by Julia.
 
