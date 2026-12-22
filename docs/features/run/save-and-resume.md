@@ -27,6 +27,8 @@ The player can always stop and come back.
 
 ## Design
 
+**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §6.1, §6.14; where it differs from the lines below, it wins.
+
 `docs/design/05-ux-ui-spec.md` §5.1 (states), §5.13; components `PrimaryButton`, `AppCard` (`docs/design/06-design-system.md` §8).
 
 - **Title with a save:** under the tagline, the save card (raised surface, card radius, 12 pt padding: the origin's glyph at 32 pt in accent, then `title.saveCard` in body), Continue (primary), New era (secondary), then Best eras · Settings. The card reads as one element, its «·» read as commas.

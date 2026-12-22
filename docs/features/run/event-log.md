@@ -27,6 +27,8 @@ What happened, and where, for players who look away.
 
 ## Design
 
+**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §6.7; where it differs from the lines below, it wins.
+
 `docs/design/05-ux-ui-spec.md` §3 (navigation), §5.4 (dock badge), §5.10 (wording); components `AppSheet`, `AppBanner` styles for lines (`docs/design/06-design-system.md` §8).
 
 - **Sheet (full height):** header with the Log icon and «Log»; then groups newest first, each headed «Epoch N» (label, secondary, a screen reader heading); the empty state «Nothing has happened yet.»

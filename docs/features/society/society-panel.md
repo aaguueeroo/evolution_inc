@@ -23,6 +23,8 @@ Keeping a society together.
 
 ## Design
 
+**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §2.1, §6.7; where it differs from the lines below, it wins.
+
 `docs/design/05-ux-ui-spec.md` §5.4 (meter), §5.12; components `SocietyMeter`, `CauseList`, `AppSheet` (`docs/design/06-design-system.md` §8).
 
 ## Screens

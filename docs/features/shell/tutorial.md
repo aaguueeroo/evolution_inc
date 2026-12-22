@@ -24,6 +24,8 @@ A first run that teaches by doing.
 
 ## Design
 
+**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §6.12, §6.13; where it differs from the lines below, it wins.
+
 `docs/design/05-ux-ui-spec.md` §5.17, §7; component `CoachMark` (`docs/design/06-design-system.md` §8).
 
 - **CoachMark:** a raised card with an accent border and shadow, the beat's text in body, «Skip tutorial» (label, secondary) and «Next» (button, accent) on the right; an 8 pt accent pointer toward its target; inside the screen margin; announced as a live region.

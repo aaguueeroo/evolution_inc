@@ -25,6 +25,8 @@ The player's preferences, applied at once.
 
 ## Design
 
+**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §6.12; where it differs from the lines below, it wins.
+
 `docs/design/05-ux-ui-spec.md` §5.16, §6; tokens `docs/design/06-design-system.md` §5–§6.
 
 - **Layout:** header with back and «Settings»; «Language» (headline) with three choice chips that hug their labels and wrap (selected in accent); the two switches as full-width rows, the pause one with its help in caption secondary; «Reduce motion» with three chips; «Show the tutorial again» as an accent text button; the versions in caption secondary at the end.

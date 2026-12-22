@@ -26,6 +26,8 @@ The frame around the map during play.
 
 ## Design
 
+**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §2, §6.4, §6.7, §6.9; where it differs from the lines below, it wins.
+
 `docs/design/05-ux-ui-spec.md` §5.4, §5.10 (banners, stage moment), §5.11, §5.13; components `HudStat`, `StageChip`, `EraBar`, `SpeedControl`, `DockButton`, `AppBanner`, `StageMoment` (`docs/design/06-design-system.md` §8).
 
 ## Screens

@@ -24,6 +24,8 @@ Everything about one region, one tap away from the map.
 
 ## Design
 
+**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §6.5; where it differs from the lines below, it wins.
+
 `docs/design/05-ux-ui-spec.md` §5.5; components `AppSheet`, `DialChip`, `FoodBar`, `PopulationRow`, `CauseList`, `FedBandChip` (`docs/design/06-design-system.md` §8).
 
 ## Screens
