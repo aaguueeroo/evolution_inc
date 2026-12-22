@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Evolution Inc. app icon, 1024 master</title>
+  <defs>
+    <clipPath id="coldLand"><rect x="102.24" y="116.8" width="561.6" height="478.4" rx="135.2"/></clipPath>
+    <clipPath id="hotLand"><rect x="405.92" y="491.2" width="515.84" height="416" rx="135.2"/></clipPath>
+  </defs>
+  <rect width="1024" height="1024" fill="#0E1020"/>
+  <!-- Cold land: tempCold, frost hatching -->
+  <rect x="102.24" y="116.8" width="561.6" height="478.4" rx="135.2" fill="#5EA6F0"/>
+  <path clip-path="url(#coldLand)" d="M655.52 -436.48L-904.48 1123.52M740.8 -436.48L-819.2 1123.52M826.08 -436.48L-733.92 1123.52M911.36 -436.48L-648.64 1123.52M996.64 -436.48L-563.36 1123.52M1081.92 -436.48L-478.08 1123.52M1167.2 -436.48L-392.8 1123.52M1252.48 -436.48L-307.52 1123.52M1337.76 -436.48L-222.24 1123.52M1423.04 -436.48L-136.96 1123.52M1508.32 -436.48L-51.68 1123.52M1593.6 -436.48L33.6 1123.52M1678.88 -436.48L118.88 1123.52" fill="none" stroke="#508BCB" stroke-width="14.35"/>
+  <!-- Scorching land: tempScorching, heat ripples -->
+  <rect x="405.92" y="491.2" width="515.84" height="416" rx="135.2" fill="#F07A3E"/>
+  <path clip-path="url(#hotLand)" d="M243.68 468.32q40.56 -47.84 81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0M243.68 555.68q40.56 -47.84 81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0M243.68 643.04q40.56 -47.84 81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0M243.68 730.4q40.56 -47.84 81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0M243.68 817.76q40.56 -47.84 81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0M243.68 905.12q40.56 -47.84 81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0t81.12 0" fill="none" stroke="#C76739" stroke-width="14.35"/>
+  <!-- The player's life: accent, with a canvas halo -->
+  <circle cx="512" cy="512" r="224.64" fill="#0E1020"/>
+  <circle cx="512" cy="512" r="178.88" fill="#3DDBB7"/>
+</svg>

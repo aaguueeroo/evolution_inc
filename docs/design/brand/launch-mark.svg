@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Launch mark (512 = 128 pt), on canvas #0E1020</title>
+  <defs>
+    <clipPath id="coldLand"><rect x="0" y="9.1" width="350.86" height="298.88" rx="84.47"/></clipPath>
+    <clipPath id="hotLand"><rect x="189.73" y="243.01" width="322.27" height="259.9" rx="84.47"/></clipPath>
+  </defs>
+  <!-- Cold land: tempCold, frost hatching -->
+  <rect x="0" y="9.1" width="350.86" height="298.88" rx="84.47" fill="#5EA6F0"/>
+  <path clip-path="url(#coldLand)" d="M345.66 -336.57L-628.95 638.05M398.94 -336.57L-575.68 638.05M452.22 -336.57L-522.4 638.05M505.5 -336.57L-469.12 638.05M558.78 -336.57L-415.84 638.05M612.06 -336.57L-362.56 638.05M665.34 -336.57L-309.28 638.05M718.62 -336.57L-256 638.05M771.9 -336.57L-202.72 638.05M825.18 -336.57L-149.44 638.05M878.46 -336.57L-96.16 638.05M931.74 -336.57L-42.88 638.05M985.02 -336.57L10.4 638.05" fill="none" stroke="#508BCB" stroke-width="8.97"/>
+  <!-- Scorching land: tempScorching, heat ripples -->
+  <rect x="189.73" y="243.01" width="322.27" height="259.9" rx="84.47" fill="#F07A3E"/>
+  <path clip-path="url(#hotLand)" d="M88.37 228.71q25.34 -29.89 50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0M88.37 283.29q25.34 -29.89 50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0M88.37 337.87q25.34 -29.89 50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0M88.37 392.45q25.34 -29.89 50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0M88.37 447.03q25.34 -29.89 50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0M88.37 501.6q25.34 -29.89 50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0t50.68 0" fill="none" stroke="#C76739" stroke-width="8.97"/>
+  <!-- The player's life: accent, with a canvas halo -->
+  <circle cx="256" cy="256" r="140.35" fill="#0E1020"/>
+  <circle cx="256" cy="256" r="111.76" fill="#3DDBB7"/>
+</svg>

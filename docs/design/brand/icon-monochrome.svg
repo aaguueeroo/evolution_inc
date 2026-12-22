@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <title>Android themed icon, monochrome layer (1080 = 108 dp)</title>
+  <defs>
+    <mask id="halo"><rect width="1080" height="1080" fill="#FFFFFF"/><circle cx="540" cy="540" r="139.22" fill="#000000"/></mask>
+  </defs>
+  <g mask="url(#halo)" fill="#FFFFFF">
+    <rect x="286.05" y="295.08" width="348.05" height="296.48" rx="83.79"/>
+    <rect x="474.26" y="527.11" width="319.69" height="257.81" rx="83.79"/>
+  </g>
+  <circle cx="540" cy="540" r="110.86" fill="#FFFFFF"/>
+</svg>
