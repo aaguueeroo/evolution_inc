@@ -14,13 +14,15 @@ inputs:
 
 Every text the interface shows, in English and Spanish (Spain, informal *tú*), by screen, in the order the player meets them. Content texts (names, flavor, good when / bad when, event and drawback descriptions) live in `assets/data/*.json`; this file holds the interface around them. Keys go into the ARB files (`lib/l10n/app_en.arb`, `app_es.arb`) as written.
 
+**Landscape (CR-06 to CR-08, 2026-12-22): §17 holds the new and changed texts and wins over §2–§15.** Each older section says at its top which of its keys §17 replaces or removes.
+
 Placeholders in `{braces}` are filled by the app; `{n, plural, …}` follows ICU plural rules. Limits are in characters, for the same space in both languages.
 
 ## 1. Voice
 
-- **Who reads:** phone players who like strategy and simulation, in short sittings, one hand on the phone.
+- **Who reads:** phone players who like strategy and simulation, in short sittings, the phone in both hands (landscape).
 - **The voice:** a calm field observer. Plain, precise, with a little wonder at what life does; never cute in warnings or errors; never hurried, never guilt. Second person (*you*, *tú*), present tense, short sentences.
-- **Words:** the glossary in the content catalogue §15, everywhere. Interface words added here: *era / era*, *epoch / época*, *EP / PE* (Evolution Points / Puntos de Evolución), *develop / desarrollar*, *drop / descartar*, *free mutation / mutación gratuita*, *warning / aviso*, *your species / tu especie*.
+- **Words:** the glossary in the content catalogue §15, everywhere. Interface words added here: *era / era*, *epoch / época*, *EP / PE* (Evolution Points / Puntos de Evolución), *develop / desarrollar*, *drop / descartar*, *free mutation / mutación gratuita*, *warning / aviso*, *your species / tu especie*. More in §17.1: *bonus / bonificación*, *World / Mundo*, the difficulty levels.
 - **Numbers:** populations ×1,000, compact: EN «9.8k», «165k», «1.2M»; ES «9,8 mil», «165 mil», «1,2 M». Percentages: «88%» / «88 %» (non-breaking space). Durations in epochs with one decimal: «0.8 epochs» / «0,8 épocas»; exactly 1: «1 epoch» / «1 época».
 - **Never** in Spanish an adjective that genders the reader (*sola*, *listo*): write around it.
 
@@ -42,6 +44,8 @@ Placeholders in `{braces}` are filled by the app; `{n, plural, …}` follows ICU
 | `dialog.replaceSave.cancel` | | Keep playing it | Seguir jugándola | 20 |
 
 ## 3. Origin pick
+
+> **§17.4 removes** `a11y.originPager`, `origin.startsWith` and `origin.startRegions`, and adds the difficulty texts.
 
 | Element | When it shows | EN | ES | Limit |
 |:--|:--|:--|:--|:--|
@@ -66,6 +70,8 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 
 ## 4. Start placement
 
+> **§17.5 replaces** `placement.place`.
+
 | Element | When it shows | EN | ES | Limit |
 |:--|:--|:--|:--|:--|
 | `placement.title` | always | Where does life begin? | ¿Dónde empieza la vida? | 30 |
@@ -79,6 +85,8 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 | `placement.place` | button | Place life in {region} | Poner vida en {region} | 36 |
 
 ## 5. HUD and dock
+
+> **§17.2 replaces** `a11y.genesBadge`, and **removes** `dock.log`, `a11y.logBadge` and `a11y.hud.society`.
 
 | Element | When it shows | EN | ES | Limit |
 |:--|:--|:--|:--|:--|
@@ -121,6 +129,8 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 
 ## 7. Region sheet
 
+> Now a panel at the right. **§17.6 replaces** `why.fit`, `why.fit.reason.*`, `why.reach` and `why.food`.
+
 | Element | When it shows | EN | ES | Limit |
 |:--|:--|:--|:--|:--|
 | `region.foodLevel` | always | Food {pct} | Alimento {pct} | 16 |
@@ -145,6 +155,8 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 | `a11y.cause` | screen reader | {cause}, {sign, select, plus{plus} other{minus}} {amount} | {cause}, {sign, select, plus{más} other{menos}} {amount} | |
 
 ## 8. Genes and the gene sheet
+
+> Now one full screen with a pane. **§17.7 replaces** `gene.effect.upkeep`, `a11y.gene.preview`, `genes.nextAffordable` (Spanish) and the lock line of `legend.*`, and **removes** `genes.yourSpecies` (as a link), `gene.preview`, `gene.developsIn` and the node texts of the blocked reasons.
 
 | Element | When it shows | EN | ES | Limit |
 |:--|:--|:--|:--|:--|
@@ -201,6 +213,8 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 
 ## 10. Offers, warnings and banners
 
+> **§17.2 replaces** `banner.settled` (news and log).
+
 | Element | When it shows | EN | ES | Limit |
 |:--|:--|:--|:--|:--|
 | `offer.title` | OfferMade | A free mutation | Una mutación gratuita | 30 |
@@ -250,6 +264,8 @@ Rival names are plural in both languages (the Pale Drifters / los Errantes Páli
 
 ## 11. Stages, society and Civilization
 
+> Now tabs of World. **§17.8 replaces** `stage.complex.unlocks`, `stage.society.unlocks`, `stage.check.knowledge`, `society.status.forming`, the hunger term, `society.tip.hunger` and `society.tip.spread`.
+
 | Element | When it shows | EN | ES | Limit |
 |:--|:--|:--|:--|:--|
 | `stage.complex.title` | StageReached | Complex life | Vida compleja | 20 |
@@ -278,6 +294,8 @@ Rival names are plural in both languages (the Pale Drifters / los Errantes Páli
 
 ## 12. Pause menu
 
+> Nothing replaced. §17.9 adds the era's two lines and the saving dialog.
+
 | Element | When it shows | EN | ES | Limit |
 |:--|:--|:--|:--|:--|
 | `pause.title` | | Paused | En pausa | 20 |
@@ -292,6 +310,8 @@ Rival names are plural in both languages (the Pale Drifters / los Errantes Páli
 | `dialog.endRun.cancel` | | Keep playing | Seguir jugando | 20 |
 
 ## 13. Run summary and Best eras
+
+> **§17.10 and §17.11 replace** `summary.facts`, `summary.factsShort`, `summary.newBest`, `summary.rank` and `leaderboard.empty`, and add the line that says what was missing.
 
 | Element | When it shows | EN | ES | Limit |
 |:--|:--|:--|:--|:--|
@@ -327,6 +347,8 @@ Rival names are plural in both languages (the Pale Drifters / los Errantes Páli
 Extinction causes for `{cause}` use the region's last `RegionLost` cause: «the cold took its last population» / «el frío acabó con su última población»; «hunger took its last population» / «el hambre acabó con su última población»; «the {rival} hunted its last population» / «los {rival} cazaron su última población»; «{event} took its last population» / «{event} acabó con su última población»; «the heat took its last population» / «el calor acabó con su última población»; «its last population grew too small to last» / «su última población quedó demasiado pequeña para durar»; any other cause: «it lost its last population» / «perdió su última población» (`summary.cause.*`).
 
 ## 14. Settings, how to play and tutorial
+
+> **§17.13 and §17.14 replace** `howto.1` to `howto.6` and `tutorial.1` to `tutorial.6`. §17.12 adds two settings.
 
 | Element | When it shows | EN | ES | Limit |
 |:--|:--|:--|:--|:--|
@@ -383,3 +405,259 @@ Screen reader labels join parts with commas, never with «·», «/» or «|», 
 - **«Hambrienta»** for the starving band agrees with *la población* (the band labels a population), never with the reader.
 - **«Glacial» and «Infernal»** for −3 and +3 (OI-34): the same word in both languages, short, and clear past Frozen and Scorching.
 - Origin «shines / struggles» lines are UI copy for now (§3 note).
+
+## 17. Landscape, pickups and difficulty (CR-06 to CR-08)
+
+The texts for landscape on the world map (`08-landscape-ux.md`), map pickups (`01` §5.19), difficulty levels (`01` §5.20), and the texts a first-time player didn't understand. **Where a key is here, this section wins over §2–§15.** Keys are the ARB names. A key of §2–§15 that isn't here stays as it is.
+
+Notes: **new** · **changed** (same key, new text; new placeholders are named) · **unchanged** (checked for the new layout) · **removed**. `int` marks a placeholder that must be an integer because it drives a plural.
+
+### 17.1 Words
+
+| EN | ES | Use |
+|:--|:--|:--|
+| bonus | bonificación | What the player sees on the map and taps. «Pickup» is the team's word: never on screen |
+| region | región | Always, on screen. «Land» is a word of 08 for the drawn shape: never on screen |
+| World | Mundo | The button and its panel (stage, society, log). Capitalized only as that name; the game's world is «the world / el mundo» |
+| difficulty | dificultad | |
+| Gentle · Normal · Harsh | Apacible · Normal · Hostil | Names of the levels, capitalized. They describe the world, so in Spanish they work with any gender. «Harsh places / lugares duros» keeps its own word |
+| Genes | Genes | The button and the screen; «genes» in lower case for the things |
+| at 1× | a 1× | Normal speed, as the speed control writes it |
+
+### 17.2 Game: strip, corner buttons and map
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| `dockWorld` | World | Mundo | 9 | new |
+| `dockGenes` | Genes | Genes | 9 | unchanged |
+| `dockLog` | | | | removed: Log is a tab of World |
+| `a11yWorldBadge` | World{n, plural, =0{} one{, 1 new log entry} other{, {n} new log entries}} | Mundo{n, plural, =0{} one{, 1 entrada nueva en el registro} other{, {n} entradas nuevas en el registro}} | | new; `n` int, the real count even when the badge says «9+» |
+| `a11yLogBadge` | | | | removed |
+| `a11yGenesBadge` | Genes{n, plural, =0{} one{, 1 gene you can develop} other{, {n} genes you can develop}} | Genes{n, plural, =0{} one{, 1 gen que puedes desarrollar} other{, {n} genes que puedes desarrollar}} | | changed: at 0 it no longer ends in a loose comma; `n` int |
+| `a11yGenesSlots` | {used, plural, =0{nothing developing} other{developing {used} of {total}, {progress}}} | {used, plural, =0{nada en desarrollo} other{desarrollando {used} de {total}, {progress}}} | | new; read after `a11yGenesBadge`, joined by a comma. `used` int; `progress` is «60%», or both genes joined with `listAnd`: «60% and 20%» |
+| `a11yStage` | Stage, {stage} | Etapa, {stage} | | new: stage chip before Society, and after Civilization |
+| `a11yStageSociety` | Stage, {stage}, cohesion {cohesionState}, knowledge {pct} of the way to Civilization | Etapa, {stage}, cohesión {cohesionState}, conocimiento al {pct} del camino a la Civilización | | new: stage chip while the society meter shows |
+| `a11yHudSociety` | | | | removed: replaced by `a11yStageSociety` |
+| `a11yMenu` | Menu | Menú | | new |
+| `a11yZoomIn` | Zoom in | Acercar el mapa | | new |
+| `a11yWholeWorld` | See the whole world | Ver el mundo entero | | new |
+| `a11yWorldCondition` | {event} over the whole world | {event} en el mundo entero | | new |
+| `hudPaused` | Paused | En pausa | 10 | unchanged |
+| `bannerSettled` | New region: {region} | Nueva región: {region} | 60 | changed: `{ep}` goes away, because the bonus on the map gives the EP. The news line and the log line share it |
+| `bannerEventWarned`, `bannerEventStarted`, `bannerEventEnded`, `bannerRival*`, `bannerLost`, `bannerGene*` | | | | unchanged |
+| `saveFailed` | Your era couldn't be saved. The game will try again. | No se ha podido guardar tu era. Se intentará otra vez. | 60 | new; news line, warning style |
+
+### 17.3 Bonuses on the map (pickups)
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| `pickupGain` | +{ep} EP | +{ep} PE | 8 | new; the tag on the map. The tag in the strip is only «+{ep}», beside the unit already there |
+| `pickupFirstTip` | Tap to collect | Toca para recoger | 20 | new; once, under the first one ever |
+| `a11yPickup` | Bonus in {region}, {ep, plural, one{1 Evolution Point} other{{ep} Evolution Points}} | Bonificación en {region}, {ep, plural, one{1 Punto de Evolución} other{{ep} Puntos de Evolución}} | | new; button label and polite announcement; `ep` int |
+| `a11yPickupSettled` | New region bonus in {region}, {ep, plural, one{1 Evolution Point} other{{ep} Evolution Points}} | Bonificación por región nueva en {region}, {ep, plural, one{1 Punto de Evolución} other{{ep} Puntos de Evolución}} | | new; same use; `ep` int |
+| `a11yPickupCollected` | {ep, plural, one{1 Evolution Point collected} other{{ep} Evolution Points collected}} | {ep, plural, one{1 Punto de Evolución recogido} other{{ep} Puntos de Evolución recogidos}} | | new; announced when collected by a tap or by itself; `ep` int |
+
+A bonus that fades says nothing.
+
+### 17.4 Origin and difficulty
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| `difficultyLabel` | Difficulty | Dificultad | 11 | new |
+| `difficultyGentle` | Gentle | Apacible | 10 | new |
+| `difficultyNormal` | Normal | Normal | 10 | new |
+| `difficultyHarsh` | Harsh | Hostil | 10 | new |
+| `difficultyGentleHelp` | Rivals come later; hunger, heat and cold kill less. | Los rivales tardan más; hambre, calor y frío matan menos. | 60 | new |
+| `difficultyNormalHelp` | Stronger rivals, more events. Survival takes care. | Rivales más fuertes, más eventos. Sobrevivir cuesta. | 60 | new |
+| `difficultyHarshHelp` | Rivals come soon and in numbers. Hunger kills faster. | Los rivales llegan pronto y son muchos. El hambre mata más. | 60 | new |
+| `a11yDifficulty` | Difficulty, {level} | Dificultad, {level} | | new; the chip |
+| `a11yDifficultyRow` | {level}{selected, select, true{, selected} other{}}, {help} | {level}{selected, select, true{, seleccionada} other{}}, {help} | | new; a row of the picker («seleccionada» agrees with «dificultad») |
+| `a11yOriginCard` | {origin}, {index} of {count}{selected, select, true{, selected} other{}} | {origin}, {index} de {count}{selected, select, true{, seleccionado} other{}} | | new; the card's texts follow («seleccionado» agrees with «origen») |
+| `a11yOriginPager` | | | | removed |
+| `originStartsWith`, `originStartRegions` | | | | removed if nothing else uses them: the card shows «{trait} +1» with its icon, and the map shows the start regions |
+| `originTitle`, `originShines`, `originStruggles`, `originChoose` | | | | unchanged |
+
+The help lines describe the levers of `01` §5.20. If tuning drops one of them (rival strength, arrival, population, event frequency, hunger, heat and cold), the line changes with it.
+
+### 17.5 Placement
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| `placementPlace` | Place life here | Poner vida aquí | 24 | changed: without `{region}` |
+| `placementHint` | Tap a bright region to see it. | Toca una región iluminada para verla. | 40 | unchanged |
+| `placementNotStart` | {origin} life can't start there. | La vida de {origin} no puede empezar ahí. | 44 | unchanged |
+| `a11yRegionStart` | {region}, you can start here, {temperature}, {terrain}, food {food} of 5 | {region}, puedes empezar aquí, {temperature}, {terrain}, alimento {food} de 5 | | new |
+| `a11yRegionNotStart` | {region}, you can't start here | {region}, aquí no puedes empezar | | new |
+
+### 17.6 Region panel
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| `whyFit` | Suits the climate: {pct}{reason} | Encaje con el clima: {pct}{reason} | 50 | changed: «Fit» never said to what |
+| `whyFitReasonCold` | {n, plural, one{(1 step too cold)} other{({n} steps too cold)}} | {n, plural, one{(sobra 1 grado de frío)} other{(sobran {n} grados de frío)}} | 26 | changed; `n` int |
+| `whyFitReasonHeat` | {n, plural, one{(1 step too hot)} other{({n} steps too hot)}} | {n, plural, one{(sobra 1 grado de calor)} other{(sobran {n} grados de calor)}} | 26 | changed; `n` int |
+| `whyReach` | Reaches {pct} of the food here | Alcanza el {pct} del alimento de aquí | 40 | changed: «Reach 100%» read as jargon |
+| `whyFood` | Gets {pct} of the food it needs | Recibe el {pct} del alimento que necesita | 44 | changed, to match the line above |
+
+All other `region*`, `route*`, `cause*` and `fedBand*` keys: unchanged. None names a sheet or a direction.
+
+### 17.7 Genes
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| (tree · tier line, «Survival · 1») | | | | removed: 08's pane doesn't have it. The tab already names the tree, and the number meant nothing to the player |
+| `geneLockedNode` | Locked | Bloqueado | 10 | new |
+| `geneUnknownHelp` | Develop the genes that lead to it and it will show itself. | Desarrolla los genes que llevan hasta él y se mostrará. | 90 | new; under `geneUnknown` |
+| `geneEffectUpkeep` | This gene's upkeep: +{pct} food need | Mantener este gen: +{pct} de alimento | 40 | changed: it is the price of having the gene, so it no longer contradicts «Efficiency +1» |
+| `genePreviewTitle` | {n, plural, one{Effect now on your population} other{Effect now on your {n} populations}} | {n, plural, one{Efecto ahora en tu población} other{Efecto ahora en tus {n} poblaciones}} | 40 | new line (`caption`, secondary) above the three counts; `n` int = helped + unchanged + hurt |
+| `genePreviewHelps` | Helps {n} | Ayuda a {n} | 12 | new; one key per count, since each has its icon and color |
+| `genePreviewSame` | No change {n} | Igual {n} | 14 | new |
+| `genePreviewHurts` | Hurts {n} | Daña a {n} | 12 | new |
+| `genePreview` | | | | removed: replaced by the four above, also on the free mutation card |
+| `a11yGenePreview` | Effect now on {total, plural, one{your population} other{your {total} populations}}: helps {helped}, no change {unchanged}, hurts {hurt} | Efecto ahora en {total, plural, one{tu población} other{tus {total} poblaciones}}: ayuda a {helped}, igual {unchanged}, daña a {hurt} | | changed; `total` int and `unchanged` are new; `helped` no longer needs a plural |
+| `geneHelpsIn` | Helps in: {regions} | Ayuda en: {regions} | 90 | new; `regions` joined with `listAnd`; hidden when there are none |
+| `geneHurtsIn` | Hurts in: {regions} | Daña en: {regions} | 90 | new; same |
+| `geneReadyInTime` | Ready in {epochs} ({seconds} s at 1×) | Listo en {epochs} ({seconds} s a 1×) | 42 | new: under «Develop for 92 EP» and beside the progress bar. «Ready in 0.3 epochs (18 s at 1×)» teaches what an epoch is where it matters |
+| `a11yGeneReadyInTime` | Ready in {epochs}, {seconds, plural, one{1 second} other{{seconds} seconds}} at normal speed | Listo en {epochs}, {seconds, plural, one{1 segundo} other{{seconds} segundos}} a velocidad normal | | new; `seconds` int |
+| `geneReadyIn`, `geneDropsIn`, `geneReadyInNode`, `geneDropsInNode` | | | | unchanged: nodes and the Species panel, where there's less room |
+| `geneDevelopsIn` | | | | removed: replaced by `geneReadyInTime` |
+| `genesTimeStopped` | Time stands still while you're here. | Aquí el tiempo está parado. | 40 | new line (`caption`) under the progress bar: the game pauses in Genes (LX-01), so a bar that doesn't move needs a reason |
+| `genesPriceNote` | Each gene you have makes the next ones cost more. | Cada gen que tienes encarece los siguientes. | 60 | new line (`caption`, secondary): on top of «Your species» in the pane, and in the pane of every gene not yet developed, above the flavor |
+| `genesNextAffordable` | Next gene affordable in about {epochs}. | Próximo gen asequible en {epochs}, aprox. | 50 | changed in Spanish only: «en unas 1 época» was wrong |
+| `legendLock` | Lock: not available yet; tap it to see why | Candado: aún no disponible; tócalo para ver por qué | 80 | changed: the node only says «Locked» now |
+| `a11yGeneAffordable` | {cost} EP, you can develop it | {cost} PE, puedes desarrollarlo | | new; the `{status}` of `a11yGeneNode` when affordable |
+| `genesYourSpecies` | | | | removed as a link; `speciesTitle` heads the pane |
+| `blockedNeedsNode`, `blockedStageNode`, `blockedMaxedNode`, `blockedSlotsNode`, `blockedEpNode` | | | | removed |
+| `blockedNeeds`, `blockedStage`, `blockedMaxed`, `blockedSlots`, `blockedEp` | | | 30 | unchanged: the disabled button. They are also the `{status}` a screen reader hears on a locked node, instead of «Locked» |
+| `listAnd` | {items} and {last} | {items} y {last} | | new helper; `items` are joined with commas. No region name, nor any trait that can come last, starts with an «i» sound, so Spanish «y» is always right |
+
+### 17.8 World panel
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| `worldTabStage` | Stage | Etapa | 9 | new |
+| `worldTabSociety` | Society | Sociedad | 9 | new |
+| `worldTabLog` | Log | Registro | 9 | new |
+| `a11yWorldTabLogNew` | Log, new entries | Registro, entradas nuevas | | new; the tab while it has its dot |
+| `societyNotYet` | A society needs Intelligence {level}, Cooperation and Communication: genes of the Mind tree. | Una sociedad necesita Inteligencia {level}, Cooperación y Comunicación: genes de Mente. | 90 | new; `level` from the content |
+| `societySeeStage` | See what's missing | Ver lo que falta | 24 | new; link to the Stage tab |
+| `stageCheckKnowledge` | Knowledge {required} · you have {current} | Conocimiento {required} · tienes {current} | 50 | changed; both are percentages: «Knowledge 100% · you have 82%». Round `current` **down**, so it never says 100% too early |
+| `stageCheckCohesion` | Cohesion {required} · you have {current} | Cohesión {required} · tienes {current} | 50 | new row: the snapshot already has this check. Same number format as the Society tab |
+| `stageComplexUnlocks` | Stronger genes are open. The path to a society begins. | Se abren genes más potentes. Empieza el camino a una sociedad. | 80 | changed: tiers have no number on screen, and in Spanish «nivel 3» meant a trait's level |
+| `stageSocietyUnlocks` | The last genes are open. Keep it together and knowledge will grow. | Se abren los últimos genes. Mantenla unida y el conocimiento crecerá. | 80 | changed, same reason |
+
+**Society: the lines can't contradict each other.** The rows, the tip and the status now say the same thing, if the app follows three rules:
+
+1. A cause whose rounded value is 0.00 isn't shown.
+2. The tip belongs to the largest loss **among the rows shown**. No loss shown, no tip.
+3. With the society's traits missing (`dormant`), knowledge stops for that reason, not for cohesion.
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| `cohesionTermHunger` | Hunger | Hambre | 40 | changed: «Hunger below normal» read as good news |
+| `cohesionTermSpread` | Spread over {n} regions | Repartida en {n} regiones | 40 | unchanged |
+| `societyTipHunger` | Hunger costs the most cohesion now. Efficiency or Cooperation eases it. | El hambre es lo que más cohesión resta ahora. Eficiencia o Cooperación la alivian. | 90 | changed: it names the row above, and what the player can do (nobody can order «fewer mouths») |
+| `societyTipSpread` | Living in so many regions costs the most cohesion. Cooperation and Communication make up for it. | Vivir en tantas regiones es lo que más cohesión resta. Cooperación y Comunicación lo compensan. | 100 | changed, same reason |
+| `societyKnowledgeStopped` | Stopped: cohesion is too low | Detenido: la cohesión es demasiado baja | 40 | unchanged; only when the status is `unstable` |
+| `societyKnowledgeNoTraits` | Stopped: a trait your society needs is missing | Detenido: falta un rasgo que tu sociedad necesita | 50 | new; when the status is `dormant` |
+| `societyStatusForming` | At a standstill | Estancada | 24 | changed: `dormant` only happens when a society that existed loses one of its traits, so «Forming» was never true |
+
+### 17.9 Menu and saving
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| `pauseEra` | {origin} · {difficulty} | {origin} · {difficulty} | 24 | new; first line under «Paused». Read with a comma |
+| `pauseEpoch` | Epoch {epoch} of {total} · {stage} | Época {epoch} de {total} · {stage} | 40 | new; second line. Read with a comma |
+| `saveFailedTitle` | Your era isn't saved | Tu era no se ha guardado | 28 | new; after «Save and quit» fails |
+| `saveFailedBody` | If you quit now, you lose what's happened since the last save. Freeing space on your phone may help. | Si sales ahora, pierdes lo ocurrido desde el último guardado. Liberar espacio en el teléfono puede ayudar. | 110 | new |
+| `saveFailedRetry` | Try again | Reintentar | 22 | new; primary |
+| `saveFailedQuit` | Quit without saving | Salir sin guardar | 22 | new; destructive |
+
+The other `pause*` and `dialog*` keys: unchanged.
+
+### 17.10 Summary
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| `summaryFacts` | {origin} · {difficulty} · seed {seed} · {genes, plural, =1{1 gene} other{{genes} genes}} | {origin} · {difficulty} · semilla {seed} · {genes, plural, =1{1 gen} other{{genes} genes}} | 60 | changed: `{difficulty}` |
+| `summaryFactsShort` | {origin} · {difficulty} · seed {seed} | {origin} · {difficulty} · semilla {seed} | 50 | changed: `{difficulty}` |
+| `summaryNewBest` | Your best {difficulty} era yet. | Tu mejor era en {difficulty} hasta ahora. | 44 | changed: each level has its own list |
+| `summaryRank` | Number {rank} in Best eras, {difficulty}. | Puesto {rank} en Mejores eras, {difficulty}. | 48 | changed, same reason |
+
+**What was missing.** One new line under the story, on every summary except Civilization's:
+
+| Key | When it shows | EN | ES | Limit |
+|:--|:--|:--|:--|:--|
+| `summaryMissingComplex` | ended in Cells, peak population under what's needed | Complex life needs {population} across {regions} regions. Your peak was {peak}. | La vida compleja necesita {population} en {regions} regiones. Tu máximo fue {peak}. | 100 |
+| `summaryMissingRegions` | ended in Cells, peak population enough | Complex life needs {population} across {regions} regions at the same time. | La vida compleja necesita {population} en {regions} regiones a la vez. | 100 |
+| `summaryMissingSociety` | ended in Complex life | Missing for a society: {needs}. | Lo que faltó para una sociedad: {needs}. | 120 |
+| `summaryNeed` | an item of `{needs}`, at level 0 | {trait} {level} | {trait} {level} | |
+| `summaryNeedPartial` | an item of `{needs}`, above 0 | {trait} {level} (you had {current}) | {trait} {level} (tenías {current}) | |
+| `summaryMissingCivilization` | ended in Society | Knowledge reached {pct} of what a civilization needs. | El conocimiento llegó al {pct} de lo que necesita una civilización. | 100 |
+
+- Examples: «Missing for a society: Intelligence 3 (you had 2) and Communication 1.» · «Knowledge reached 82% of what a civilization needs.»
+- `{needs}`: only the traits still missing at the end, in the order Intelligence, Cooperation, Communication, joined with `listAnd`.
+- `{pct}` is the **highest** knowledge of the era (it shrinks when cohesion fails), rounded **down**: 99.7% reads 99%, never 100%.
+- The line depends on the stage reached, so an Extinct era has it too, after the story that says what ended it.
+- An era recorded without these values (older versions) has no line.
+
+### 17.11 Best eras
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| (level switch) | Gentle · Normal · Harsh | Apacible · Normal · Hostil | 10 each | the three `difficulty*` names |
+| `a11yLeaderboardLevel` | Difficulty, {level}{selected, select, true{, selected} other{}} | Dificultad, {level}{selected, select, true{, seleccionada} other{}} | | new; a segment of the switch |
+| `leaderboardEmpty` | Finish an era on {difficulty} and your score will appear here. | Termina una era en {difficulty} y tu puntuación aparecerá aquí. | 75 | changed: `{difficulty}` |
+| `leaderboardEmptyOrigin` | No {origin} eras on {difficulty} yet. Finish one and it will appear here. | Aún no hay eras de {origin} en {difficulty}. Termina una y aparecerá aquí. | 85 | new; when an origin filter is on |
+| `a11yLeaderboardFilter` | {origin} eras{selected, select, true{, selected} other{}} | Eras de {origin}{selected, select, true{, seleccionadas} other{}} | | new; the origin filters are icons only under 740 wide. For «All», `leaderboardAll` |
+| `leaderboardTitle`, `leaderboardAll`, `leaderboardRow`, `leaderboardNewRun`, `a11yLeaderboardRow` | | | | unchanged; the level is said by the switch, not by each row |
+
+### 17.12 Settings
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| `settingsAutoCollect` | Collect bonuses automatically | Bonificaciones automáticas | 32 | new; off by default |
+| `settingsAutoCollectHelp` | Bonuses on the map collect themselves when their time runs out. No need to tap. | Las bonificaciones del mapa se recogen solas al acabarse su tiempo. No hace falta tocarlas. | 100 | new |
+| `settingsSound` | Sounds | Sonidos | 20 | new; on by default |
+| `settingsSoundHelp` | Short sounds when something happens in the game. | Sonidos breves cuando pasa algo en el juego. | 100 | new; it promises no music |
+
+Order: Language · Pause for offers and warnings · Collect bonuses automatically · Vibration · Sounds · Reduce motion · Show the tutorial again · version. **Screen reader:** each switch is one element whose label is the name and then the help, joined by a comma; the system adds «on» or «off». No extra key needed.
+
+### 17.13 How to play
+
+Eight cards instead of six (`howto7` and `howto8` are new): the goal comes first, and earning EP and Civilization get their own. Limit 130 each, with the bold lead-in.
+
+| Key | EN | ES | Note |
+|:--|:--|:--|:--|
+| `howto1` | **The goal.** Turn your species into a civilization before the era ends: 24 epochs of one minute at 1×. | **El objetivo.** Convierte tu especie en una civilización antes de que acabe la era: 24 épocas de un minuto a 1×. | changed; takes in the old `howto6` |
+| `howto2` | **Your species.** It starts as one population and grows, spreads and dies on its own. You guide its genes. | **Tu especie.** Empieza como una población y crece, se extiende y muere por sí sola. Tú guías sus genes. | changed; the old `howto1` |
+| `howto3` | **The map.** Drag it and pinch to zoom. Tap a region to see who lives there and why they grow or shrink. | **El mapa.** Arrástralo y pellizca para acercarlo. Toca una región para ver quién vive en ella y por qué crece o mengua. | changed; the old `howto4`, with dragging and zooming |
+| `howto4` | **EP.** Evolution Points come on their own: a large population and harsh places give more. Tap the bonuses on the map. | **PE.** Los Puntos de Evolución llegan solos: una población grande y los lugares duros dan más. Toca las bonificaciones del mapa. | changed; new content |
+| `howto5` | **Genes.** Spend EP on genes. Each one helps in some places, costs food in all, and makes the next ones cost more. | **Genes.** Gasta PE en genes. Cada uno ayuda en algunos sitios, cuesta alimento en todos y encarece los siguientes. | changed; the old `howto2`, with the rising price |
+| `howto6` | **The world.** The climate shifts, routes open and close, rivals arrive. Big events are warned one epoch ahead. | **El mundo.** Cambia el clima, se abren y cierran rutas, llegan rivales. Los grandes eventos se avisan una época antes. | changed; the old `howto3` |
+| `howto7` | **Society.** Intelligence 3, Cooperation and Communication form a society. The World button shows what you still need. | **Sociedad.** Inteligencia 3, Cooperación y Comunicación forman una sociedad. El botón Mundo muestra lo que te falta. | new |
+| `howto8` | **Civilization.** Knowledge grows while your society holds together. Fill its bar and you have a civilization. | **Civilización.** El conocimiento crece mientras tu sociedad se mantiene unida. Llena su barra y tendrás una civilización. | new |
+
+### 17.14 Tutorial
+
+Seven beats instead of six: `tutorialMap` is new and shows right after beat 1. The others keep their number and their moment (08 §6.13).
+
+| Key | Points at | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|:--|
+| `tutorial1` | the first circle | This is your species. It grows and spreads on its own. The goal: a civilization before the era ends. | Esta es tu especie. Crece y se extiende sola. Tu meta: una civilización antes del fin de la era. | 100 | changed: says the goal |
+| `tutorialMap` | the map view button, from its left; paused | Drag the map, and zoom with two fingers or this button. Tap a region to see what happens there. | Arrastra el mapa y amplíalo con dos dedos o este botón. Toca una región para ver qué pasa en ella. | 100 | new |
+| `tutorial2` | the Genes button | You have EP for one gene. Choose it in Genes: it helps in some places and costs food in all. | Tienes PE para un gen. Elígelo en Genes: ayuda en algunos sitios y cuesta alimento en todos. | 100 | changed: names the button |
+| `tutorial3` | the new population | Hunger and stress push life into new regions. Each one leaves a bonus on the map: tap it. | Hambre y estrés empujan la vida a otras regiones. Cada una da una bonificación: tócala. | 90 | changed: the EP come from the bonus |
+| `tutorial4` | the stage chip | Complex life: new genes are open. See what a society needs here or in World. | Vida compleja: hay genes nuevos. Aquí o en Mundo verás qué necesita una sociedad. | 90 | changed: names World |
+| `tutorial5` | inside the first climate card (Long Winter or Warm Pulse) | A heat or cold gene you develop now is ready before this starts. Drop it when it's over. | Un gen de calor o frío que desarrolles ahora estará listo antes de que empiece. Descártalo al acabar. | 105 | changed: other genes can take more than an epoch |
+| `tutorial6` | the stage chip | Fill the knowledge bar and you have a civilization. It only grows while cohesion holds. | Llena la barra de conocimiento y tendrás una civilización. Solo crece si hay cohesión. | 90 | changed: says how to win; the cost of spreading is in `societyTipSpread` |
+
+### 17.15 Decisions
+
+- **«Bonus», not «pickup», on screen.** It says what it is worth to the player; «pickup» is a word of the genre and has no short Spanish.
+- **«Region», not «land».** The glossary, the events and the genes already say it.
+- **«Apacible / Hostil»** instead of «Suave / Duro»: they describe a world, agree with everything, and leave «lugares duros» its meaning.
+- **Epochs stay the unit,** with their seconds once, where a gene is bought. Seconds alone would lose the link with «next epoch».
+- **The gene's upkeep keeps its word.** It is still upkeep; the line now says whose it is.
+- **The summary's line says what the stage needed, not what the player did wrong.**
+- **Tier numbers leave the screen.** «Level» belongs to traits alone.
