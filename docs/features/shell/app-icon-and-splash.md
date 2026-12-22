@@ -11,7 +11,12 @@ updated: 2026-12-22
 
 ## Behavior
 
-To be written by the team lead.
+How the game looks before it runs: on the home screen and while it starts.
+
+- **Icon:** the game's own mark on iOS and Android, at every size the systems ask for. Android shows it as an adaptive icon (any mask the launcher uses) and as a themed, one-color icon where the player turned those on.
+- **Launch screen:** the dark canvas with the mark in the middle, in landscape, on iOS and on Android (the Android 12+ splash included). No text, so it needs no language.
+- **Hand-over:** on a cold start the mark fades into Title; the Title's buttons work from the first frame. With reduce motion the Title simply replaces it. The start never flashes white or black, and no band shows beside the notch.
+- Coming back from the background shows the game as it was, never the launch screen.
 
 ## Design
 
@@ -126,7 +131,13 @@ To be added by QA.
 
 ## How to test
 
-To be written by the team lead.
+1. Install on iOS and on Android: the home screen, the app library or drawer, Settings and the recent-apps view show the mark, never Flutter's logo.
+2. Android: the icon keeps the whole mark inside round, squircle and rounded-square masks; with themed icons on, it shows the one-color version.
+3. Cold start in landscape, both ways: dark canvas with the centered mark, then Title, with no white or black flash and no band beside the notch.
+4. During the hand-over a tap on New era already works.
+5. Reduce motion: no cross-fade.
+6. Send the game to the background mid-run and come back: no launch screen.
+7. An automated check that every icon file the Design section lists exists at its exact pixel size.
 
 ---
 
