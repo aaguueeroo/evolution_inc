@@ -1038,7 +1038,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutorial4 =>
-      'Complex life: new genes are open. See what a society needs here or in World.';
+      'Complex life. The way to a civilization is a society: see what it needs here or in World.';
 
   @override
   String get tutorial5 =>

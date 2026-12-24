@@ -177,7 +177,7 @@ void main() {
     expect(find.byType(CoachMark), findsNothing, reason: 'after the stage moment');
     await tester.pump(AppMotion.stageMoment);
     await settle(tester);
-    expect(find.text('Complex life: new genes are open. See what a society needs here or in World.'), findsOneWidget);
+    expect(find.text('Complex life. The way to a civilization is a society: see what it needs here or in World.'), findsOneWidget);
     // It points up at the stage chip.
     final mark = tester.getRect(find.byType(CoachMark));
     expect(mark.top, greaterThan(tester.getRect(find.byType(StageChip)).bottom - 1));

@@ -1554,7 +1554,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutorial4.
   ///
   /// In en, this message translates to:
-  /// **'Complex life: new genes are open. See what a society needs here or in World.'**
+  /// **'Complex life. The way to a civilization is a society: see what it needs here or in World.'**
   String get tutorial4;
 
   /// No description provided for @tutorial5.

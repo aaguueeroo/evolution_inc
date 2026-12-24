@@ -1040,7 +1040,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tutorial4 =>
-      'Vida compleja: hay genes nuevos. Aquí o en Mundo verás qué necesita una sociedad.';
+      'Vida compleja. A la civilización se llega con una sociedad: mira aquí o en Mundo qué necesita.';
 
   @override
   String get tutorial5 =>
