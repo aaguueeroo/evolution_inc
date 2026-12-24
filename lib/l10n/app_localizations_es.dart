@@ -2012,7 +2012,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get summaryShapedTitle => 'Lo que la marcó';
 
   @override
-  String summaryBestEpoch(String n, String people, int regions) {
+  String summaryBestRecovery(String n, String people, int regions) {
     String _temp0 = intl.Intl.pluralLogic(
       regions,
       locale: localeName,
@@ -2020,7 +2020,7 @@ class AppLocalizationsEs extends AppLocalizations {
       one: ' · 1 región nueva',
       zero: '',
     );
-    return 'Mejor época: la $n, +$people$_temp0';
+    return 'Mejor recuperación: época $n, +$people$_temp0';
   }
 
   @override

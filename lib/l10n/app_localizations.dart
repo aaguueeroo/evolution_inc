@@ -2905,22 +2905,22 @@ abstract class AppLocalizations {
   /// **'What shaped it'**
   String get summaryShapedTitle;
 
-  /// No description provided for @summaryBestEpoch.
+  /// No description provided for @summaryBestRecovery.
   ///
   /// In en, this message translates to:
-  /// **'Best epoch: {n}, +{people}{regions, plural, =0{} one{ · 1 new region} other{ · {regions} new regions}}'**
-  String summaryBestEpoch(String n, String people, int regions);
+  /// **'Best recovery: epoch {n}, +{people}{regions, plural, =0{} one{ · 1 new region} other{ · {regions} new regions}}'**
+  String summaryBestRecovery(String n, String people, int regions);
 
   /// No description provided for @summaryHardestEpoch.
   ///
   /// In en, this message translates to:
-  /// **'Hardest epoch: {n}, −{people}'**
+  /// **'Hardest: epoch {n}, −{people}'**
   String summaryHardestEpoch(String n, String people);
 
   /// No description provided for @summaryHardestEpochCause.
   ///
   /// In en, this message translates to:
-  /// **'Hardest epoch: {n}, −{people}, mostly {cause}'**
+  /// **'Hardest: epoch {n}, −{people}, mostly {cause}'**
   String summaryHardestEpochCause(String n, String people, String cause);
 
   /// No description provided for @summaryHardestHunters.

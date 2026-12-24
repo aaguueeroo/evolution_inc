@@ -37,20 +37,24 @@ void main() {
   (int, double, int, Cause?)? told(EpochChange? c) =>
       c == null ? null : (c.epoch, c.people, c.regions, c.cause);
 
-  test('an era is told by the epoch it gained the most people in and the one it lost the most in, never the first', () {
+  test('an era is told by its best recovery and its hardest epoch, by people, never from its start', () {
     final e = StagedEra();
     live(e, 1, 100, const [], [settled]);
-    expect((epochsOf(e).best, epochsOf(e).hardest), (null, null), reason: 'everything grows at first');
-    live(e, 2, 109);
-    live(e, 3, 100);
-    expect((epochsOf(e).best, epochsOf(e).hardest), (null, null), reason: 'under 10%');
-    live(e, 4, 200); // twice as many, but fewer people than the next
-    live(e, 5, 340, const [Cause(CauseKind.births, 140)], [settled, settled]);
-    live(e, 6, 100, const [Cause(CauseKind.births, 20), Cause(CauseKind.hunger, -60), Cause(CauseKind.cold, -200)]);
-    live(e, 7, 10, const [Cause(CauseKind.hunger, -90)]); // nearly all that were left
+    live(e, 2, 95);
+    live(e, 3, 400, const [], [settled]);
+    live(e, 4, 380);
+    expect((epochsOf(e).recovery, epochsOf(e).hardest), (null, null), reason: 'filling its first regions, and losses under 10%');
+    live(e, 5, 420);
+    expect(epochsOf(e).recovery?.epoch, 5, reason: 'the first that can be one');
+    live(e, 6, 600);
+    expect(epochsOf(e).recovery?.epoch, 5, reason: 'it had never been more: growth, not recovery');
+    live(e, 7, 300, const [Cause(CauseKind.births, 20), Cause(CauseKind.hunger, -100), Cause(CauseKind.cold, -220)]);
+    live(e, 8, 350, const [], [settled, settled]);
+    live(e, 9, 60, const [Cause(CauseKind.hunger, -290)]); // more of what was left, but fewer people
+    live(e, 10, 105); // nearly twice as many, but fewer people
     final epochs = epochsOf(e);
-    expect(told(epochs.best), (5, 140, 2, null));
-    expect(told(epochs.hardest), (6, -240, 0, const Cause(CauseKind.cold, -200)));
+    expect(told(epochs.recovery), (8, 50, 2, null));
+    expect(told(epochs.hardest), (7, -300, 0, const Cause(CauseKind.cold, -220)));
 
     // As the record keeps it, and an older one without it.
     final record = EraRecord.ended(
@@ -60,9 +64,9 @@ void main() {
       epochs: e.observer.tally!.epochs,
     );
     final stored = EraRecord.fromJson((jsonDecode(jsonEncode(record.toJson())) as Map).cast<String, Object?>());
-    expect((told(stored.best), told(stored.hardest)), (told(epochs.best), told(epochs.hardest)));
-    final older = EraRecord.fromJson(record.toJson()..remove('best')..remove('hardest'));
-    expect((older.best, older.hardest), (null, null));
+    expect((told(stored.recovery), told(stored.hardest)), (told(epochs.recovery), told(epochs.hardest)));
+    final older = EraRecord.fromJson(record.toJson()..remove('recovery')..remove('hardest'));
+    expect((older.recovery, older.hardest), (null, null));
   });
 
   test('a loss names its cause only when it is sure', () {

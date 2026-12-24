@@ -104,18 +104,18 @@ String? eraMissing(BuildContext context, EraRecord r) {
   }
 }
 
-/// What shaped the era, a line each with its icon (07 §17.10): its best epoch
-/// and its hardest, when they were and are known.
+/// What shaped the era, a line each with its icon (07 §17.10): its best
+/// recovery and its hardest epoch, when they were and are known.
 List<({GameIcon icon, String text, bool good})> eraShapedBy(BuildContext context, EraRecord r) {
   final l10n = context.l10n;
   final names = Names(context);
   final people = names.formats.population;
   final cause = r.hardest?.cause;
   return [
-    if (r.best case final best?)
+    if (r.recovery case final recovery?)
       (
         icon: GameIcon.check,
-        text: l10n.summaryBestEpoch('${best.epoch}', people(best.people), best.regions),
+        text: l10n.summaryBestRecovery('${recovery.epoch}', people(recovery.people), recovery.regions),
         good: true,
       ),
     if (r.hardest case final hardest?)

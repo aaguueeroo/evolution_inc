@@ -97,7 +97,7 @@ EraRecord era({
   Cause? lastLoss,
   List<EraMarker> markers = const [],
   List<StageCheck> needs = const [],
-  EpochChange? best,
+  EpochChange? recovery,
   EpochChange? hardest,
   int day = 1,
 }) => EraRecord(
@@ -118,7 +118,7 @@ EraRecord era({
   lastLoss: lastLoss,
   markers: markers,
   needs: needs,
-  best: best,
+  recovery: recovery,
   hardest: hardest,
 );
 

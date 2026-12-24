@@ -114,8 +114,8 @@ final class AchievementObserver implements StepObserver {
       );
       notebook.book.earn(a.id, earning);
     }
+    tally.epochs?.follow(s, events, epoch: epoch, ticked: ticked, peak: tally.peak);
     if (!died) tally.follow(s);
-    tally.epochs?.follow(s, events, epoch: epoch, ticked: ticked);
     if (added || earned.isNotEmpty) notebook.changed();
     if (earned.isNotEmpty && s.status == RunStatus.running) _earned.add(earned);
   }

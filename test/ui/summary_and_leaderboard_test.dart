@@ -78,34 +78,34 @@ void main() {
   });
 
   testWidgets('the summary tells what shaped the era, live and from Best eras, in both languages', (tester) async {
-    const best = EpochChange(7, 182.4, regions: 2);
-    Future<void> expectLines(EpochChange? best, EpochChange? hardest, String language, List<String> lines, {bool readOnly = false}) async {
+    const recovery = EpochChange(7, 182.4, regions: 2);
+    Future<void> expectLines(EpochChange? recovery, EpochChange? hardest, String language, List<String> lines, {bool readOnly = false}) async {
       final phone = (size: smallPhone, insets: EdgeInsets.zero, language: language, textScale: 1.0);
-      await pumpScreen(tester, SummaryView(record: era(best: best, hardest: hardest), readOnly: readOnly), phone: phone);
+      await pumpScreen(tester, SummaryView(record: era(recovery: recovery, hardest: hardest), readOnly: readOnly), phone: phone);
       await tester.pumpAndSettle();
       final shown = [
         for (final t in tester.widgetList<Text>(find.byType(Text)))
-          if (RegExp('shaped|marcó|epoch:|[Éé]poca( más dura)?:').hasMatch(t.data ?? '')) t.data!.replaceAll('\u00a0', ' '),
+          if (RegExp('shaped|marcó|recovery|Hardest|recuperación|dura:').hasMatch(t.data ?? '')) t.data!.replaceAll('\u00a0', ' '),
       ];
       expect(shown, lines);
     }
 
     const hunger = EpochChange(12, -90.04, cause: Cause(CauseKind.hunger, -90));
-    await expectLines(best, hunger, 'en', ['What shaped it', 'Best epoch: 7, +182k · 2 new regions', 'Hardest epoch: 12, −90k, mostly hunger']);
-    await expectLines(best, hunger, 'es', [
+    await expectLines(recovery, hunger, 'en', ['What shaped it', 'Best recovery: epoch 7, +182k · 2 new regions', 'Hardest: epoch 12, −90k, mostly hunger']);
+    await expectLines(recovery, hunger, 'es', [
       'Lo que la marcó',
-      'Mejor época: la 7, +182 mil · 2 regiones nuevas',
+      'Mejor recuperación: época 7, +182 mil · 2 regiones nuevas',
       'Época más dura: la 12, −90 mil, sobre todo por hambre',
     ], readOnly: true);
     final hunted = EpochChange(12, -1234, cause: Cause(CauseKind.predation, -90, rival.id.value));
-    await expectLines(null, hunted, 'en', ['What shaped it', 'Hardest epoch: 12, −1.23M, mostly the $rivalName']);
+    await expectLines(null, hunted, 'en', ['What shaped it', 'Hardest: epoch 12, −1.23M, mostly the $rivalName']);
     const hail = EpochChange(12, -9.84, cause: Cause(CauseKind.event, -90, 'burning_hail'));
     await expectLines(const EpochChange(3, 150, regions: 1), hail, 'en', [
       'What shaped it',
-      'Best epoch: 3, +150k · 1 new region',
-      'Hardest epoch: 12, −9.84k, mostly Burning Hail',
+      'Best recovery: epoch 3, +150k · 1 new region',
+      'Hardest: epoch 12, −9.84k, mostly Burning Hail',
     ]);
-    await expectLines(const EpochChange(3, 150), const EpochChange(12, -9.84), 'en', ['What shaped it', 'Best epoch: 3, +150k', 'Hardest epoch: 12, −9.84k']);
+    await expectLines(const EpochChange(3, 150), const EpochChange(12, -9.84), 'en', ['What shaped it', 'Best recovery: epoch 3, +150k', 'Hardest: epoch 12, −9.84k']);
     await expectLines(null, null, 'en', []);
   });
 
@@ -250,7 +250,7 @@ void main() {
 
   testWidgets('a screen reader hears how the era ended, its score, its record, then what to do next', (tester) async {
     final handle = tester.ensureSemantics();
-    final record = era(score: 4862, best: const EpochChange(7, 40), markers: const [EraMarker(3, EraMarkerKind.stage, 'complex_life')]);
+    final record = era(score: 4862, recovery: const EpochChange(7, 40), markers: const [EraMarker(3, EraMarkerKind.stage, 'complex_life')]);
     for (final size in [smallPhone, largePhone]) {
       for (final scale in [1.0, 2.0]) {
         for (final readOnly in [false, true]) {
@@ -262,7 +262,7 @@ void main() {
             'Your Water species lived to the end of the era.',
             'Score',
             'What shaped it',
-            'Best epoch: 7',
+            'Best recovery: epoch 7',
             'Timeline: Complex life, epoch 3',
             if (!readOnly) ...['To try: Four Beginnings', 'New era'],
           ];
@@ -410,7 +410,7 @@ void main() {
           StageCheck(kind: StageCheckKind.trait, required: 3, current: 2, trait: TraitId('intelligence')),
           StageCheck(kind: StageCheckKind.trait, required: 1, current: 0, trait: TraitId('communication')),
         ],
-        best: const EpochChange(2, 1420, regions: 2),
+        recovery: const EpochChange(2, 1420, regions: 2),
         hardest: EpochChange(11, -1234, cause: Cause(CauseKind.predation, -90, rival.id.value)),
       );
       final s = testServices(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on));

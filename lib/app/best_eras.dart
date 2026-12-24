@@ -59,7 +59,7 @@ final class EraRecord {
     this.lastLoss,
     this.markers = const [],
     this.needs = const [],
-    this.best,
+    this.recovery,
     this.hardest,
   });
 
@@ -126,7 +126,7 @@ final class EraRecord {
             StageCheckKind.cohesion => const <StageCheck>[],
           },
       ],
-      best: epochs?.best,
+      recovery: epochs?.recovery,
       hardest: epochs?.hardest,
     );
   }
@@ -167,7 +167,7 @@ final class EraRecord {
           for (final m in (j['markers'] as List?) ?? const []) EraMarker.fromJson((m as Map).cast<String, Object?>()),
         ],
         needs: [for (final n in (j['needs'] as List?) ?? const []) _needFromJson((n as Map).cast<String, Object?>())],
-        best: EpochChange.maybe(j['best']),
+        recovery: EpochChange.maybe(j['recovery']),
         hardest: EpochChange.maybe(j['hardest']),
       );
 
@@ -202,9 +202,9 @@ final class EraRecord {
   /// eras from before it was kept.
   final List<StageCheck> needs;
 
-  /// The epochs it grew and lost the most in; null when none changed it
+  /// The epochs it recovered and lost the most in; null when none changed it
   /// enough, and in eras from before they were kept.
-  final EpochChange? best;
+  final EpochChange? recovery;
   final EpochChange? hardest;
 
   /// The run it is, whatever its score: seeds are drawn from 32 random bits.
@@ -240,7 +240,7 @@ final class EraRecord {
         if (lastLoss != null) 'lastLoss': lastLoss!.toJson(),
         if (markers.isNotEmpty) 'markers': [for (final m in markers) m.toJson()],
         if (needs.isNotEmpty) 'needs': [for (final n in needs) _needToJson(n)],
-        if (best != null) 'best': best!.toJson(),
+        if (recovery != null) 'recovery': recovery!.toJson(),
         if (hardest != null) 'hardest': hardest!.toJson(),
       };
 }

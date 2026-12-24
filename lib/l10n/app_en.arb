@@ -2079,8 +2079,8 @@
     }
   },
   "summaryShapedTitle": "What shaped it",
-  "summaryBestEpoch": "Best epoch: {n}, +{people}{regions, plural, =0{} one{ · 1 new region} other{ · {regions} new regions}}",
-  "@summaryBestEpoch": {
+  "summaryBestRecovery": "Best recovery: epoch {n}, +{people}{regions, plural, =0{} one{ · 1 new region} other{ · {regions} new regions}}",
+  "@summaryBestRecovery": {
     "placeholders": {
       "n": {
         "type": "String"
@@ -2093,7 +2093,7 @@
       }
     }
   },
-  "summaryHardestEpoch": "Hardest epoch: {n}, −{people}",
+  "summaryHardestEpoch": "Hardest: epoch {n}, −{people}",
   "@summaryHardestEpoch": {
     "placeholders": {
       "n": {
@@ -2104,7 +2104,7 @@
       }
     }
   },
-  "summaryHardestEpochCause": "Hardest epoch: {n}, −{people}, mostly {cause}",
+  "summaryHardestEpochCause": "Hardest: epoch {n}, −{people}, mostly {cause}",
   "@summaryHardestEpochCause": {
     "placeholders": {
       "n": {
