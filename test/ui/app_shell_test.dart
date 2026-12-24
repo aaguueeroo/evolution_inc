@@ -31,7 +31,7 @@ void main() {
     expect(find.text('Ajustes'), findsOneWidget);
 
     final services = testServices(settings: const AppSettings(language: LanguageSetting.english));
-    await tester.pumpWidget(EvolutionIncApp(services: services));
+    await tester.pumpWidget(EvolutionIncApp(key: UniqueKey(), services: services)); // the app, opened again
     await tester.pump();
     expect(find.text('New era'), findsOneWidget);
     await services.settings.update((s) => s.copyWith(language: LanguageSetting.spanish));

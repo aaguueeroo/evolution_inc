@@ -122,6 +122,12 @@ abstract class AppLocalizations {
   /// **'New era'**
   String get titleNewRun;
 
+  /// No description provided for @titleNotebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Notebook'**
+  String get titleNotebook;
+
   /// No description provided for @titleLeaderboard.
   ///
   /// In en, this message translates to:
@@ -176,24 +182,6 @@ abstract class AppLocalizations {
   /// **'Choose your origin'**
   String get originTitle;
 
-  /// No description provided for @originStartsWith.
-  ///
-  /// In en, this message translates to:
-  /// **'Starts with {trait} +1'**
-  String originStartsWith(String trait);
-
-  /// No description provided for @originAbility.
-  ///
-  /// In en, this message translates to:
-  /// **'Ability'**
-  String get originAbility;
-
-  /// No description provided for @originStartRegions.
-  ///
-  /// In en, this message translates to:
-  /// **'Can start in'**
-  String get originStartRegions;
-
   /// No description provided for @originShines.
   ///
   /// In en, this message translates to:
@@ -211,6 +199,71 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose {origin}'**
   String originChoose(String origin);
+
+  /// No description provided for @a11yOriginCard.
+  ///
+  /// In en, this message translates to:
+  /// **'{origin}, {index} of {count}{selected, select, true{, selected} other{}}'**
+  String a11yOriginCard(
+    String origin,
+    String index,
+    String count,
+    String selected,
+  );
+
+  /// No description provided for @difficultyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty'**
+  String get difficultyLabel;
+
+  /// No description provided for @difficultyGentle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle'**
+  String get difficultyGentle;
+
+  /// No description provided for @difficultyNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get difficultyNormal;
+
+  /// No description provided for @difficultyHarsh.
+  ///
+  /// In en, this message translates to:
+  /// **'Harsh'**
+  String get difficultyHarsh;
+
+  /// No description provided for @difficultyGentleHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Rivals come later; hunger, heat and cold kill less.'**
+  String get difficultyGentleHelp;
+
+  /// No description provided for @difficultyNormalHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Stronger rivals, more events. Survival takes care.'**
+  String get difficultyNormalHelp;
+
+  /// No description provided for @difficultyHarshHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Rivals come soon and in numbers. Hunger kills faster.'**
+  String get difficultyHarshHelp;
+
+  /// No description provided for @a11yDifficulty.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty, {level}'**
+  String a11yDifficulty(String level);
+
+  /// No description provided for @a11yDifficultyRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{level}{selected, select, true{, selected} other{}}, {help}'**
+  String a11yDifficultyRow(String level, String selected, String help);
 
   /// No description provided for @originAirShines.
   ///
@@ -259,12 +312,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rivals crowd its rich home.'**
   String get originWaterStruggles;
-
-  /// No description provided for @a11yOriginPager.
-  ///
-  /// In en, this message translates to:
-  /// **'Origin {index} of {count}, {origin}'**
-  String a11yOriginPager(String index, String count, String origin);
 
   /// No description provided for @placementTitle.
   ///
@@ -317,8 +364,8 @@ abstract class AppLocalizations {
   /// No description provided for @placementPlace.
   ///
   /// In en, this message translates to:
-  /// **'Place life in {region}'**
-  String placementPlace(String region);
+  /// **'Place life here'**
+  String get placementPlace;
 
   /// No description provided for @a11yRegionStart.
   ///
@@ -1149,6 +1196,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paused'**
   String get pauseTitle;
+
+  /// No description provided for @pauseEra.
+  ///
+  /// In en, this message translates to:
+  /// **'{origin} · {difficulty}'**
+  String pauseEra(String origin, String difficulty);
 
   /// No description provided for @pauseResume.
   ///

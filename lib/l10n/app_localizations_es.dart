@@ -29,6 +29,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get titleNewRun => 'Nueva era';
 
   @override
+  String get titleNotebook => 'Cuaderno';
+
+  @override
   String get titleLeaderboard => 'Mejores eras';
 
   @override
@@ -59,17 +62,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get originTitle => 'Elige tu origen';
 
   @override
-  String originStartsWith(String trait) {
-    return 'Empieza con $trait +1';
-  }
-
-  @override
-  String get originAbility => 'Habilidad';
-
-  @override
-  String get originStartRegions => 'Puede empezar en';
-
-  @override
   String get originShines => 'Brilla cuando';
 
   @override
@@ -78,6 +70,58 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String originChoose(String origin) {
     return 'Elegir $origin';
+  }
+
+  @override
+  String a11yOriginCard(
+    String origin,
+    String index,
+    String count,
+    String selected,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(selected, {
+      'true': ', seleccionado',
+      'other': '',
+    });
+    return '$origin, $index de $count$_temp0';
+  }
+
+  @override
+  String get difficultyLabel => 'Dificultad';
+
+  @override
+  String get difficultyGentle => 'Apacible';
+
+  @override
+  String get difficultyNormal => 'Normal';
+
+  @override
+  String get difficultyHarsh => 'Hostil';
+
+  @override
+  String get difficultyGentleHelp =>
+      'Los rivales tardan más; hambre, calor y frío matan menos.';
+
+  @override
+  String get difficultyNormalHelp =>
+      'Rivales más fuertes, más eventos. Sobrevivir cuesta.';
+
+  @override
+  String get difficultyHarshHelp =>
+      'Los rivales llegan pronto y son muchos. El hambre mata más.';
+
+  @override
+  String a11yDifficulty(String level) {
+    return 'Dificultad, $level';
+  }
+
+  @override
+  String a11yDifficultyRow(String level, String selected, String help) {
+    String _temp0 = intl.Intl.selectLogic(selected, {
+      'true': ', seleccionada',
+      'other': '',
+    });
+    return '$level$_temp0, $help';
   }
 
   @override
@@ -112,11 +156,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get originWaterStruggles => 'Los rivales abarrotan su rico hogar.';
 
   @override
-  String a11yOriginPager(String index, String count, String origin) {
-    return 'Origen $index de $count, $origin';
-  }
-
-  @override
   String get placementTitle => '¿Dónde empieza la vida?';
 
   @override
@@ -145,9 +184,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String placementPlace(String region) {
-    return 'Poner vida en $region';
-  }
+  String get placementPlace => 'Poner vida aquí';
 
   @override
   String a11yRegionStart(
@@ -780,6 +817,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pauseTitle => 'En pausa';
+
+  @override
+  String pauseEra(String origin, String difficulty) {
+    return '$origin · $difficulty';
+  }
 
   @override
   String get pauseResume => 'Reanudar';

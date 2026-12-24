@@ -21,7 +21,7 @@ void main() {
   testWidgets('a cold start crosses from the launch mark to a Title that already works, only once', (tester) async {
     await start(tester, ReduceMotionSetting.off);
     expect(tester.getRect(mark), Rect.fromCenter(center: const Offset(422, 195), width: 128, height: 128));
-    final title = tester.state(find.byType(TitleScreen));
+    final title = tester.element(find.byType(TitleScreen));
     await tester.tap(find.text('Settings'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -30,7 +30,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(TitleScreen), findsOneWidget);
-    expect(tester.state(find.byType(TitleScreen)), same(title));
+    expect(tester.element(find.byType(TitleScreen)), same(title));
     expect(mark, findsNothing);
   });
 

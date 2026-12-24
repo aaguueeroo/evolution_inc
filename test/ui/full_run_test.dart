@@ -2,10 +2,8 @@
 // origin → placement → a whole era on the real engine and map → summary →
 // Best eras → Title.
 
-import 'package:evolution_inc/app/app_scope.dart';
 import 'package:evolution_inc/app/run_store.dart';
 import 'package:evolution_inc/app/settings.dart';
-import 'package:evolution_inc/game/world_map_view.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/theme/tokens.dart';
 import 'package:evolution_inc/ui/app.dart';
@@ -39,17 +37,13 @@ void main() {
     ('Genes open', true),
   ]) {
     testWidgets('a whole era from the Title to the summary and Best eras, ending with $name', (tester) async {
-      final base = testServices(
-        settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 3, 4, 5, 6}),
-      );
-      final s = AppServices(
-        content: base.content,
-        controller: base.controller,
-        settings: base.settings,
-        saves: base.saves,
-        leaderboard: base.leaderboard,
-        clock: base.clock,
-        mapBuilder: (context) => WorldMapView(services: AppScope.of(context)),
+      final s = testServices(
+        settings: const AppSettings(
+          reduceMotion: ReduceMotionSetting.on,
+          tutorialSeen: {1, 2, 3, 4, 5, 6},
+          lastDifficulty: Difficulty.gentle, // the only level Best eras lists until it has its tabs (08 §6.11)
+        ),
+        map: true,
       );
       onPhone(tester);
       await tester.pumpWidget(EvolutionIncApp(services: s));
@@ -62,7 +56,7 @@ void main() {
       final start = s.controller.snapshot.value!.startRegions.first.region;
       await tester.tap(find.text(s.content.regionById[start]!.name.en));
       await settle(tester);
-      await tester.tap(find.textContaining('Place life in'));
+      await tester.tap(find.text('Place life here'));
       await settle(tester);
       expect(find.byType(GameScreen), findsOneWidget);
       s.controller.pause();
