@@ -23,7 +23,7 @@ This file keeps only facts about this repository.
 ## Tech
 
 - **Stack:** Flutter 3.44, Dart 3.12, Flame 1.38. iOS and Android, landscape only (both ways). Fully offline, no backend.
-- **Architecture:** `lib/sim/` is a pure-Dart simulation (no Flutter or Flame imports) driven by commands, producing immutable snapshots and events; `lib/app/` holds the controller, tick scheduler and persistence; `lib/game/` the Flame map; `lib/ui/` the Flutter screens and overlays; `lib/theme/` the design tokens, icons and painted widgets both of them use (they never import each other; `main.dart` injects the map into the UI). All tunable content is JSON in `assets/data/`, never hard-coded. Details: `docs/design/02-architecture.md` (from phase 1).
+- **Architecture:** `lib/sim/` is a pure-Dart simulation (no Flutter or Flame imports) driven by commands, producing immutable snapshots and events; `lib/app/` holds the controller, tick scheduler, persistence and sound; `lib/game/` the Flame map; `lib/ui/` the Flutter screens and overlays; `lib/theme/` the design tokens, icons and painted widgets both of them use (they never import each other; `main.dart` injects the map into the UI). All tunable content is JSON in `assets/data/`, never hard-coded. Details: `docs/design/02-architecture.md` (from phase 1).
 - **Setup:** `flutter pub get`
 - **Run:** `flutter run`
 - **Checks before pushing:** `flutter analyze` and `flutter test`
@@ -34,6 +34,7 @@ This file keeps only facts about this repository.
 - **iOS builds:** run with `export LANG=en_US.UTF-8` (CocoaPods fails without UTF-8). Simulator builds are arm64 only (`ARCHS[sdk=iphonesimulator*] = arm64`): this Xcode's `lipo` rejects Flutter's two-architecture check. Minimum iOS 15 (Runner and pods).
 - **Android:** `adb` and `emulator` are in `~/Library/Android/sdk/`; the app id is `es.aaguueeroo.evolution_inc`.
 - **iOS bundle id:** `es.aaguueeroo.evolutionInc` (for `xcrun simctl launch`, `terminate` and `get_app_container`; the save is `Documents/saves/current_run.json`, Best eras `Documents/leaderboard.json`).
+- **Linux builds** (cloud QA only; `linux/` isn't in the repo) need `apt-get install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev`, and are silent.
 - **Web URL:** none.
 
 Devices are in each computer's `~/.mos/machine.md`. There are no accounts or test data.

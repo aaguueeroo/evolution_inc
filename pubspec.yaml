@@ -40,6 +40,8 @@ dependencies:
   intl: ^0.20.2
   flutter_localizations:
     sdk: flutter
+  audioplayers: ^6.8.1
+  audio_session: ^0.2.4
 
 dev_dependencies:
   flutter_test:
@@ -62,6 +64,8 @@ flutter:
 
   assets:
     - assets/data/
+    - assets/brand/
+    - assets/audio/
 
   fonts:
     - family: Space Grotesk

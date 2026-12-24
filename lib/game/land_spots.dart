@@ -28,7 +28,6 @@ final class LandSpots {
       food: camera.toScreen(land.food),
       start: camera.toScreen(land.food - const Offset(0, MapSize.startChipLift)),
       badge: camera.toScreen(land.badge),
-      pickup: camera.toScreen(land.pickup),
     );
   }
 
@@ -39,25 +38,32 @@ final class LandSpots {
     required this.food,
     required this.start,
     required this.badge,
-    required this.pickup,
   });
 
-  final Offset name, chip, marks, food, start, badge, pickup;
+  final Offset name, chip, marks, food, start, badge;
 }
 
 /// The radius of a population of [units] at [zoom].
 double markRadius(double units, double zoom) =>
     math.min(MapSize.maxMarkRadius, 4 + 3.7 * math.log(1 + units) / math.ln10) * zoom.clamp(1.0, MapSize.markZoomed);
 
+/// Three species in one land draw smaller, so the row leaves room for the
+/// badge and the bonus. [presences] says how much of each is there (0..1): the
+/// size changes little by little as the third comes or goes.
+double crowdScale(List<double> presences) {
+  final crowd = (presences.fold(0.0, (sum, p) => sum + p) - 2).clamp(0.0, 1.0);
+  return 1 - (1 - MapSize.crowdedMarks) * crowd;
+}
+
 /// The horizontal centers of a row of marks around [center], each taking
 /// twice its half of [halves].
-List<double> markCenters(double center, List<double> halves) {
-  final total = halves.fold(0.0, (sum, h) => sum + 2 * h) + MapSize.markGap * (halves.length - 1);
+List<double> markCenters(double center, List<double> halves, {double gap = MapSize.markGap}) {
+  final total = halves.fold(0.0, (sum, h) => sum + 2 * h) + gap * (halves.length - 1);
   var left = center - total / 2;
   final centers = <double>[];
   for (final h in halves) {
     centers.add(left + h);
-    left += 2 * h + MapSize.markGap;
+    left += 2 * h + gap;
   }
   return centers;
 }

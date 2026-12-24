@@ -24,6 +24,7 @@ import 'map_labels.dart';
 import 'map_marks.dart';
 import 'map_scene.dart';
 import 'map_world.dart';
+import 'pickup_marks.dart';
 import 'world_map_game.dart';
 
 final class WorldMapView extends StatefulWidget {
@@ -40,6 +41,13 @@ final class _WorldMapViewState extends State<WorldMapView> {
   WorldMapGame? _game;
   Future<void>? _loading;
   late final StreamSubscription<SimEvent> _events;
+
+  /// The last bonus collected, for a screen reader to say so, and for how long
+  /// it can still be read.
+  final ValueNotifier<PickupCollected?> _collected = ValueNotifier(null);
+  Timer? _forgetCollected;
+
+  static const _tipSeen = 'pickup';
 
   AppServices get s => widget.services;
 
@@ -78,6 +86,7 @@ final class _WorldMapViewState extends State<WorldMapView> {
     if (_game == null) return;
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: AppSize.maxTextScaleHud);
     final fonts = MapFonts(DefaultTextStyle.of(context).style);
+    final l10n = AppLocalizations.of(context), formats = Formats(l10n);
     _game!.look = MapLook(
       reduceMotion: resolveReduceMotion(
         s.settings.value,
@@ -86,22 +95,49 @@ final class _WorldMapViewState extends State<WorldMapView> {
       textScaler: scaler,
       pixelRatio: MediaQuery.devicePixelRatioOf(context),
       fonts: fonts,
-      sizeText: Formats(AppLocalizations.of(context)).population,
+      sizeText: formats.population,
       nameLines: NameLines(fonts, scaler, _nameOf).of,
+      pickups: PickupLook(
+        gainText: (ep) => l10n.pickupGain(formats.whole(ep)),
+        tip: s.settings.value.hintsSeen.contains(_tipSeen) ? null : l10n.pickupFirstTip,
+        tipStyle: fonts.pickupTip,
+      ),
     );
   }
 
   String _nameOf(RegionId region) =>
       s.content.regionById[region]!.name.inLanguage(Localizations.localeOf(context).languageCode);
 
-  /// The hail is over in one tick: no snapshot shows it.
+  /// What no snapshot shows: the hail is over in one tick, and how a bonus
+  /// went away.
   void _onEvent(SimEvent e) {
-    if (e case EventStarted(event: burningHail)) _game?.hail();
+    switch (e) {
+      case EventStarted(event: burningHail):
+        _game?.hail();
+      case PickupCollected():
+        _pickupLeft(e);
+        _collected.value = e;
+        _forgetCollected?.cancel();
+        _forgetCollected = Timer(MapMotion.pickupStill, () => _collected.value = null);
+      case PickupExpired():
+        _pickupLeft(e);
+      default:
+        break;
+    }
+  }
+
+  void _pickupLeft(PickupEvent e) {
+    _game?.pickupLeft(e);
+    // Its tip shows under the first one ever, until that one is gone.
+    if (_game == null || s.settings.value.hintsSeen.contains(_tipSeen)) return;
+    s.settings.update((v) => v.copyWith(hintsSeen: {...v.hintsSeen, _tipSeen}));
   }
 
   @override
   void dispose() {
     _events.cancel();
+    _forgetCollected?.cancel();
+    _collected.dispose();
     s.settings.removeListener(_dress);
     super.dispose();
   }
@@ -142,7 +178,24 @@ final class _WorldMapViewState extends State<WorldMapView> {
               IgnorePointer(child: ExcludeSemantics(child: MapMarks(game: game))),
               ListenableBuilder(
                 listenable: Listenable.merge([s.controller.snapshot, s.map.highlight, s.map.layout]),
-                builder: (context, _) => _RegionList(services: s, formats: formats, nameOf: _nameOf),
+                builder: (context, _) => _RegionList(services: s, game: game, formats: formats, nameOf: _nameOf),
+              ),
+              Positioned(
+                left: 0,
+                top: 0,
+                width: 1,
+                height: 1,
+                child: ValueListenableBuilder(
+                  valueListenable: _collected,
+                  builder: (context, collected, _) => collected == null
+                      ? const SizedBox.shrink()
+                      : Semantics(
+                          key: ValueKey(collected.pickup),
+                          liveRegion: true,
+                          label: l10n.a11yPickupCollected(collected.value.round()),
+                          child: const SizedBox.expand(),
+                        ),
+                ),
               ),
             ],
           ),
@@ -171,8 +224,9 @@ final class _HandsState extends State<_Hands> {
   Timer? _secondTap;
   Offset _firstTapAt = Offset.zero;
 
-  /// The place of the map under the first tap, which may move the camera.
-  Offset _firstTapOn = Offset.zero;
+  /// The place of the map under the first tap, which may move the camera; null
+  /// when it took a bonus.
+  Offset? _firstTapOn;
 
   int _fingers = 0;
 
@@ -190,11 +244,16 @@ final class _HandsState extends State<_Hands> {
     final at = details.localPosition;
     final second = (_secondTap?.isActive ?? false) && (at - _firstTapAt).distance < MapCameraSize.doubleTapReach;
     _secondTap?.cancel();
-    if (second) return _game.driver.doubleTap(_firstTapOn);
     if (_game.driver.frame == null) return;
+    final pickup = _game.pickupAt(at);
+    // More taps on a bonus just taken mean nothing: not its land, not a zoom.
+    final spent = second && _firstTapOn == null;
+    if (second && !spent && pickup == null) return _game.driver.doubleTap(_firstTapOn!);
     _firstTapAt = at;
-    _firstTapOn = _game.driver.camera.toWorld(at);
+    _firstTapOn = pickup == null && !spent ? _game.driver.camera.toWorld(at) : null;
     _secondTap = Timer(kDoubleTapTimeout, () {});
+    if (pickup != null) return _game.map.tapPickup(pickup);
+    if (spent) return;
     final region = _game.landAt(at);
     region == null ? _game.map.tapSea() : _game.map.tap(region);
   }
@@ -233,10 +292,12 @@ final class _HandsState extends State<_Hands> {
 
 /// The regions as buttons for a screen reader, in content order. A land out of
 /// sight stays in the list, at the map's edge: choosing it brings it into view.
+/// Its bonus, if any, follows it, and is said once when it comes.
 final class _RegionList extends StatelessWidget {
-  const _RegionList({required this.services, required this.formats, required this.nameOf});
+  const _RegionList({required this.services, required this.game, required this.formats, required this.nameOf});
 
   final AppServices services;
+  final WorldMapGame game;
   final Formats formats;
   final String Function(RegionId region) nameOf;
 
@@ -257,9 +318,21 @@ final class _RegionList extends StatelessWidget {
               enabled: placing ? canStartAt(highlight, region.id) : null,
               // While placing life, where it can start comes first.
               sortKey: OrdinalSortKey((placing && !canStartAt(highlight, region.id) ? snapshot.regions.length : 0) + i.toDouble()),
-              label: _label(region),
-              value: canStartAt(highlight, region.id) ? formats.l10n.placementStartHere : null,
+              label: placing ? _startLabel(region, canStart: canStartAt(highlight, region.id)) : _label(region),
               onTap: () => services.map.tap(region.id),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        for (final pickup in snapshot.pickups)
+          Positioned.fromRect(
+            key: ValueKey(pickup.id),
+            rect: _inside(box, Rect.fromCircle(center: game.pickupSpot(pickup.region), radius: MapSize.pickupTouch / 2)),
+            child: Semantics(
+              button: true,
+              liveRegion: true,
+              sortKey: OrdinalSortKey(snapshot.regions.indexWhere((r) => r.id == pickup.region) + 0.5),
+              label: _pickupLabel(pickup),
+              onTap: () => services.map.tapPickup(pickup.id),
               child: const SizedBox.expand(),
             ),
           ),
@@ -278,6 +351,23 @@ final class _RegionList extends StatelessWidget {
       math.max(top + least, math.min(land.bottom, box.height)),
     );
   }
+
+  String _pickupLabel(PickupView pickup) {
+    final label = switch (pickup.kind) {
+      PickupKind.naturalSelection => formats.l10n.a11yPickup,
+      PickupKind.newRegion => formats.l10n.a11yPickupSettled,
+    };
+    return label(nameOf(pickup.region), pickup.value.round());
+  }
+
+  String _startLabel(RegionView region, {required bool canStart}) => canStart
+      ? formats.l10n.a11yRegionStart(
+          nameOf(region.id),
+          formats.temperature(region.dials.temperature),
+          formats.terrain(region.dials.terrain),
+          '${region.dials.food}',
+        )
+      : formats.l10n.a11yRegionNotStart(nameOf(region.id));
 
   String _label(RegionView region) {
     final l10n = formats.l10n;

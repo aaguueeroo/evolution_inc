@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <title>Android adaptive icon, foreground layer (1080 = 108 dp)</title>
+  <defs>
+    <clipPath id="coldLand"><rect x="286.05" y="295.08" width="348.05" height="296.48" rx="83.79"/></clipPath>
+    <clipPath id="hotLand"><rect x="474.26" y="527.11" width="319.69" height="257.81" rx="83.79"/></clipPath>
+  </defs>
+  <!-- Cold land: tempCold, frost hatching -->
+  <rect x="286.05" y="295.08" width="348.05" height="296.48" rx="83.79" fill="#5EA6F0"/>
+  <path clip-path="url(#coldLand)" d="M628.95 -47.81L-337.85 918.98M681.8 -47.81L-285 918.98M734.65 -47.81L-232.15 918.98M787.5 -47.81L-179.3 918.98M840.35 -47.81L-126.45 918.98M893.2 -47.81L-73.59 918.98M946.05 -47.81L-20.74 918.98M998.91 -47.81L32.11 918.98M1051.76 -47.81L84.96 918.98M1104.61 -47.81L137.81 918.98M1157.46 -47.81L190.66 918.98M1210.31 -47.81L243.52 918.98M1263.16 -47.81L296.37 918.98" fill="none" stroke="#508BCB" stroke-width="8.89"/>
+  <!-- Scorching land: tempScorching, heat ripples -->
+  <rect x="474.26" y="527.11" width="319.69" height="257.81" rx="83.79" fill="#F07A3E"/>
+  <path clip-path="url(#hotLand)" d="M373.71 512.93q25.14 -29.65 50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0M373.71 567.07q25.14 -29.65 50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0M373.71 621.21q25.14 -29.65 50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0M373.71 675.35q25.14 -29.65 50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0M373.71 729.49q25.14 -29.65 50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0M373.71 783.63q25.14 -29.65 50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0t50.27 0" fill="none" stroke="#C76739" stroke-width="8.89"/>
+  <!-- The player's life: accent, with a canvas halo -->
+  <circle cx="540" cy="540" r="139.22" fill="#0E1020"/>
+  <circle cx="540" cy="540" r="110.86" fill="#3DDBB7"/>
+</svg>

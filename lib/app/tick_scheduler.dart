@@ -4,6 +4,11 @@
 /// the rest of the time is dropped.
 const int maxStepsPerFrame = 4;
 
+/// The speeds the player can choose, slowest first.
+const List<int> gameSpeeds = [1, 2, 4];
+
+final int topSpeed = gameSpeeds.last;
+
 final class TickScheduler {
   TickScheduler({required this.tickSeconds});
 
@@ -19,7 +24,7 @@ final class TickScheduler {
     _accumulated = 0;
   }
 
-  /// How many steps to run for a frame at [elapsed], at [speed] (1, 2, 4).
+  /// How many steps to run for a frame at [elapsed], at [speed] (one of [gameSpeeds]).
   int stepsFor(Duration elapsed, int speed) {
     final last = _last;
     _last = elapsed;

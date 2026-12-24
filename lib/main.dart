@@ -11,8 +11,10 @@ import 'app/game_controller.dart';
 import 'app/persistence/repositories.dart';
 import 'app/services.dart';
 import 'app/settings.dart';
+import 'app/sound/sound_engine.dart';
 import 'game/world_map_view.dart';
 import 'ui/app.dart';
+import 'ui/launch_handover.dart';
 import 'ui/screens/content_error_screen.dart';
 
 Future<void> main() async {
@@ -49,7 +51,9 @@ Future<void> main() async {
     saves: FileSaveRepository(),
     leaderboard: FileLeaderboardRepository(),
     clock: const SystemClock(),
+    soundEngine: soundEngineForPlatform(),
     mapBuilder: (context) => WorldMapView(services: AppScope.of(context)),
   );
+  await loadLaunchMark();
   runApp(EvolutionIncApp(services: services));
 }

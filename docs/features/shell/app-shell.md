@@ -5,7 +5,7 @@ tags: [feature, project/evolution-inc]
 status: shipped
 milestone: M2
 depends: ["[[sim-core]]"]
-updated: 2026-12-06
+updated: 2026-12-22
 ---
 
 # App shell, theme and Title
@@ -28,7 +28,7 @@ The app's frame: it starts, looks like Evolution Inc., speaks English or Spanish
 
 ## Design
 
-`docs/design/08-landscape-ux.md` §2, §6.1, §7; navigation in `docs/design/05-ux-ui-spec.md` §2, §3; tokens and components in `docs/design/06-design-system.md` §1–§9 and `08-landscape-ux.md` §8.
+`docs/design/08-landscape-ux.md` §2, §6.1, §7; navigation in `docs/design/05-ux-ui-spec.md` §2, §3; tokens and components in `docs/design/06-design-system.md` §1–§9 and `08-landscape-ux.md` §8. After a cold start Title fades in from the launch screen: [[app-icon-and-splash]].
 
 ## Screens
 

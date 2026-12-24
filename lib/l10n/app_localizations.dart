@@ -320,6 +320,23 @@ abstract class AppLocalizations {
   /// **'Place life in {region}'**
   String placementPlace(String region);
 
+  /// No description provided for @a11yRegionStart.
+  ///
+  /// In en, this message translates to:
+  /// **'{region}, you can start here, {temperature}, {terrain}, food {food} of 5'**
+  String a11yRegionStart(
+    String region,
+    String temperature,
+    String terrain,
+    String food,
+  );
+
+  /// No description provided for @a11yRegionNotStart.
+  ///
+  /// In en, this message translates to:
+  /// **'{region}, you can\'t start here'**
+  String a11yRegionNotStart(String region);
+
   /// No description provided for @hudEp.
   ///
   /// In en, this message translates to:
@@ -942,6 +959,36 @@ abstract class AppLocalizations {
   /// **'New region: {region}'**
   String bannerSettled(String region);
 
+  /// No description provided for @pickupGain.
+  ///
+  /// In en, this message translates to:
+  /// **'+{ep} EP'**
+  String pickupGain(String ep);
+
+  /// No description provided for @pickupFirstTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to collect'**
+  String get pickupFirstTip;
+
+  /// No description provided for @a11yPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus in {region}, {ep, plural, one{1 Evolution Point} other{{ep} Evolution Points}}'**
+  String a11yPickup(String region, int ep);
+
+  /// No description provided for @a11yPickupSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'New region bonus in {region}, {ep, plural, one{1 Evolution Point} other{{ep} Evolution Points}}'**
+  String a11yPickupSettled(String region, int ep);
+
+  /// No description provided for @a11yPickupCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'{ep, plural, one{1 Evolution Point collected} other{{ep} Evolution Points collected}}'**
+  String a11yPickupCollected(int ep);
+
   /// No description provided for @bannerLost.
   ///
   /// In en, this message translates to:
@@ -1313,11 +1360,35 @@ abstract class AppLocalizations {
   /// **'The game stops when a free mutation or a big warning needs your answer.'**
   String get settingsPauseForDecisionsHelp;
 
+  /// No description provided for @settingsAutoCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect bonuses automatically'**
+  String get settingsAutoCollect;
+
+  /// No description provided for @settingsAutoCollectHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonuses on the map collect themselves when their time runs out. No need to tap.'**
+  String get settingsAutoCollectHelp;
+
   /// No description provided for @settingsHaptics.
   ///
   /// In en, this message translates to:
   /// **'Vibration'**
   String get settingsHaptics;
+
+  /// No description provided for @settingsSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds'**
+  String get settingsSound;
+
+  /// No description provided for @settingsSoundHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Short sounds and a quiet background. Your own music keeps playing.'**
+  String get settingsSoundHelp;
 
   /// No description provided for @settingsReduceMotion.
   ///

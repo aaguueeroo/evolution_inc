@@ -60,6 +60,11 @@ final class GameController {
   /// One-off reactions (cards, banners, haptics, autosave), in order.
   Stream<SimEvent> get events => _events.stream;
 
+  /// Whether the [events] coming out now answer a command the player gave;
+  /// false for the world's own, automatic collection included.
+  bool get answeringPlayer => _answeringPlayer;
+  bool _answeringPlayer = false;
+
   Simulation? get simulation => _sim;
 
   /// The run's origin (the snapshot carries it only once the run ends).
@@ -87,7 +92,12 @@ final class GameController {
   /// Applies [command] at once, paused or not (OI-26), and publishes.
   StepResult submit(Command command) {
     final r = _observed(_sim!.submit(command));
-    _publish(r.snapshot, r.events);
+    _answeringPlayer = true;
+    try {
+      _publish(r.snapshot, r.events);
+    } finally {
+      _answeringPlayer = false;
+    }
     if (r.snapshot.status != RunStatus.running) _stopClock();
     return r;
   }

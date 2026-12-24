@@ -22,7 +22,7 @@ The tokens and components every screen uses. Flutter reads them from one place: 
 
 - **Shape language:** rounded rectangles for places (radius 24), circles for the player, triangles for rivals (sketch D1), thin lines for routes.
 - **Light, not decoration:** emphasis comes from glow and contrast (an accent ring, a lifted region), never from ornaments.
-- **Wordmark:** «Evolution Inc.» in the display font, with the dot in accent teal. App icon: phase 9.
+- **Wordmark:** «Evolution Inc.» in the display font, with the dot in accent teal. The mark and the app icon: §10.
 
 ## 2. Color
 
@@ -200,3 +200,15 @@ Each component lives in `lib/ui/widgets/` and takes its colors and sizes from th
 - `ThemeData(brightness: dark, colorScheme: ColorScheme.dark(primary: accent, onPrimary: onAccent, surface: surface, onSurface: textPrimary, error: danger, outline: outline, surfaceContainerHigh: surfaceRaised), textTheme: AppType…)`. The current `colorSchemeSeed: Colors.teal` in `lib/main.dart` is replaced by these explicit tokens.
 - Game-specific tokens (temperatures, species, warning) live in a `ThemeExtension<GameColors>` so Flame components and widgets read the same values.
 - Fonts: `Space Grotesk` declared in `pubspec.yaml` under `fonts:`; `fontFeatures: [FontFeature.tabularFigures()]` on number styles.
+
+## 10. Mark and app icon
+
+![](brand/preview.png)
+
+A circle of life joining two lands, one cold and one scorching: the map seen up close. Masters are in `docs/design/brand/`; sizes, files and the launch screen in `docs/features/shell/app-icon-and-splash.md`.
+
+- **Colors:** `canvas` background and halo, `accent` circle, `tempCold` and `tempScorching` lands at full strength, their textures (hatching, ripples) at 82% over `canvas`.
+- **Use:** app icon, launch screen, store pages. On `canvas` only; on any other background use the whole icon with its own `canvas` tile, or `icon-monochrome.svg` in one color.
+- **Size:** never under 20 pt. Clear space around it: half the circle's diameter.
+- **Inside the game** the wordmark stays the brand: the mark shows only in the fade from the launch screen to Title.
+- **Never** redraw, recolor, rotate or crop it, add text or effects, or use it as a player population (those are plain circles with an origin glyph).

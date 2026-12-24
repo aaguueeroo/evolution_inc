@@ -49,7 +49,9 @@ Every user-facing capability of Evolution Inc, grouped by area. Agents read this
 ## shell
 
 - [[app-shell]]: app frame, theme, languages, navigation, Title · M2 · `shipped`
+- [[app-icon-and-splash]]: app icon, launch screen and the fade to Title · `in-progress`
 - [[settings-and-languages]]: settings, haptics, reduce motion · M2 · `shipped`
+- [[sound]]: effects, ambience and vibration · M2 · `in-progress`
 - [[tutorial]]: first-run coach marks and How to play · M2 · `shipped`
 
 ## Build order

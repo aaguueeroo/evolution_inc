@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import '../app/app_scope.dart';
 import '../app/settings.dart';
 import '../l10n/app_localizations.dart';
+import 'launch_handover.dart';
 import 'screens/title_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
@@ -19,9 +20,7 @@ final class EvolutionIncApp extends StatefulWidget {
   State<EvolutionIncApp> createState() => _EvolutionIncAppState();
 }
 
-final class _EvolutionIncAppState extends State<EvolutionIncApp> {
-  late final AppLifecycleListener _lifecycle;
-
+final class _EvolutionIncAppState extends State<EvolutionIncApp> with WidgetsBindingObserver {
   AppServices get services => widget.services;
 
   @override
@@ -30,12 +29,29 @@ final class _EvolutionIncAppState extends State<EvolutionIncApp> {
     // Autosave on every epoch and when the app leaves the foreground; the
     // Title learns about the slot (architecture §13.2).
     services.runs.start();
-    _lifecycle = AppLifecycleListener(onStateChange: services.runs.onLifecycle);
+    WidgetsBinding.instance
+      ..addObserver(this)
+      ..addPostFrameCallback((_) {
+        if (mounted) services.sound.start();
+      });
+    didChangeAccessibilityFeatures();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    services.runs.onLifecycle(state);
+    services.sound.onLifecycle(state);
+  }
+
+  @override
+  void didChangeAccessibilityFeatures() {
+    services.sound.screenReader = WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.accessibleNavigation;
   }
 
   @override
   void dispose() {
-    _lifecycle.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    services.sound.dispose();
     super.dispose();
   }
 
@@ -65,7 +81,7 @@ final class _EvolutionIncAppState extends State<EvolutionIncApp> {
             ],
             // Text scales up to 200%; the strip and the map cap it lower.
             builder: (context, child) => MediaQuery.withClampedTextScaling(maxScaleFactor: AppSize.maxTextScale, child: child!),
-            home: const TitleScreen(),
+            home: const LaunchHandover(child: TitleScreen()),
           ),
         ),
       );

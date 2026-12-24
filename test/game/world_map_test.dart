@@ -190,12 +190,20 @@ void main() {
               .map((e) => tester.getRect(find.byElementPredicate((other) => other == e)))
               .firstWhere((r) => (r.center - spots.chip).distance < 1);
           expect(name.overlaps(chip), isFalse, reason: '$when, ${land.id.value}: name over chip');
-          // A player and a rival at their largest, the ring round the first.
-          const radius = MapSize.maxMarkRadius;
-          final xs = markCenters(spots.marks.dx, const [radius, radius]);
-          final marks = [(Offset(xs[0], spots.marks.dy), radius + MapSize.ringGap), (Offset(xs[1], spots.marks.dy), radius)];
+          // Two and three species at their largest, the ring round the first.
+          List<(Offset, double)> row(int count) {
+            final scale = crowdScale(List.filled(count, 1)), radius = MapSize.maxMarkRadius * scale;
+            final xs = markCenters(spots.marks.dx, List.filled(count, radius), gap: MapSize.markGap * scale);
+            return [for (final (i, x) in xs.indexed) (Offset(x, spots.marks.dy), i == 0 ? radius + MapSize.ringGap : radius)];
+          }
+
+          final marks = [...row(2), ...row(3)];
+          final ports = [
+            for (final route in atlas.routes)
+              for (final end in [route.geometry.path.first, route.geometry.path.last]) (game.driver.camera.toScreen(end), MapSize.port),
+          ];
           final badge = [(spots.badge, MapSize.badge), (spots.badge + const Offset(10, -10), 6.5)];
-          final pickup = [(spots.pickup, 17.0)];
+          final pickup = [(game.pickupSpot(land.id), MapSize.pickupRing)];
           for (final (what, circles) in [('marks', marks), ('badge', badge), ('pickup', pickup)]) {
             for (final (c, r) in circles) {
               for (final (text, rect) in [('name', name), ('chip', chip)]) {
@@ -204,7 +212,7 @@ void main() {
               }
             }
           }
-          for (final (a, b) in [(marks, badge), (marks, pickup), (badge, pickup)]) {
+          for (final (a, b) in [(marks, badge), (marks, pickup), (badge, pickup), (ports, badge), (ports, pickup)]) {
             for (final (ca, ra) in a) {
               for (final (cb, rb) in b) {
                 expect((ca - cb).distance, greaterThanOrEqualTo(ra + rb), reason: '$when, ${land.id.value}');

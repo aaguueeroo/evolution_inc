@@ -62,12 +62,9 @@ abstract final class AppType {
   /// Gene node status: caption at 11/14.
   static const nodeStatus = TextStyle(fontSize: 11, height: 14 / 11, fontWeight: FontWeight.w400);
 
-  /// Map dial chips (mockup): 10 pt, semibold, a little tight so the longest
+  /// Small dial chips: 10 pt, semibold, a little tight so the longest
   /// Spanish band with its arrow fits.
   static const chip = TextStyle(fontSize: 10, height: 1.2, fontWeight: FontWeight.w600, letterSpacing: -0.2);
-
-  /// Region names on the map (mockup): 12 pt, medium.
-  static const mapName = TextStyle(fontSize: 12, height: 14 / 12, fontWeight: FontWeight.w500);
 
   /// Primary and secondary button labels: label bold at 15.
   static const button = TextStyle(fontSize: 15, height: 20 / 15, fontWeight: FontWeight.w600);
@@ -93,7 +90,6 @@ abstract final class AppSpace {
 
 abstract final class AppSize {
   static const touchTarget = 48.0;
-  static const regionTouch = 64.0;
 
   // The landscape frame (08 §2, §8). Its widths by screen are in GameFrame.
   static const stripHeight = 48.0;
@@ -135,9 +131,6 @@ abstract final class AppSize {
   static const genePaneWidthWide = 300.0;
   static const buttonHeight = 48.0;
   static const textButtonHeight = 48.0;
-  static const regionWidth = 106.0;
-  static const regionHeight = 88.0;
-  static const mapMargin = 14.0;
 
   /// What fades at the edge of a list that goes on.
   static const scrollFade = 16.0;
@@ -195,7 +188,6 @@ abstract final class AppRadius {
   static const card = 14.0;
   static const corner = 16.0;
   static const sheet = 20.0;
-  static const region = 24.0;
   static const bar = 3.0;
 }
 

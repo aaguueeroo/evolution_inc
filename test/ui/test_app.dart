@@ -9,6 +9,7 @@ import 'package:evolution_inc/app/game_controller.dart';
 import 'package:evolution_inc/app/persistence/repositories.dart';
 import 'package:evolution_inc/app/services.dart';
 import 'package:evolution_inc/app/settings.dart';
+import 'package:evolution_inc/app/sound/sound_engine.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:flutter/widgets.dart' show Scrollable, Size;
 import 'package:flutter_test/flutter_test.dart';
@@ -60,6 +61,7 @@ AppServices testServices({
   SaveRepository? saves,
   LeaderboardRepository? leaderboard,
   NotebookStore? notebook,
+  SoundEngine soundEngine = const SilentEngine(),
 }) {
   final stored = SettingsController(MemorySettingsRepository(settings), settings);
   final time = clock ?? FixedClock(DateTime.utc(2026, 12, 6));
@@ -72,6 +74,7 @@ AppServices testServices({
     saves: saves ?? MemorySaveRepository(),
     leaderboard: leaderboard ?? MemoryLeaderboardRepository(),
     clock: time,
+      soundEngine: soundEngine,
   );
 }
 

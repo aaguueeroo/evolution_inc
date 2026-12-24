@@ -19,16 +19,18 @@ The world, drawn as a map in landscape: the player's home screen. It is our own 
 - **Tapping a land** selects it and opens its panel ([[region-sheet]]); tapping the sea closes it. The map never changes the world or submits commands. When a panel or a card covers part of the map, the camera moves so the land in question stays in view, and goes back afterwards unless the player moved the map meanwhile.
 - **Routes** show how lands connect: a shared border, a strait or a sea crossing. Crossings are the costly ones. Closed routes are dashed with ✕; a route about to change pulses. A flood visibly parts two lands; a land bridge visibly rises.
 - **Populations:** circles are the player (with the origin's sign and a ring that tells how well fed they are), triangles up the Pale Drifters, triangles down the Cinder Stalkers. Bigger population, bigger shape. Migration travels along the routes.
+- **Bonuses:** a light diamond on a region where the player lives gives a few EP when tapped. One appears when a new region is settled and collects itself if ignored; the others fade. They never change the world. Settings can collect them automatically.
 - **Events:** a badge on each land warned or hit, and an effect on the land itself (drought cracks, bloom, eruption glow, blight…).
-- **Accessibility:** the map is also a list of region buttons in content order. Reduce motion replaces everything that travels or pulses with still marks.
+- **Bonuses:** Evolution Points wait on a land as a light diamond in a ring that empties as their time runs out; a tap takes them, paused too, and they turn into «+5 EP». Those with a plus fade if nobody takes them; those of a region just settled pay themselves. Taking one selects nothing and closes nothing. The first one ever says «Tap to collect». A setting collects them all at their last moment.
+- **Accessibility:** the map is also a list of region buttons in content order, each followed by its bonus, which is announced once when it comes and again when it is collected. Reduce motion replaces everything that travels or pulses with still marks.
 
 ## Copy
 
-`docs/design/07-ui-copy.md` §6 (dial and band labels, region and route labels).
+`docs/design/07-ui-copy.md` §6 (dial and band labels, region and route labels), §17.3 (bonuses).
 
 ## Design
 
-`docs/design/08-landscape-ux.md` §3 (camera and gestures), §4 (what the map shows) and §5 (`map.json`); tokens in §8 and `lib/theme/map_tokens.dart`. Mockups: `docs/design/ux/landscape/` 01, 02, 03, 24, 27. Pickups (§4.8) are not built: the engine has none yet.
+`docs/design/08-landscape-ux.md` §3 (camera and gestures), §4 (what the map shows) and §5 (`map.json`); tokens in §8 and `lib/theme/map_tokens.dart`. Mockups: `docs/design/ux/landscape/` 01, 02, 03, 24, 27.
 
 ## Screens
 
@@ -46,15 +48,17 @@ Epoch 15 of a Water run during the Long Winter (debug preview).
 4. Select every land with its panel: it stays in view; closing returns the camera, unless the map was moved meanwhile. The same with a card, also with the World panel open.
 5. Epoch 8 (Land Bridge) and 15 (Great Flood): warned, then the bridge rises; the border floods and comes back.
 6. The Long Winter shows Glacial on Pale Crown and ▼ everywhere. Each event of 08 §4.7, warned and active.
-7. A whole era zoomed in, at 4×: nothing flickers, no error in the log.
-8. 60 fps at 4× on a mid-range phone; the map sleeps while paused (E9).
-9. Reduce motion, a color-blind simulation, VoiceOver and TalkBack.
+7. Bonuses: tap one, let one of each kind run out, tap while paused, at 4×, zoomed in and with a panel open; two quick taps collect once; the tip shows only the first time ever.
+8. A whole era zoomed in, at 4×: nothing flickers, no error in the log.
+9. 60 fps at 4× on a mid-range phone; the map sleeps while paused (E9).
+9. Bonuses (§4.8): take one while running, paused, zoomed and beside a panel; tap it twice fast; start a drag on it; let one fade and a new-region one pay itself; three species, a badge and a bonus on one land.
+10. Reduce motion, a color-blind simulation, VoiceOver and TalkBack.
 
 ---
 
 ## Context for agents
 
-**Where things are.** `lib/app/map_controller.dart` is the only contract between the screens and the map. The camera is `lib/game/map_camera.dart` (pure math) and `map_camera_driver.dart` (motion, requests, what it publishes). What a snapshot looks like is `map_scene.dart`; where it stands on screen, `land_spots.dart`; the painters only draw. The drawing has three layers: Flame (ground, routes, migration), the labels (`map_labels.dart`), and `map_marks.dart` above them (populations, badges, hail). Pickups go at the comment in `WorldMapGame.renderMarks`, at `LandSpots.pickup`.
+**Where things are.** `lib/app/map_controller.dart` is the only contract between the screens and the map. The camera is `lib/game/map_camera.dart` (pure math) and `map_camera_driver.dart` (motion, requests, what it publishes). What a snapshot looks like is `map_scene.dart`; where it stands on screen, `land_spots.dart`; the painters only draw. The drawing has three layers: Flame (ground, routes, migration), the labels (`map_labels.dart`), and `map_marks.dart` above them (populations, badges, bonuses, hail). The bonuses (in code, «pickups») are `pickup_marks.dart`: the snapshot says which there are, the events how each one went. The map reports a tapped one in `MapController.pickup` and the game screen submits `CollectPickup`.
 
 **What breaks easily**
 
@@ -66,6 +70,8 @@ Epoch 15 of a Water run during the Long Winter (debug preview).
 - **A double tap goes to the map point of its first tap,** not to the place on the screen: the first tap can open a panel and move the camera.
 - **A double tap is two near taps** (40 pt). Flutter's own reach (100 pt) takes two quick choices of neighboring lands as one double tap.
 - **Names keep their size at every zoom,** so what fits must be checked at zoom 1 on 667 × 375, in Spanish, at 130% text: a two-line name pushes its chip and marks down. `world_map_test.dart` compares the real rectangles: run it after touching an anchor in `map.json`.
+- **A bonus's touch area (48 × 48) wins over its land's,** and more quick taps on one just taken do nothing: they must not open the land or zoom.
+- **Three species draw at 80%** (`crowdScale`). Cinder Terraces and Furnace Spires have no room to spare: moving any of their anchors breaks the overlap test.
 - Shapes encode species; a new species type needs a new shape.
 
 **Performance**

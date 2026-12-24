@@ -1,6 +1,6 @@
 // The world map's drawing (08 §4), from the latest snapshot and the camera.
-// Flame draws the ground and who travels over it; the populations, badges and
-// hail go above the names, in a layer of their own ([MapMarks]). The
+// Flame draws the ground and who travels over it; the populations, badges,
+// bonuses and hail go above the names, in a layer of their own ([MapMarks]). The
 // Flutter layers above it (map_labels.dart, world_map_view.dart) hold the
 // names and chips, the gestures and the screen-reader labels, so this never
 // takes input or submits commands.
@@ -28,6 +28,7 @@ import 'map_fonts.dart';
 import 'map_scene.dart';
 import 'map_world.dart';
 import 'mark_painter.dart';
+import 'pickup_marks.dart';
 import 'route_painter.dart';
 import 'sea_painter.dart';
 
@@ -40,6 +41,7 @@ final class MapLook {
     this.pixelRatio = 1,
     this.sizeText = _plain,
     this.nameLines = _one,
+    this.pickups = const PickupLook(),
   }) : fonts = fonts ?? MapFonts(const TextStyle());
 
   final MapFonts fonts;
@@ -53,6 +55,8 @@ final class MapLook {
 
   /// Lines the name of a land takes: its chips and marks make room.
   final int Function(Land land, LabelScale scale) nameLines;
+
+  final PickupLook pickups;
 
   static String _plain(double units) => '$units';
   static int _one(Land land, LabelScale scale) => 1;
@@ -95,6 +99,7 @@ final class WorldMapGame extends FlameGame {
     _look = value;
     unawaited(_makeTextures());
     _markPainter.fonts = value.fonts;
+    _pickups.look = value.pickups;
     _redraw();
   }
 
@@ -134,6 +139,8 @@ final class WorldMapGame extends FlameGame {
     sizeText: (units) => look.sizeText(units),
   );
 
+  late final PickupMarks _pickups = PickupMarks(colors: colors);
+
   // While paused and still, nothing animates: the engine sleeps after a short
   // idle.
   double _idle = 0;
@@ -166,6 +173,7 @@ final class WorldMapGame extends FlameGame {
     _landPainter.textures = null;
     _texturesFor = null;
     _markPainter.dispose();
+    _pickups.dispose();
     _ground?.dispose();
     _ground = null;
     super.onRemove();
@@ -185,6 +193,29 @@ final class WorldMapGame extends FlameGame {
     if (driver.frame == null) return null;
     final camera = driver.camera;
     return atlas.landAt(camera.toWorld(point), margin: MapCameraSize.touchMargin / camera.scale);
+  }
+
+  /// The bonus a tap at [point] means: its touch area wins over its land's.
+  int? pickupAt(Offset point) {
+    const reach = MapSize.pickupTouch / 2;
+    int? nearest;
+    var least = double.infinity;
+    for (final p in snapshot.value?.pickups ?? const <PickupView>[]) {
+      final away = point - pickupSpot(p.region);
+      if (away.dx.abs() > reach || away.dy.abs() > reach || away.distance >= least) continue;
+      least = away.distance;
+      nearest = p.id;
+    }
+    return nearest;
+  }
+
+  /// Where the bonus of [region] stands now.
+  Offset pickupSpot(RegionId region) => driver.camera.toScreen(atlas.lands.firstWhere((l) => l.id == region).geometry.pickup);
+
+  /// A bonus was collected, or its time was up: the snapshot no longer has it.
+  void pickupLeft(PickupEvent event) {
+    _pickups.leave(event, _time);
+    _wake();
   }
 
   /// Where things stand on [land] now.
@@ -264,6 +295,7 @@ final class WorldMapGame extends FlameGame {
     final scene = MapScene.of(s, atlas, content, before: nextTick ? before : null, progress: _tickProgress.clamp(0, 1));
     _tickProgress = nextTick ? 0 : 1;
     if (before == null && s.tick == 0 && !look.reduceMotion) _appear = 0;
+    _pickups.show(s.pickups, _time, arriving: nextTick);
     _shownTick = s.tick;
     _scene = scene;
     for (final land in scene.lands) {
@@ -306,7 +338,8 @@ final class WorldMapGame extends FlameGame {
     final fading = _fade(dt);
     _shake();
     if (_hailStart != null && _time - _hailStart! > _hailSeconds) _hailStart = null;
-    if (running || moving || fading || shaken.value != null || _hailStart != null) {
+    final popping = _pickups.settle(_time, still: look.reduceMotion);
+    if (running || moving || fading || popping || shaken.value != null || _hailStart != null) {
       _idle = 0;
     } else if ((_idle += dt) > _idleBeforeSleep) {
       pauseEngine();
@@ -371,18 +404,21 @@ final class WorldMapGame extends FlameGame {
     canvas.restore();
   }
 
-  /// What stands above the names and chips: populations, badges and the hail.
+  /// What stands above the names and chips: populations, badges,
+  /// bonuses and the hail.
   void renderMarks(Canvas canvas) {
     final scene = _scene;
     if (scene == null || driver.frame == null) return;
     final size = driver.frame!.box, pulse = _pulse;
     _markPainter.startFrame();
+    _pickups.startFrame();
     canvas
       ..save()
       ..clipRect(Offset.zero & size);
-    _brightThenDimmed(canvas, size, ({required dimmed}) => _marks(canvas, scene, size, dimmed: dimmed, pulse: pulse));
-    // Pickups (08 §4.8) go here, over the badges, at each land's
-    // `LandSpots.pickup`, once the snapshot lists them.
+    _brightThenDimmed(canvas, size, ({required dimmed}) {
+      _marks(canvas, scene, size, dimmed: dimmed, pulse: pulse);
+      _paintPickups(canvas, scene, size, dimmed: dimmed);
+    });
     final hail = _hailStart;
     if (hail != null && !look.reduceMotion) _markPainter.paintHail(canvas, size, (_time - hail) / _hailSeconds);
     canvas.restore();
@@ -491,6 +527,27 @@ final class WorldMapGame extends FlameGame {
       final badge = hailBadges ? const BadgeScene(burningHail, warned: false) : land.badge;
       if (badge != null) _markPainter.paintBadge(canvas, spots.badge, badge, look.textScaler, pulse: pulse);
       canvas.restore();
+    }
+  }
+
+  /// The bonuses of the lands that are, or aren't, [dimmed].
+  void _paintPickups(Canvas canvas, MapScene scene, Size size, {required bool dimmed}) {
+    final box = Offset.zero & size, room = map.cover.value.deflateRect(box);
+    for (final land in scene.lands) {
+      if ((landOpacity(map.highlight.value, land.id) < 1) != dimmed || !_pickups.on(land.id)) continue;
+      final spot = pickupSpot(land.id) + Offset(shiftOf(land.id), 0);
+      // Nothing points at one that is out of sight.
+      if (!box.inflate(MapSize.pickupSpread).contains(spot)) continue;
+      _pickups.paint(
+        canvas,
+        land.id,
+        spot,
+        now: _time,
+        progress: _tickProgress.clamp(0, 1),
+        still: look.reduceMotion,
+        room: room,
+        textScaler: look.textScaler,
+      );
     }
   }
 }

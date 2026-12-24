@@ -12,6 +12,7 @@ final class AppSettings {
     this.language = LanguageSetting.system,
     this.pauseForDecisions = true,
     this.haptics = true,
+    this.sound = true,
     this.collectPickups = false,
     this.reduceMotion = ReduceMotionSetting.system,
     this.tutorialSeen = const {},
@@ -25,6 +26,9 @@ final class AppSettings {
   final LanguageSetting language;
   final bool pauseForDecisions;
   final bool haptics;
+
+  /// Effects and ambience together (09 §7).
+  final bool sound;
 
   /// Accessibility: the controller collects each fading pickup for the player
   /// at its last moment, for its full value (CR-07).
@@ -41,6 +45,7 @@ final class AppSettings {
     LanguageSetting? language,
     bool? pauseForDecisions,
     bool? haptics,
+    bool? sound,
     bool? collectPickups,
     ReduceMotionSetting? reduceMotion,
     Set<int>? tutorialSeen,
@@ -51,6 +56,7 @@ final class AppSettings {
         language: language ?? this.language,
         pauseForDecisions: pauseForDecisions ?? this.pauseForDecisions,
         haptics: haptics ?? this.haptics,
+        sound: sound ?? this.sound,
         collectPickups: collectPickups ?? this.collectPickups,
         reduceMotion: reduceMotion ?? this.reduceMotion,
         tutorialSeen: tutorialSeen ?? this.tutorialSeen,
@@ -62,6 +68,7 @@ final class AppSettings {
         'language': language.name,
         'pauseForDecisions': pauseForDecisions,
         'haptics': haptics,
+        'sound': sound,
         'collectPickups': collectPickups,
         'reduceMotion': reduceMotion.name,
         'tutorialSeen': (tutorialSeen.toList()..sort()),
@@ -76,6 +83,7 @@ final class AppSettings {
       language: byName(LanguageSetting.values, j['language'], LanguageSetting.system),
       pauseForDecisions: j['pauseForDecisions'] as bool? ?? true,
       haptics: j['haptics'] as bool? ?? true,
+      sound: j['sound'] as bool? ?? true,
       collectPickups: j['collectPickups'] as bool? ?? false,
       reduceMotion: byName(ReduceMotionSetting.values, j['reduceMotion'], ReduceMotionSetting.system),
       tutorialSeen: {for (final b in (j['tutorialSeen'] as List?) ?? const []) b as int},
