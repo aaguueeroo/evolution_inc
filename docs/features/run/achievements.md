@@ -25,7 +25,7 @@ Reasons to come back: 24 achievements, each a different way to play, and a noteb
 
 ## Copy
 
-Names and descriptions of the achievements are in `assets/data/achievements.json` (EN, ES). Screen texts: the keys, places and limits in `docs/design/08-landscape-ux.md` §10. Both await the writer.
+Names and descriptions of the achievements are in `assets/data/achievements.json` (EN, ES). Screen texts: `docs/design/07-ui-copy.md` §18 (notebook, news, summary, Title); the places and limits come from `docs/design/08-landscape-ux.md` §10.
 
 ## Design
 
