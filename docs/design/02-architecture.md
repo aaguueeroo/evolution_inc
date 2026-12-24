@@ -91,7 +91,8 @@ lib/
   game/                        Flame. Reads snapshots, renders, forwards taps as UI selection.
   ui/                          Flutter screens, sheets, widgets, theme. Reads snapshots,
                                sends commands through GameController.
-assets/data/                   world, origins, traits, genes, events, rivals, balance (.json)
+assets/data/                   world, origins, traits, genes, events, rivals, balance (.json),
+                               and map (display only: read by app, not by the simulation)
 tool/
   spike/                       phase 1 throwaway spike (not imported by anything)
   simulate.dart                batch runner (phase 5): imports lib/sim only
@@ -116,7 +117,7 @@ flowchart LR
 ```
 
 - `ui` and `game` may import `sim/sim.dart` for **types** (Snapshot, Command, SimEvent, ids) and `app` for the controller. They never import `sim/state`, `sim/systems` or `sim/rules`.
-- `ui` and `game` never import each other. The map tells the UI what was tapped through a `SelectionController` in `app`.
+- `ui` and `game` never import each other. The map tells the UI what was tapped through the `MapController` in `app`, which also carries what the UI asks of the map (camera, highlight, the area its chrome covers).
 - Only `app/persistence` touches files; only `app/content` touches the asset bundle; only `app/tick_scheduler` and `app/platform` touch time and system randomness, each behind an interface.
 
 ## 3. Class diagrams
@@ -933,7 +934,7 @@ Two steps, because the two changes ship in different phases; if they ship togeth
 | Notify the UI each tick | `ValueNotifier<Snapshot?>`: one notification per tick, after the whole step. |
 | One-off reactions (toasts, cards, haptics, autosave) | `Stream<SimEvent>` (broadcast). |
 | Clock (paused, speed) | `ValueNotifier<ClockState>`. |
-| UI-only state (selected region, open sheet, tree tab) | Small `ValueNotifier`s in `app` (`SelectionController`) or `State` of the screen. |
+| UI-only state (selected region, open sheet, tree tab) | Small `ValueNotifier`s in `app` (`MapController`) or `State` of the screen. |
 | Avoid rebuilding everything 4× per second | `SnapshotSelector<T>` widget: listens to the snapshot, rebuilds only when `select(snapshot)` changes by `==` (selected values are primitives, records or view objects with value equality). |
 | Dependency injection | Constructor injection, composed once in `AppScope` (an `InheritedWidget` at the root). |
 
@@ -958,7 +959,7 @@ Two steps, because the two changes ship in different phases; if they ship togeth
 
 ### 13.4 Flame and Flutter
 
-- `lib/game/` (Flame) renders regions, routes, population circles and effects from the latest snapshot each frame, interpolating with `alpha = time since last tick / tick interval`. Taps on a region set `SelectionController.selectedRegion`; the map never submits commands.
+- `lib/game/` (Flame) renders regions, routes, population circles and effects from the latest snapshot each frame, interpolating with `alpha = time since last tick / tick interval`. Taps on a region set `MapController.selected`; the map never submits commands.
 - `lib/ui/` (Flutter overlays and screens) reads snapshots through `SnapshotSelector`, shows sheets, cards and trees, and calls `GameController.submit`. Text comes from ARB (chrome) and `LocalizedText` (content).
 
 ## 14. Persistence: saves, leaderboard, settings
