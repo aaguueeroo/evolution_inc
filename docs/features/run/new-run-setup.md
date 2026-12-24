@@ -15,7 +15,7 @@ updated: 2026-12-06
 Starting an era: choose an origin, then tap where life begins.
 
 - **Origin pick** (`docs/design/05-ux-ui-spec.md` §5.2): a pager of four origin cards (glyph, name, flavor, trait bias, ability, shines / struggles, start regions); the button follows the visible card; the last origin played shows first.
-- **New run:** `GameController.newRun(origin)` with a seed from `SeedSource`; the snapshot lists the start regions with their fit (CR-04 `StartRegionView`).
+- **New run:** `GameController.newRun(origin, difficulty)` with a seed from `SeedSource`; the snapshot lists the start regions with their fit (CR-04 `StartRegionView`).
 - **Start placement** (`docs/design/05-ux-ui-spec.md` §5.3): the map dims all but the start regions; tapping one opens a peek sheet with its dials, the fit lines and «Place life in {region}»; tapping another region shakes it with a hint. Placing submits `PlaceLife`; the game opens paused on a first run (tutorial beat 1) or running at 1× otherwise.
 
 ## Copy

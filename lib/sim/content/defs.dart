@@ -917,7 +917,7 @@ final class DifficultyDef {
 /// Every constant of spec §4.2, by its lowerCamelCase name (spec §1), as
 /// [level] plays it: the files' own values when it is neutral (DIFF-1).
 final class Balance {
-  Balance._(JsonReader j, DifficultyDef level)
+  Balance._(JsonReader j, this.level)
       : contentVersion = j['contentVersion'].asString,
         tickSeconds = j['tickSeconds'].asDouble(min: 0.25, max: 2),
         ticksPerEpoch = j['ticksPerEpoch'].asInt(min: 10, max: 600),
@@ -1005,7 +1005,6 @@ final class Balance {
         bandEdges = j['bandEdges'].asDoubles(length: 2, min: 0),
         offerDrawbacks = [for (final d in j['offerDrawbacks'].items) DrawbackDef.fromJson(d)],
         difficulty = _difficulties(j['difficulty']),
-        playerModifiers = level.playerModifiers,
         _source = j {
     if (offerDrawbacks.isEmpty) j['offerDrawbacks'].fail('needs at least one drawback');
     for (var i = 0; i < tierCost.length; i++) {
@@ -1117,9 +1116,11 @@ final class Balance {
   /// effective catalog (`ContentCatalog.effective`).
   final Map<Difficulty, DifficultyDef> difficulty;
 
-  /// Always-on factors of the player species (GENE-9): empty in the files' own
-  /// catalog, filled by the level.
-  final Map<ModifierKey, double> playerModifiers;
+  /// The levers these constants carry: neutral in the files' own catalog.
+  final DifficultyDef level;
+
+  /// Always-on factors of the player species (GENE-9), from [level].
+  Map<ModifierKey, double> get playerModifiers => level.playerModifiers;
 
   int get eraTicks => ticksPerEpoch * epochsPerEra;
 }

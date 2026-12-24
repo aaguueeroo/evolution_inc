@@ -149,18 +149,19 @@ void main() {
   });
 
   /// A passive run that collects each natural-selection pickup when [when]
-  /// says so; the total collected and each tick's world and populations.
-  (int, double, List<String>, Set<int>) passive(bool Function(PickupView p) when, {int seed = 7}) {
+  /// says so; the total collected, each tick's world and populations, and the
+  /// natural-selection pickups still on the map before the last tick.
+  (int, double, List<String>, List<PickupView>) passive(bool Function(PickupView p) when, {int seed = 7}) {
     final sim = started(seed: seed);
     var n = 0, total = 0.0;
     final worlds = <String>[];
-    var last = <int>{};
+    var last = <PickupView>[];
     while (sim.snapshot.status == RunStatus.running) {
       for (final p in sim.snapshot.pickups.where((p) => p.kind == PickupKind.naturalSelection && when(p))) {
         n++;
         total += (sim.submit(CollectPickup(p.id)).events.single as PickupCollected).value;
       }
-      last = {for (final p in sim.snapshot.pickups) p.id};
+      last = [for (final p in sim.snapshot.pickups) if (p.kind == PickupKind.naturalSelection) p];
       sim.step();
       worlds.add(jsonEncode([
         sim.worldJson(),
@@ -180,7 +181,7 @@ void main() {
     expect(lateWorld, untouched);
     // All of them but the ones still on the map when the era ends.
     expect(lateMany + leftOver.length, many);
-    if (leftOver.isEmpty) expect(lateTotal, total);
+    expect(lateTotal + leftOver.fold(0.0, (a, p) => a + p.value), total);
   });
 
   test('determinism and replay hold with collections', () {

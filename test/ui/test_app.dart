@@ -42,11 +42,21 @@ final class FixedClock implements Clock {
 
 final ContentCatalog testContent = shippedContent();
 
-AppServices testServices({AppSettings settings = const AppSettings(), ManualTicks? ticks, ContentCatalog? content}) => AppServices(
+AppServices testServices({AppSettings settings = const AppSettings(), ManualTicks? ticks, ContentCatalog? content}) {
+  final stored = SettingsController(MemorySettingsRepository(settings), settings);
+  return AppServices(
+    content: content ?? testContent,
+    controller: testController(ticks: ticks, content: content, settings: stored),
+    settings: stored,
+    saves: MemorySaveRepository(),
+    leaderboard: MemoryLeaderboardRepository(),
+    clock: FixedClock(DateTime.utc(2026, 12, 6)),
+  );
+}
+
+GameController testController({ManualTicks? ticks, ContentCatalog? content, SettingsController? settings}) => GameController(
       content: content ?? testContent,
-      controller: GameController(content: content ?? testContent, seeds: FixedSeeds(), ticks: ticks ?? ManualTicks()),
-      settings: SettingsController(MemorySettingsRepository(settings), settings),
-      saves: MemorySaveRepository(),
-      leaderboard: MemoryLeaderboardRepository(),
-      clock: FixedClock(DateTime.utc(2026, 12, 6)),
+      seeds: FixedSeeds(),
+      ticks: ticks ?? ManualTicks(),
+      settings: settings ?? SettingsController(MemorySettingsRepository(), const AppSettings()),
     );

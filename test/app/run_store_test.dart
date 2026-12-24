@@ -224,6 +224,19 @@ void main() {
     expect(await eras.load(Difficulty.normal), isEmpty);
   });
 
+  test('an era this version cannot read stays in the file, out of the list', () async {
+    final newer = {'score': 9000, 'difficulty': 'nightmare'};
+    final repository = MemoryLeaderboardRepository()..entries = [newer];
+    final (s, _) = await placed();
+    s.controller.submit(const EndRun());
+    await Future<void>.delayed(Duration.zero);
+    final eras = BestEras(repository);
+    expect(await eras.record(s.runs.lastEra.value!.$1), 1);
+    expect(await eras.load(Difficulty.gentle), hasLength(1));
+    expect(repository.entries, hasLength(2));
+    expect(repository.entries, contains(newer));
+  });
+
   test('an era recorded before levels existed reads as Gentle', () async {
     final (s, _) = await placed();
     s.controller.submit(const EndRun());

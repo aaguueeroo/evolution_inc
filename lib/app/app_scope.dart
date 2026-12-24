@@ -21,9 +21,7 @@ final class AppServices {
     required this.leaderboard,
     required this.clock,
     this.mapBuilder,
-  }) {
-    controller.collectPickups = () => settings.value.collectPickups;
-  }
+  });
 
   final ContentCatalog content;
   final GameController controller;

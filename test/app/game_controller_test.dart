@@ -1,4 +1,3 @@
-import 'package:evolution_inc/app/game_controller.dart';
 import 'package:evolution_inc/app/tick_scheduler.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +20,7 @@ void main() {
 
   test('the controller starts paused, runs while playing, and publishes once per batch', () {
     final ticks = ManualTicks();
-    final c = GameController(content: testContent, seeds: FixedSeeds(), ticks: ticks);
+    final c = testController(ticks: ticks);
     c.newRun(const OriginId('water'), Difficulty.gentle);
     expect(c.snapshot.value!.status, RunStatus.awaitingPlacement);
     expect(c.clock.value.paused, isTrue);
@@ -49,7 +48,7 @@ void main() {
 
   test('commands apply at once while paused, and the run ending stops the clock', () {
     final ticks = ManualTicks();
-    final c = GameController(content: testContent, seeds: FixedSeeds(), ticks: ticks)..newRun(const OriginId('water'), Difficulty.gentle);
+    final c = testController(ticks: ticks)..newRun(const OriginId('water'), Difficulty.gentle);
     c.submit(const PlaceLife(RegionId('brimming_basin')));
     final r = c.submit(const BuyGene(GeneId('frost_lattice')));
     expect(r.events.whereType<GeneDevelopmentStarted>(), hasLength(1));
