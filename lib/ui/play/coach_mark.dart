@@ -1,148 +1,217 @@
-// CoachMark (05 §7, 06 §8): a small card with one tutorial beat, pointing
-// at an element of the strip or the Genes button (or at a region the map outlines), with
-// Next and «Skip tutorial».
+// CoachMark (08 §6.13, 06 §8): a small card with one tutorial beat, with Next
+// and «Skip tutorial», and a pointer to what it speaks of.
+
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 
-final class CoachMark extends StatefulWidget {
-  const CoachMark({super.key, required this.text, required this.onNext, required this.onSkip, this.target, this.pointUp = true});
+/// Where a coach mark goes on the screen.
+@immutable
+final class CoachMarkPlace {
+  const CoachMarkPlace(this.area, {this.pointer, this.target}) : assert((pointer == null) == (target == null));
+
+  /// The card is as wide as this, and as tall as its text needs, up to all of
+  /// it.
+  final Rect area;
+
+  /// Which way it points, at [target]: the card then lies along that side of
+  /// [area], as near the target as it can. Null: at the top, pointing nowhere.
+  final AxisDirection? pointer;
+  final Offset? target;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CoachMarkPlace && other.area == area && other.pointer == pointer && other.target == target;
+
+  @override
+  int get hashCode => Object.hash(area, pointer, target);
+}
+
+/// The coach mark over the whole screen; what it leaves free stays in reach.
+final class CoachMarkLayer extends StatelessWidget {
+  const CoachMarkLayer({super.key, required this.place, required this.child});
+
+  final CoachMarkPlace place;
+  final CoachMark child;
+
+  @override
+  Widget build(BuildContext context) => CustomMultiChildLayout(
+        delegate: _Placing(place),
+        children: [
+          LayoutId(id: _Part.card, child: child),
+          if (place.pointer case final direction?)
+            LayoutId(id: _Part.pointer, child: IgnorePointer(child: CoachMarkPointer(direction))),
+        ],
+      );
+}
+
+enum _Part { card, pointer }
+
+final class _Placing extends MultiChildLayoutDelegate {
+  _Placing(this.place);
+
+  final CoachMarkPlace place;
+
+  @override
+  void performLayout(Size size) {
+    const depth = CoachMarkPointer.depth, breadth = CoachMarkPointer.breadth;
+    final CoachMarkPlace(:pointer, :target) = place;
+    // The pointer takes its strip of the area.
+    final area = switch (pointer) {
+      null => place.area,
+      AxisDirection.up => Rect.fromLTRB(place.area.left, place.area.top + depth, place.area.right, place.area.bottom),
+      AxisDirection.down => Rect.fromLTRB(place.area.left, place.area.top, place.area.right, place.area.bottom - depth),
+      AxisDirection.left => Rect.fromLTRB(place.area.left + depth, place.area.top, place.area.right, place.area.bottom),
+      AxisDirection.right => Rect.fromLTRB(place.area.left, place.area.top, place.area.right - depth, place.area.bottom),
+    };
+    final height = layoutChild(
+      _Part.card,
+      BoxConstraints(minWidth: area.width, maxWidth: area.width, maxHeight: math.max(0, area.height)),
+    ).height;
+    final top = switch (pointer) {
+      null || AxisDirection.up => area.top,
+      AxisDirection.down => area.bottom - height,
+      _ => (target!.dy - height / 2).clamp(area.top, math.max(area.top, area.bottom - height)).toDouble(),
+    };
+    final card = Rect.fromLTWH(area.left, top, area.width, height);
+    positionChild(_Part.card, card.topLeft);
+    if (pointer == null || target == null) return;
+    layoutChild(_Part.pointer, BoxConstraints.loose(size));
+    // Along the card's side, off its round corners.
+    double along(double at, double from, double to) =>
+        (at - breadth / 2).clamp(from + AppRadius.card, math.max(from + AppRadius.card, to - AppRadius.card - breadth));
+    // It overlaps the card's border by its width, so they are one shape.
+    const border = 1.0;
+    positionChild(
+      _Part.pointer,
+      switch (pointer) {
+        AxisDirection.up => Offset(along(target.dx, card.left, card.right), card.top - depth + border),
+        AxisDirection.down => Offset(along(target.dx, card.left, card.right), card.bottom - border),
+        AxisDirection.left => Offset(card.left - depth + border, along(target.dy, card.top, card.bottom)),
+        AxisDirection.right => Offset(card.right - border, along(target.dy, card.top, card.bottom)),
+      },
+    );
+  }
+
+  @override
+  bool shouldRelayout(_Placing old) => old.place != place;
+}
+
+final class CoachMark extends StatelessWidget {
+  const CoachMark({super.key, required this.text, required this.onNext, required this.onSkip});
 
   final String text;
   final VoidCallback onNext;
   final VoidCallback onSkip;
 
-  /// The element it points at; null when the map outlines the target.
-  final GlobalKey? target;
-
-  /// The pointer on top (the target is above) or under the card.
-  final bool pointUp;
-
-  @override
-  State<CoachMark> createState() => _CoachMarkState();
-}
-
-final class _CoachMarkState extends State<CoachMark> {
-  double? _pointerX;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
-  }
-
-  @override
-  void didUpdateWidget(CoachMark old) {
-    super.didUpdateWidget(old);
-    if (old.target != widget.target) WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
-  }
-
-  /// The target's center, in the card's coordinates.
-  void _measure() {
-    if (!mounted) return;
-    final me = context.findRenderObject() as RenderBox?;
-    final target = widget.target?.currentContext?.findRenderObject() as RenderBox?;
-    if (me == null || target == null || !me.hasSize || !target.hasSize) {
-      if (_pointerX != null) setState(() => _pointerX = null);
-      return;
-    }
-    // In the card's coordinates: the card sits inside the screen margin.
-    final x = me.globalToLocal(target.localToGlobal(target.size.center(Offset.zero))).dx - AppSpace.screenMargin;
-    final width = me.size.width - 2 * AppSpace.screenMargin;
-    final clamped = x.clamp(AppRadius.card + _pointer, width - AppRadius.card - _pointer);
-    if (clamped != _pointerX) setState(() => _pointerX = clamped);
-  }
-
-  static const double _pointer = 8;
+  /// A button's name never takes height from the text above it.
+  static Widget _oneLine(String name) => FittedBox(fit: BoxFit.scaleDown, child: Text(name, maxLines: 1));
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final pointer = _pointerX == null
-        ? const SizedBox(height: _pointer)
-        : SizedBox(
-            height: _pointer,
-            width: double.infinity,
-            child: CustomPaint(painter: _PointerPainter(x: _pointerX!, up: widget.pointUp)),
-          );
-    final card = Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.m, AppSpace.s, AppSpace.xs),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.accent),
-        boxShadow: AppElevation.shadow,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // The text scrolls when large; its buttons are always in reach.
-          Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.only(right: AppSpace.s),
-              child: Text(widget.text, style: AppType.body.copyWith(color: AppColors.textPrimary)),
-            ),
-          ),
-          OverflowBar(
-            alignment: MainAxisAlignment.spaceBetween,
-            overflowAlignment: OverflowBarAlignment.end,
-            children: [
-              TextButton(
-                onPressed: widget.onSkip,
-                style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary, textStyle: AppType.label),
-                child: Text(l10n.tutorialSkip),
-              ),
-              TextButton(
-                onPressed: widget.onNext,
-                style: TextButton.styleFrom(foregroundColor: AppColors.accent, textStyle: AppType.button),
-                child: Text(l10n.tutorialNext),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.screenMargin, vertical: AppSpace.s),
-      child: Semantics(
-        liveRegion: true,
-        container: true,
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.m, AppSpace.s, AppSpace.xs),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceRaised,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          border: Border.all(color: AppColors.accent),
+          boxShadow: AppElevation.shadow,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: widget.pointUp ? [pointer, Flexible(child: card)] : [Flexible(child: card), pointer],
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // The text scrolls when large; its buttons are always in reach.
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(right: AppSpace.s),
+                child: Text(text, style: AppType.body.copyWith(color: AppColors.textPrimary)),
+              ),
+            ),
+            OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              overflowAlignment: OverflowBarAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: onSkip,
+                  // In line with the text above it.
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.textSecondary,
+                    textStyle: AppType.label,
+                    padding: const EdgeInsets.only(right: AppSpace.m),
+                  ),
+                  child: _oneLine(l10n.tutorialSkip),
+                ),
+                TextButton(
+                  onPressed: onNext,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.accent,
+                    textStyle: AppType.button,
+                    padding: const EdgeInsets.only(left: AppSpace.m, right: AppSpace.s),
+                  ),
+                  child: _oneLine(l10n.tutorialNext),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-final class _PointerPainter extends CustomPainter {
-  _PointerPainter({required this.x, required this.up});
+/// The triangle on the card's side: filled like the card, with its border on
+/// the two outer edges.
+final class CoachMarkPointer extends StatelessWidget {
+  const CoachMarkPointer(this.direction, {super.key});
 
-  final double x;
-  final bool up;
+  final AxisDirection direction;
+
+  static const depth = 9.0;
+  static const breadth = 18.0;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+        size: axisDirectionToAxis(direction) == Axis.vertical ? const Size(breadth, depth) : const Size(depth, breadth),
+        painter: _PointerPainter(direction),
+      );
+}
+
+final class _PointerPainter extends CustomPainter {
+  const _PointerPainter(this.direction);
+
+  final AxisDirection direction;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final h = size.height;
-    final path = up
-        ? (Path()
-          ..moveTo(x - h, h)
-          ..lineTo(x, 0)
-          ..lineTo(x + h, h)
-          ..close())
-        : (Path()
-          ..moveTo(x - h, 0)
-          ..lineTo(x, h)
-          ..lineTo(x + h, 0)
-          ..close());
-    canvas.drawPath(path, Paint()..color = AppColors.accent);
+    final (a, tip, b) = switch (direction) {
+      AxisDirection.up => (size.bottomLeft(Offset.zero), size.topCenter(Offset.zero), size.bottomRight(Offset.zero)),
+      AxisDirection.down => (Offset.zero, size.bottomCenter(Offset.zero), size.topRight(Offset.zero)),
+      AxisDirection.left => (size.topRight(Offset.zero), size.centerLeft(Offset.zero), size.bottomRight(Offset.zero)),
+      AxisDirection.right => (Offset.zero, size.centerRight(Offset.zero), size.bottomLeft(Offset.zero)),
+    };
+    final path = Path()
+      ..moveTo(a.dx, a.dy)
+      ..lineTo(tip.dx, tip.dy)
+      ..lineTo(b.dx, b.dy);
+    canvas
+      ..drawPath(path, Paint()..color = AppColors.surfaceRaised)
+      ..drawPath(
+        path,
+        Paint()
+          ..color = AppColors.accent
+          ..style = PaintingStyle.stroke
+          ..strokeJoin = StrokeJoin.round,
+      );
   }
 
   @override
-  bool shouldRepaint(_PointerPainter old) => old.x != x || old.up != up;
+  bool shouldRepaint(_PointerPainter old) => old.direction != direction;
 }

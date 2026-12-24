@@ -88,7 +88,7 @@ void main() {
     expect(s.controller.clock.value.paused, isTrue); // first run: paused for the tutorial
     // The tutorial's first beat lights the population just placed.
     expect(s.map.highlight.value, const MapHighlight(MapHighlightKind.regions, {RegionId('cinder_terraces')}, false));
-    expect(find.text('This is your species. It grows and spreads on its own.'), findsOneWidget);
+    expect(find.text('This is your species. It grows and spreads on its own. The goal: a civilization before the era ends.'), findsOneWidget);
   });
 
   testWidgets('a returning player starts running at 1×', (tester) async {

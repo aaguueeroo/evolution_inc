@@ -5,6 +5,7 @@ import 'package:evolution_inc/app/app_version.dart';
 import 'package:evolution_inc/app/settings.dart';
 import 'package:evolution_inc/ui/app.dart';
 import 'package:evolution_inc/ui/haptics.dart';
+import 'package:evolution_inc/ui/screens/how_to_play_screen.dart';
 import 'package:evolution_inc/ui/screens/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,9 +14,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'test_app.dart';
 
 void main() {
-  Future<AppServices> openSettings(WidgetTester tester, {AppSettings settings = const AppSettings(reduceMotion: ReduceMotionSetting.on)}) async {
+  Future<AppServices> openSettings(
+    WidgetTester tester, {
+    AppSettings settings = const AppSettings(reduceMotion: ReduceMotionSetting.on),
+    Size size = smallPhone,
+  }) async {
     final s = testServices(settings: settings);
-    onPhone(tester);
+    onPhone(tester, size);
     await tester.pumpWidget(EvolutionIncApp(services: s));
     // The title may drift forever: fixed pumps, then settle once it is covered.
     await tester.pump();
@@ -63,6 +68,32 @@ void main() {
     expect(resolveReduceMotion(h.settings.value, system: false), isTrue);
     expect(Theme.of(context).pageTransitionsTheme.builders[TargetPlatform.iOS].runtimeType.toString(), '_InstantTransitions');
   });
+
+  for (final size in [smallPhone, largePhone]) {
+    for (final language in [LanguageSetting.english, LanguageSetting.spanish]) {
+      testWidgets('Settings and How to play fit ${size.width.round()}×${size.height.round()} in ${language.name} at 200%, to the last line', (tester) async {
+        await openSettings(
+          tester,
+          settings: AppSettings(reduceMotion: ReduceMotionSetting.on, language: language),
+          size: size,
+        );
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpAndSettle();
+        final english = language == LanguageSetting.english;
+        final howTo = find.text(english ? 'How to play' : 'Cómo se juega');
+        expect(tester.takeException(), isNull);
+        await scrollTo(tester, find.textContaining(appVersion));
+        expect(tester.takeException(), isNull);
+        await scrollTo(tester, howTo);
+        await tester.tap(howTo);
+        await tester.pumpAndSettle();
+        expect(find.byType(HowToPlayScreen), findsOneWidget);
+        await scrollTo(tester, find.text(english ? 'Civilization.' : 'Civilización.'));
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 
   testWidgets('with vibration off no haptic reaches the phone', (tester) async {
     final calls = <String>[];

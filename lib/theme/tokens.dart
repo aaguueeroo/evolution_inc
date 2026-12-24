@@ -9,6 +9,10 @@ abstract final class AppColors {
   static const surface = Color(0xFF171A2E);
   static const surfaceRaised = Color(0xFF20243D);
   static const outline = Color(0xFF646C9C);
+  /// The part of the era line still to come, and the line under a page's strip:
+  /// `outline` at 40%.
+  static const eraTrack = Color(0x66646C9C);
+
   static const scrim = Color(0x99000000);
   static const textPrimary = Color(0xFFF2F3F8);
   static const textSecondary = Color(0xFFA9AEC8);
@@ -105,6 +109,9 @@ abstract final class AppSize {
   static const stageMomentWidth = 400.0;
   static const stageMomentWidthWide = 440.0;
   static const coachMarkWidth = 270.0;
+  static const coachMarkMinWidth = 228.0;
+  static const settingsWidth = 640.0;
+  static const settingsRowHeight = 56.0;
 
   /// From this width on, panels, cards and gaps take their wider sizes.
   static const wideScreen = 740.0;
@@ -139,12 +146,6 @@ abstract final class AppSize {
 /// selected region) share one soft shadow (0, 8, 24, black 40%).
 abstract final class AppElevation {
   static const shadow = [BoxShadow(color: AppColors.shadow, blurRadius: 24, offset: Offset(0, 8))];
-}
-
-/// The sheet grabber (05 §3).
-abstract final class AppGrabber {
-  static const width = 36.0;
-  static const height = 4.0;
 }
 
 abstract final class AppRadius {

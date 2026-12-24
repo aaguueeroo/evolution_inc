@@ -50,4 +50,9 @@ iOS, Spanish. Beat 1 for a Fire start (population low, card on top) and an Air s
 
 ## Context for agents
 
+- **Beats:** `TutorialBeat` (`lib/app/tutorial.dart`) holds them in order, with the id saved in `AppSettings.tutorialSeen`. Never reuse or change an id. The map's beat has id 7 and counts as seen once the Genes beat is, so whoever went past the opening of the six-beat tutorial doesn't get it.
+- **Who shows them:** `GameScreen` queues them and decides the place (`_coachMarkPlace`); `CoachMarkLayer` (`lib/ui/play/coach_mark.dart`) lays the card and its pointer out. A region's beat asks the map where its circles are (`MapController.populationsAt`); the map's beat ends with `MapController.playerMoves` or the map view button.
+- **The climate tip** shows on the first warning whose event has a `GlobalClimateEffect`, never by event id.
+- **How to play** is one screen (`Routes.howToPlay`) from the menu and Settings: 4 × 2 cards from 740 wide up to 130% text, else 2 × 4.
+- **Settings rows:** a new switch is one `_Toggle` in the list of `SettingsScreen`, in the order of `docs/design/07-ui-copy.md` §17.12.
 - Playtests in phase 7 measure E1 and E4 with real first-time players.
