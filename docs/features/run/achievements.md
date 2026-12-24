@@ -67,6 +67,16 @@ Three tiles: Notebook (with a dot when something is new), Best eras, Settings.
 - **Summary:** the timeline moves out of the card to the top; the card scrolls; Best eras is a quiet button; «again» is new ([[summary-and-leaderboard]]).
 - **Best eras:** the difficulty is a switch, not a column.
 
+## Screens
+
+| Achievements (Spanish) | Genes |
+|---|---|
+| ![](achievements-screens/achievements-667-es.png) | ![](achievements-screens/genes-667-en.png) |
+
+| World | While playing |
+|---|---|
+| ![](achievements-screens/world-667-en.png) | ![](achievements-screens/noted-667-en.png) |
+
 ## How to test
 
 1. **First era:** start on Normal and reach Complex life (two regions, around epoch 4). One news line, «Noted: More Than Cells»; the game doesn't pause. The summary lists it under what's new, with one still to do.

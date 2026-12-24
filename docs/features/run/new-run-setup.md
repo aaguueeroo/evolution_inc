@@ -5,43 +5,48 @@ tags: [feature, project/evolution-inc]
 status: shipped
 milestone: M2
 depends: ["[[app-shell]]", "[[world-map]]"]
-updated: 2026-12-06
+updated: 2026-12-24
 ---
 
 # Origin pick and start placement
 
 ## Behavior
 
-Starting an era: choose an origin, then tap where life begins.
+Starting an era: choose an origin and a difficulty, then tap where life begins on the world map.
 
-- **Origin pick** (`docs/design/05-ux-ui-spec.md` §5.2): a pager of four origin cards (glyph, name, flavor, trait bias, ability, shines / struggles, start regions); the button follows the visible card; the last origin played shows first.
-- **New run:** `GameController.newRun(origin, difficulty)` with a seed from `SeedSource`; the snapshot lists the start regions with their fit (CR-04 `StartRegionView`).
-- **Start placement** (`docs/design/05-ux-ui-spec.md` §5.3): the map dims all but the start regions; tapping one opens a peek sheet with its dials, the fit lines and «Place life in {region}»; tapping another region shakes it with a hint. Placing submits `PlaceLife`; the game opens paused on a first run (tutorial beat 1) or running at 1× otherwise.
+- **Origin pick:** the four origins side by side, each with its trait, its ability, when it shines and when it struggles. A tap chooses one; the bar below says its ability in full. The last origin played comes chosen.
+- **Difficulty:** Gentle, Normal or Harsh, each with a line on what changes. Normal by default; it remembers the last choice. The score's formula is the same; Best eras keeps one list per level.
+- **Placement:** only the lands where that origin can start are lit, with «Start here». A tap opens the land's panel: its conditions, how that life fits there, and «Place life here». A land it can't use shakes, and the strip says why. With a single start land, its panel is already open.
+- Placing life turns the same map into the game, without a jump: paused on a first run (the tutorial), at 1× otherwise.
+- **Back:** the strip's arrow leaves the step; the phone's back closes the panel first. Nothing is saved until the era has begun.
+- Quick double taps never choose, place or leave anything by accident.
 
 ## Copy
 
-`docs/design/07-ui-copy.md` §3 (origin pick, including the shines / struggles lines) and §4 (placement).
+`docs/design/07-ui-copy.md` §17.4, §17.5 (and §3 for the shines and struggles lines).
 
 ## Design
 
-**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §6.2, §6.3; where it differs from the lines below, it wins.
-
-`docs/design/05-ux-ui-spec.md` §5.2, §5.3; components `OriginCard`, `AppSheet`, `PrimaryButton` (`docs/design/06-design-system.md` §8).
+`docs/design/08-landscape-ux.md` §6.2, §6.3.
 
 ## Screens
 
-iOS, Spanish phone: Fire chosen, then Agujas del Horno (heat and rough ground warned), then the first population.
+| Origin pick | Difficulty |
+|---|---|
+| ![](new-run-setup-screens/origin-pick-667-en.png) | ![](new-run-setup-screens/difficulty-667-en.png) |
 
-| Origin pick | Start placement | Placed |
-|---|---|---|
-| ![](new-run-setup-screens/origin-pick-es.png) | ![](new-run-setup-screens/placement-sheet-es.png) | ![](new-run-setup-screens/placed-es.png) |
+| Placement | A land's panel (Spanish) |
+|---|---|
+| ![](new-run-setup-screens/placement-667-en.png) | ![](new-run-setup-screens/placement-panel-667-es.png) |
 
 ## How to test
 
 1. From New era to a placed population in under 30 s (part of E1).
-2. Only the origin's start regions accept placement.
-3. The fit lines match the snapshot (cold, heat, reach).
-4. Design checks: 375 pt and 440 pt phones; 200% system text (sheets and lists) and 130% cap (HUD, map); reduce motion; color-blind simulation; Spanish; VoiceOver and TalkBack labels (UX/UI spec §8, §10).
+2. Every origin on every one of its start lands; every other land refuses, and says so.
+3. The panel's lines match what then happens there (cold, heat, reach).
+4. Each difficulty: it is the one shown in the menu, the summary and Best eras, and the one offered next time.
+5. Double tap on New era, on a card, on «Choose…», on a land and on «Place life here», fast and slow. Back at every step, with the panel open and while the page is sliding.
+6. 667×375, 844×390 and 932×430, English and Spanish, text at 100%, 130% and 200%, notch on each side, VoiceOver and TalkBack.
 
 ---
 
