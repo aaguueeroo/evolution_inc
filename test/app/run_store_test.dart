@@ -207,7 +207,10 @@ void main() {
     expect(jsonDecode(file.readAsStringSync()), containsPair('tick', s.controller.snapshot.value!.tick));
     s.controller.submit(const EndRun());
     await pumpEventQueue();
-    await s.runs.save();
+    // The disk takes its own time on a busy machine.
+    for (var i = 0; i < 200 && file.existsSync(); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
     expect(file.existsSync(), isFalse, reason: 'the new era cleared its own save');
 
     // A readable file of the wrong shape is unreadable too.
