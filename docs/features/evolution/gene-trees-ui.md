@@ -48,4 +48,10 @@ iOS, Spanish phone, a Water run at epoch 16 with no genes yet. The gene sheet sh
 
 ## Context for agents
 
+- `Routes.genes` opens `GenesScreen`; only `GameScreen._openGenes` calls it, because it pauses the game and puts it back as it was (LX-01).
+- `GeneTree` places a gene by its tier (column) and `_rows` (row). A gene missing from `_rows` takes the next free row: add new genes there.
+- With four tiers, nodes narrow down to `AppSize.geneNodeMinWidth`; below that the tree scrolls sideways.
+- `GenePane` pins its action. Over 130% text only the button or bar stays pinned, and its notes move to the top of the text.
+- `EffectList` and `FitPreview` (`gene_bits.dart`) are shared with the free mutation card; `SpeciesDetails` with the Species panel; `SegmentTabs` with the World panel.
+- «See genes» on a warning: `traitFor` reads the event's effects, `firstUsefulGene` picks the gene. No gene or event ids in the code.
 - Effects and the Permanent line are built from `genes.json` and `traits.json`, never typed into ARB.

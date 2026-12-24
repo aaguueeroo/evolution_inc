@@ -30,21 +30,31 @@ final class GeneTexts {
     return bias + chain.indexOf(gene) + 1;
   }
 
-  /// The effects block (OI-31): trait level, upkeep, each modifier signed,
-  /// with the icon of what it changes.
-  List<({GameIcon? icon, String text})> effects(GeneDef gene) {
+  /// The effects block (OI-31): trait level, each modifier signed, and last
+  /// what keeping it costs; each with the icon of what it changes.
+  List<({GameIcon icon, String text, bool upkeep})> effects(GeneDef gene) {
     final f = names.formats;
     final trait = gene.trait;
     final upkeep = trait != null ? content.traitById[trait]!.upkeepPerLevel : (gene.upkeep ?? 0);
     String signed(double share) => '${share >= 0 ? '+' : '−'}${f.percent(share.abs())}';
     return [
       if (trait != null)
-        (icon: iconForId(trait.value), text: l10n.geneEffectTrait(names.trait(trait), '${levelGiven(gene)}')),
-      if (upkeep > 0) (icon: GameIcon.food, text: l10n.geneEffectUpkeep(f.percent(upkeep))),
+        (icon: iconForId(trait.value)!, text: l10n.geneEffectTrait(names.trait(trait), '${levelGiven(gene)}'), upkeep: false),
       for (final m in gene.modifiers)
-        (icon: null, text: l10n.geneEffectModifier(modifier(m.key), signed(m.factor - 1))),
+        (icon: _modifierIcon(m.key), text: l10n.geneEffectModifier(modifier(m.key), signed(m.factor - 1)), upkeep: false),
+      if (upkeep > 0) (icon: GameIcon.food, text: l10n.geneEffectUpkeep(f.percent(upkeep)), upkeep: true),
     ];
   }
+
+  static GameIcon _modifierIcon(ModifierKey key) => switch (key) {
+        ModifierKey.births => GameIcon.genes,
+        ModifierKey.starvation || ModifierKey.upkeep => GameIcon.food,
+        ModifierKey.stressDeaths => GameIcon.temperature,
+        ModifierKey.migration || ModifierKey.transitLoss => GameIcon.mobility,
+        ModifierKey.cohesion => GameIcon.society,
+        ModifierKey.knowledge => GameIcon.intelligence,
+        ModifierKey.predationLoss => GameIcon.strength,
+      };
 
   String modifier(ModifierKey key) => switch (key) {
         ModifierKey.births => l10n.modBirths,
@@ -67,24 +77,15 @@ final class GeneTexts {
     return gene.requires.isEmpty ? '' : names.gene(gene.requires.first);
   }
 
-  /// The reason a gene can't be developed: short for a node (≤ 26), long for
-  /// the button (≤ 30).
-  String? blocked(GeneDef gene, GeneView v, Snapshot s, {required bool short}) {
-    final reason = v.blockedBy;
-    if (reason == null) return null;
-    return switch (reason) {
-      RejectionReason.needsParent =>
-        short ? l10n.blockedNeedsNode(missingParent(gene, s)) : l10n.blockedNeeds(missingParent(gene, s)),
-      RejectionReason.stageLocked =>
-        short ? l10n.blockedStageNode(names.formats.stage(gene.stage)) : l10n.blockedStage(names.formats.stage(gene.stage)),
-      RejectionReason.traitMaxed => short ? l10n.blockedMaxedNode : l10n.blockedMaxed(names.trait(gene.trait!)),
-      RejectionReason.noFreeSlot => short ? l10n.blockedSlotsNode : l10n.blockedSlots,
-      RejectionReason.notEnoughEp => short
-          ? l10n.blockedEpNode(names.formats.whole(((v.cost ?? 0) - s.ep).ceil()))
-          : l10n.blockedEp(names.formats.whole(((v.cost ?? 0) - s.ep).ceil())),
-      _ => null,
-    };
-  }
+  /// The reason a gene can't be developed (≤ 30); null when it can.
+  String? blocked(GeneDef gene, GeneView v, Snapshot s) => switch (v.blockedBy) {
+        RejectionReason.needsParent => l10n.blockedNeeds(missingParent(gene, s)),
+        RejectionReason.stageLocked => l10n.blockedStage(names.formats.stage(gene.stage)),
+        RejectionReason.traitMaxed => l10n.blockedMaxed(names.trait(gene.trait!)),
+        RejectionReason.noFreeSlot => l10n.blockedSlots,
+        RejectionReason.notEnoughEp => l10n.blockedEp(names.formats.whole(((v.cost ?? 0) - s.ep).ceil())),
+        _ => null,
+      };
 
   /// A rejected command's reason for its banner, when the copy has one.
   String? rejection(RejectionReason reason, String? ref) => switch (reason) {
@@ -94,5 +95,44 @@ final class GeneTexts {
         _ => null,
       };
 
+  /// How many development slots the player's own genes take.
+  static int slotsUsed(Snapshot s) =>
+      s.species.first.developing.where((d) => !d.drop && d.source == ProgressSource.bought).length;
+
+  /// «Ready in 0.3 epochs (18 s at 1×)», and how a screen reader says it.
+  ({String text, String spoken}) readyInTime(int ticks, Snapshot s) {
+    final seconds = (ticks * content.balance.tickSeconds).round();
+    return (
+      text: l10n.geneReadyInTime(epochs(ticks, s), '$seconds'),
+      spoken: l10n.a11yGeneReadyInTime(epochs(ticks, s), seconds),
+    );
+  }
+
   String epochs(int ticks, Snapshot s) => names.formats.epochs(ticks / s.ticksPerEpoch);
+}
+
+/// The trait that answers a warned event best; null when none stands out.
+TraitId? traitFor(EventDef event) {
+  for (final e in event.effects) {
+    switch (e) {
+      case GlobalClimateEffect(:final delta):
+        return delta < 0 ? Traits.coldResistance : Traits.heatResistance;
+      case RouteEffect():
+        return Traits.mobility;
+      default:
+    }
+  }
+  return null;
+}
+
+/// The gene to look at first for [trait], or in [tree]: one that can be
+/// developed now, else the next one found.
+GeneId? firstUsefulGene(ContentCatalog content, Snapshot s, {TraitId? trait, TreeId? tree}) {
+  final found = [
+    for (final v in s.genes)
+      if (v.display == GeneDisplay.revealed)
+        if (content.geneById[v.id] case final g? when trait != null ? g.trait == trait : g.tree == tree) v,
+  ];
+  final now = found.where((v) => v.affordable && (trait != null || (v.preview?.helped ?? 0) > 0)).firstOrNull;
+  return (now ?? (trait == null ? null : found.firstOrNull))?.id;
 }

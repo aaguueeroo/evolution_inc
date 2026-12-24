@@ -10,6 +10,7 @@ import '../context_ext.dart';
 import '../widgets/buttons.dart';
 import '../widgets/pointing_card.dart';
 import '../widgets/species_bits.dart';
+import 'gene_bits.dart';
 import 'gene_texts.dart';
 
 /// What the reader hears first: the card's title and the lands it is about.
@@ -200,7 +201,7 @@ final class _OfferCard extends StatelessWidget {
             ticksLeft: view.ticksLeft,
             devTicks: view.devTicks,
             preview: view.preview,
-          ), snapshot, short: false) ?? (offer.blockedBy == RejectionReason.alreadyHas ? l10n.geneOwned : null);
+          ), snapshot) ?? (offer.blockedBy == RejectionReason.alreadyHas ? l10n.geneOwned : null);
     final secondary = AppType.label.copyWith(color: AppColors.textSecondary);
     return PointingCard(
       needsAnswer: true,
@@ -220,28 +221,8 @@ final class _OfferCard extends StatelessWidget {
           if (reason != null)
             Text(l10n.offerBlocked(reason), style: AppType.label.copyWith(color: AppColors.warning))
           else ...[
-            for (final (:icon, :text) in texts.effects(gene))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 2),
-                child: Row(
-                  children: [
-                    SizedBox(width: 16, child: icon == null ? null : GameIconView(icon, color: AppColors.textSecondary, size: 16)),
-                    const SizedBox(width: AppSpace.s),
-                    Expanded(child: Text(text, style: AppType.label.copyWith(color: AppColors.textPrimary))),
-                  ],
-                ),
-              ),
-            if (p != null) ...[
-              const SizedBox(height: AppSpace.xs),
-              Wrap(
-                spacing: AppSpace.m,
-                children: [
-                  Text('▲ ${l10n.genePreviewHelps('${p.helped}')}', style: secondary.copyWith(color: AppColors.accent)),
-                  Text('● ${l10n.genePreviewSame('${p.unchanged}')}', style: secondary),
-                  Text('▼ ${l10n.genePreviewHurts('${p.hurt}')}', style: secondary.copyWith(color: AppColors.danger)),
-                ],
-              ),
-            ],
+            EffectList(gene: gene, style: AppType.label),
+            if (p != null) ...[const SizedBox(height: AppSpace.xs), FitPreview(preview: p)],
           ],
           const SizedBox(height: AppSpace.xs),
           Text(l10n.offerDrawback, style: secondary),

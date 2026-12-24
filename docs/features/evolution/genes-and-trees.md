@@ -35,5 +35,5 @@ How the player's species evolves.
 
 ## Context for agents
 
-- The good when / bad when texts carry no numbers; the gene sheet shows effects from data (OI-31), and the combination genes' «Permanent» line is built from data (OI-32).
+- The good when / bad when texts carry no numbers; the gene pane shows effects from data (OI-31), and the combination genes' «Permanent» line is built from data (OI-32).
 - Rivals don't use trees: they raise trait levels directly (OI-09).

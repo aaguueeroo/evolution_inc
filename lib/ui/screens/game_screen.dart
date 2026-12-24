@@ -25,7 +25,6 @@ import '../play/coach_mark.dart';
 import '../play/game_menu.dart';
 import '../play/game_strip.dart';
 import '../play/gene_texts.dart';
-import '../play/genes_sheet.dart';
 import '../play/how_to_play.dart';
 import '../play/log_tab.dart';
 import '../play/map_chrome.dart';
@@ -73,6 +72,7 @@ final class _GameScreenState extends State<GameScreen> {
   // Cards (05 §5.10): one at a time, offers last.
   final List<_Card> _cards = [];
   bool _showingCards = false;
+  bool _inGenes = false;
 
   /// A card docked at the right: it covers that part of the map.
   bool _docked = false;
@@ -199,14 +199,14 @@ final class _GameScreenState extends State<GameScreen> {
     _holdNews();
   }
 
-  /// One thing at a time: news waits behind cards, the stage moment and coach
-  /// marks.
-  void _holdNews() => _news.held = _showingCards || _stageMoment != null || _beat != null;
+  /// One thing at a time: news waits behind cards, the stage moment, coach
+  /// marks and Genes.
+  void _holdNews() => _news.held = _showingCards || _stageMoment != null || _beat != null || _inGenes;
 
-  /// The land a beat is about, lit.
+  /// The land a beat is about, lit but not outlined: nothing threatens it.
   void _lightBeat(int beat) {
     final region = _beatRegions[beat];
-    if (region != null) _map.highlight.value = MapHighlight(MapHighlightKind.regions, {region});
+    if (region != null) _map.highlight.value = MapHighlight(MapHighlightKind.regions, {region}, false);
   }
 
   /// Next (or a tap on what the beat points at), or Skip for all of them.
@@ -233,15 +233,29 @@ final class _GameScreenState extends State<GameScreen> {
     _nextBeat();
   }
 
-  Future<void> _openGenes({TreeId? tree}) async {
+  /// Genes hides the whole map, so the game waits (LX-01) and then goes on
+  /// as it was. [forTrait] or [tree] opens it on the first gene that helps.
+  Future<void> _openGenes({TraitId? forTrait, TreeId? tree}) async {
     final snap = _c.snapshot.value;
-    if (snap != null) setState(() => _genesSeen = GenesButton.withinReach(snap));
-    final toSpecies = await showGenesSheet(context, tree: tree);
-    if (toSpecies == true && mounted) _openSpecies();
+    if (snap == null || _inGenes || _ending) return;
+    final content = context.readServices.content;
+    final wasRunning = !_c.clock.value.paused;
+    _c.pause();
+    _inGenes = true;
+    _holdNews();
+    _stageTimer?.cancel(); // a stage moment starts over after it
+    await Routes.genes(
+      context,
+      tree: forTrait == null ? tree : content.genes.where((g) => g.trait == forTrait).firstOrNull?.tree,
+      gene: forTrait == null && tree == null ? null : firstUsefulGene(content, snap, trait: forTrait, tree: tree),
+    );
+    if (!mounted) return;
+    _inGenes = false;
+    _holdNews();
+    if (_stageMoment != null && !_showingCards) _timeStageMoment();
+    setState(() => _genesSeen = GenesButton.withinReach(_c.snapshot.value!));
+    if (wasRunning && _c.clock.value.paused) _c.play();
   }
-
-  /// The tree that holds [trait]'s genes.
-  TreeId? _treeOf(TraitId trait) => context.readServices.content.genes.where((g) => g.trait == trait).firstOrNull?.tree;
 
   Widget _coachMark() {
     final l10n = context.l10n;
@@ -460,8 +474,8 @@ final class _GameScreenState extends State<GameScreen> {
           ),
         );
         if (choice == WarningChoice.genes && mounted) {
-          final tree = target.route != null ? const TreeId('body') : const TreeId('survival');
-          await _openGenes(tree: s.content.treeById.containsKey(tree) ? tree : null);
+          final trait = traitFor(def);
+          await _openGenes(forTrait: trait, tree: trait == null ? s.content.trees.first.id : null);
         }
       case _CardKind.rival:
         haptic(context, Haptic.medium);
@@ -645,7 +659,7 @@ final class _GameScreenState extends State<GameScreen> {
           tab: _worldTab,
           logUnseen: _logUnseen(snap) > 0,
           onTab: _openWorld,
-          onTrait: (t) => _openGenes(tree: _treeOf(t)),
+          onTrait: (t) => _openGenes(forTrait: t),
           onRegion: _map.tap,
           onClose: _closePanel,
         ),
