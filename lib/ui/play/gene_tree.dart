@@ -3,7 +3,6 @@
 
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
 
@@ -12,49 +11,8 @@ import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../widgets/game_frame.dart';
+import '../widgets/gene_layout.dart';
 import 'gene_texts.dart';
-
-/// The row of each gene; its column is its tier. A row of 1.5 is centered
-/// between two. Genes not listed take the next free row of their column.
-const Map<String, double> _rows = {
-  // Survival: Tempered Hide between Heat and Cold, which it joins.
-  'ember_skin': 0, 'heat_vents': 0, 'furnace_core': 0,
-  'tempered_hide': 1,
-  'frost_lattice': 2, 'ice_mantle': 2, 'glacier_core': 2,
-  'slow_burn': 3, 'thrift_cells': 3, 'quiet_metabolism': 3,
-  // Body.
-  'rowing_cilia': 0, 'stride_frame': 0, 'cliff_grip': 0,
-  'trail_song': 1,
-  'stone_sinew': 2, 'basalt_bulk': 2, 'crag_plates': 2,
-  // Mind: Spark Nodes centered over the chains it starts.
-  'spark_nodes': 1.5,
-  'echo_loops': 0, 'thought_web': 0, 'far_mind': 0,
-  'kin_bonds': 1, 'rooted_kin': 1,
-  'common_larder': 2,
-  'signal_glow': 3, 'chorus': 3,
-};
-
-/// (column, row).
-typedef _Cell = (int, double);
-
-/// The measures of a tree's grid.
-final class _Grid {
-  const _Grid(this.node);
-
-  /// The size of a node.
-  final Size node;
-
-  static const gapX = 18.0;
-  static const gapY = 8.0;
-
-  /// The fewest columns the width is shared between.
-  static const columns = 3;
-
-  Rect of(_Cell c) => Offset(c.$1 * (node.width + gapX), c.$2 * (node.height + gapY)) & node;
-
-  Size size(int columns, int rows) =>
-      Size(columns * (node.width + gapX) - gapX, rows * (node.height + gapY) - gapY);
-}
 
 final class GeneTree extends StatefulWidget {
   const GeneTree({super.key, required this.tree, required this.snapshot, required this.selected, required this.onSelect});
@@ -96,20 +54,19 @@ final class _GeneTreeState extends State<GeneTree> {
   Widget build(BuildContext context) {
     final genes = [for (final g in context.services.content.genes) if (g.tree == widget.tree) g];
     final views = {for (final v in widget.snapshot.genes) v.id: v};
-    final cells = _cells(genes);
+    final cells = geneCells(genes);
     bool shown(GeneDef g) => views[g.id]!.display != GeneDisplay.hidden;
-    final columns = genes.fold(_Grid.columns, (a, g) => math.max(a, g.tier));
-    final rows = cells.values.fold(1, (a, c) => math.max(a, c.$2.ceil() + 1));
+    final (columns, rows) = geneTreeSize(cells);
     final frame = GameFrame.of(context);
     final left = frame.inset > 0 ? frame.inset : AppSpace.m;
     return LayoutBuilder(
       builder: (context, box) {
         final width = box.maxWidth - left - AppSpace.m;
-        double share(int columns) => (width - _Grid.gapX * (columns - 1)) / columns;
+        double share(int columns) => (width - GeneGrid.wideGap * (columns - 1)) / columns;
         // A fourth column that doesn't fit is reached by scrolling.
         final fits = share(columns) >= AppSize.geneNodeMinWidth;
-        final grid = _Grid(Size(
-          math.min(share(fits ? columns : _Grid.columns), AppSize.geneNodeMaxWidth),
+        final grid = GeneGrid(Size(
+          math.min(share(fits ? columns : GeneGrid.columns), AppSize.geneNodeMaxWidth),
           GeneNode.heightOf(context),
         ));
         final size = grid.size(columns, rows);
@@ -183,21 +140,21 @@ final class _GeneTreeState extends State<GeneTree> {
   Widget _nodes(
     BuildContext context,
     List<GeneDef> genes,
-    Map<GeneId, _Cell> cells,
+    Map<GeneId, GeneCell> cells,
     Map<GeneId, GeneView> views,
-    _Grid grid,
+    GeneGrid grid,
   ) {
     final texts = GeneTexts(context);
     final shown = [for (final g in genes) if (views[g.id]!.display != GeneDisplay.hidden) g];
     bool owned(GeneId id) => views[id]?.display == GeneDisplay.owned;
-    final links = <_Link>[
+    final links = <GeneLink>[
       for (final g in shown)
         for (final p in g.requires)
           if (cells[p] case final from? when views[p]!.display != GeneDisplay.hidden)
-            _Link(
+            GeneLink(
               grid.of(from),
               grid.of(cells[g.id]!),
-              ready: g.requires.every(owned),
+              lit: g.requires.every(owned),
               shared: g.requires.where(cells.containsKey).length > 1,
             ),
     ];
@@ -206,7 +163,7 @@ final class _GeneTreeState extends State<GeneTree> {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Positioned.fill(child: CustomPaint(painter: _Connectors(links))),
+        Positioned.fill(child: CustomPaint(painter: GeneConnectors(links))),
         for (final g in shown)
           Positioned.fromRect(
             rect: grid.of(cells[g.id]!),
@@ -232,21 +189,6 @@ final class _GeneTreeState extends State<GeneTree> {
               ),
       ],
     );
-  }
-
-  Map<GeneId, _Cell> _cells(List<GeneDef> genes) {
-    final cells = <GeneId, _Cell>{
-      for (final g in genes)
-        if (_rows[g.id.value] case final row?) g.id: (g.tier - 1, row),
-    };
-    for (final g in genes.where((g) => !cells.containsKey(g.id))) {
-      var row = 0.0;
-      while (cells.containsValue((g.tier - 1, row))) {
-        row++;
-      }
-      cells[g.id] = (g.tier - 1, row);
-    }
-    return cells;
   }
 }
 
@@ -285,62 +227,6 @@ final class _CrossParent extends StatelessWidget {
       );
 }
 
-/// From a parent's right edge to a child's left one. A link to another row
-/// turns in the gap before the child, a little off the straight one's place.
-@immutable
-final class _Link {
-  const _Link(this.from, this.to, {required this.ready, required this.shared});
-
-  final Rect from;
-  final Rect to;
-
-  /// Everything the child needs is developed.
-  final bool ready;
-
-  /// The child has another parent in this tree.
-  final bool shared;
-
-  static const _off = 8.0;
-
-  List<Offset> get points {
-    final a = from.centerRight, b = to.centerLeft;
-    if (a.dy == b.dy) return [a, b];
-    final down = b.dy > a.dy ? 1.0 : -1.0;
-    final startY = a.dy + down * _off, endY = b.dy - (shared ? down * _off : 0), x = b.dx - _Grid.gapX / 2;
-    return [Offset(a.dx, startY), Offset(x, startY), Offset(x, endY), Offset(b.dx, endY)];
-  }
-
-  @override
-  bool operator ==(Object other) =>
-      other is _Link && other.from == from && other.to == to && other.ready == ready && other.shared == shared;
-
-  @override
-  int get hashCode => Object.hash(from, to, ready, shared);
-}
-
-final class _Connectors extends CustomPainter {
-  _Connectors(this.links);
-
-  final List<_Link> links;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // The ready ones over the others where they share a stretch.
-    for (final ready in [false, true]) {
-      final paint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..color = ready ? AppColors.accent : AppColors.outline;
-      for (final l in links.where((l) => l.ready == ready)) {
-        canvas.drawPath(Path()..addPolygon(l.points, false), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Connectors old) => !listEquals(old.links, links);
-}
-
 /// GeneNode (08 §6.6): the name on top; its status and the level it gives
 /// below. One look per display state.
 final class GeneNode extends StatelessWidget {
@@ -361,7 +247,6 @@ final class GeneNode extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  static const _padding = AppSpace.s;
   static const _ring = 22.0;
   static const _icon = 14.0;
 
@@ -374,7 +259,7 @@ final class GeneNode extends StatelessWidget {
     final name = 2 * text.scale(AppType.nodeName.fontSize!) * AppType.nodeName.height!;
     return math.max(
       MediaQuery.sizeOf(context).height >= AppSize.tallScreen ? AppSize.geneNodeHeightTall : AppSize.geneNodeHeight,
-      (2 * _padding + name + math.max(_ring, text.scale(AppType.nodeStatus.fontSize!) * AppType.nodeStatus.height!)).ceilToDouble(),
+      (2 * GeneNodeFrame.padding + name + math.max(_ring, text.scale(AppType.nodeStatus.fontSize!) * AppType.nodeStatus.height!)).ceilToDouble(),
     );
   }
 
@@ -404,7 +289,6 @@ final class GeneNode extends StatelessWidget {
     };
     final trait = gene.trait;
     final level = texts.levelGiven(gene);
-    final border = owned ? AppColors.accent : AppColors.outline;
     return Semantics(
       button: true,
       selected: selected,
@@ -414,88 +298,71 @@ final class GeneNode extends StatelessWidget {
         onTap: onTap,
         child: MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: _scaler(context)),
-          child: Stack(
-            clipBehavior: Clip.none,
-            fit: StackFit.expand,
-            children: [
-              if (gene.combination && !selected) const _Outline(gap: 1.5, width: 1.5, color: AppColors.outline),
-              if (selected) const _Outline(gap: 2, width: 2, color: AppColors.accent),
-              CustomPaint(
-                foregroundPainter: unknown ? const _DashedBorder() : null,
-                child: Container(
-                  padding: const EdgeInsets.all(_padding),
-                  decoration: BoxDecoration(
-                    color: unknown
-                        ? AppColors.canvas
-                        : (owned ? Color.alphaBlend(AppColors.accent.withValues(alpha: 0.2), AppColors.canvas) : AppColors.surfaceRaised),
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                    border: unknown ? null : Border.all(color: border, width: 1.5),
+          child: GeneNodeFrame(
+            known: !unknown,
+            developed: owned,
+            combination: gene.combination,
+            selected: selected,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    context.tr(gene.name),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppType.nodeName.copyWith(color: blocked ? AppColors.textSecondary : AppColors.textPrimary),
                   ),
-                  child: unknown
-                      ? Center(child: Text('?', style: AppType.title.copyWith(color: AppColors.textSecondary)))
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                context.tr(gene.name),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppType.nodeName.copyWith(color: blocked ? AppColors.textSecondary : AppColors.textPrimary),
-                              ),
-                            ),
-                            SizedBox(
-                              height: _ring - 2 * 1.5, // the border takes its own
-                              child: OverflowBox(
-                                maxHeight: _ring,
-                                child: Row(
-                                  children: [
-                                    Expanded(child: _Status(text: status, mark: mark, style: style)),
-                                    const SizedBox(width: AppSpace.xs),
-                                    if (trait != null || running)
-                                      SizedBox.square(
-                                        dimension: running ? _ring : _icon,
-                                        child: Stack(
-                                          alignment: Alignment.center,
-                                          children: [
-                                            if (running)
-                                              Positioned.fill(
-                                                child: CircularProgressIndicator(
-                                                  value: v.display == GeneDisplay.dropping ? 1 - v.progress : v.progress,
-                                                  strokeWidth: 2,
-                                                  strokeAlign: BorderSide.strokeAlignInside,
-                                                  color: v.display == GeneDisplay.dropping ? AppColors.warning : AppColors.accent,
-                                                  backgroundColor: AppColors.outline,
-                                                ),
-                                              ),
-                                            GameIconView(
-                                              trait == null ? GameIcon.genes : iconForId(trait.value)!,
-                                              color: blocked ? AppColors.textSecondary : AppColors.textPrimary,
-                                              size: _icon,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    if (level != null)
-                                      Padding(
-                                        padding: const EdgeInsets.only(left: AppSpace.xs),
-                                        child: Text(
-                                          '$level',
-                                          style: AppType.nodeStatus.copyWith(
-                                            color: blocked ? AppColors.textSecondary : AppColors.textPrimary,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
                 ),
-              ),
-            ],
+                SizedBox(
+                  height: _ring - 2 * 1.5, // the border takes its own
+                  child: OverflowBox(
+                    maxHeight: _ring,
+                    child: Row(
+                      children: [
+                        Expanded(child: _Status(text: status, mark: mark, style: style)),
+                        const SizedBox(width: AppSpace.xs),
+                        if (trait != null || running)
+                          SizedBox.square(
+                            dimension: running ? _ring : _icon,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                if (running)
+                                  Positioned.fill(
+                                    child: CircularProgressIndicator(
+                                      value: v.display == GeneDisplay.dropping ? 1 - v.progress : v.progress,
+                                      strokeWidth: 2,
+                                      strokeAlign: BorderSide.strokeAlignInside,
+                                      color: v.display == GeneDisplay.dropping ? AppColors.warning : AppColors.accent,
+                                      backgroundColor: AppColors.outline,
+                                    ),
+                                  ),
+                                GameIconView(
+                                  trait == null ? GameIcon.genes : iconForId(trait.value)!,
+                                  color: blocked ? AppColors.textSecondary : AppColors.textPrimary,
+                                  size: _icon,
+                                ),
+                              ],
+                            ),
+                          ),
+                        if (level != null)
+                          Padding(
+                            padding: const EdgeInsets.only(left: AppSpace.xs),
+                            child: Text(
+                              '$level',
+                              style: AppType.nodeStatus.copyWith(
+                                color: blocked ? AppColors.textSecondary : AppColors.textPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -557,48 +424,4 @@ final class _Status extends StatelessWidget {
           );
         },
       );
-}
-
-/// A second border round a node, [gap] away from it.
-final class _Outline extends StatelessWidget {
-  const _Outline({required this.gap, required this.width, required this.color});
-
-  final double gap;
-  final double width;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Positioned.fill(
-        left: -gap - width,
-        top: -gap - width,
-        right: -gap - width,
-        bottom: -gap - width,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.card + gap + width),
-            border: Border.all(color: color, width: width),
-          ),
-        ),
-      );
-}
-
-final class _DashedBorder extends CustomPainter {
-  const _DashedBorder();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(AppRadius.card)));
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..color = AppColors.outline;
-    for (final m in path.computeMetrics()) {
-      for (var d = 0.0; d < m.length; d += 9) {
-        canvas.drawPath(m.extractPath(d, d + 5), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedBorder old) => false;
 }

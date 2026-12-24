@@ -7,7 +7,7 @@ import 'notebook.dart';
 
 /// How far an achievement over the notebook is: «3 of 4 origins».
 final class NotebookProgress {
-  const NotebookProgress({required this.page, required this.have, required this.need});
+  const NotebookProgress({required this.page, required this.have, required this.need, this.origins = const {}});
 
   factory NotebookProgress.of(NotebookCondition condition, Notebook book, ContentCatalog content) {
     switch (condition.page) {
@@ -22,9 +22,11 @@ final class NotebookProgress {
             .origin(o.id)
             .entries
             .any((e) => e.key.index >= condition.minDifficulty.index && e.value.stage.index >= condition.stage!.index);
+        final origins = {for (final o in content.origins.where(reached)) o.id};
         return NotebookProgress(
           page: condition.page,
-          have: content.origins.where(reached).length,
+          origins: origins,
+          have: origins.length,
           need: condition.count ?? content.origins.length,
         );
     }
@@ -32,6 +34,9 @@ final class NotebookProgress {
 
   final NotebookPage page;
   final int have;
+
+  /// The origins it has, for one about origins.
+  final Set<OriginId> origins;
   final int need;
 
   bool get done => have >= need;
@@ -198,6 +203,17 @@ final class NotebookView {
       eventCount: (written: events.where((e) => e.def != null).length, total: events.length),
     );
   }
+
+  /// Of the World page: its three groups.
+  PageCount get worldCount => (
+    written: originCount.written + rivalCount.written + eventCount.written,
+    total: originCount.total + rivalCount.total + eventCount.total,
+  );
+
+  /// Nothing written, nor suggested, so far.
+  bool get isEmpty =>
+      lastNudge == null &&
+      [achievementCount, geneCount, worldCount].every((c) => c.written == 0);
 
   /// «Your notebook couldn't be read. This is what we could recover.»
   final bool recovered;

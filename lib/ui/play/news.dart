@@ -9,15 +9,35 @@ import 'package:flutter/material.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../names.dart';
 
 @immutable
 final class NewsItem {
-  const NewsItem({required this.kind, required this.text, this.icon, this.warning = false, this.showFor, this.onTap});
+  const NewsItem({
+    required this.kind,
+    required this.text,
+    this.icon,
+    this.mark,
+    this.strong,
+    this.warning = false,
+    this.quiet = false,
+    this.showFor,
+    this.onTap,
+  });
 
   final String kind;
   final String text;
   final GameIcon? icon;
+
+  /// In the icon's place.
+  final Widget? mark;
+
+  /// The part of [text] in semibold.
+  final String? strong;
   final bool warning;
+
+  /// Waits until there is nothing else to say, and a tap doesn't answer.
+  final bool quiet;
 
   /// Longer than the queue's own time, for what must not be missed.
   final Duration? showFor;
@@ -43,7 +63,7 @@ final class NewsQueue extends ChangeNotifier {
     _held = value;
     if (value) {
       _timer?.cancel();
-      if (_current != null) _queue.insert(0, _current!);
+      if (_current case final current?) _insert(current, first: true);
       _current = null;
       notifyListeners();
     } else {
@@ -52,10 +72,22 @@ final class NewsQueue extends ChangeNotifier {
   }
 
   void add(NewsItem item) {
-    _queue
-      ..removeWhere((b) => b.kind == item.kind)
-      ..add(item);
-    if (_current == null && !_held) _next();
+    _queue.removeWhere((b) => b.kind == item.kind);
+    _insert(item);
+    if (_current != null || _held) return;
+    if (item.quiet) {
+      // Something else may have happened in the same tick.
+      _timer = Timer(Duration.zero, _next);
+    } else {
+      _next();
+    }
+  }
+
+  /// Quiet news after the rest; among its own, last or [first].
+  void _insert(NewsItem item, {bool first = false}) {
+    final quiet = _queue.indexWhere((b) => b.quiet);
+    final (from, to) = item.quiet ? (quiet < 0 ? _queue.length : quiet, _queue.length) : (0, quiet < 0 ? _queue.length : quiet);
+    _queue.insert(first ? from : to, item);
   }
 
   void dismiss() {
@@ -65,6 +97,7 @@ final class NewsQueue extends ChangeNotifier {
   }
 
   void _next() {
+    _timer?.cancel();
     if (_queue.isEmpty) {
       notifyListeners();
       return;
@@ -106,10 +139,12 @@ final class NewsArea extends StatelessWidget {
                     onDismissed: (_) => queue.dismiss(),
                     child: NewsLine(
                       item: item,
-                      onTap: () {
-                        queue.dismiss();
-                        item.onTap?.call();
-                      },
+                      onTap: item.quiet
+                          ? null
+                          : () {
+                              queue.dismiss();
+                              item.onTap?.call();
+                            },
                     ),
                   ),
           );
@@ -122,7 +157,7 @@ final class NewsLine extends StatelessWidget {
   const NewsLine({super.key, required this.item, required this.onTap});
 
   final NewsItem item;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
@@ -147,17 +182,18 @@ final class NewsLine extends StatelessWidget {
                   foregroundDecoration: BoxDecoration(
                     border: item.warning ? const Border(left: BorderSide(color: AppColors.warning, width: 4)) : null,
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.xs),
+                  padding: EdgeInsets.fromLTRB(item.mark == null ? AppSpace.m : 6, AppSpace.xs, AppSpace.m, AppSpace.xs),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      if (item.mark case final mark?) ...[mark, const SizedBox(width: AppSpace.s)],
                       if (item.icon != null) ...[
                         GameIconView(item.icon!, color: item.warning ? AppColors.warning : AppColors.accent, size: 20),
                         const SizedBox(width: AppSpace.s),
                       ],
                       Flexible(
-                        child: Text(
-                          item.text,
+                        child: Text.rich(
+                          item.strong == null ? TextSpan(text: item.text) : withStrong(item.text, item.strong!),
                           // Two on a phone; a third beside a panel, before
                           // the name of a land is cut.
                           maxLines: 3,

@@ -14,6 +14,7 @@ import '../play/gene_pane.dart';
 import '../play/gene_texts.dart';
 import '../play/gene_tree.dart';
 import '../widgets/game_frame.dart';
+import '../widgets/reading_pane.dart';
 import '../widgets/segment_tabs.dart';
 
 final class GenesScreen extends StatefulWidget {
@@ -79,23 +80,12 @@ final class _GenesScreenState extends State<GenesScreen> {
                           child: GeneTree(key: ValueKey(_tree), tree: _tree, snapshot: snap, selected: gene, onSelect: _select),
                         ),
                       ),
-                      SizedBox(
-                        width: GameFrame.of(context).genePaneTotal,
-                        child: DecoratedBox(
-                          decoration: const BoxDecoration(
-                            color: AppColors.surface,
-                            border: Border(left: BorderSide(color: AppColors.outline)),
-                          ),
-                          child: AnimatedSwitcher(
-                            duration: AppMotion.fast,
-                            layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, ?current]),
-                            child: _legend
-                                ? GenesLegendPane(key: const ValueKey(true), onClose: () => setState(() => _legend = false))
-                                : (gene == null
-                                    ? GenesSpeciesPane(key: const ValueKey(false), snapshot: snap)
-                                    : GenePane(key: ValueKey(gene), id: gene, snapshot: snap)),
-                          ),
-                        ),
+                      ReadingPaneSlot(
+                        pane: _legend
+                            ? GenesLegendPane(key: const ValueKey(true), onClose: () => setState(() => _legend = false))
+                            : (gene == null
+                                ? GenesSpeciesPane(key: const ValueKey(false), snapshot: snap)
+                                : GenePane(key: ValueKey(gene), id: gene, snapshot: snap)),
                       ),
                     ],
                   ),

@@ -796,22 +796,29 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String summaryFacts(String origin, String seed, int genes) {
+  String summaryFacts(
+    String origin,
+    String difficulty,
+    String seed,
+    int genes,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       genes,
       locale: localeName,
       other: '$genes genes',
       one: '1 gen',
     );
-    return '$origin · semilla $seed · $_temp0';
+    return '$origin · $difficulty · semilla $seed · $_temp0';
   }
 
   @override
-  String get summaryNewBest => 'Tu mejor era hasta ahora.';
+  String summaryNewBest(String difficulty) {
+    return 'Tu mejor era en $difficulty hasta ahora.';
+  }
 
   @override
-  String summaryRank(String rank) {
-    return 'Puesto $rank en Mejores eras.';
+  String summaryRank(String rank, String difficulty) {
+    return 'Puesto $rank en Mejores eras, $difficulty.';
   }
 
   @override
@@ -835,8 +842,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get leaderboardEmpty =>
-      'Termina una era y tu puntuación aparecerá aquí.';
+  String leaderboardEmpty(String difficulty) {
+    return 'Termina una era en $difficulty y tu puntuación aparecerá aquí.';
+  }
 
   @override
   String get leaderboardNewRun => 'Empezar una era';
@@ -1357,8 +1365,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get summaryCauseOther => 'perdió su última población';
 
   @override
-  String summaryFactsShort(String origin, String seed) {
-    return '$origin · semilla $seed';
+  String summaryFactsShort(String origin, String difficulty, String seed) {
+    return '$origin · $difficulty · semilla $seed';
   }
 
   @override
@@ -1566,4 +1574,347 @@ class AppLocalizationsEs extends AppLocalizations {
   String a11yGeneAffordable(String cost) {
     return '$cost PE, puedes desarrollarlo';
   }
+
+  @override
+  String summaryMissingComplex(String population, String regions, String peak) {
+    return 'La vida compleja necesita $population en $regions regiones. Tu máximo fue $peak.';
+  }
+
+  @override
+  String summaryMissingRegions(String population, String regions) {
+    return 'La vida compleja necesita $population en $regions regiones a la vez.';
+  }
+
+  @override
+  String summaryMissingSociety(String needs) {
+    return 'Lo que faltó para una sociedad: $needs.';
+  }
+
+  @override
+  String summaryNeed(String trait, String level) {
+    return '$trait $level';
+  }
+
+  @override
+  String summaryNeedPartial(String trait, String level, String current) {
+    return '$trait $level (tenías $current)';
+  }
+
+  @override
+  String summaryMissingCivilization(String pct) {
+    return 'El conocimiento llegó al $pct de lo que necesita una civilización.';
+  }
+
+  @override
+  String a11yLeaderboardLevel(String level, String selected) {
+    String _temp0 = intl.Intl.selectLogic(selected, {
+      'true': ', seleccionada',
+      'other': '',
+    });
+    return 'Dificultad, $level$_temp0';
+  }
+
+  @override
+  String leaderboardEmptyOrigin(String origin, String difficulty) {
+    return 'Aún no hay eras de $origin en $difficulty. Termina una y aparecerá aquí.';
+  }
+
+  @override
+  String a11yLeaderboardFilter(String origin, String selected) {
+    String _temp0 = intl.Intl.selectLogic(selected, {
+      'true': ', seleccionadas',
+      'other': '',
+    });
+    return 'Eras de $origin$_temp0';
+  }
+
+  @override
+  String get titleNotebook => 'Cuaderno';
+
+  @override
+  String a11yNotebook(String hasNew) {
+    String _temp0 = intl.Intl.selectLogic(hasNew, {
+      'true': ', entradas nuevas',
+      'other': '',
+    });
+    return 'Cuaderno$_temp0';
+  }
+
+  @override
+  String get notebookAchievements => 'Logros';
+
+  @override
+  String get notebookGenes => 'Genes';
+
+  @override
+  String get notebookWorld => 'Mundo';
+
+  @override
+  String a11yNotebookTab(
+    String name,
+    String done,
+    String total,
+    String hasNew,
+    String selected,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(hasNew, {
+      'true': ', entradas nuevas',
+      'other': '',
+    });
+    String _temp1 = intl.Intl.selectLogic(selected, {
+      'true': ', seleccionada',
+      'other': '',
+    });
+    return '$name, $done de $total$_temp0$_temp1';
+  }
+
+  @override
+  String a11yNotebookGroup(String name, String done, String total) {
+    return '$name, $done de $total';
+  }
+
+  @override
+  String get notebookOrigins => 'Orígenes';
+
+  @override
+  String get notebookRivals => 'Rivales';
+
+  @override
+  String get notebookEvents => 'Eventos';
+
+  @override
+  String get notebookNoted => 'Anotado';
+
+  @override
+  String get notebookNew => 'nuevo';
+
+  @override
+  String get notebookNotYet => 'Todavía no';
+
+  @override
+  String get notebookHard => 'difícil';
+
+  @override
+  String get notebookHidden => 'Logro oculto';
+
+  @override
+  String get notebookHiddenHelp => 'Se mostrará cuando ocurra.';
+
+  @override
+  String get notebookDate => 'Fecha';
+
+  @override
+  String get notebookOrigin => 'Origen';
+
+  @override
+  String get notebookDifficulty => 'Dificultad';
+
+  @override
+  String get notebookEpoch => 'Época';
+
+  @override
+  String get notebookFromRecords => 'De tus eras anteriores';
+
+  @override
+  String notebookProgressOrigins(String n, String total) {
+    return '$n de $total orígenes';
+  }
+
+  @override
+  String notebookProgressGenes(String n, String total) {
+    return '$n de $total genes';
+  }
+
+  @override
+  String notebookProgressHarsh(String n, String total) {
+    return '$n de $total orígenes en Hostil';
+  }
+
+  @override
+  String a11yAchievement(
+    String name,
+    String earned,
+    String isNew,
+    String hard,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(earned, {
+      'true': ', anotado',
+      'other': ', todavía no',
+    });
+    String _temp1 = intl.Intl.selectLogic(isNew, {
+      'true': ', nuevo',
+      'other': '',
+    });
+    String _temp2 = intl.Intl.selectLogic(hard, {
+      'true': ', difícil',
+      'other': '',
+    });
+    return '$name$_temp0$_temp1$_temp2';
+  }
+
+  @override
+  String get notebookFirst => 'Primera vez';
+
+  @override
+  String get notebookGeneSeen => 'Aún sin desarrollar';
+
+  @override
+  String notebookGrowsFrom(String genes) {
+    return 'Nace de $genes.';
+  }
+
+  @override
+  String notebookGrowsFromMore(String genes) {
+    return 'Nace de $genes y de otro gen.';
+  }
+
+  @override
+  String get notebookCombination => 'Gen combinado';
+
+  @override
+  String a11yNotebookGene(
+    String gene,
+    String trait,
+    String developed,
+    String isNew,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(developed, {
+      'true': 'desarrollado',
+      'other': 'aún sin desarrollar',
+    });
+    String _temp1 = intl.Intl.selectLogic(isNew, {
+      'true': ', nuevo',
+      'other': '',
+    });
+    return '$gene, $trait, $_temp0$_temp1';
+  }
+
+  @override
+  String get a11yNotebookUnknownGene => 'Gen sin descubrir';
+
+  @override
+  String get notebookFarthest => 'Etapa más avanzada';
+
+  @override
+  String get notebookNotPlayed => 'Aún nada anotado';
+
+  @override
+  String get notebookOriginUnknownHelp =>
+      'Se anota al llegar a la Vida compleja con este origen.';
+
+  @override
+  String get notebookRivalUnknown => 'Rival';
+
+  @override
+  String get notebookRivalUnknownHelp =>
+      'Otras especies llegan a tu mundo según avanza la era.';
+
+  @override
+  String get notebookCategoryClimate => 'Clima';
+
+  @override
+  String get notebookCategoryFood => 'Alimento';
+
+  @override
+  String get notebookCategoryDisaster => 'Desastre';
+
+  @override
+  String get notebookCategoryRoute => 'Ruta';
+
+  @override
+  String get notebookCategoryDisease => 'Enfermedad';
+
+  @override
+  String get notebookCategoryCosmic => 'Cielo';
+
+  @override
+  String get notebookEventUnknownHelp =>
+      'Se anota cuando ocurre en una de tus eras.';
+
+  @override
+  String a11yNotebookEntry(String name, String noted, String isNew) {
+    String _temp0 = intl.Intl.selectLogic(noted, {
+      'true': '',
+      'other': ', sin anotar',
+    });
+    String _temp1 = intl.Intl.selectLogic(isNew, {
+      'true': ', entrada nueva',
+      'other': '',
+    });
+    return '$name$_temp0$_temp1';
+  }
+
+  @override
+  String get notebookEmptyTitle => 'Aún no hay nada anotado';
+
+  @override
+  String get notebookEmptyBody =>
+      'Aquí se anota lo que tu especie logra y encuentra, era tras era. Toca cualquier marca para saber más.';
+
+  @override
+  String get notebookRecovered =>
+      'No se ha podido leer tu cuaderno. Esto es lo que se ha recuperado.';
+
+  @override
+  String newsNoted(String name) {
+    return 'Anotado: $name';
+  }
+
+  @override
+  String newsNotedMore(String name, String n) {
+    return 'Anotado: $name y $n más';
+  }
+
+  @override
+  String get summaryNewHere => 'Anotado en esta era';
+
+  @override
+  String summaryNewEntries(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n entradas nuevas en tu cuaderno',
+      one: '1 entrada nueva en tu cuaderno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get summaryOpenNotebook => 'Abrir el cuaderno';
+
+  @override
+  String get summaryPartsTitle => 'De dónde sale la puntuación';
+
+  @override
+  String summaryNudge(String name) {
+    return 'Por anotar: $name.';
+  }
+
+  @override
+  String summaryTooShort(String n) {
+    return 'No entra en Mejores eras: la cerraste antes de la época $n.';
+  }
+
+  @override
+  String summaryAgain(String origin) {
+    return 'Otra vez $origin';
+  }
+
+  @override
+  String a11ySummaryAgain(String origin, String difficulty) {
+    return 'Otra vez $origin, $difficulty, elige dónde empieza la vida';
+  }
+
+  @override
+  String get titleSaveIncompatibleShort =>
+      'Tu era guardada es de una versión anterior y no puede continuar. Puedes empezar una nueva.';
+
+  @override
+  String get difficultyGentle => 'Apacible';
+
+  @override
+  String get difficultyNormal => 'Normal';
+
+  @override
+  String get difficultyHarsh => 'Hostil';
 }

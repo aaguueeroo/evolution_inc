@@ -12,6 +12,7 @@ import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
 
+import '../../app/achievements/achievement_defs.dart' show AchievementDef;
 import '../../app/game_controller.dart';
 import '../../app/map_controller.dart';
 import '../../sim/sim.dart';
@@ -34,6 +35,7 @@ import '../play/species_panel.dart';
 import '../play/world_panel.dart';
 import '../routes.dart';
 import '../widgets/game_frame.dart';
+import '../widgets/notebook_marks.dart';
 import '../widgets/side_panel.dart';
 
 final class GameScreen extends StatefulWidget {
@@ -46,6 +48,7 @@ final class GameScreen extends StatefulWidget {
 final class _GameScreenState extends State<GameScreen> {
   final NewsQueue _news = NewsQueue();
   StreamSubscription<SimEvent>? _events;
+  StreamSubscription<List<AchievementDef>>? _earned;
   LogMark _logMark = LogMark.none;
 
   /// Genes within reach the player has seen (the Genes badge counts new ones).
@@ -98,6 +101,7 @@ final class _GameScreenState extends State<GameScreen> {
       ..selected.addListener(_onSelected);
     _failedAutosaves = s.runs.failedAutosaves..addListener(_onSaveFailed);
     _events = s.controller.events.listen(_onEvent);
+    _earned = s.achievements.earned.listen(_onEarned);
     _logMark = LogMark.of(visibleLog(s.controller.snapshot.value?.log ?? const []));
     // Beat 1 on a first run: the population just placed (the game waits,
     // paused, from placement).
@@ -325,11 +329,26 @@ final class _GameScreenState extends State<GameScreen> {
     _map.selected.removeListener(_onSelected);
     _failedAutosaves.removeListener(_onSaveFailed);
     _events?.cancel();
+    _earned?.cancel();
     _stageTimer?.cancel();
     _epTimer?.cancel();
     if (_beatRegions.isNotEmpty) _map.highlight.value = MapHighlight.none;
     _news.dispose();
     super.dispose();
+  }
+
+  /// «Noted: Whole Era and 2 more» (08 §6.16).
+  void _onEarned(List<AchievementDef> earned) {
+    if (!mounted) return;
+    final first = earned.first;
+    final name = context.tr(first.name);
+    _news.add(NewsItem(
+      kind: 'noted:${first.id}',
+      mark: AchievementMark(first, earned: true, size: AppSize.markNews),
+      text: earned.length == 1 ? context.l10n.newsNoted(name) : context.l10n.newsNotedMore(name, '${earned.length - 1}'),
+      strong: name,
+      quiet: true,
+    ));
   }
 
   void _onEvent(SimEvent e) {

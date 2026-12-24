@@ -7,12 +7,15 @@ import '../../theme/tokens.dart';
 
 @immutable
 final class SegmentTab<T> {
-  const SegmentTab(this.value, this.label, {this.dot = false, this.semanticsLabel});
+  const SegmentTab(this.value, this.label, {this.count, this.dot = false, this.semanticsLabel});
 
   final T value;
   final String label;
 
-  /// A dot after the name: something new there.
+  /// «9/24», after the name.
+  final String? count;
+
+  /// A dot after them: something new there.
   final bool dot;
 
   /// Null: [label].
@@ -96,6 +99,10 @@ final class SegmentTabs<T> extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
+                    if (t.count case final count?) ...[
+                      const SizedBox(width: AppSpace.s - 2),
+                      Text(count, style: AppType.numberSmall.copyWith(fontSize: 13, color: AppColors.textSecondary)),
+                    ],
                     if (t.dot)
                       Container(
                         width: 8,

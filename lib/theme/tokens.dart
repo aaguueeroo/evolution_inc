@@ -9,6 +9,11 @@ abstract final class AppColors {
   static const surface = Color(0xFF171A2E);
   static const surfaceRaised = Color(0xFF20243D);
   static const outline = Color(0xFF646C9C);
+
+  /// The part of the era line still to come, and the line under a page's strip:
+  /// `outline` at 40%.
+  static const eraTrack = Color(0x66646C9C);
+
   static const scrim = Color(0x99000000);
   static const textPrimary = Color(0xFFF2F3F8);
   static const textSecondary = Color(0xFFA9AEC8);
@@ -31,7 +36,11 @@ abstract final class AppType {
   static const _grotesk = 'Space Grotesk';
   static const _tabular = [FontFeature.tabularFigures()];
 
+  /// The score on the summary (08 §8).
+  static const score =
+      TextStyle(fontFamily: _grotesk, fontSize: 48, height: 54 / 48, fontWeight: FontWeight.w600, fontFeatures: _tabular);
   static const display = TextStyle(fontFamily: _grotesk, fontSize: 32, height: 40 / 32, fontWeight: FontWeight.w600);
+  static const displaySmall = TextStyle(fontFamily: _grotesk, fontSize: 28, height: 36 / 28, fontWeight: FontWeight.w600);
   static const title = TextStyle(fontFamily: _grotesk, fontSize: 22, height: 28 / 22, fontWeight: FontWeight.w600);
   static const headline = TextStyle(fontFamily: _grotesk, fontSize: 18, height: 24 / 18, fontWeight: FontWeight.w600);
   static const body = TextStyle(fontSize: 15, height: 21 / 15, fontWeight: FontWeight.w400);
@@ -45,6 +54,10 @@ abstract final class AppType {
 
   /// Gene node name (§8 `GeneNode`): headline at 13/16.
   static const nodeName = TextStyle(fontFamily: _grotesk, fontSize: 13, height: 16 / 13, fontWeight: FontWeight.w600);
+
+  /// A name under its mark in the notebook (08 §6.15), and from 740 wide.
+  static const cellName = TextStyle(fontSize: 11, height: 13 / 11, fontWeight: FontWeight.w500);
+  static const cellNameWide = TextStyle(fontSize: 12, height: 14 / 12, fontWeight: FontWeight.w500);
 
   /// Gene node status: caption at 11/14.
   static const nodeStatus = TextStyle(fontSize: 11, height: 14 / 11, fontWeight: FontWeight.w400);
@@ -126,6 +139,35 @@ abstract final class AppSize {
   static const regionHeight = 88.0;
   static const mapMargin = 14.0;
 
+  /// What fades at the edge of a list that goes on.
+  static const scrollFade = 16.0;
+
+  // The notebook and the summary (08 §6.10, §6.15, §8). A mark is a square
+  // that holds its frame.
+  static const notebookRow = 80.0;
+  static const notebookRowWide = 88.0;
+  static const notebookSpecimenRow = 74.0;
+  static const notebookSpecimenRowWide = 84.0;
+
+  /// Above this text size the page has fewer entries in a row.
+  static const notebookLargeText = 1.15;
+  static const notebookMark = 42.0;
+  static const notebookMarkWide = 46.0;
+  static const notebookGeneHeight = 59.0;
+  static const notebookGeneHeightWide = 68.0;
+  static const notebookStageRow = 28.0;
+  static const specimenRow = 22.0;
+  static const markPane = 56.0;
+  static const markSummary = 40.0;
+  static const markNudge = 36.0;
+  static const markNews = 28.0;
+  static const nudgeHeight = 52.0;
+  static const summaryCardWidth = 318.0;
+  static const summaryCardWidthWide = 420.0;
+
+  /// A page's content on a tablet.
+  static const pageMaxWidth = 900.0;
+
   /// The column of the screens that don't have their landscape layout yet.
   static const maxContentWidth = 440.0;
 
@@ -149,6 +191,7 @@ abstract final class AppGrabber {
 
 abstract final class AppRadius {
   static const chip = 8.0;
+  static const cell = 12.0;
   static const card = 14.0;
   static const corner = 16.0;
   static const sheet = 20.0;
@@ -170,6 +213,9 @@ abstract final class AppMotion {
   /// The «+5» beside the EP (08 §2.1).
   static const epGain = Duration(milliseconds: 1600);
   static const stageMoment = Duration(seconds: 3);
+
+  /// The era record and the score, at the end of an era (08 §6.10).
+  static const eraReplay = Duration(milliseconds: 1200);
 
   /// From the end of a run to its summary (05 §5.4: extinct, 2 s).
   static const runEndPause = Duration(seconds: 2);

@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 
 final class PrimaryButton extends StatelessWidget {
@@ -31,13 +32,16 @@ final class PrimaryButton extends StatelessWidget {
 }
 
 final class SecondaryButton extends StatelessWidget {
-  const SecondaryButton({super.key, required this.label, required this.onPressed});
+  const SecondaryButton({super.key, required this.label, required this.onPressed, this.icon});
 
   final String label;
+
+  /// Before the label.
+  final GameIcon? icon;
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => OutlinedButton(onPressed: onPressed, child: Text(label, textAlign: TextAlign.center));
+  Widget build(BuildContext context) => OutlinedButton(onPressed: onPressed, child: _IconLabel(label, icon));
 }
 
 /// Ends or loses something for good.
@@ -77,9 +81,12 @@ final class ButtonPair extends StatelessWidget {
 }
 
 final class AppTextButton extends StatelessWidget {
-  const AppTextButton({super.key, required this.label, required this.onPressed, this.destructive = false});
+  const AppTextButton({super.key, required this.label, required this.onPressed, this.icon, this.destructive = false});
 
   final String label;
+
+  /// Before the label.
+  final GameIcon? icon;
   final VoidCallback? onPressed;
   final bool destructive;
 
@@ -87,6 +94,29 @@ final class AppTextButton extends StatelessWidget {
   Widget build(BuildContext context) => TextButton(
         onPressed: onPressed,
         style: destructive ? TextButton.styleFrom(foregroundColor: AppColors.danger) : null,
-        child: Text(label),
+        child: _IconLabel(label, icon),
       );
+}
+
+final class _IconLabel extends StatelessWidget {
+  const _IconLabel(this.label, this.icon);
+
+  final String label;
+  final GameIcon? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(label, textAlign: TextAlign.center);
+    if (icon case final icon?) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GameIconView(icon, color: AppColors.textPrimary, size: 20),
+          const SizedBox(width: AppSpace.s - 2),
+          Flexible(child: text),
+        ],
+      );
+    }
+    return text;
+  }
 }

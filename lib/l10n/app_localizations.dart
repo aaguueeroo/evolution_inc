@@ -1220,20 +1220,20 @@ abstract class AppLocalizations {
   /// No description provided for @summaryFacts.
   ///
   /// In en, this message translates to:
-  /// **'{origin} · seed {seed} · {genes, plural, =1{1 gene} other{{genes} genes}}'**
-  String summaryFacts(String origin, String seed, int genes);
+  /// **'{origin} · {difficulty} · seed {seed} · {genes, plural, =1{1 gene} other{{genes} genes}}'**
+  String summaryFacts(String origin, String difficulty, String seed, int genes);
 
   /// No description provided for @summaryNewBest.
   ///
   /// In en, this message translates to:
-  /// **'Your best era yet.'**
-  String get summaryNewBest;
+  /// **'Your best {difficulty} era yet.'**
+  String summaryNewBest(String difficulty);
 
   /// No description provided for @summaryRank.
   ///
   /// In en, this message translates to:
-  /// **'Number {rank} in Best eras.'**
-  String summaryRank(String rank);
+  /// **'Number {rank} in Best eras, {difficulty}.'**
+  String summaryRank(String rank, String difficulty);
 
   /// No description provided for @summaryNewRun.
   ///
@@ -1274,8 +1274,8 @@ abstract class AppLocalizations {
   /// No description provided for @leaderboardEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Finish an era and your score will appear here.'**
-  String get leaderboardEmpty;
+  /// **'Finish an era on {difficulty} and your score will appear here.'**
+  String leaderboardEmpty(String difficulty);
 
   /// No description provided for @leaderboardNewRun.
   ///
@@ -2119,8 +2119,8 @@ abstract class AppLocalizations {
   /// No description provided for @summaryFactsShort.
   ///
   /// In en, this message translates to:
-  /// **'{origin} · seed {seed}'**
-  String summaryFactsShort(String origin, String seed);
+  /// **'{origin} · {difficulty} · seed {seed}'**
+  String summaryFactsShort(String origin, String difficulty, String seed);
 
   /// No description provided for @summaryMarkerArrival.
   ///
@@ -2380,6 +2380,443 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{cost} EP, you can develop it'**
   String a11yGeneAffordable(String cost);
+
+  /// No description provided for @summaryMissingComplex.
+  ///
+  /// In en, this message translates to:
+  /// **'Complex life needs {population} across {regions} regions. Your peak was {peak}.'**
+  String summaryMissingComplex(String population, String regions, String peak);
+
+  /// No description provided for @summaryMissingRegions.
+  ///
+  /// In en, this message translates to:
+  /// **'Complex life needs {population} across {regions} regions at the same time.'**
+  String summaryMissingRegions(String population, String regions);
+
+  /// No description provided for @summaryMissingSociety.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing for a society: {needs}.'**
+  String summaryMissingSociety(String needs);
+
+  /// No description provided for @summaryNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'{trait} {level}'**
+  String summaryNeed(String trait, String level);
+
+  /// No description provided for @summaryNeedPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'{trait} {level} (you had {current})'**
+  String summaryNeedPartial(String trait, String level, String current);
+
+  /// No description provided for @summaryMissingCivilization.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge reached {pct} of what a civilization needs.'**
+  String summaryMissingCivilization(String pct);
+
+  /// No description provided for @a11yLeaderboardLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty, {level}{selected, select, true{, selected} other{}}'**
+  String a11yLeaderboardLevel(String level, String selected);
+
+  /// No description provided for @leaderboardEmptyOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'No {origin} eras on {difficulty} yet. Finish one and it will appear here.'**
+  String leaderboardEmptyOrigin(String origin, String difficulty);
+
+  /// No description provided for @a11yLeaderboardFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'{origin} eras{selected, select, true{, selected} other{}}'**
+  String a11yLeaderboardFilter(String origin, String selected);
+
+  /// No description provided for @titleNotebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Notebook'**
+  String get titleNotebook;
+
+  /// No description provided for @a11yNotebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Notebook{hasNew, select, true{, new entries} other{}}'**
+  String a11yNotebook(String hasNew);
+
+  /// No description provided for @notebookAchievements.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements'**
+  String get notebookAchievements;
+
+  /// No description provided for @notebookGenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Genes'**
+  String get notebookGenes;
+
+  /// No description provided for @notebookWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'World'**
+  String get notebookWorld;
+
+  /// No description provided for @a11yNotebookTab.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {done} of {total}{hasNew, select, true{, new entries} other{}}{selected, select, true{, selected} other{}}'**
+  String a11yNotebookTab(
+    String name,
+    String done,
+    String total,
+    String hasNew,
+    String selected,
+  );
+
+  /// No description provided for @a11yNotebookGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {done} of {total}'**
+  String a11yNotebookGroup(String name, String done, String total);
+
+  /// No description provided for @notebookOrigins.
+  ///
+  /// In en, this message translates to:
+  /// **'Origins'**
+  String get notebookOrigins;
+
+  /// No description provided for @notebookRivals.
+  ///
+  /// In en, this message translates to:
+  /// **'Rivals'**
+  String get notebookRivals;
+
+  /// No description provided for @notebookEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get notebookEvents;
+
+  /// No description provided for @notebookNoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Noted'**
+  String get notebookNoted;
+
+  /// No description provided for @notebookNew.
+  ///
+  /// In en, this message translates to:
+  /// **'new'**
+  String get notebookNew;
+
+  /// No description provided for @notebookNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get notebookNotYet;
+
+  /// No description provided for @notebookHard.
+  ///
+  /// In en, this message translates to:
+  /// **'hard'**
+  String get notebookHard;
+
+  /// No description provided for @notebookHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden achievement'**
+  String get notebookHidden;
+
+  /// No description provided for @notebookHiddenHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'It will show itself when it happens.'**
+  String get notebookHiddenHelp;
+
+  /// No description provided for @notebookDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get notebookDate;
+
+  /// No description provided for @notebookOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'Origin'**
+  String get notebookOrigin;
+
+  /// No description provided for @notebookDifficulty.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty'**
+  String get notebookDifficulty;
+
+  /// No description provided for @notebookEpoch.
+  ///
+  /// In en, this message translates to:
+  /// **'Epoch'**
+  String get notebookEpoch;
+
+  /// No description provided for @notebookFromRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'From your earlier eras'**
+  String get notebookFromRecords;
+
+  /// No description provided for @notebookProgressOrigins.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total} origins'**
+  String notebookProgressOrigins(String n, String total);
+
+  /// No description provided for @notebookProgressGenes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total} genes'**
+  String notebookProgressGenes(String n, String total);
+
+  /// No description provided for @notebookProgressHarsh.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total} origins on Harsh'**
+  String notebookProgressHarsh(String n, String total);
+
+  /// No description provided for @a11yAchievement.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}{earned, select, true{, noted} other{, not yet}}{isNew, select, true{, new} other{}}{hard, select, true{, hard} other{}}'**
+  String a11yAchievement(String name, String earned, String isNew, String hard);
+
+  /// No description provided for @notebookFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First time'**
+  String get notebookFirst;
+
+  /// No description provided for @notebookGeneSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Not developed yet'**
+  String get notebookGeneSeen;
+
+  /// No description provided for @notebookGrowsFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Grows from {genes}.'**
+  String notebookGrowsFrom(String genes);
+
+  /// No description provided for @notebookGrowsFromMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Grows from {genes} and another gene.'**
+  String notebookGrowsFromMore(String genes);
+
+  /// No description provided for @notebookCombination.
+  ///
+  /// In en, this message translates to:
+  /// **'Combination gene'**
+  String get notebookCombination;
+
+  /// No description provided for @a11yNotebookGene.
+  ///
+  /// In en, this message translates to:
+  /// **'{gene}, {trait}, {developed, select, true{developed} other{not developed yet}}{isNew, select, true{, new} other{}}'**
+  String a11yNotebookGene(
+    String gene,
+    String trait,
+    String developed,
+    String isNew,
+  );
+
+  /// No description provided for @a11yNotebookUnknownGene.
+  ///
+  /// In en, this message translates to:
+  /// **'Gene not found yet'**
+  String get a11yNotebookUnknownGene;
+
+  /// No description provided for @notebookFarthest.
+  ///
+  /// In en, this message translates to:
+  /// **'Farthest stage reached'**
+  String get notebookFarthest;
+
+  /// No description provided for @notebookNotPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing noted yet'**
+  String get notebookNotPlayed;
+
+  /// No description provided for @notebookOriginUnknownHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s noted when you reach Complex life with this origin.'**
+  String get notebookOriginUnknownHelp;
+
+  /// No description provided for @notebookRivalUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Rival'**
+  String get notebookRivalUnknown;
+
+  /// No description provided for @notebookRivalUnknownHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Other species reach your world as the era goes on.'**
+  String get notebookRivalUnknownHelp;
+
+  /// No description provided for @notebookCategoryClimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Climate'**
+  String get notebookCategoryClimate;
+
+  /// No description provided for @notebookCategoryFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get notebookCategoryFood;
+
+  /// No description provided for @notebookCategoryDisaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Disaster'**
+  String get notebookCategoryDisaster;
+
+  /// No description provided for @notebookCategoryRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get notebookCategoryRoute;
+
+  /// No description provided for @notebookCategoryDisease.
+  ///
+  /// In en, this message translates to:
+  /// **'Disease'**
+  String get notebookCategoryDisease;
+
+  /// No description provided for @notebookCategoryCosmic.
+  ///
+  /// In en, this message translates to:
+  /// **'Sky'**
+  String get notebookCategoryCosmic;
+
+  /// No description provided for @notebookEventUnknownHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s noted when it happens in an era of yours.'**
+  String get notebookEventUnknownHelp;
+
+  /// No description provided for @a11yNotebookEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}{noted, select, true{} other{, not noted yet}}{isNew, select, true{, new entry} other{}}'**
+  String a11yNotebookEntry(String name, String noted, String isNew);
+
+  /// No description provided for @notebookEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing noted yet'**
+  String get notebookEmptyTitle;
+
+  /// No description provided for @notebookEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What your species does and meets is written here, era after era. Tap any mark to read about it.'**
+  String get notebookEmptyBody;
+
+  /// No description provided for @notebookRecovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notebook couldn\'t be read. This is what was recovered.'**
+  String get notebookRecovered;
+
+  /// No description provided for @newsNoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Noted: {name}'**
+  String newsNoted(String name);
+
+  /// No description provided for @newsNotedMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Noted: {name} and {n} more'**
+  String newsNotedMore(String name, String n);
+
+  /// No description provided for @summaryNewHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Noted in this era'**
+  String get summaryNewHere;
+
+  /// No description provided for @summaryNewEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 new entry in your notebook} other{{n} new entries in your notebook}}'**
+  String summaryNewEntries(int n);
+
+  /// No description provided for @summaryOpenNotebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the notebook'**
+  String get summaryOpenNotebook;
+
+  /// No description provided for @summaryPartsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How the score adds up'**
+  String get summaryPartsTitle;
+
+  /// No description provided for @summaryNudge.
+  ///
+  /// In en, this message translates to:
+  /// **'To try: {name}.'**
+  String summaryNudge(String name);
+
+  /// No description provided for @summaryTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in Best eras: you closed it before epoch {n}.'**
+  String summaryTooShort(String n);
+
+  /// No description provided for @summaryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'{origin} again'**
+  String summaryAgain(String origin);
+
+  /// No description provided for @a11ySummaryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'{origin} again, {difficulty}, choose where life begins'**
+  String a11ySummaryAgain(String origin, String difficulty);
+
+  /// No description provided for @titleSaveIncompatibleShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved era is from an older version and can\'t continue. You can start a new one.'**
+  String get titleSaveIncompatibleShort;
+
+  /// No description provided for @difficultyGentle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle'**
+  String get difficultyGentle;
+
+  /// No description provided for @difficultyNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get difficultyNormal;
+
+  /// No description provided for @difficultyHarsh.
+  ///
+  /// In en, this message translates to:
+  /// **'Harsh'**
+  String get difficultyHarsh;
 }
 
 class _AppLocalizationsDelegate

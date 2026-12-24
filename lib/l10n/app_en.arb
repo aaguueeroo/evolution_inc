@@ -873,10 +873,13 @@
       }
     }
   },
-  "summaryFacts": "{origin} · seed {seed} · {genes, plural, =1{1 gene} other{{genes} genes}}",
+  "summaryFacts": "{origin} · {difficulty} · seed {seed} · {genes, plural, =1{1 gene} other{{genes} genes}}",
   "@summaryFacts": {
     "placeholders": {
       "origin": {
+        "type": "String"
+      },
+      "difficulty": {
         "type": "String"
       },
       "seed": {
@@ -887,11 +890,14 @@
       }
     }
   },
-  "summaryNewBest": "Your best era yet.",
-  "summaryRank": "Number {rank} in Best eras.",
+  "summaryNewBest": "Your best {difficulty} era yet.",
+  "summaryRank": "Number {rank} in Best eras, {difficulty}.",
   "@summaryRank": {
     "placeholders": {
       "rank": {
+        "type": "String"
+      },
+      "difficulty": {
         "type": "String"
       }
     }
@@ -912,7 +918,7 @@
       }
     }
   },
-  "leaderboardEmpty": "Finish an era and your score will appear here.",
+  "leaderboardEmpty": "Finish an era on {difficulty} and your score will appear here.",
   "leaderboardNewRun": "Start an era",
   "settingsTitle": "Settings",
   "settingsLanguage": "Language",
@@ -1386,10 +1392,13 @@
   },
   "summaryCauseDwindled": "its last population grew too small to last",
   "summaryCauseOther": "it lost its last population",
-  "summaryFactsShort": "{origin} · seed {seed}",
+  "summaryFactsShort": "{origin} · {difficulty} · seed {seed}",
   "@summaryFactsShort": {
     "placeholders": {
       "origin": {
+        "type": "String"
+      },
+      "difficulty": {
         "type": "String"
       },
       "seed": {
@@ -1650,5 +1659,363 @@
         "type": "String"
       }
     }
-  }
+  },
+  "@summaryNewBest": {
+    "placeholders": {
+      "difficulty": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryMissingComplex": "Complex life needs {population} across {regions} regions. Your peak was {peak}.",
+  "@summaryMissingComplex": {
+    "placeholders": {
+      "population": {
+        "type": "String"
+      },
+      "regions": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryMissingRegions": "Complex life needs {population} across {regions} regions at the same time.",
+  "@summaryMissingRegions": {
+    "placeholders": {
+      "population": {
+        "type": "String"
+      },
+      "regions": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryMissingSociety": "Missing for a society: {needs}.",
+  "@summaryMissingSociety": {
+    "placeholders": {
+      "needs": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryNeed": "{trait} {level}",
+  "@summaryNeed": {
+    "placeholders": {
+      "trait": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryNeedPartial": "{trait} {level} (you had {current})",
+  "@summaryNeedPartial": {
+    "placeholders": {
+      "trait": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryMissingCivilization": "Knowledge reached {pct} of what a civilization needs.",
+  "@summaryMissingCivilization": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yLeaderboardLevel": "Difficulty, {level}{selected, select, true{, selected} other{}}",
+  "@a11yLeaderboardLevel": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "selected": {
+        "type": "String"
+      }
+    }
+  },
+  "@leaderboardEmpty": {
+    "placeholders": {
+      "difficulty": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardEmptyOrigin": "No {origin} eras on {difficulty} yet. Finish one and it will appear here.",
+  "@leaderboardEmptyOrigin": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "difficulty": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yLeaderboardFilter": "{origin} eras{selected, select, true{, selected} other{}}",
+  "@a11yLeaderboardFilter": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "selected": {
+        "type": "String"
+      }
+    }
+  },
+  "titleNotebook": "Notebook",
+  "a11yNotebook": "Notebook{hasNew, select, true{, new entries} other{}}",
+  "@a11yNotebook": {
+    "placeholders": {
+      "hasNew": {
+        "type": "String"
+      }
+    }
+  },
+  "notebookAchievements": "Achievements",
+  "notebookGenes": "Genes",
+  "notebookWorld": "World",
+  "a11yNotebookTab": "{name}, {done} of {total}{hasNew, select, true{, new entries} other{}}{selected, select, true{, selected} other{}}",
+  "@a11yNotebookTab": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "hasNew": {
+        "type": "String"
+      },
+      "selected": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yNotebookGroup": "{name}, {done} of {total}",
+  "@a11yNotebookGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "notebookOrigins": "Origins",
+  "notebookRivals": "Rivals",
+  "notebookEvents": "Events",
+  "notebookNoted": "Noted",
+  "notebookNew": "new",
+  "notebookNotYet": "Not yet",
+  "notebookHard": "hard",
+  "notebookHidden": "Hidden achievement",
+  "notebookHiddenHelp": "It will show itself when it happens.",
+  "notebookDate": "Date",
+  "notebookOrigin": "Origin",
+  "notebookDifficulty": "Difficulty",
+  "notebookEpoch": "Epoch",
+  "notebookFromRecords": "From your earlier eras",
+  "notebookProgressOrigins": "{n} of {total} origins",
+  "@notebookProgressOrigins": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "notebookProgressGenes": "{n} of {total} genes",
+  "@notebookProgressGenes": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "notebookProgressHarsh": "{n} of {total} origins on Harsh",
+  "@notebookProgressHarsh": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yAchievement": "{name}{earned, select, true{, noted} other{, not yet}}{isNew, select, true{, new} other{}}{hard, select, true{, hard} other{}}",
+  "@a11yAchievement": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "earned": {
+        "type": "String"
+      },
+      "isNew": {
+        "type": "String"
+      },
+      "hard": {
+        "type": "String"
+      }
+    }
+  },
+  "notebookFirst": "First time",
+  "notebookGeneSeen": "Not developed yet",
+  "notebookGrowsFrom": "Grows from {genes}.",
+  "@notebookGrowsFrom": {
+    "placeholders": {
+      "genes": {
+        "type": "String"
+      }
+    }
+  },
+  "notebookGrowsFromMore": "Grows from {genes} and another gene.",
+  "@notebookGrowsFromMore": {
+    "placeholders": {
+      "genes": {
+        "type": "String"
+      }
+    }
+  },
+  "notebookCombination": "Combination gene",
+  "a11yNotebookGene": "{gene}, {trait}, {developed, select, true{developed} other{not developed yet}}{isNew, select, true{, new} other{}}",
+  "@a11yNotebookGene": {
+    "placeholders": {
+      "gene": {
+        "type": "String"
+      },
+      "trait": {
+        "type": "String"
+      },
+      "developed": {
+        "type": "String"
+      },
+      "isNew": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yNotebookUnknownGene": "Gene not found yet",
+  "notebookFarthest": "Farthest stage reached",
+  "notebookNotPlayed": "Nothing noted yet",
+  "notebookOriginUnknownHelp": "It's noted when you reach Complex life with this origin.",
+  "notebookRivalUnknown": "Rival",
+  "notebookRivalUnknownHelp": "Other species reach your world as the era goes on.",
+  "notebookCategoryClimate": "Climate",
+  "notebookCategoryFood": "Food",
+  "notebookCategoryDisaster": "Disaster",
+  "notebookCategoryRoute": "Route",
+  "notebookCategoryDisease": "Disease",
+  "notebookCategoryCosmic": "Sky",
+  "notebookEventUnknownHelp": "It's noted when it happens in an era of yours.",
+  "a11yNotebookEntry": "{name}{noted, select, true{} other{, not noted yet}}{isNew, select, true{, new entry} other{}}",
+  "@a11yNotebookEntry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "noted": {
+        "type": "String"
+      },
+      "isNew": {
+        "type": "String"
+      }
+    }
+  },
+  "notebookEmptyTitle": "Nothing noted yet",
+  "notebookEmptyBody": "What your species does and meets is written here, era after era. Tap any mark to read about it.",
+  "notebookRecovered": "Your notebook couldn't be read. This is what was recovered.",
+  "newsNoted": "Noted: {name}",
+  "@newsNoted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newsNotedMore": "Noted: {name} and {n} more",
+  "@newsNotedMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryNewHere": "Noted in this era",
+  "summaryNewEntries": "{n, plural, one{1 new entry in your notebook} other{{n} new entries in your notebook}}",
+  "@summaryNewEntries": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryOpenNotebook": "Open the notebook",
+  "summaryPartsTitle": "How the score adds up",
+  "summaryNudge": "To try: {name}.",
+  "@summaryNudge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryTooShort": "Not in Best eras: you closed it before epoch {n}.",
+  "@summaryTooShort": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryAgain": "{origin} again",
+  "@summaryAgain": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      }
+    }
+  },
+  "a11ySummaryAgain": "{origin} again, {difficulty}, choose where life begins",
+  "@a11ySummaryAgain": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "difficulty": {
+        "type": "String"
+      }
+    }
+  },
+  "titleSaveIncompatibleShort": "Your saved era is from an older version and can't continue. You can start a new one.",
+  "difficultyGentle": "Gentle",
+  "difficultyNormal": "Normal",
+  "difficultyHarsh": "Harsh"
 }
