@@ -179,9 +179,13 @@ void main() {
     expect(find.widgetWithText(PrimaryButton, 'Start an era'), findsOneWidget);
 
     // The era just closed, though it was too short for the list.
-    s.runs.lastEra.value = (era(difficulty: Difficulty.harsh), null);
+    s.runs.lastEra.value = (era(day: 10, difficulty: Difficulty.harsh), null);
     await open();
     expect(rows(), [(1, 950)]);
+    // A saved era that a new one replaced after it.
+    await s.bestEras.record(era(origin: 'water', score: 600, day: 11));
+    await open();
+    expect(rows(), [(1, 900), (2, 800), (3, 700), (4, 600)]);
     handle.dispose();
   });
 
@@ -191,6 +195,31 @@ void main() {
     newEntries: entries,
     nudge: Nudge(achievement('four_beginnings'), const NotebookProgress(page: NotebookPage.origins, have: 3, need: 4)),
   );
+
+  testWidgets('a screen reader hears how the era ended, its score, its record, then what to do next', (tester) async {
+    final handle = tester.ensureSemantics();
+    final record = era(score: 4862, markers: const [EraMarker(3, EraMarkerKind.stage, 'complex_life')]);
+    for (final size in [smallPhone, largePhone]) {
+      for (final scale in [1.0, 2.0]) {
+        for (final readOnly in [false, true]) {
+          final phone = (size: size, insets: EdgeInsets.zero, language: 'en', textScale: scale);
+          await pumpScreen(tester, SummaryView(record: record, news: readOnly ? null : news(), readOnly: readOnly), phone: phone);
+          await tester.pumpAndSettle();
+          final heard = [for (final n in tester.semantics.simulatedAccessibilityTraversal()) n.label];
+          final told = [
+            'Your Water species lived to the end of the era.',
+            'Score',
+            'Timeline: Complex life, epoch 3',
+            if (!readOnly) ...['To try: Four Beginnings', 'New era'],
+          ];
+          final order = [for (final t in told) heard.indexWhere((l) => l.startsWith(t))];
+          expect(order, everyElement(isNonNegative), reason: '$phone, read-only: $readOnly: $heard');
+          expect(order, [...order]..sort(), reason: '$phone, read-only: $readOnly: $heard');
+        }
+      }
+    }
+    handle.dispose();
+  });
 
   testWidgets('the summary says what the next stage lacked, and nothing for an era that did not keep it', (tester) async {
     StageCheck check(StageCheckKind kind, double required, double current, [String? trait]) =>

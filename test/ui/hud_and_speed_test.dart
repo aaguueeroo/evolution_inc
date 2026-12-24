@@ -1,4 +1,5 @@
 import 'package:evolution_inc/app/game_controller.dart';
+import 'package:evolution_inc/l10n/app_localizations_en.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:evolution_inc/sim/state/run_state.dart';
@@ -177,23 +178,30 @@ void main() {
     queue.dispose();
   });
 
-  testWidgets('what the era earns is noted in play, without a sound or a tap', (tester) async {
+  testWidgets('what the era earns is noted in play after all other news, and a tap does nothing', (tester) async {
     final (s, _) = await pumpGame(tester, settings: played);
     while (s.notebook.book.achievements.isEmpty) {
       s.controller.advance(1);
     }
+    await tester.idle(); // the notebook's news is in the queue
+    s.runs.failedAutosaves.value++; // comes later, and is told before
     final id = s.notebook.book.achievements.first.key;
     final name = testAchievements.all.firstWhere((a) => a.id == id).name.inLanguage('en');
-    final line = find.textContaining('Noted: $name', findRichText: true);
-    for (var i = 0; i < 20 && line.evaluate().isEmpty; i++) {
-      await tester.pump(const Duration(seconds: 1));
+    final noted = find.textContaining('Noted: $name', findRichText: true);
+    final failed = find.text(AppLocalizationsEn().saveFailed);
+    var toldFailed = false;
+    for (var i = 0; i < 60 && noted.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+      toldFailed |= failed.evaluate().isNotEmpty;
     }
-    expect(line, findsOneWidget);
-    await tester.tap(line, warnIfMissed: false);
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(line, findsOneWidget, reason: 'a tap does nothing');
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pump(const Duration(milliseconds: 500));
+    expect(noted, findsOneWidget);
+    expect(toldFailed, isTrue, reason: 'it waits for the rest');
+    await settleFrames(tester);
+    await tester.tapAt(tester.getCenter(noted));
+    await settleFrames(tester);
+    expect(noted, findsOneWidget, reason: 'a tap does nothing');
+    await tester.pump(AppMotion.banner);
+    await settleFrames(tester);
   });
 
   testWidgets('news show one at a time, a newer one of a kind replaces a queued one, and they time out', (

@@ -130,7 +130,7 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
         ),
       ),
     );
-    final story = ReadingOrder(1, child: _story(context, f));
+    final story = _story(context, f);
     final card = ReadingOrder(2, child: _fadeIn(SummaryMotion.card, _card(context, f, scrolls: !large)));
     final nudgeRow = nudge == null
         ? null
@@ -149,7 +149,7 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  story,
+                  ReadingOrder(1, child: story),
                   const SizedBox(height: AppSpace.l),
                   card,
                   if (nudgeRow != null) ...[const SizedBox(height: AppSpace.s), nudgeRow],
@@ -170,11 +170,15 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, box) => SingleChildScrollView(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(minHeight: box.maxHeight),
-                          child: Center(child: story),
+                    // Round its scroll: the order counts among siblings.
+                    child: ReadingOrder(
+                      1,
+                      child: LayoutBuilder(
+                        builder: (context, box) => SingleChildScrollView(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(minHeight: box.maxHeight),
+                            child: Center(child: story),
+                          ),
                         ),
                       ),
                     ),
