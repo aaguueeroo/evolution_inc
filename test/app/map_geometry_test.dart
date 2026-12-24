@@ -37,6 +37,8 @@ void main() {
     'M-05': broken((j) => anchors(j, 'pale_crown')['pickup'] = [200, 20]),
     'M-06': broken((j) => byId(j, 'routes', 'basin_flats').remove('seam')),
     'M-07': broken((j) => anchors(j, 'cinder_terraces')['marks'] = [590, 415]),
+    // Between the triangles, where they read as rivals.
+    'M-08': broken((j) => anchors(j, 'cinder_terraces')['relief'] = [[642, 420]]),
   };
   for (final MapEntry(key: rule, value: f) in fixtures.entries) {
     test('$rule fires on its fixture', () => expect(validate(f).map((i) => i.rule), contains(rule)));

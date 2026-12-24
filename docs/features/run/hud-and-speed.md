@@ -16,7 +16,7 @@ The frame around the world map during play, in landscape.
 
 - **Strip on top:** epoch, stage (with the society meter inside it from Society on), population with its trend, EP; at the right the speed control and the menu. A line under it shows how far the era has gone. The epoch always shows, also while paused.
 - **Speed:** pause, 1×, 2×, 4×. **Pause only pauses:** the player looks around, opens panels and develops genes with the time stopped. Speeds change the tick rate only.
-- **Corner buttons:** **Genes** at the bottom left (how many genes became affordable, and how the ones developing are going) and **World** at the bottom right (stage, society and log, with a count of unseen entries). Above World, the map view button zooms in and back.
+- **Corner buttons:** **Genes** at the bottom left (how many genes became affordable, and how the ones developing are going) and **World** at the bottom right (stage, society and log, with a dot while there are unseen entries). Above World, the map view button zooms in and back.
 - **World panel:** three tabs, Stage, Society ([[society-panel]]) and Log ([[event-log]]). Stage says what this stage opened, what the next one needs and, in short, what the later ones will ask for. It opens on the Log when there is something unseen.
 - **Species panel** from the population or the EP.
 - **One panel at a time,** always at the right, beside the map. Back, ✕ or a tap on the map closes it.

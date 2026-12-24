@@ -541,7 +541,7 @@ final class _MeterPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final r = Radius.circular(size.height / 2);
-    canvas.drawRRect(RRect.fromRectAndRadius(Offset.zero & size, r), Paint()..color = AppColors.canvas);
+    canvas.drawRRect(RRect.fromRectAndRadius(Offset.zero & size, r), Paint()..color = AppColors.barTrack);
     canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, size.width * value, size.height), r), Paint()..color = color);
     if (mark != null) {
       canvas.drawRect(Rect.fromLTWH(size.width * mark! - 1, -2, 2, size.height + 4), Paint()..color = AppColors.textPrimary);

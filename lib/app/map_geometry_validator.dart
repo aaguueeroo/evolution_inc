@@ -1,5 +1,5 @@
 // The checks of assets/data/map.json (08 §5, docs/design/schemas/README.md
-// M-01..M-07), on its outlines sampled at [samplesPerCurve] points a curve.
+// M-01..M-08), on its outlines sampled at [samplesPerCurve] points a curve.
 
 import 'dart:ui';
 
@@ -24,6 +24,13 @@ final class MapGeometryValidator {
   /// bonus stands above the news even when it takes two lines of large text,
   /// on the lowest phone.
   static const _cornersBelow = 385.0, _leftCorner = 205.0, _rightCorner = 800.0, _newsBelow = 410.0, _bonusBelow = 363.0;
+
+  /// Half the width and height round `marks` where no terrain peaks may stand
+  /// (M-08): among the populations a grey peak reads as one more triangle. It
+  /// is the row of three on the lowest phone and three peaks beside it, in map
+  /// units; below, 12 more, for the row that a longer or larger text pushes
+  /// down.
+  static const _rowHalfWidth = 88.0, _rowAbove = 35.0, _rowBelow = 47.0;
 
   static List<ContentIssue> validate(MapGeometry map, ContentCatalog content) =>
       MapGeometryValidator._(map, content)._run();
@@ -68,6 +75,11 @@ final class MapGeometryValidator {
       _error('M-07', '$id is under a corner button');
     }
     if ([land.label, land.chip, land.marks].any((p) => p.dy > _newsBelow)) _error('M-07', '$id has a label under the news line');
+    for (final peaks in land.relief) {
+      final from = peaks - land.marks;
+      if (from.dx.abs() >= _rowHalfWidth || from.dy <= -_rowAbove || from.dy >= _rowBelow) continue;
+      _error('M-08', '$id has peaks at ${peaks.dx}, ${peaks.dy}, among its populations');
+    }
     if (land.pickup.dy > _bonusBelow) _error('M-07', '$id has its bonus under the news line');
   }
 

@@ -8,7 +8,7 @@ import 'package:evolution_inc/ui/names.dart';
 import 'package:evolution_inc/ui/play/log_tab.dart';
 import 'package:evolution_inc/ui/play/map_chrome.dart';
 import 'package:evolution_inc/ui/screens/game_screen.dart';
-import 'package:flutter/widgets.dart' show Scrollable;
+import 'package:flutter/widgets.dart' show Scrollable, Text;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'game_harness.dart';
@@ -159,21 +159,25 @@ void main() {
     expect(texts(sim), isNotEmpty);
   });
 
-  testWidgets('the World badge counts new lines up to «9+» and clears when the Log opens', (tester) async {
+  testWidgets('World has a dot while a line is unseen, never a number; the reader hears how many', (tester) async {
     final handle = tester.ensureSemantics();
     final (s, _) = await pumpGame(tester);
     final r = s.content.regions.first.id;
-    Finder badge(String n) => find.descendant(of: find.widgetWithText(CornerButton, 'World'), matching: find.text(n));
+    void has({required bool dot}) {
+      final world = find.widgetWithText(CornerButton, 'World');
+      expect(tester.widget<CornerButton>(world).badge, dot ? '' : null);
+      expect(find.descendant(of: world, matching: find.byType(Text)), findsOneWidget, reason: 'only its name');
+    }
 
     await addLines(tester, s, [for (var i = 0; i < 3; i++) EventStarted(i, const EventId('drought'), EventTargetRef.region(r))]);
     final mark = LogMark.of(visibleLog(const []));
     final expected = mark.unseen(visibleLog(s.controller.snapshot.value!.log)) - 1; // LifePlaced was there on opening
     expect(expected, greaterThanOrEqualTo(3));
-    expect(badge(expected > 9 ? '9+' : '$expected'), findsOneWidget);
+    has(dot: true);
     expect(find.bySemanticsLabel(RegExp('^World, $expected new log entries')), findsOneWidget);
 
     await addLines(tester, s, [for (var i = 0; i < 10; i++) EventEnded(i, const EventId('drought'), EventTargetRef.region(r))]);
-    expect(badge('9+'), findsOneWidget);
+    has(dot: true);
 
     // With something unseen, World opens on the Log.
     await tester.tap(find.text('World'));
@@ -182,7 +186,7 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(find.text('World'), findsOneWidget);
-    expect(badge('9+'), findsNothing);
+    has(dot: false);
     expect(find.bySemanticsLabel(RegExp(r'^World, \d')), findsNothing);
     handle.dispose();
   });

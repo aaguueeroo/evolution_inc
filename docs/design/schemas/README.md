@@ -76,6 +76,7 @@ Each content file starts with `"$schema": "../../docs/design/schemas/<file>.sche
 | M-05 | Every anchor is inside its land. |
 | M-06 | Every `border` route has a `seam`. |
 | M-07 | No land enters x < 205 or x > 800 below y 385 (the corner buttons); names, chips and marks stay above y 410 and bonuses above y 363 (the news line, of one line and of two large ones). |
+| M-08 | No `relief` anchor stands in the room of the row of populations: within 88 units of `marks` sideways, 35 above it or 47 below it. A grey peak there reads as one more rival. |
 
 ### Achievements
 

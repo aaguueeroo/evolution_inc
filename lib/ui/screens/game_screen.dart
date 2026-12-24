@@ -969,7 +969,8 @@ final class _GameScreenState extends State<GameScreen> {
                   child: CornerButton(
                     icon: GameIcon.world,
                     label: context.l10n.dockWorld,
-                    badge: unseen == 0 ? null : badgeCount(unseen),
+                    // A dot: only Genes asks to act, so only it has a number.
+                    badge: unseen == 0 ? null : '',
                     semantics: context.l10n.a11yWorldBadge(unseen),
                     onTap: () => _openWorld(unseen > 0 ? WorldTab.log : _worldTab),
                   ),
