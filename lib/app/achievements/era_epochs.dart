@@ -1,16 +1,16 @@
-// What shaped an era: the epoch its species grew the most in, and the one it
-// lost the most in and why. Worked out tick by tick from what the engine
+// What shaped an era: the epoch its species recovered the most people in,
+// and the one it lost the most in and why. Worked out tick by tick from what the engine
 // reports, as part of the era's tally.
 
 import '../../sim/sim.dart';
 
 /// How the species' total changed in one epoch.
 final class EpochChange {
-  const EpochChange(this.epoch, this.change, {this.regions = 0, this.cause});
+  const EpochChange(this.epoch, this.people, {this.regions = 0, this.cause});
 
   factory EpochChange.fromJson(Map<String, Object?> j) => EpochChange(
     j['epoch']! as int,
-    (j['change']! as num).toDouble(),
+    (j['people']! as num).toDouble(),
     regions: (j['regions'] as int?) ?? 0,
     cause: j['cause'] == null ? null : Cause.fromJson((j['cause']! as Map).cast<String, Object?>()),
   );
@@ -22,8 +22,8 @@ final class EpochChange {
   /// 1-based.
   final int epoch;
 
-  /// Of the population it began with: 0.4 is 40% more, -1 is extinction.
-  final double change;
+  /// Gained, or lost if negative.
+  final double people;
 
   /// Settled in it for the first time.
   final int regions;
@@ -33,7 +33,7 @@ final class EpochChange {
 
   Map<String, Object?> toJson() => {
     'epoch': epoch,
-    'change': change,
+    'people': people,
     if (regions > 0) 'regions': regions,
     if (cause != null) 'cause': cause!.toJson(),
   };
@@ -43,16 +43,21 @@ final class EraEpochs {
   EraEpochs();
 
   factory EraEpochs.fromJson(Map<String, Object?> j) => EraEpochs()
-    .._best = EpochChange.maybe(j['best'])
+    .._recovery = EpochChange.maybe(j['recovery'])
     .._hardest = EpochChange.maybe(j['hardest'])
     .._epoch = j['epoch']! as int
     .._start = (j['start']! as num).toDouble()
     .._total = (j['total']! as num).toDouble()
     .._regions = j['regions']! as int
+    .._below = j['below']! as bool
     .._causes.addAll([for (final c in j['causes']! as List) Cause.fromJson((c as Map).cast<String, Object?>())]);
 
-  /// A smaller change shapes nothing.
+  /// A change of less than this share of what the epoch began with shapes
+  /// nothing.
   static const _least = 0.1;
+
+  /// Until here a species fills its first regions: no gain is a recovery.
+  static const _firstRecovery = 5;
 
   /// What a player can be told a species died of. Any other loss (old age
   /// that births didn't make up for, the way between regions, an offer's
@@ -60,7 +65,7 @@ final class EraEpochs {
   static const _told = {CauseKind.heat, CauseKind.cold, CauseKind.hunger, CauseKind.predation, CauseKind.event};
 
   // Of the epochs that ended.
-  EpochChange? _best;
+  EpochChange? _recovery;
   EpochChange? _hardest;
 
   // Of the one in play.
@@ -68,26 +73,31 @@ final class EraEpochs {
   double _start = 0;
   double _total = 0;
   int _regions = 0;
+
+  /// It began with fewer people than the species had had.
+  bool _below = false;
   final List<Cause> _causes = [];
 
   /// Of the whole era so far, the epoch in play included. Of equals, the first.
-  EpochChange? get best => switch (_current) {
-    final now? when now.change > (_best?.change ?? 0) => now,
-    _ => _best,
+  EpochChange? get recovery => switch (_current) {
+    final now? when _below && _epoch >= _firstRecovery && now.people > (_recovery?.people ?? 0) => now,
+    _ => _recovery,
   };
   EpochChange? get hardest => switch (_current) {
-    final now? when now.change < (_hardest?.change ?? 0) => now,
+    final now? when now.people < (_hardest?.people ?? 0) => now,
     _ => _hardest,
   };
 
-  /// One observation, in [epoch]: a tick, or a command between two.
-  void follow(Snapshot s, List<SimEvent> events, {required int epoch, required bool ticked}) {
+  /// One observation, in [epoch]: a tick, or a command between two. [peak] is
+  /// the most people the species had before it.
+  void follow(Snapshot s, List<SimEvent> events, {required int epoch, required bool ticked, required double peak}) {
     if (epoch != _epoch) {
-      final (best, hardest) = (this.best, this.hardest);
-      _best = best;
+      final (recovery, hardest) = (this.recovery, this.hardest);
+      _recovery = recovery;
       _hardest = hardest;
       _epoch = epoch;
       _start = _total;
+      _below = _start < peak;
       _regions = 0;
       _causes.clear();
     }
@@ -123,9 +133,9 @@ final class EraEpochs {
   /// Null for the first epoch, when everything grows.
   EpochChange? get _current {
     if (_epoch == 1 || _start <= 0) return null;
-    final change = _total / _start - 1;
-    if (change.abs() < _least) return null;
-    return EpochChange(_epoch, change, regions: _regions, cause: change < 0 ? _mainLoss : null);
+    final people = _total - _start;
+    if (people.abs() < _least * _start) return null;
+    return EpochChange(_epoch, people, regions: _regions, cause: people < 0 ? _mainLoss : null);
   }
 
   Cause? get _mainLoss {
@@ -155,12 +165,13 @@ final class EraEpochs {
   }
 
   Map<String, Object?> toJson() => {
-    if (_best != null) 'best': _best!.toJson(),
+    if (_recovery != null) 'recovery': _recovery!.toJson(),
     if (_hardest != null) 'hardest': _hardest!.toJson(),
     'epoch': _epoch,
     'start': _start,
     'total': _total,
     'regions': _regions,
+    'below': _below,
     'causes': [for (final c in _causes) c.toJson()],
   };
 }

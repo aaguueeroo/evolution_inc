@@ -15,7 +15,7 @@ updated: 2026-12-24
 How the era ended, what it brought, and the player's best eras.
 
 - **Summary:** the outcome and its story (why the species died out, when it did), what was missing for the next stage, the score and its rank in that difficulty. The era's record runs across the top: 24 epochs with their stages, world-wide events, rivals and extinction.
-- **What shaped it:** the epoch the species gained the most people in, with the regions it settled, and the one it lost the most in, with the main cause when one stands out. Small changes don't appear, nor do eras from older versions.
+- **What shaped it:** the epoch the species recovered the most people in after a fall (from the fifth on), with any regions it settled, and the one it lost the most in, with the main cause when one stands out. Small changes don't appear, nor do eras from older versions.
 - **What the era brought:** the achievements and notebook entries new in it, how the score adds up, and one achievement still to do ([[achievements]]).
 - On arrival the era replays while the score grows. The buttons work from the first moment and a tap skips it.
 - **Playing on:** New era, or «Water again»: the same origin and difficulty, straight to choosing the land.
@@ -58,6 +58,6 @@ How the era ended, what it brought, and the player's best eras.
 
 - RANK-1 is `EraRecord.counts`, applied by `BestEras.record`: no caller can skip it. An era that doesn't count gets no rank (null, like one below the list); tell them apart with `counts`.
 - `EraRecord` also keeps what the next stage asked for (`needs`: the stage's checks at the end, with the era's highest knowledge), so the read-only summary has its «what was missing» too. Older records have none, and show no line. Seed, origin and difficulty identify a run: an era recorded twice after a kill is replaced, not added.
-- «What shaped it» comes from `EraEpochs` (`lib/app/achievements/era_epochs.dart`), part of the era's tally: `EraRecord.best` and `.hardest` (`EpochChange`). It adds up each tick's causes from the snapshots and names one only if it took more than any other, counting against it whatever the snapshots don't show. Older records, and eras continued from a save without it, have none.
+- «What shaped it» comes from `EraEpochs` (`lib/app/achievements/era_epochs.dart`), part of the era's tally: `EraRecord.recovery` and `.hardest` (`EpochChange`). It adds up each tick's causes from the snapshots and names one only if it took more than any other, counting against it whatever the snapshots don't show. Older records, and eras continued from a save without it, have none.
 - The words of an era (story, tier, what was missing) are in `lib/ui/era_words.dart`; the summary comes from `SummaryView`, live or read-only. `Routes.again` starts the same origin and level at the placement. `Routes.begun` removes everything between the Title and the game once life is placed; it needs the app's `RouteStack` observer.
 - Rankings are local only (D-20); no account, no network.

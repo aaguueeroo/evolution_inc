@@ -96,26 +96,26 @@ String? eraMissing(BuildContext context, EraRecord r) {
     case Stage.society:
       final knowledge = need(StageCheckKind.knowledge);
       if (knowledge == null) return null;
-      return l10n.summaryMissingCivilization(_percentDown(context, knowledge.current / knowledge.required));
+      // Down: 99.7% isn't there yet. The tolerance is for 0.82 × 100.
+      final hundredths = (knowledge.current / knowledge.required * 100 + 1e-9).floor();
+      return l10n.summaryMissingCivilization(f.percent(hundredths / 100));
     case Stage.civilization:
       return null;
   }
 }
 
-/// Down: 99.7% isn't all of it. The tolerance is for 0.82 × 100.
-String _percentDown(BuildContext context, double ratio) =>
-    Names(context).formats.percent((ratio * 100 + 1e-9).floor() / 100);
-
-/// What shaped the era, a line each with its icon (07 §17.10): its best epoch
-/// and its hardest, when they were and are known.
+/// What shaped the era, a line each with its icon (07 §17.10): its best
+/// recovery and its hardest epoch, when they were and are known.
 List<({GameIcon icon, String text, bool good})> eraShapedBy(BuildContext context, EraRecord r) {
   final l10n = context.l10n;
+  final names = Names(context);
+  final people = names.formats.population;
   final cause = r.hardest?.cause;
   return [
-    if (r.best case final best?)
+    if (r.recovery case final recovery?)
       (
         icon: GameIcon.check,
-        text: l10n.summaryBestEpoch('${best.epoch}', _percentDown(context, best.change), best.regions),
+        text: l10n.summaryBestRecovery('${recovery.epoch}', people(recovery.people), recovery.regions),
         good: true,
       ),
     if (r.hardest case final hardest?)
@@ -127,13 +127,13 @@ List<({GameIcon icon, String text, bool good})> eraShapedBy(BuildContext context
           _ => GameIcon.warning,
         },
         text: cause == null
-            ? l10n.summaryHardestEpoch('${hardest.epoch}', _percentDown(context, -hardest.change))
+            ? l10n.summaryHardestEpoch('${hardest.epoch}', people(-hardest.people))
             : l10n.summaryHardestEpochCause(
                 '${hardest.epoch}',
-                _percentDown(context, -hardest.change),
+                people(-hardest.people),
                 cause.kind == CauseKind.predation
-                    ? l10n.summaryHardestHunters(Names(context).rival(RivalId(cause.ref!)))
-                    : Names(context).causeInSentence(cause),
+                    ? l10n.summaryHardestHunters(names.rival(RivalId(cause.ref!)))
+                    : names.causeInSentence(cause),
               ),
         good: false,
       ),
