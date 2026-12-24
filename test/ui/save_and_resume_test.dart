@@ -33,8 +33,8 @@ void main() {
   testWidgets('with a save the Title shows its card and Continue, which opens the game paused', (tester) async {
     final handle = tester.ensureSemantics();
     final s = await titleWithSave(tester);
-    expect(find.text('Saved era · Water · Epoch 4 of 24 · Cells'), findsOneWidget);
-    expect(find.bySemanticsLabel('Saved era, Water, Epoch 4 of 24, Cells'), findsOneWidget);
+    expect(find.text('Saved era · Water · Epoch 4 of 24 · Complex life'), findsOneWidget);
+    expect(find.bySemanticsLabel('Saved era, Water, Epoch 4 of 24, Complex life'), findsOneWidget);
     expect(find.widgetWithText(PrimaryButton, 'Continue'), findsOneWidget);
     expect(find.widgetWithText(SecondaryButton, 'New era'), findsOneWidget);
 
@@ -52,7 +52,7 @@ void main() {
     await tester.tap(find.text('Save and quit'));
     await tester.pumpAndSettle();
     expect(find.byType(GameScreen), findsNothing);
-    expect(find.text('Saved era · Water · Epoch 4 of 24 · Cells'), findsOneWidget);
+    expect(find.text('Saved era · Water · Epoch 4 of 24 · Complex life'), findsOneWidget);
     handle.dispose();
   });
 

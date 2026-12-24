@@ -71,7 +71,7 @@
       },
       "temperature": 0,
       "terrain": 0,
-      "food": 3,
+      "food": 4,
       "layout": { "x": 1.0, "y": 0.56 }
     },
     {

@@ -46,7 +46,7 @@ void main() {
   Future<AppServices> pumpMap(WidgetTester tester, {String lang = 'en', double textScale = 1, Size size = const Size(375, 560)}) async {
     final services = testServices();
     services.controller
-      ..newRun(const OriginId('water'), Difficulty.gentle)
+      ..newRun(const OriginId('water'), Difficulty.gentle, seed: 11) // every dial at normal at epoch 10
       ..submit(const PlaceLife(RegionId('brimming_basin')))
       ..advance(600);
     tester.view.physicalSize = size * 3;

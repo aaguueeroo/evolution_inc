@@ -158,7 +158,7 @@ bool offerTempts(Snapshot s, ContentCatalog c, OfferView o) {
   double rate(PopulationView p, DialsView d, {GeneDef? extra, double surcharge = 0, ModifierKey? key, double factor = 1}) {
     final genes = [...owned, ?extra];
     int level(TraitId t) => math.min((base[t] ?? 0) + (extra?.trait == t ? 1 : 0), c.traitById[t]!.maxLevel);
-    double mod(ModifierKey k) => genes.expand((g) => g.modifiers).where((m) => m.key == k).fold(k == key ? factor : 1.0, (a, m) => a * m.factor);
+    double mod(ModifierKey k) => genes.expand((g) => g.modifiers).where((m) => m.key == k).fold((k == key ? factor : 1.0) * (b.playerModifiers[k] ?? 1), (a, m) => a * m.factor);
     var upkeep = 1.0;
     for (final t in c.traits) {
       upkeep += t.upkeepPerLevel * level(t.id);
@@ -197,10 +197,11 @@ bool offerTempts(Snapshot s, ContentCatalog c, OfferView o) {
   return helped > 0 && helped >= hurt;
 }
 
-PacingRun playPacing(ContentCatalog c, Job j) {
+PacingRun playPacing(ContentCatalog content, Job j) {
+  final c = content.effective(j.difficulty);
   final b = c.balance;
   final out = PacingRun(j);
-  final sim = Simulation.newRun(c, NewRunParams(origin: OriginId(j.origin), seed: j.seed));
+  final sim = Simulation.newRun(content, NewRunParams(origin: OriginId(j.origin), difficulty: j.difficulty, seed: j.seed));
   final starts = sim.snapshot.startRegions;
   var start = starts.first;
   for (final r in starts.skip(1)) {

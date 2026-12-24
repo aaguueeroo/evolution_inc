@@ -145,7 +145,8 @@ final class CompetentPolicy with _OfferOnce implements Policy {
   final ContentCatalog content;
   final OriginId origin;
 
-  /// tall, wide, strong, or auto (by origin).
+  /// tall, wide, strong, or auto: the build that suits the origin best on
+  /// Normal (docs/design/04d-pacing-audit.md §6).
   final String build;
 
   @override
@@ -170,9 +171,9 @@ final class CompetentPolicy with _OfferOnce implements Policy {
   String get resolvedBuild {
     if (build != 'auto') return build;
     return switch (origin.value) {
-      'air' => 'wide',
-      'earth' || 'fire' => 'strong',
-      _ => 'tall',
+      'air' => 'tall',
+      'water' => 'wide',
+      _ => 'strong',
     };
   }
 

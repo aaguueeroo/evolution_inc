@@ -1,7 +1,7 @@
 // The per-epoch pacing report (docs/design/04d-pacing-audit.md).
 //
 //   dart run tool/pacing.dart --seeds 200 [--origin water,fire] [--policy competent,idle]
-//       [--build auto] [--data assets/data] [--set balance.kCiv=1400] [--timeline no]
+//       [--build auto] [--difficulty gentle|normal|harsh] [--data assets/data] [--set balance.kCiv=1400] [--timeline no]
 //       [--out build/pacing] [--isolates 4]
 //
 // --set may repeat; it overrides one content value for this batch only.
@@ -34,6 +34,7 @@ Future<void> main(List<String> args) async {
     policies: opts['policy']?.split(',') ?? pacingPolicyNames,
     build: opts['build'] ?? 'auto',
     seeds: int.parse(opts['seeds'] ?? '200'),
+    difficulty: Difficulty.tryFromId(opts['difficulty'] ?? 'gentle') ?? (throw ArgumentError('unknown difficulty')),
   );
   final runs = await pacingAll(files, jobs, isolates: opts['isolates'] == null ? null : int.parse(opts['isolates']!));
   final report = pacingReport(runs, content: content, command: 'dart run tool/pacing.dart ${args.join(' ')}', timeline: opts['timeline'] != 'no');
