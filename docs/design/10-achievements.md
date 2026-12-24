@@ -188,7 +188,7 @@ A written entry shows what the game already has for it (icon, name, flavor or de
 - At the end of an era the notebook is written **before** the save slot is cleared, so a kill in between replays the last stretch instead of losing it.
 - Ids the installed content doesn't know are kept in the file and ignored on screen and in counts.
 
-**The tally** is one more key in the run's save, `eraTally`, added by `RunStore` next to what `Simulation.toSave()` returns. The engine ignores it (checked) and `saveSchemaVersion` doesn't change. Shape: `{ "startedAt", "complete", "rebuilt", "moments": [["event_started", "long_winter"], …], "peak", "low", "knowledge", "epochs" }`; `epochs` is what the summary tells of the best recovery and the hardest epoch (`EraEpochs`). In the runs measured, at most 76 moments and 2.5 KB.
+**The tally** is one more key in the run's save, `eraTally`, added by `RunStore` next to what `Simulation.toSave()` returns. The engine ignores it (checked) and `saveSchemaVersion` doesn't change. Shape: `{ "startedAt", "complete", "rebuilt", "moments": [["event_started", "long_winter"], …], "peak", "low", "knowledge", "epochs" }`; `epochs` is what the summary tells of the best recovery, the hardest epoch and the fall that ended the era (`EraEpochs`). In the runs measured, at most 76 moments and 2.5 KB.
 
 **When a file can't be read** (broken JSON, wrong shape, or a schema newer than the app):
 

@@ -2216,6 +2216,36 @@ abstract class AppLocalizations {
   /// **'it lost its last population'**
   String get summaryCauseOther;
 
+  /// No description provided for @summaryWornCold.
+  ///
+  /// In en, this message translates to:
+  /// **'the cold wore it down from epoch {from}'**
+  String summaryWornCold(String from);
+
+  /// No description provided for @summaryWornHeat.
+  ///
+  /// In en, this message translates to:
+  /// **'the heat wore it down from epoch {from}'**
+  String summaryWornHeat(String from);
+
+  /// No description provided for @summaryWornHunger.
+  ///
+  /// In en, this message translates to:
+  /// **'hunger wore it down from epoch {from}'**
+  String summaryWornHunger(String from);
+
+  /// No description provided for @summaryWornPredation.
+  ///
+  /// In en, this message translates to:
+  /// **'the {rival} hunted it down from epoch {from}'**
+  String summaryWornPredation(String rival, String from);
+
+  /// No description provided for @summaryWornEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'{event} wore it down from epoch {from}'**
+  String summaryWornEvent(String event, String from);
+
   /// No description provided for @summaryFactsShort.
   ///
   /// In en, this message translates to:

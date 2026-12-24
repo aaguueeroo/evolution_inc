@@ -61,6 +61,7 @@ final class EraRecord {
     this.needs = const [],
     this.recovery,
     this.hardest,
+    this.fall,
   });
 
   /// A run that just ended, from its last snapshot and log. [knowledge] is
@@ -99,6 +100,7 @@ final class EraRecord {
           break;
       }
     }
+    final extinct = o.outcome == RunOutcome.extinct;
     return EraRecord(
       score: o.score,
       tier: o.tier,
@@ -127,7 +129,9 @@ final class EraRecord {
           },
       ],
       recovery: epochs?.recovery,
-      hardest: epochs?.hardest,
+      // How it died out matters more than an old blow it got over.
+      hardest: (extinct ? epochs?.hardestOfFall : null) ?? epochs?.hardest,
+      fall: extinct ? epochs?.fall : null,
     );
   }
 
@@ -169,6 +173,7 @@ final class EraRecord {
         needs: [for (final n in (j['needs'] as List?) ?? const []) _needFromJson((n as Map).cast<String, Object?>())],
         recovery: EpochChange.maybe(j['recovery']),
         hardest: EpochChange.maybe(j['hardest']),
+        fall: EpochChange.maybe(j['fall']),
       );
 
   final int score;
@@ -207,6 +212,11 @@ final class EraRecord {
   final EpochChange? recovery;
   final EpochChange? hardest;
 
+  /// Of an extinct species, the fall that ended it: from which epoch, and what
+  /// took the most over all of it. Null when that isn't sure, and in eras from
+  /// before it was kept.
+  final EpochChange? fall;
+
   /// The run it is, whatever its score: seeds are drawn from 32 random bits.
   bool isSameRun(EraRecord other) => isRun(other.seed, other.origin, other.difficulty);
 
@@ -242,6 +252,7 @@ final class EraRecord {
         if (needs.isNotEmpty) 'needs': [for (final n in needs) _needToJson(n)],
         if (recovery != null) 'recovery': recovery!.toJson(),
         if (hardest != null) 'hardest': hardest!.toJson(),
+        if (fall != null) 'fall': fall!.toJson(),
       };
 }
 

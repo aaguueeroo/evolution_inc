@@ -1459,6 +1459,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get summaryCauseOther => 'it lost its last population';
 
   @override
+  String summaryWornCold(String from) {
+    return 'the cold wore it down from epoch $from';
+  }
+
+  @override
+  String summaryWornHeat(String from) {
+    return 'the heat wore it down from epoch $from';
+  }
+
+  @override
+  String summaryWornHunger(String from) {
+    return 'hunger wore it down from epoch $from';
+  }
+
+  @override
+  String summaryWornPredation(String rival, String from) {
+    return 'the $rival hunted it down from epoch $from';
+  }
+
+  @override
+  String summaryWornEvent(String event, String from) {
+    return '$event wore it down from epoch $from';
+  }
+
+  @override
   String summaryFactsShort(String origin, String difficulty, String seed) {
     return '$origin · $difficulty · seed $seed';
   }

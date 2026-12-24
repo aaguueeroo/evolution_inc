@@ -1,10 +1,11 @@
-// What shaped an era: the epoch its species recovered the most people in,
-// and the one it lost the most in and why. Worked out tick by tick from what the engine
-// reports, as part of the era's tally.
+// What shaped an era: the epoch its species recovered the most people in, the
+// one it lost the most in and why, and the fall that ended it. Worked out tick
+// by tick from what the engine reports, as part of the era's tally.
 
 import '../../sim/sim.dart';
+import 'cause_stretch.dart';
 
-/// How the species' total changed in one epoch.
+/// How the species' total changed in one epoch, or from it to the era's end.
 final class EpochChange {
   const EpochChange(this.epoch, this.people, {this.regions = 0, this.cause});
 
@@ -45,12 +46,13 @@ final class EraEpochs {
   factory EraEpochs.fromJson(Map<String, Object?> j) => EraEpochs()
     .._recovery = EpochChange.maybe(j['recovery'])
     .._hardest = EpochChange.maybe(j['hardest'])
-    .._epoch = j['epoch']! as int
-    .._start = (j['start']! as num).toDouble()
     .._total = (j['total']! as num).toDouble()
     .._regions = j['regions']! as int
     .._below = j['below']! as bool
-    .._causes.addAll([for (final c in j['causes']! as List) Cause.fromJson((c as Map).cast<String, Object?>())]);
+    .._now = CauseStretch.fromJson(j)
+    // A save from before falls were followed tells of the next one.
+    .._fall = j['fall'] == null ? null : CauseStretch.fromJson((j['fall']! as Map).cast<String, Object?>())
+    .._fallHardest = EpochChange.maybe(j['fallHardest']);
 
   /// A change of less than this share of what the epoch began with shapes
   /// nothing.
@@ -59,119 +61,99 @@ final class EraEpochs {
   /// Until here a species fills its first regions: no gain is a recovery.
   static const _firstRecovery = 5;
 
-  /// What a player can be told a species died of. Any other loss (old age
-  /// that births didn't make up for, the way between regions, an offer's
-  /// price) only counts to know whether one of these was really the main one.
-  static const _told = {CauseKind.heat, CauseKind.cold, CauseKind.hunger, CauseKind.predation, CauseKind.event};
+  /// While an epoch ends with this share of the most people it had, a species
+  /// hasn't begun to fall.
+  static const _standing = 0.6;
 
   // Of the epochs that ended.
   EpochChange? _recovery;
   EpochChange? _hardest;
 
   // Of the one in play.
-  int _epoch = 1;
-  double _start = 0;
+  CauseStretch _now = CauseStretch(1, 0);
   double _total = 0;
   int _regions = 0;
 
   /// It began with fewer people than the species had had.
   bool _below = false;
-  final List<Cause> _causes = [];
+
+  /// Since the last epoch that ended standing, or with a recovery. Null when a
+  /// save doesn't say it.
+  CauseStretch? _fall = CauseStretch(1, 0);
+
+  /// Of the epochs of the fall that ended.
+  EpochChange? _fallHardest;
 
   /// Of the whole era so far, the epoch in play included. Of equals, the first.
-  EpochChange? get recovery => switch (_current) {
-    final now? when _below && _epoch >= _firstRecovery && now.people > (_recovery?.people ?? 0) => now,
+  EpochChange? get recovery => switch (_recoveryNow) {
+    final now? when now.people > (_recovery?.people ?? 0) => now,
     _ => _recovery,
   };
-  EpochChange? get hardest => switch (_current) {
-    final now? when now.people < (_hardest?.people ?? 0) => now,
-    _ => _hardest,
+  EpochChange? get hardest => _harder(_hardest);
+
+  /// Of the epochs of the fall so far.
+  EpochChange? get hardestOfFall => _harder(_fallHardest);
+
+  /// The fall so far: since which epoch, how many people, and to what; null
+  /// without a sure cause.
+  EpochChange? get fall => switch (_fall) {
+    final fall? => switch (fall.mainLoss(_total)) {
+      final cause? => EpochChange(fall.epoch, _total - fall.start, cause: cause),
+      null => null,
+    },
+    null => null,
+  };
+
+  EpochChange? get _recoveryNow => switch (_current) {
+    final now? when _below && now.epoch >= _firstRecovery && now.people > 0 => now,
+    _ => null,
+  };
+
+  EpochChange? _harder(EpochChange? before) => switch (_current) {
+    final now? when now.people < (before?.people ?? 0) => now,
+    _ => before,
   };
 
   /// One observation, in [epoch]: a tick, or a command between two. [peak] is
   /// the most people the species had before it.
   void follow(Snapshot s, List<SimEvent> events, {required int epoch, required bool ticked, required double peak}) {
-    if (epoch != _epoch) {
-      final (recovery, hardest) = (this.recovery, this.hardest);
+    if (epoch != _now.epoch) {
+      final (recovery, hardest, hardestOfFall) = (this.recovery, this.hardest, this.hardestOfFall);
+      final stood = _total >= _standing * peak || _recoveryNow != null;
       _recovery = recovery;
       _hardest = hardest;
-      _epoch = epoch;
-      _start = _total;
-      _below = _start < peak;
+      _fallHardest = stood ? null : hardestOfFall;
+      if (stood) _fall = CauseStretch(epoch, _total);
+      _now = CauseStretch(epoch, _total);
+      _below = _total < peak;
       _regions = 0;
-      _causes.clear();
     }
     _total = s.playerTotal;
-    if (!ticked) return; // each population still shows its last tick
-    for (final e in events) {
-      switch (e) {
-        case RegionSettled(:final species, firstTimeForPlayer: true) when species == SpeciesId.player:
-          _regions++;
-        // The few it had left, on its last tick.
-        case RegionLost(:final species, :final causes) when species == SpeciesId.player:
-          causes.where((c) => c.kind == CauseKind.dwindled).forEach(_add);
-        default:
-          break;
-      }
-    }
-    for (final r in s.regions) {
-      for (final p in r.populations) {
-        if (p.species == SpeciesId.player) p.lastTick.forEach(_add);
-      }
-    }
-  }
-
-  void _add(Cause c) {
-    final i = _causes.indexWhere((o) => o.kind == c.kind && o.ref == c.ref);
-    if (i < 0) {
-      _causes.add(c);
-    } else {
-      _causes[i] = Cause(c.kind, _causes[i].amount + c.amount, c.ref);
-    }
+    if (!ticked) return;
+    _regions += events
+        .whereType<RegionSettled>()
+        .where((e) => e.species == SpeciesId.player && e.firstTimeForPlayer)
+        .length;
+    _now.add(s, events);
+    _fall?.add(s, events);
   }
 
   /// Null for the first epoch, when everything grows.
   EpochChange? get _current {
-    if (_epoch == 1 || _start <= 0) return null;
-    final people = _total - _start;
-    if (people.abs() < _least * _start) return null;
-    return EpochChange(_epoch, people, regions: _regions, cause: people < 0 ? _mainLoss : null);
-  }
-
-  Cause? get _mainLoss {
-    var seen = 0.0, renewal = 0.0;
-    final losses = <Cause>[];
-    for (final c in _causes) {
-      seen += c.amount;
-      switch (c.kind) {
-        case CauseKind.births || CauseKind.natural:
-          renewal += c.amount;
-        case CauseKind.migrationIn || CauseKind.migrationOut:
-          break; // from one of its regions to another
-        default:
-          if (c.amount < 0) losses.add(c);
-      }
-    }
-    if (renewal < 0) losses.add(Cause(CauseKind.natural, renewal));
-    if (losses.isEmpty) return null;
-    losses.sort((a, b) => a.amount.compareTo(b.amount));
-    final main = losses.first;
-    // What else happened on the last tick of a population that is gone isn't in
-    // the snapshot, nor is what a command took: with that against it, it must
-    // still be the first.
-    final unseen = (_total - _start - seen).abs();
-    final next = losses.length > 1 ? losses[1].amount : 0;
-    return _told.contains(main.kind) && main.amount < next - unseen ? main : null;
+    if (_now.epoch == 1 || _now.start <= 0) return null;
+    final people = _total - _now.start;
+    if (people.abs() < _least * _now.start) return null;
+    return EpochChange(_now.epoch, people, regions: _regions, cause: people < 0 ? _now.mainLoss(_total) : null);
   }
 
   Map<String, Object?> toJson() => {
     if (_recovery != null) 'recovery': _recovery!.toJson(),
     if (_hardest != null) 'hardest': _hardest!.toJson(),
-    'epoch': _epoch,
-    'start': _start,
+    ..._now.toJson(),
     'total': _total,
     'regions': _regions,
     'below': _below,
-    'causes': [for (final c in _causes) c.toJson()],
+    if (_fall != null) 'fall': _fall!.toJson(),
+    if (_fallHardest != null) 'fallHardest': _fallHardest!.toJson(),
   };
 }

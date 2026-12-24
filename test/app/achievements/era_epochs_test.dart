@@ -97,6 +97,54 @@ void main() {
     );
   });
 
+  test('an extinction is told by the whole fall that led to it, not by its last tick', () {
+    EraRecord recordOf(StagedEra e, [EraEpochs? epochs]) {
+      final record = EraRecord.ended(
+        e.sim.snapshot,
+        contentVersion: '1.0.0',
+        endedAt: DateTime.utc(2026),
+        epochs: epochs ?? epochsOf(e),
+      );
+      return EraRecord.fromJson((jsonDecode(jsonEncode(record.toJson())) as Map).cast<String, Object?>());
+    }
+
+    const dwindled = RegionLost(RegionId('brimming_basin'), SpeciesId.player, [Cause(CauseKind.dwindled, -5)]);
+    Cause hunger(double n) => Cause(CauseKind.hunger, -n);
+    Cause cold(double n) => Cause(CauseKind.cold, -n);
+
+    final e = StagedEra();
+    live(e, 1, 200);
+    live(e, 2, 1000);
+    live(e, 3, 700, [cold(300)]); // standing: over 60% of its peak
+    live(e, 4, 450, [hunger(150), cold(100)]);
+    live(e, 5, 250, [hunger(200)]);
+    live(e, 6, 240, [cold(10)]);
+    live(e, 7, 5, [hunger(75), cold(160)]);
+    live(e, 8, 0, const [], const [dwindled]);
+    expect(told(epochsOf(e).fall), (4, -700, 0, hunger(425)), reason: 'cold took more in the last blow, hunger in all');
+    final alive = recordOf(e..end(RunOutcome.endedByPlayer));
+    expect((alive.fall, alive.hardest?.epoch), (null, 3), reason: 'it did not die out');
+    final dead = recordOf(e..end(RunOutcome.extinct));
+    expect((told(dead.fall), dead.hardest?.epoch), ((4, -700, 0, hunger(425)), 4), reason: 'epoch 3 was no part of the end');
+
+    // Kept by a save from before falls were followed: nothing to say.
+    final before = EraEpochs.fromJson(epochsOf(e).toJson()..remove('fall')..remove('fallHardest'));
+    expect(recordOf(e, before).fall, isNull);
+  });
+
+  test('a fall starts again after a recovery, and is told only with a sure cause', () {
+    final e = StagedEra();
+    live(e, 1, 200);
+    live(e, 2, 1000);
+    live(e, 3, 300, const [Cause(CauseKind.hunger, -700)]);
+    live(e, 5, 400); // a recovery, though still under 60%
+    live(e, 6, 200, const [Cause(CauseKind.heat, -200)]);
+    expect(told(epochsOf(e).fall), (6, -200, 0, const Cause(CauseKind.heat, -200)));
+    expect(epochsOf(e).hardestOfFall?.epoch, 6);
+    live(e, 7, 0, const [Cause(CauseKind.predation, -190, 'maw')]);
+    expect(epochsOf(e).fall, isNull, reason: 'heat and the hunter took nearly the same, and 10 went unseen');
+  });
+
   test('an era continued without its tally tells nothing of what it did not see', () {
     final e = StagedEra();
     live(e, 1, 100);
