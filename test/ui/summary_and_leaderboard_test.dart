@@ -48,9 +48,7 @@ EraRecord era({
 
 Future<AppServices> pumpScreen(WidgetTester tester, Widget screen, {AppServices? services}) async {
   final s = services ?? testServices(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on));
-  tester.view.physicalSize = const Size(375 * 3, 812 * 3);
-  tester.view.devicePixelRatio = 3;
-  addTearDown(tester.view.reset);
+  onPhone(tester);
   await tester.pumpWidget(
     AppScope(
       services: s,
@@ -125,10 +123,11 @@ void main() {
         tester.getTopLeft(find.bySemanticsLabel(RegExp('^$t'))).dy,
     ];
     expect(labels, orderedEquals([...labels]..sort()), reason: 'stage first');
-    expect(find.text('Number 3 in Best eras.'), findsOneWidget);
+    await scrollTo(tester, find.text('Number 3 in Best eras.'));
     expect(find.text('Water · seed 42 · 9 genes'), findsOneWidget);
     final one = EraRecord.fromJson({...record.toJson(), 'genes': 1});
     await pumpScreen(tester, SummaryView(record: one));
+    await scrollTo(tester, find.textContaining('seed 42'));
     expect(find.text('Water · seed 42 · 1 gene'), findsOneWidget);
     handle.dispose();
   });
@@ -148,6 +147,7 @@ void main() {
       ],
     );
     await pumpScreen(tester, SummaryView(record: record));
+    await scrollTo(tester, find.byType(TimelineStrip));
     expect(
       find.bySemanticsLabel(
         'Timeline: Complex life, epoch 4; Long Winter, epoch 7; The $rivalName arrive, epoch 9; Extinction, epoch 14',
@@ -165,12 +165,12 @@ void main() {
     s.controller.submit(const EndRun());
     await tester.pumpAndSettle();
     expect(find.byType(SummaryView), findsOneWidget);
-    expect(find.text('Your best era yet.'), findsOneWidget);
     final (last, rank) = s.runs.lastEra.value!;
     expect(rank, 1);
     expect(find.text('You closed the era in epoch ${last.endEpoch}, with your Water species still alive.'), findsOneWidget);
+    await scrollTo(tester, find.text('Your best era yet.'));
 
-    await tester.ensureVisible(find.text('Best eras'));
+    await scrollTo(tester, find.text('Best eras'));
     await tester.tap(find.text('Best eras'));
     await tester.pumpAndSettle();
     expect(find.byType(BestErasScreen), findsOneWidget);

@@ -22,6 +22,8 @@ All tunable content is JSON in `assets/data/` (plan §6.4). One JSON Schema per 
 | `events.json` | `events.schema.json` | EVT, ENV-3 |
 | `rivals.json` | `rivals.schema.json` | RIV, PRED |
 | `balance.json` | `balance.schema.json` | every constant of spec §4.2; `difficulty` (DIFF-2) |
+| `map.json` | `map.schema.json` | none: display only (`docs/design/08-landscape-ux.md` §5) |
+| `achievements.json` | `achievements.schema.json` | none: read by the app only (`docs/design/10-achievements.md`) |
 | — | `common.schema.json` | shared definitions (ids, texts, filters, enums) |
 
 Each content file starts with `"$schema": "../../docs/design/schemas/<file>.schema.json"` and `"schemaVersion": 1`, so editors validate as you type. The content version of the whole set lives once, in `balance.json` (`contentVersion`).
@@ -59,5 +61,34 @@ Each content file starts with `"$schema": "../../docs/design/schemas/<file>.sche
 | V-19 | all | Every file's `schemaVersion` is one the loader supports (still 1 after CR-07 and CR-08: content ships with its engine, so new required keys need no bump); `contentVersion` is a semantic version. | error |
 | V-20 | balance | Pickups (CR-07): `PICKUP_TTL_TICKS ≤ PICKUP_EVERY_TICKS` (a pickup left to its last moment never blocks the next, spec PICK); `PICKUP_MIN_EP` and `EP_COLONY` are whole numbers (the map prints them). Warnings: pickups worth more than a quarter of passive income, `PICKUP_CHANCE · PICKUP_INCOME_TICKS / PICKUP_EVERY_TICKS > 0.25` (they are meant to be small); `PICKUP_TTL_TICKS · TICK_SECONDS / 4 < 8` seconds (too short to catch at 4×). | error / warning |
 | V-21 | balance, rivals, genes | Difficulty (CR-08): exactly the levels `gentle`, `normal`, `harsh`, each stating every lever; **`gentle` is neutral** (factors 1, offsets 0, `playerModifiers` empty). For **each** level, on its effective catalog (spec DIFF-1): `DECK_CHANCE ≤ 1`; every rival's `arrival.minEpoch ≥ 1`, and V-14 holds; V-15 holds, with the level's `playerModifiers` as constant factors: `starvation` and `births` in CR-03's `σ*_min`, and `stress_deaths`, `starvation` and `migration` in `MIG_GAIN` (multiply `K_STRESS`, `K_STARVE` and `M_MIG_MAX`). Warnings: a population at stress 1 can't grow even fully fed, `K_BIRTH · (1 − K_T) · M_births ≤ K_NATURAL + K_STRESS · M_stress_deaths` (no «hard but survivable» places left, I-11); Normal and Harsh are the same. | error / warning |
+
+### The map's geometry
+
+`map.json` is read by the app only, so its checks live there: `MapGeometryValidator` (`lib/app/map_geometry_validator.dart`), run at start in debug builds and by `test/app/map_geometry_test.dart`, with one failing fixture per rule. Shapes are sampled at 12 points per curve. All are errors.
+
+| Id | Rule |
+|---|---|
+| M-01 | `schemaVersion` is supported; region and route ids are those of `world.json`, in the same order. |
+| M-02 | No outline crosses itself. |
+| M-03 | Two lands are at least 3 units apart. |
+| M-04 | Each route's path starts inside its land `a` and ends inside its land `b`. |
+| M-05 | Every anchor is inside its land. |
+| M-06 | Every `border` route has a `seam`. |
+| M-07 | No land enters x < 205 or x > 800 below y 385 (the corner buttons); names, chips and marks stay above y 410 (the news line). |
+
+### Achievements
+
+`achievements.json` is read by the app only (CR-20, `docs/design/10-achievements.md`), so its checks live there: `AchievementValidator` (`lib/app/achievements/achievement_validator.dart`), run at start in debug builds and by its test, with one failing fixture per rule. It is not part of the content hash. All are errors.
+
+| Id | Rule |
+|---|---|
+| A-01 | `schemaVersion` is supported; ids are unique. Released ids are never renamed, reused or removed: notebooks refer to them. |
+| A-02 | Every reference exists: regions, events, rivals, traits, origins. |
+| A-03 | Every condition can be met: `min` and `max` within the 7 regions, `max` ≥ `min` and ≥ the regions in `include`; `minLevel` ≤ the trait's `maxLevel`; `combinations` ≤ the combination genes that exist; `max` genes ≥ 5 at Society or Civilization (what Society needs); `count` ≤ the page's entries; an `event_ended` moment names an event that lasts (`durationEpochs` ≥ 1); `event_warned` names an event with `warn: true`. |
+| A-04 | An achievement with moment `any` has at least one condition. |
+| A-05 | Content order is `first`, then `middle`, then `hard`; 5 or 6 are `first`, and none of those is hidden or has an `era` filter. |
+| A-06 | A `notebook` condition stands alone: moment `any`, no `era` filter, no other condition. |
+| A-07 | Names ≤ 20 characters and unique per language; descriptions ≤ 90; both languages present. |
+| A-08 | An `origin` filter and `include` name what the description names (by eye, writer's review: a renamed region or origin changes these texts too). |
 
 What validation cannot check and the batch simulator measures instead (phase 2 balance report): no origin stronger (E6), no single winning build (E7), decision rhythm (E3), skill matters (E5).

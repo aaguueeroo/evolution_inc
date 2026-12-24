@@ -14,6 +14,7 @@ import '../context_ext.dart';
 import '../names.dart';
 import '../routes.dart';
 import '../widgets/buttons.dart';
+import '../widgets/confirm_card.dart';
 
 final class TitleScreen extends StatefulWidget {
   const TitleScreen({super.key});
@@ -52,6 +53,8 @@ final class _TitleScreenState extends State<TitleScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Again whenever the screen turns or resizes.
+    MediaQuery.sizeOf(context);
     WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
     return Scaffold(
       body: NotificationListener<SizeChangedLayoutNotification>(
@@ -65,10 +68,7 @@ final class _TitleScreenState extends State<TitleScreen> {
             Positioned.fill(
               child: _Drift(still: context.reduceMotion, avoid: _avoid),
             ),
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpace.screenMargin),
-                child: Column(
+            _Column(
                   children: [
                     const Spacer(flex: 3),
                     Column(
@@ -130,14 +130,39 @@ final class _TitleScreenState extends State<TitleScreen> {
                     ),
                     const SizedBox(height: AppSpace.s),
                   ],
-                ),
-              ),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// The phone's column, centered, that scrolls when the screen is too low for
+/// it (until the Title gets its landscape layout, 08 §6.1).
+final class _Column extends StatelessWidget {
+  const _Column({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight, maxWidth: AppSize.maxContentWidth),
+                child: IntrinsicHeight(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpace.screenMargin),
+                    child: Column(children: children),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 /// Continue: the saved run, paused (UX-14).
@@ -157,18 +182,12 @@ Future<void> _newEra(BuildContext context, SavedRun? saved) async {
 
 Future<bool> confirmReplaceSave(BuildContext context) async {
   final l10n = context.l10n;
-  final yes = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(l10n.dialogReplaceSaveTitle),
-      content: Text(l10n.dialogReplaceSaveBody),
-      actionsOverflowDirection: VerticalDirection.down,
-      actionsOverflowButtonSpacing: AppSpace.s,
-      actions: [
-        AppTextButton(label: l10n.dialogReplaceSaveConfirm, destructive: true, onPressed: () => Navigator.of(context).pop(true)),
-        AppTextButton(label: l10n.dialogReplaceSaveCancel, onPressed: () => Navigator.of(context).pop(false)),
-      ],
-    ),
+  final yes = await showConfirmCard(
+    context,
+    title: l10n.dialogReplaceSaveTitle,
+    body: l10n.dialogReplaceSaveBody,
+    keep: l10n.dialogReplaceSaveCancel,
+    confirm: l10n.dialogReplaceSaveConfirm,
   );
   return yes ?? false;
 }

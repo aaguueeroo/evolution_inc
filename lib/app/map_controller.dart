@@ -16,25 +16,30 @@ enum MapHighlightKind {
   /// Start placement: these regions bright with «Start here», the rest dim.
   startRegions,
 
-  /// Regions to point at (a warning card, a fit preview): these outlined.
+  /// Regions to point at (a warning card, a fit preview): these bright and
+  /// outlined, the rest dim.
   regions,
 }
 
 @immutable
 final class MapHighlight {
-  const MapHighlight(this.kind, [this.regions = const {}]);
+  const MapHighlight(this.kind, [this.regions = const {}, this.outlined = true]);
 
   static const none = MapHighlight(MapHighlightKind.none);
 
   final MapHighlightKind kind;
   final Set<RegionId> regions;
 
-  @override
-  bool operator ==(Object other) =>
-      other is MapHighlight && other.kind == kind && setEquals(other.regions, regions);
+  /// Whether [regions] also get the warning outline; an offer's lands are only
+  /// left bright (08 §4.6).
+  final bool outlined;
 
   @override
-  int get hashCode => Object.hash(kind, Object.hashAllUnordered(regions));
+  bool operator ==(Object other) =>
+      other is MapHighlight && other.kind == kind && other.outlined == outlined && setEquals(other.regions, regions);
+
+  @override
+  int get hashCode => Object.hash(kind, outlined, Object.hashAllUnordered(regions));
 }
 
 /// What a screen asks of the camera (08 §3). The map carries it out with
@@ -70,6 +75,11 @@ final class FrameRegions extends MapCameraRequest {
 /// Ends a [FrameRegions] with `restore`.
 final class ReleaseFrame extends MapCameraRequest {
   const ReleaseFrame();
+}
+
+/// Back to zoom 1 at once, forgetting any frame or panel ([MapController.reset]).
+final class ResetCamera extends MapCameraRequest {
+  const ResetCamera();
 }
 
 final class MapController {
@@ -119,7 +129,7 @@ final class MapController {
     highlight.value = MapHighlight.none;
     shake.value = null;
     cover.value = EdgeInsets.zero;
-    camera.value = null;
+    moveCamera(const ResetCamera());
     zoom.value = 1;
   }
 }

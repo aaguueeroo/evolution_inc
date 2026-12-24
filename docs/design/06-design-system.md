@@ -144,6 +144,8 @@ With reduce motion: no pulse (static badge), cross-fades instead of slides, popu
 
 Off when the Haptics setting is off.
 
+The sounds, and which haptic goes with each moment (some are new), are in `09-sound.md`.
+
 ## 7. Icons
 
 One set, 24 pt grid, 2 pt rounded strokes, drawn for this game (no stock creature or weather pictograms). Each icon has a screen reader name (07 §15).

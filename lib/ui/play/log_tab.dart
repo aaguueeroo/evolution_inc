@@ -1,6 +1,6 @@
 // Log (05 §3, §5.10): what happened, and where, for players who look away.
 // The run's significant events (RunState.log, saved with the run), newest
-// first by epoch, each line in the banner wording with its region named
+// first by epoch, each line in the news wording with its region named
 // (OI-33). Population lines carry their main causes.
 
 import 'dart:math' as math;
@@ -12,16 +12,7 @@ import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../names.dart';
-import '../widgets/app_sheet.dart';
-
-Future<void> showLogSheet(BuildContext context) => showAppSheet<void>(
-      context,
-      initial: SheetHeight.full,
-      builder: (context, scroll) => ValueListenableBuilder<Snapshot?>(
-        valueListenable: context.services.controller.snapshot,
-        builder: (context, snap, _) => _LogSheet(log: snap == null ? const [] : visibleLog(snap.log), scroll: scroll),
-      ),
-    );
+import '../widgets/side_panel.dart';
 
 /// The log lines that have a line in the Log, oldest first. A rival's
 /// settling in the region it arrives in is told by the arrival's line;
@@ -113,12 +104,11 @@ final class LogItem {
   final RegionId? region;
 }
 
-/// The Log's line for [e], in the banner wording (07 §10).
+/// The Log's line for [e], in the news wording (07 §10).
 LogItem logItem(BuildContext context, SimEvent e) {
   final l10n = context.l10n;
   final names = Names(context);
   final f = names.formats;
-  final services = context.services;
   String inPlace(EventTargetRef t) => names.place(t) == null ? '' : ' ${l10n.bannerInRegion(names.place(t)!)}';
   String signed(double units) => '${units > 0 ? '+' : '−'}${f.population(units.abs())}';
   return switch (e) {
@@ -144,7 +134,7 @@ LogItem logItem(BuildContext context, SimEvent e) {
     RegionSettled(:final region, :final species, :final firstTimeForPlayer) => species == SpeciesId.player
         ? LogItem(
             text: firstTimeForPlayer
-                ? l10n.bannerSettled(names.region(region), f.whole(services.content.balance.epColony))
+                ? l10n.bannerSettled(names.region(region))
                 : l10n.logBack(names.region(region)),
             icon: _species(context),
             region: region,
@@ -218,67 +208,59 @@ GameIcon? _species(BuildContext context) {
   return origin == null ? null : iconForId(origin.value);
 }
 
-final class _LogSheet extends StatelessWidget {
-  const _LogSheet({required this.log, required this.scroll});
+/// The World panel's Log tab.
+final class LogTab extends StatelessWidget {
+  const LogTab({super.key, required this.log, required this.onRegion});
 
-  /// Oldest first.
+  /// The visible lines, oldest first.
   final List<LogLine> log;
-  final ScrollController scroll;
+  final ValueChanged<RegionId> onRegion;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final perEpoch = context.services.content.balance.ticksPerEpoch;
     final epochs = context.services.content.balance.epochsPerEra;
-    final children = <Widget>[
-      SheetHeader(title: l10n.dockLog, leading: const GameIconView(GameIcon.log, color: AppColors.accent)),
-    ];
     if (log.isEmpty) {
-      children.add(Padding(
-        padding: const EdgeInsets.all(AppSpace.screenMargin),
-        child: Text(l10n.logEmpty, style: AppType.body.copyWith(color: AppColors.textSecondary)),
-      ));
+      return ListView(
+        padding: SidePanel.contentPadding(context),
+        children: [Text(l10n.logEmpty, style: AppType.body.copyWith(color: AppColors.textSecondary))],
+      );
     }
+    // The epoch headings and their lines, newest first.
+    final rows = <Object>[];
     int? epoch;
     for (final line in log.reversed) {
       final e = math.min(line.tick ~/ perEpoch + 1, epochs);
-      if (e != epoch) {
-        epoch = e;
-        children.add(Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpace.screenMargin, AppSpace.l, AppSpace.screenMargin, AppSpace.s),
-          child: Semantics(
-            header: true,
-            child: Text(l10n.logEpoch('$e'), style: AppType.label.copyWith(color: AppColors.textSecondary)),
-          ),
-        ));
-      }
-      children.add(LogTile(item: logItem(context, line.event)));
+      if (e != epoch) rows.add(epoch = e);
+      rows.add(line);
     }
-    children.add(const SizedBox(height: AppSpace.xxl));
-    return ListView(controller: scroll, padding: EdgeInsets.zero, children: children);
+    return ListView.builder(
+      padding: SidePanel.contentPadding(context),
+      itemCount: rows.length,
+      itemBuilder: (context, i) => switch (rows[i]) {
+        final LogLine line => LogTile(item: logItem(context, line.event), onRegion: onRegion),
+        final e => PanelHeading(l10n.logEpoch('$e'), first: i == 0),
+      },
+    );
   }
 }
 
-/// A Log line (06 §8, AppBanner's style without its live region): icon,
+/// A Log line (06 §8, the news line's style without its live region): icon,
 /// text, an optional second line, a warning edge, and a chevron when it
 /// opens a region.
 final class LogTile extends StatelessWidget {
-  const LogTile({super.key, required this.item});
+  const LogTile({super.key, required this.item, required this.onRegion});
 
   final LogItem item;
+  final ValueChanged<RegionId> onRegion;
 
   @override
   Widget build(BuildContext context) {
     final region = item.region;
-    final onTap = region == null
-        ? null
-        : () {
-            final map = context.readServices.map;
-            Navigator.of(context).pop();
-            map.tap(region);
-          };
+    final onTap = region == null ? null : () => onRegion(region);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpace.screenMargin, 0, AppSpace.screenMargin, AppSpace.s),
+      padding: const EdgeInsets.only(bottom: AppSpace.s),
       child: Semantics(
         button: onTap != null,
         label: item.semantics,
@@ -295,7 +277,7 @@ final class LogTile extends StatelessWidget {
                 // Every line has the edge's width, so warnings don't shift their text.
                 border: Border(left: BorderSide(color: item.warning ? AppColors.warning : AppColors.none, width: 4)),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.m),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
               child: Row(
                 children: [
                   // Lines without an icon keep its column, so every text

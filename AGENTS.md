@@ -22,7 +22,7 @@ This file keeps only facts about this repository.
 
 ## Tech
 
-- **Stack:** Flutter 3.44, Dart 3.12, Flame 1.38. iOS and Android, portrait. Fully offline, no backend.
+- **Stack:** Flutter 3.44, Dart 3.12, Flame 1.38. iOS and Android, landscape only (both ways). Fully offline, no backend.
 - **Architecture:** `lib/sim/` is a pure-Dart simulation (no Flutter or Flame imports) driven by commands, producing immutable snapshots and events; `lib/app/` holds the controller, tick scheduler and persistence; `lib/game/` the Flame map; `lib/ui/` the Flutter screens and overlays; `lib/theme/` the design tokens, icons and painted widgets both of them use (they never import each other; `main.dart` injects the map into the UI). All tunable content is JSON in `assets/data/`, never hard-coded. Details: `docs/design/02-architecture.md` (from phase 1).
 - **Setup:** `flutter pub get`
 - **Run:** `flutter run`

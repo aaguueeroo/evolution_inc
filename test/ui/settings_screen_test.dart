@@ -15,9 +15,7 @@ import 'test_app.dart';
 void main() {
   Future<AppServices> openSettings(WidgetTester tester, {AppSettings settings = const AppSettings(reduceMotion: ReduceMotionSetting.on)}) async {
     final s = testServices(settings: settings);
-    tester.view.physicalSize = const Size(375 * 3, 812 * 3);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
+    onPhone(tester);
     await tester.pumpWidget(EvolutionIncApp(services: s));
     // The title may drift forever: fixed pumps, then settle once it is covered.
     await tester.pump();
@@ -86,6 +84,7 @@ void main() {
   testWidgets('«Show the tutorial again» clears the beats seen, then rests', (tester) async {
     final h = await openSettings(tester, settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 3}));
     final button = find.widgetWithText(TextButton, 'Show the tutorial again');
+    await scrollTo(tester, button);
     expect(tester.widget<TextButton>(button).onPressed, isNotNull);
     await tester.tap(button);
     await tester.pumpAndSettle();
@@ -95,6 +94,7 @@ void main() {
 
   testWidgets('About shows the app and content versions', (tester) async {
     await openSettings(tester);
+    await scrollTo(tester, find.textContaining('Version $appVersion'));
     expect(find.text('Version $appVersion · content ${testContent.contentVersion}'), findsOneWidget);
   });
 

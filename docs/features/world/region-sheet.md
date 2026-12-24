@@ -12,11 +12,13 @@ updated: 2026-12-06
 
 ## Behavior
 
-Everything about one region, one tap away from the map.
+Everything about one region, in a panel beside the map.
 
-- **Peek / half / full** (`docs/design/05-ux-ui-spec.md` §5.5): name, dial chips, food level, your population with fed band; then «Who lives here» with a row per population and «Why?» breakdowns (causes that add up, fit, reach and food received); then conditions with base vs. now and their causes, events here, routes.
+- **Opens** by tapping a region on the map, or a place named in the Log or the news. The map stays visible and usable, and the region stays in view.
+- **Top to bottom:** its name; a warning if an event is coming or on; temperature, terrain and food; how much food is left; **who lives here**, your species first with its «Why?» open (causes that add up to the change, fit, reach and food received), then each rival with its own «Why?»; the conditions moved from normal, with their cause; its routes.
 - **Fed bands** (OI-11): Thriving, At capacity (with its one-time help line), Starving; never raw hunger.
-- The sheet follows the selected region; route rows select the neighbor.
+- The panel follows the selected region; a route's row selects the neighbor. A tap on the sea, back or ✕ closes it.
+- Opening it doesn't pause the game.
 
 ## Copy
 
@@ -24,9 +26,9 @@ Everything about one region, one tap away from the map.
 
 ## Design
 
-**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §6.5; where it differs from the lines below, it wins.
+`docs/design/08-landscape-ux.md` §6.5; causes and fed bands in `docs/design/05-ux-ui-spec.md` §5.5.
 
-`docs/design/05-ux-ui-spec.md` §5.5; components `AppSheet`, `DialChip`, `FoodBar`, `PopulationRow`, `CauseList`, `FedBandChip` (`docs/design/06-design-system.md` §8).
+Components: `SidePanel`, `RegionPanel`, `DialChip`, `PanelFoodBar`, `Trend`, `FedBandLine`.
 
 ## Screens
 
@@ -36,12 +38,16 @@ iOS, Spanish phone: Glare Flats in the Long Winter, with a Mineral Bloom active 
 
 ## How to test
 
-1. Every population row's «Why?» causes add up to the change shown.
-2. A region under a warned event shows the warning banner at the top of the sheet.
-3. Design checks: 375 pt and 440 pt phones; 200% system text (sheets and lists) and 130% cap (HUD, map); reduce motion; color-blind simulation; Spanish; VoiceOver and TalkBack labels (UX/UI spec §8, §10).
+1. Every population's «Why?» causes add up to the change shown.
+2. A region under a warned or active event says so at the top.
+3. Tap another region with the panel open: it changes in place. Tap the sea: it closes.
+4. A region you never lived in, one you left, one with three species.
+5. Design checks: 667×375 and 932×430, both landscape directions; text at 130% (strip and map) and 200% (panels and cards); reduce motion; color-blind simulation; English and Spanish; VoiceOver and TalkBack order (08 §7, §12).
 
 ---
 
 ## Context for agents
 
 - Cause rows, fed bands and dial causes all come from the snapshot.
+- The panel is open exactly while `MapController.selected` has a region: there is no second state for it. Closing the panel clears the selection.
+- Your species' «Why?» is open from the start; the others open on tap.

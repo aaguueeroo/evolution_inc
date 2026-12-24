@@ -410,7 +410,7 @@ Mockups 12, 13, 14.
 
 ### 6.9 Menu
 
-Mockup 21. Opened with ☰: pauses. Centered card 520 wide (560) over the 60% scrim, two columns. Left: «Paused», origin · difficulty, epoch · stage; at the bottom «End this era» (`danger` text, 48), far from the thumb's path. Right: **Resume**, How to play, Settings, Save and quit (48 each, 8 apart). Tap outside = Resume. Confirmations as in 6.1.
+Mockup 21. Opened with ☰: pauses. Centered card 520 wide (560) over the 60% scrim, two columns. Left: «Paused», origin · difficulty, epoch · stage; at the bottom «End this era» (`danger` text, 48), far from the thumb's path. Right: **Resume**, How to play, Settings, Save and quit (48 each, 8 apart). A tap outside, back or ✕ closes the menu and returns to the state before it: a game the player had paused stays paused. Only **Resume** plays a paused game (LX-02). Confirmations as in 6.1.
 
 ### 6.10 Summary
 
