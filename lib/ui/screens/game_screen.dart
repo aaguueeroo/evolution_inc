@@ -584,6 +584,7 @@ final class _GameScreenState extends State<GameScreen> {
       // summary replaces the game itself and back can't return to it.
       final game = ModalRoute.of(context);
       Navigator.of(context).popUntil((route) => route == game);
+      _map.showEnded();
       Routes.summary(context);
     });
   }

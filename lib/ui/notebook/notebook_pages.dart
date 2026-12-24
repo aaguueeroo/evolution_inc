@@ -113,11 +113,12 @@ final class NotebookCell extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                  evenLines(name),
-                  textAlign: TextAlign.center,
-                  style: noted
-                      ? style.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w600)
-                      : style.copyWith(color: AppColors.textSecondary),
+                    evenLines(name),
+                    softWrap: false,
+                    textAlign: TextAlign.center,
+                    style: noted
+                        ? style.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w600)
+                        : style.copyWith(color: AppColors.textSecondary),
                   ),
                 ),
             ],
@@ -236,13 +237,15 @@ final class AchievementsPage extends StatelessWidget {
       children: [
         const SizedBox(height: AppSpace.xs - 1),
         for (final (r, row) in _rowsOf(view.achievements, columns).indexed)
-          Container(
+          DecoratedBox(
             decoration: BoxDecoration(border: Border(top: r == 0 ? line : BorderSide.none, bottom: line)),
-            padding: EdgeInsets.symmetric(horizontal: margin),
-            child: _CellRow(
-              columns: columns,
-              height: f.wide ? AppSize.notebookRowWide : AppSize.notebookRow,
-              cells: [for (final (i, a) in row.indexed) cell(r * columns + i, a)],
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: margin),
+              child: _CellRow(
+                columns: columns,
+                height: f.wide ? AppSize.notebookRowWide : AppSize.notebookRow,
+                cells: [for (final (i, a) in row.indexed) cell(r * columns + i, a)],
+              ),
             ),
           ),
       ],
@@ -385,12 +388,15 @@ final class _GeneNoteNode extends StatelessWidget {
   static TextStyle _style(BuildContext context) =>
       GameFrame.of(context).wide ? AppType.nodeName : AppType.nodeName.copyWith(fontSize: 12, height: 14 / 12);
 
-  /// Two lines of name over the status, however large the text.
+  /// Of a name: the narrow nodes of Mind need one more for large text.
+  static int _lines(BuildContext context) => largePageText(context) ? 3 : 2;
+
+  /// The name over the status, however large the text.
   static double heightOf(BuildContext context) {
     final style = _style(context);
     return math.max(
       GameFrame.of(context).wide ? AppSize.notebookGeneHeightWide : AppSize.notebookGeneHeight,
-      (GeneNodeFrame.vertical + 2 * MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height! + _icon)
+      (GeneNodeFrame.vertical + _lines(context) * MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height! + _icon)
           .ceilToDouble(),
     );
   }
@@ -430,7 +436,7 @@ final class _GeneNoteNode extends StatelessWidget {
                       Expanded(
                         child: Text(
                           context.tr(def.name),
-                          maxLines: 2,
+                          maxLines: _lines(context),
                           overflow: TextOverflow.ellipsis,
                           style: _style(context).copyWith(color: color),
                         ),

@@ -11,7 +11,6 @@ import '../../app/achievements/achievement_defs.dart';
 import '../../app/achievements/notebook_view.dart';
 import '../../app/app_limits.dart';
 import '../../app/best_eras.dart';
-import '../../app/map_controller.dart';
 import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
@@ -31,26 +30,8 @@ import '../widgets/reading_order.dart';
 import '../widgets/scroll_fade.dart';
 
 /// The era that just ended (RunStore.lastEra), with its rank once written.
-final class SummaryScreen extends StatefulWidget {
+final class SummaryScreen extends StatelessWidget {
   const SummaryScreen({super.key});
-
-  @override
-  State<SummaryScreen> createState() => _SummaryScreenState();
-}
-
-final class _SummaryScreenState extends State<SummaryScreen> {
-  @override
-  void initState() {
-    super.initState();
-    // The whole world behind, with nothing of the game's lit.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      context.readServices.map
-        ..selected.value = null
-        ..highlight.value = MapHighlight.none
-        ..moveCamera(const ShowWholeWorld());
-    });
-  }
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<(EraRecord, int?)?>(

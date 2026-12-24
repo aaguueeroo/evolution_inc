@@ -77,6 +77,7 @@ final class NewsQueue extends ChangeNotifier {
     if (_current != null || _held) return;
     if (item.quiet) {
       // Something else may have happened in the same tick.
+      _timer?.cancel();
       _timer = Timer(Duration.zero, _next);
     } else {
       _next();
