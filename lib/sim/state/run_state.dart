@@ -246,6 +246,11 @@ final class SpeciesState {
 
   bool get isPlayer => rival == null;
 
+  bool isDeveloping(GeneId gene) => progress.any((p) => p.gene == gene && !p.drop);
+
+  /// Owned (dropping included) or developing.
+  bool hasOrDevelops(GeneId gene) => owned.contains(gene) || isDeveloping(gene);
+
   Population? populationIn(RegionId region) {
     for (final p in populations) {
       if (p.region.id == region) return p;

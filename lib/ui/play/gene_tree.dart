@@ -186,16 +186,11 @@ final class _GeneTreeState extends State<GeneTree> {
           for (final p in texts.foundParents(g, widget.snapshot))
             if (!cells.containsKey(p))
               Positioned(
-                left: 0,
-                right: 0,
+                left: grid.of(cells[g.id]!).left,
                 top: grid.of(cells[g.id]!).top - _CrossParent.above,
-                child: Row(
-                  children: [
-                    // It starts with its node, or before when it would go past
-                    // the tree's edge.
-                    Flexible(child: SizedBox(width: grid.of(cells[g.id]!).left)),
-                    _CrossParent(name: texts.names.gene(p), onTap: () => widget.onSelect(p)),
-                  ],
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: grid.node.width + _CrossParent.touch),
+                  child: _CrossParent(name: texts.names.gene(p), onTap: () => widget.onSelect(p)),
                 ),
               ),
       ],
@@ -203,15 +198,19 @@ final class _GeneTreeState extends State<GeneTree> {
   }
 }
 
-/// The chip of a parent in another tree, on the node's top edge.
+/// The chip of a parent in another tree, on the node's top edge and no wider
+/// than it: a longer name is cut short, and is whole in the pane.
 final class _CrossParent extends StatelessWidget {
   const _CrossParent({required this.name, required this.onTap});
 
   final String name;
   final VoidCallback onTap;
 
-  /// How far over the node it starts; its touch area goes on round it.
+  /// How far over the node it starts.
   static const above = 16.0;
+
+  /// How far its touch area goes on round it.
+  static const touch = AppSpace.s;
 
   @override
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
@@ -222,7 +221,7 @@ final class _CrossParent extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: context.withSound(onTap),
             child: Padding(
-              padding: const EdgeInsets.all(AppSpace.s),
+              padding: const EdgeInsets.all(touch),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs + 2),
                 decoration: BoxDecoration(
@@ -230,7 +229,12 @@ final class _CrossParent extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.chip),
                   border: Border.all(color: AppColors.outline),
                 ),
-                child: Text(context.l10n.geneCrossParent(name), style: AppType.nodeStatus.copyWith(color: AppColors.textPrimary)),
+                child: Text(
+                  context.l10n.geneCrossParent(name),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppType.nodeStatus.copyWith(color: AppColors.textPrimary),
+                ),
               ),
             ),
           ),
@@ -291,6 +295,7 @@ final class GeneNode extends StatelessWidget {
           null,
           secondary.copyWith(color: AppColors.warning),
         ),
+      _ when v.blockedBy == RejectionReason.noFreeSlot => (l10n.blockedSlotsNode, GameIcon.lock, secondary),
       _ when blocked => (l10n.geneLockedNode, GameIcon.lock, secondary),
       _ => (
           l10n.geneCost(texts.names.formats.whole(v.cost ?? 0)),

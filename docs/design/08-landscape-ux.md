@@ -355,13 +355,13 @@ One scrolling page, no detents: what matters most is on the first screenful.
   | Mind | Echo Loops → Thought Web → Far Mind · Kin Bonds → Rooted Kin · Common Larder (tier 3, from Kin Bonds; chip «+ Thrift Cells») · Signal Glow → (gap) → Chorus. Spark Nodes sits in column 1, centered over the rows, linked to the three tier 2 genes |
 
   Mind has four columns: under 740 wide the tree scrolls sideways, opens showing the last revealed column, and a 16 pt fade marks the cut side.
-- **Node** (`GeneNode`, new layout): name (13/16, up to 2 lines) on top; bottom row: status left (11/14), trait icon 14 + level right.
+- **Node** (`GeneNode`, new layout): name (13/16, up to 2 lines) on top; bottom row: status left (11/14), trait icon 14 + level right. The chip of a parent in another tree sits on its top edge, never wider than the node: a longer name is cut with «…» and is whole in the pane.
 
   | State | Look | Status |
   |---|---|---|
   | Affordable | `outline` border | «46 EP», `accent`, semibold |
   | Not affordable | same | «46 EP», secondary |
-  | Blocked | name and status secondary, lock | «Locked» (the pane says why) |
+  | Blocked | name and status secondary, lock | «Locked», or «Slots busy» when no development slot is free (the pane says why) |
   | Unknown | dashed, «?» | — |
   | Developing | 22 pt progress ring round the trait icon | «0.4 epochs» |
   | Developed | `accent` 20% fill and border, ✓ | «Developed» |
@@ -394,7 +394,7 @@ Same slot and width as the region panel; one panel at a time.
 
 Mockups 12, 13, 14.
 
-- **Place:** card at the right, 290 wide (330), 12 from the edge (I + 16), centered between the strip and the bottom, max height = that space less 16; the text scrolls, the buttons don't. Two buttons side by side: secondary left, **primary right**, under the thumb.
+- **Place:** card at the right, 290 wide (330), 12 from the edge (I + 16), centered between the strip and the bottom, max height = that space less 16; the text scrolls, the buttons don't. While there is more text below, its bottom edge fades out (16 pt). Under 740 wide, 12 above and below instead of 16, and 8 over the buttons. Two buttons side by side: secondary left, **primary right**, under the thumb.
 - **Pointing:** no full scrim. Lands the card is about stay bright with a `warning` outline; everything else drops to 40%. The camera brings them into the space left of the card (zoom 0.8–1 if needed), then returns when it closes. For a route, a 16 pt `warning` ring marks its middle. Map, strip and corner buttons don't react while a card is open.
 
 | Card | Bright on the map | Content |
@@ -402,11 +402,12 @@ Mockups 12, 13, 14.
 | Route event (Great Flood, Land Bridge) | Its two lands + the route | «Next epoch», icon + name, text, `warning.genes` · `warning.ok` |
 | World event (Long Winter, Warm Pulse, Burning Hail) | Every land, no outline; the camera doesn't move | Same + the tutorial's tip the first time |
 | Rival arrives | Lands its kind can enter, when the snapshot says so; otherwise every land | Its triangle, name, description · one button |
-| Free mutation | Your regions it helps | Gene, effects, fit now, «Comes with», timer · Decline · Accept. Blocked: the reason + Close |
+| Free mutation | Your regions it helps | «A free mutation» and the time left, always in sight; gene, its main effect, «Comes with» and the drawback, fit now, its other effects, upkeep · Decline · Accept. Blocked: the reason + Close |
 | Civilization | Your lands | Centered, 420 wide, `accent` border, society icon 48, text · End the era now · **Keep going** |
 
 - `motionMedium`: slides 24 pt from the right and fades in; reduce motion: fades.
-- With «Pause for offers and warnings» off, the same card shows while time runs; the offer's timer moves.
+- With «Pause for offers and warnings» off, the same card shows while time runs; the offer's timer moves, and a warning's card closes by itself when what it warns of starts (one still waiting is never shown: the news and the Log tell it).
+- **The drawback is read whole before Accept:** at 667 × 375 and 100% text everything down to «fit now» is in sight without scrolling, for every drawback and in both languages; so is the whole climate warning with its tip. If it doesn't fit, tighten what comes after the drawback.
 - One-region warnings stay as news + badge; tapping opens the region panel.
 - **Reader:** focus goes to the card's title; it reads which regions («Brimming Basin, Glare Flats»).
 
@@ -663,6 +664,7 @@ New or changed texts, for the writer; both languages. Limits in characters. All 
 | `difficultyGentleHelp`, `difficultyNormalHelp`, `difficultyHarshHelp` | Picker | What changes in each | 60 |
 | `a11yDifficulty` | Chip | «Difficulty, Normal» | — |
 | `geneLockedNode` | Gene node, blocked | One word | 10 |
+| `blockedSlotsNode` | Gene node, no free slot | Why | 14 |
 | `geneUnknownHelp` | Pane of an unknown gene | How genes are found | 90 |
 | `geneHelpsIn`, `geneHurtsIn` | Pane, fit now, opened | The regions helped and hurt | 90 |
 | `a11yMenu` | ☰ | «Menu» | — |
@@ -721,7 +723,7 @@ New or changed texts, for the writer; both languages. Limits in characters. All 
 
 `summaryMissing*` (07 §17.10) goes under the story, one line of data in up to three of text: limit 120 checked at 667 wide.
 
-No longer used: `dockLog`, `a11yLogBadge`, `a11yOriginPager`, `genesYourSpecies` as a link, `blockedNeedsNode`, `blockedStageNode`, `blockedMaxedNode`, `blockedSlotsNode`, `blockedEpNode`, `a11yHudSociety` as its own element (joins the stage chip).
+No longer used: `dockLog`, `a11yLogBadge`, `a11yOriginPager`, `genesYourSpecies` as a link, `blockedNeedsNode`, `blockedStageNode`, `blockedMaxedNode`, `blockedEpNode`, `a11yHudSociety` as its own element (joins the stage chip).
 
 ## 11. Decisions
 

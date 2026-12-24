@@ -80,7 +80,7 @@ void main() {
   String saveOf(AppServices s) => jsonEncode(s.controller.simulation!.toSave());
 
   /// The run in the slot, without the era's tally.
-  String savedRun(CountingSaves saves) => jsonEncode({...saves.saved!}..remove('eraTally'));
+  String savedRun(CountingSaves saves) => jsonEncode({...saves.saved!}..remove('eraTally')..remove('genesSeen'));
 
   test('autosaves on every new epoch and when the app leaves the foreground, not before placement', () async {
     final (s, saves) = await placed();
@@ -110,6 +110,7 @@ void main() {
   test('killed mid-epoch and reopened: Continue restores the last autosave, paused', () async {
     final (s, saves) = await placed();
     s.controller.advance(perEpoch * 3);
+    s.runs.genesSeen = const {GeneId('ember_skin'), GeneId('slow_burn')};
     await s.runs.save();
     final atAutosave = saveOf(s);
     s.runs.dispose(); // killed: nothing more reaches the slot
@@ -134,6 +135,7 @@ void main() {
     expect((saved! as ReadySave).origin, const OriginId('water'));
     reopened.runs.resumeSaved();
     expect(saveOf(reopened), atAutosave);
+    expect(reopened.runs.genesSeen, s.runs.genesSeen, reason: 'the Genes button counts as new only what is');
     expect(reopened.controller.clock.value.paused, isTrue);
     expect(reopened.controller.origin, const OriginId('water'));
   });

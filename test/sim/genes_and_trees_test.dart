@@ -228,23 +228,37 @@ void main() {
     }
   });
 
-  test('an offer for a gene bought meanwhile is withdrawn on accept with alreadyHas', () {
-    final sim = placed();
+  test('buying the gene on offer ends the offer at once, and only for that gene', () {
+    final sim = placed()..state.player.ep = 1000;
     sim.state.player.offer = PendingOffer(const GeneId('ember_skin'), const DrawbackId('heavy_gene'), 30);
     sim.step();
     expect(sim.snapshot.offer!.acceptable, isTrue);
     expect(sim.snapshot.offer!.ticksLeft, 29);
-    sim.submit(const BuyGene(GeneId('ember_skin')));
-    expect(sim.snapshot.offer!.acceptable, isFalse);
-    expect(sim.snapshot.offer!.blockedBy, RejectionReason.alreadyHas);
+    sim.submit(const BuyGene(GeneId('frost_lattice')));
+    expect(sim.snapshot.offer!.acceptable, isTrue);
 
-    final r = sim.submit(const AnswerOffer(accept: true));
-    expect(r.events, hasLength(2));
-    expect(rejected(r).reason, RejectionReason.alreadyHas);
-    expect(r.events.last, isA<OfferResolved>().having((e) => e.result, 'result', OfferResult.withdrawn));
+    final r = sim.submit(const BuyGene(GeneId('ember_skin')));
+    expect(r.events.whereType<GeneDevelopmentStarted>().single.gene.value, 'ember_skin');
+    expect(r.events.last, isA<OfferResolved>().having((e) => e.result, 'result', OfferResult.bought));
     expect(sim.snapshot.offer, isNull);
     expect(sim.state.playerSpecies.surcharges, isEmpty);
     expect(rejected(sim.submit(const AnswerOffer(accept: true))).reason, RejectionReason.noOffer);
+  });
+
+  test('an offer whose parent is dropped meanwhile says so, and is withdrawn on accept', () {
+    final sim = placed();
+    own(sim, ['frost_lattice']);
+    sim.state.player.offer = PendingOffer(const GeneId('ice_mantle'), const DrawbackId('heavy_gene'), 30);
+    sim.submit(const DropGene(Traits.coldResistance));
+    expect(sim.snapshot.offer!.acceptable, isFalse);
+    expect(sim.snapshot.offer!.blockedBy, RejectionReason.needsParent);
+
+    final r = sim.submit(const AnswerOffer(accept: true));
+    expect(r.events, hasLength(2));
+    expect(rejected(r).reason, RejectionReason.needsParent);
+    expect(r.events.last, isA<OfferResolved>().having((e) => e.result, 'result', OfferResult.withdrawn));
+    expect(sim.snapshot.offer, isNull);
+    expect(sim.state.playerSpecies.surcharges, isEmpty);
   });
 
   test('an accepted offer develops without a slot or EP, counts as committed, and applies its drawback', () {

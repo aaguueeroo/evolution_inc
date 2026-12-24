@@ -220,7 +220,7 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 |:--|:--|:--|:--|:--|
 | `offer.title` | OfferMade | A free mutation | Una mutación gratuita | 30 |
 | `offer.drawback` | label | Comes with | Viene con | 16 |
-| `offer.expires` | timer | Expires in {epochs} | Caduca en {epochs} | 24 |
+| `offer.expires` | timer, to a screen reader; the card shows a ring and {epochs} | Expires in {epochs} | Caduca en {epochs} | 24 |
 | `offer.accept` | primary | Accept | Aceptar | 20 |
 | `offer.decline` | secondary | Decline | Rechazar | 20 |
 | `offer.dismiss` | not acceptable | Close | Cerrar | 20 |
@@ -520,6 +520,7 @@ All other `region*`, `route*`, `cause*` and `fedBand*` keys: unchanged. None nam
 |:--|:--|:--|:--|:--|
 | (tree · tier line, «Survival · 1») | | | | removed: 08's pane doesn't have it. The tab already names the tree, and the number meant nothing to the player |
 | `geneLockedNode` | Locked | Bloqueado | 10 | new |
+| `blockedSlotsNode` | Slots busy | Huecos llenos | 14 | the node of a gene that only waits for a free development slot, instead of «Locked»; the pane says `blockedSlots` |
 | `geneUnknownHelp` | Develop the genes that lead to it and it will show itself. | Desarrolla los genes que llevan hasta él y se mostrará. | 90 | new; under `geneUnknown` |
 | `geneEffectUpkeep` | This gene's upkeep: +{pct} food need | Mantener este gen: +{pct} de alimento | 40 | changed: it is the price of having the gene, so it no longer contradicts «Efficiency +1» |
 | `genePreviewTitle` | {n, plural, one{Effect now on your population} other{Effect now on your {n} populations}} | {n, plural, one{Efecto ahora en tu población} other{Efecto ahora en tus {n} poblaciones}} | 40 | new line (`caption`, secondary) above the three counts; `n` int = helped + unchanged + hurt |
@@ -537,10 +538,10 @@ All other `region*`, `route*`, `cause*` and `fedBand*` keys: unchanged. None nam
 | `genesTimeStopped` | Time stands still while you're here. | Aquí el tiempo está parado. | 40 | new line (`caption`) under the progress bar: the game pauses in Genes (LX-01), so a bar that doesn't move needs a reason |
 | `genesPriceNote` | Each gene you have makes the next ones cost more. | Cada gen que tienes encarece los siguientes. | 60 | new line (`caption`, secondary): on top of «Your species» in the pane; in a gene's pane only when the EP are short, under its action |
 | `genesNextAffordable` | Next gene affordable in about {epochs}. | Próximo gen asequible en {epochs}, aprox. | 50 | changed in Spanish only: «en unas 1 época» was wrong |
-| `legendLock` | Lock: not available yet; tap it to see why | Candado: aún no disponible; tócalo para ver por qué | 80 | changed: the node only says «Locked» now |
+| `legendLock` | Lock: not available yet; tap it to see why | Candado: aún no disponible; tócalo para ver por qué | 80 | changed: the node only says «Locked» or «Slots busy» now |
 | `a11yGeneAffordable` | {cost} EP, you can develop it | {cost} PE, puedes desarrollarlo | | new; the `{status}` of `a11yGeneNode` when affordable |
 | `genesYourSpecies` | | | | removed as a link; `speciesTitle` heads the pane |
-| `blockedNeedsNode`, `blockedStageNode`, `blockedMaxedNode`, `blockedSlotsNode`, `blockedEpNode` | | | | removed |
+| `blockedNeedsNode`, `blockedStageNode`, `blockedMaxedNode`, `blockedEpNode` | | | | removed |
 | `blockedNeeds`, `blockedStage`, `blockedMaxed`, `blockedSlots`, `blockedEp` | | | 30 | unchanged: the disabled button. They are also the `{status}` a screen reader hears on a locked node, instead of «Locked» |
 | `listAnd` | {items} and {last} | {items} y {last} | | new helper; `items` are joined with commas. No region name, nor any trait that can come last, starts with an «i» sound, so Spanish «y» is always right |
 

@@ -1,12 +1,14 @@
 // PointingCard (08 §6.8): a card docked at the right that points at lands on
-// the map, which stays visible and still; its text scrolls, its buttons
-// don't. And the centered cards: the same surface over the middle.
+// the map, which stays visible and still; its text scrolls, and fades out
+// while there is more below; its buttons don't. And the centered cards: the
+// same surface over the middle.
 
 import 'package:flutter/material.dart';
 
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import 'game_frame.dart';
+import 'scroll_fade.dart';
 
 /// Opens a card over the game: nothing below reacts until it closes. Without
 /// [scrim] the map stays in full light.
@@ -35,7 +37,7 @@ Future<T?> showGameCard<T>(BuildContext context, {required WidgetBuilder builder
 
 final class PointingCard extends StatelessWidget {
   /// Docked at the right, between the strip and the bottom.
-  const PointingCard({super.key, required this.label, required this.body, required this.actions, this.needsAnswer = false})
+  const PointingCard({super.key, required this.label, this.header, required this.body, required this.actions, this.needsAnswer = false})
       : _centeredWidth = null,
         highlighted = false;
 
@@ -48,10 +50,14 @@ final class PointingCard extends StatelessWidget {
     required double width,
     this.highlighted = false,
     this.needsAnswer = false,
-  }) : _centeredWidth = width;
+  })  : header = null,
+        _centeredWidth = width;
 
   /// Read when the card opens: its title and the places it is about.
   final String label;
+
+  /// Always in sight, over the text that scrolls.
+  final Widget? header;
   final Widget body;
   final Widget actions;
 
@@ -66,6 +72,8 @@ final class PointingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final f = GameFrame.of(context);
     final centered = _centeredWidth != null;
+    // A small phone has no height to spare.
+    final tight = !f.wide;
     final card = Padding(
       padding: EdgeInsets.fromLTRB(f.side, f.stripBottom + AppSpace.s, centered ? f.side : f.cardMargin, f.bottom + AppSpace.s),
       child: Align(
@@ -90,13 +98,14 @@ final class PointingCard extends StatelessWidget {
                   side: BorderSide(color: highlighted ? AppColors.accent : AppColors.outline),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(AppSpace.l),
+                  padding: EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: tight ? AppSpace.m : AppSpace.l),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Flexible(child: SingleChildScrollView(child: body)),
-                      const SizedBox(height: AppSpace.m),
+                      ?header,
+                      Flexible(child: ScrollFade(child: SingleChildScrollView(child: body))),
+                      SizedBox(height: tight ? AppSpace.s : AppSpace.m),
                       actions,
                     ],
                   ),

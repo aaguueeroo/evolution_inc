@@ -380,6 +380,7 @@
   "genePreviewHurts": "Daña a {n}",
   "listAnd": "{items} y {last}",
   "geneLockedNode": "Bloqueado",
+  "blockedSlotsNode": "Huecos llenos",
   "geneUnknownHelp": "Desarrolla los genes que llevan hasta él y se mostrará.",
   "genePreviewTitle": "{n, plural, one{Efecto ahora en tu población} other{Efecto ahora en tus {n} poblaciones}}",
   "geneHelpsIn": "Ayuda en: {regions}",

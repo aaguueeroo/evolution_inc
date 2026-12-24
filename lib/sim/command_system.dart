@@ -43,13 +43,17 @@ final class PlayerSide {
 
   ({GeneDef? gene, RejectionReason? reason, String? ref}) dropTarget(TraitId trait) => genes.dropTarget(trait, _s, _c);
 
-  /// GENE-5: pays and starts a bought gene.
+  /// GENE-5: pays and starts a bought gene. An offer never stands for a gene
+  /// the species has or is developing (OFFER-2).
   List<SimEvent> buy(GeneDef gene) {
     final cost = genes.geneCost(gene, species, _b);
     final ticks = genes.devTicksFor(gene, origin);
     player.ep -= cost;
     species.progress.add(GeneProgress.develop(gene.id, ticks, ProgressSource.bought));
-    return [GeneDevelopmentStarted(gene.id, cost, ticks, ProgressSource.bought)];
+    return [
+      GeneDevelopmentStarted(gene.id, cost, ticks, ProgressSource.bought),
+      if (player.offer?.gene == gene.id) ...endOffer(OfferResult.bought),
+    ];
   }
 
   /// GENE-7: starts dropping [gene].
@@ -62,9 +66,9 @@ final class PlayerSide {
   /// OFFER-2: resolves the pending offer. On accept the gene develops free,
   /// without a slot, and the drawback applies.
   List<SimEvent> resolveOffer({required bool accept}) {
+    if (!accept) return endOffer(OfferResult.rejected);
     final offer = player.offer!;
     player.offer = null;
-    if (!accept) return [OfferResolved(offer.gene, OfferResult.rejected)];
     final gene = _c.geneById[offer.gene]!;
     final ticks = genes.devTicksFor(gene, origin);
     species.progress.add(GeneProgress.develop(gene.id, ticks, ProgressSource.offer));
@@ -76,11 +80,11 @@ final class PlayerSide {
     ];
   }
 
-  /// OFFER-2: the offer can no longer be taken.
-  List<SimEvent> withdrawOffer() {
+  /// OFFER-2: the offer ends without its gene.
+  List<SimEvent> endOffer(OfferResult result) {
     final offer = player.offer!;
     player.offer = null;
-    return [OfferResolved(offer.gene, OfferResult.withdrawn)];
+    return [OfferResolved(offer.gene, result)];
   }
 
   /// PICK-3: takes [pickup] off the map and its EP.
@@ -133,7 +137,7 @@ abstract final class CommandSystem {
     if (offer == null) return _reject(command, RejectionReason.noOffer);
     if (accept) {
       final reason = side.eligibility(c.geneById[offer.gene]!, first: 2, last: 5);
-      if (reason != null) return [..._reject(command, reason, offer.gene.value), ...side.withdrawOffer()];
+      if (reason != null) return [..._reject(command, reason, offer.gene.value), ...side.endOffer(OfferResult.withdrawn)];
     }
     return side.resolveOffer(accept: accept);
   }

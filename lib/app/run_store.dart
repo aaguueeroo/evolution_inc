@@ -29,13 +29,16 @@ final class NoSave extends SavedRun {
 
 /// A run that can continue.
 final class ReadySave extends SavedRun {
-  const ReadySave(this.simulation, this.origin, this.tally);
+  const ReadySave(this.simulation, this.origin, this.tally, this.genesSeen);
 
   final Simulation simulation;
   final OriginId origin;
 
   /// What the era has met so far; null when the save doesn't say.
   final EraTally? tally;
+
+  /// See [RunStore.genesSeen].
+  final Set<GeneId> genesSeen;
 
   Snapshot get snapshot => simulation.snapshot;
 }
@@ -83,6 +86,10 @@ final class RunStore {
   /// before it.
   EraNews? lastEraNews;
 
+  /// The genes within reach the player has seen in this era: the Genes button
+  /// counts the others as new. It travels with the run's save.
+  Set<GeneId> genesSeen = const {};
+
   /// Bumped each time an autosave fails, so the game can say so (08 §6.14).
   final ValueNotifier<int> failedAutosaves = ValueNotifier(0);
 
@@ -125,7 +132,7 @@ final class RunStore {
       } else {
         switch (Simulation.load(content, migrateSave(json))) {
           case Resumed(:final simulation):
-            result = ReadySave(simulation, OriginId(json['origin']! as String), _tallyOf(json));
+            result = ReadySave(simulation, OriginId(json['origin']! as String), _tallyOf(json), _genesSeenOf(json));
           case Incompatible(:final score):
             final era = EraRecord.saved(score, endedAt: clock.now());
             try {
@@ -157,6 +164,15 @@ final class RunStore {
     }
   }
 
+  /// Next to the tally, like it no part of the save's schema.
+  static const _genesSeenKey = 'genesSeen';
+
+  /// None in a save from before it was kept.
+  static Set<GeneId> _genesSeenOf(Map<String, Object?> save) => switch (save[_genesSeenKey]) {
+        final List<Object?> ids => {for (final id in ids.whereType<String>()) GeneId(id)},
+        _ => const {},
+      };
+
   /// Autosave: writes the controller's run to the slot, while it is running.
   Future<void> save() async {
     if (!await _write()) failedAutosaves.value++;
@@ -167,7 +183,7 @@ final class RunStore {
   Future<bool> _write() {
     final sim = controller.simulation;
     if (sim == null || sim.snapshot.status != RunStatus.running) return _writes.then((_) => true);
-    final json = {...sim.toSave(), _tallyKey: ?achievements.tally?.toJson()};
+    final json = {...sim.toSave(), _tallyKey: ?achievements.tally?.toJson(), _genesSeenKey: [for (final g in genesSeen) g.value]};
     // The notebook first: a save that already has a moment must never outlive
     // the notebook that lacks it (ACH-5). And any era this save replaces.
     final replaces = _unrecorded.isNotEmpty;
@@ -193,7 +209,7 @@ final class RunStore {
     if (!await _write()) return false;
     controller.close();
     if (sim != null && origin != null && sim.snapshot.status == RunStatus.running) {
-      saved.value = ReadySave(sim, origin, achievements.tally);
+      saved.value = ReadySave(sim, origin, achievements.tally, genesSeen);
     }
     return true;
   }
@@ -210,6 +226,7 @@ final class RunStore {
     if (s is! ReadySave) return;
     _unrecorded.removeWhere((e) => _isRunOf(e, s)); // it goes on
     achievements.eraResumed(s.snapshot, s.origin, s.tally);
+    genesSeen = s.genesSeen;
     controller.resume(s.simulation, s.origin);
   }
 
@@ -244,6 +261,8 @@ final class RunStore {
 
   void _onEvent(SimEvent e) {
     switch (e) {
+      case LifePlaced():
+        genesSeen = const {};
       case EpochStarted():
         save();
       case RunEnded():

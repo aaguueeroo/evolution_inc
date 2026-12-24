@@ -14,10 +14,13 @@ import 'gene_texts.dart';
 /// The effects of a gene, each with its icon; what it costs to keep comes
 /// last, quieter.
 final class EffectList extends StatelessWidget {
-  const EffectList({super.key, required this.gene, this.style = AppType.body});
+  const EffectList({super.key, required this.gene, this.style = AppType.body, this.main});
 
   final GeneDef gene;
   final TextStyle style;
+
+  /// Only its first effect, or only the others; null for all.
+  final bool? main;
 
   static const _icon = 16.0;
 
@@ -25,19 +28,20 @@ final class EffectList extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final e in GeneTexts(context).effects(gene))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 2),
-              child: Row(
-                children: [
-                  GameIconView(e.icon, color: e.upkeep ? AppColors.textSecondary : AppColors.textPrimary, size: _icon),
-                  const SizedBox(width: AppSpace.s),
-                  Expanded(
-                    child: Text(e.text, style: style.copyWith(color: e.upkeep ? AppColors.textSecondary : AppColors.textPrimary)),
-                  ),
-                ],
+          for (final (i, e) in GeneTexts(context).effects(gene).indexed)
+            if (main == null || main == (i == 0))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Row(
+                  children: [
+                    GameIconView(e.icon, color: e.upkeep ? AppColors.textSecondary : AppColors.textPrimary, size: _icon),
+                    const SizedBox(width: AppSpace.s),
+                    Expanded(
+                      child: Text(e.text, style: style.copyWith(color: e.upkeep ? AppColors.textSecondary : AppColors.textPrimary)),
+                    ),
+                  ],
+                ),
               ),
-            ),
         ],
       );
 }

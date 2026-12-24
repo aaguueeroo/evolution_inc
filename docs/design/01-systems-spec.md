@@ -549,7 +549,7 @@ Modifier keys (closed): `upkeep` (DER-1), `births` (GROW-1), `starvation` (GROW-
 
 **OFFER-1 Offer** (epoch boundary `e ≥ 1`, run running, no offer pending), stream `offers`: with probability `K_FREE`, pick uniformly a gene that passes GENE-4 conditions 2–5 (ignoring revealed, slots and EP); if none, no offer. Pick a drawback from `offerDrawbacks` by weight. Emit `OfferMade(gene, drawback, expiresAt = t + OFFER_TTL_TICKS)`. The gene is revealed if it was not.
 
-**OFFER-2 Answer.** `AnswerOffer(accept: true)` before expiry first **re-checks GENE-4 conditions 2–5** for the offered gene: since the offer, the player may have bought it, dropped its parent, or filled its trait. If one fails, the command is rejected with that condition's reason (`already_has`, `needs_parent`, `stage_locked`, `trait_maxed`) and the offer is withdrawn (`OfferResolved(withdrawn)`). Otherwise the gene starts developing (GENE-5 duration, no slot, no EP; it counts in `committed`) and the drawback applies. `accept: false`, or reaching `expiresAt`: nothing happens (`OfferResolved(rejected | expired)`). The snapshot says whether the pending offer can still be accepted, so the UI can disable the button.
+**OFFER-2 Answer.** `AnswerOffer(accept: true)` before expiry first **re-checks GENE-4 conditions 2–5** for the offered gene: since the offer, the player may have dropped its parent or filled its trait. If one fails, the command is rejected with that condition's reason (`needs_parent`, `stage_locked`, `trait_maxed`) and the offer is withdrawn (`OfferResolved(withdrawn)`). Otherwise the gene starts developing (GENE-5 duration, no slot, no EP; it counts in `committed`) and the drawback applies. `accept: false`, or reaching `expiresAt`: nothing happens (`OfferResolved(rejected | expired)`). An offer never stands for a gene the species has or is developing: `BuyGene` of the offered gene ends the offer in the same command (`OfferResolved(bought)`, after `GeneDevelopmentStarted`), with no drawback. The snapshot says whether the pending offer can still be accepted, so the UI can disable the button.
 
 **OFFER-3 Drawback kinds** (closed):
 
@@ -718,7 +718,7 @@ Commands are applied **between ticks, as soon as they are submitted**, in every 
 | Command | Valid when | Effect | Reasons |
 |---|---|---|---|
 | `PlaceLife(region)` | RUN-2 | RUN-2 | `not_awaiting_placement`, `invalid_start_region` |
-| `BuyGene(gene)` | running, GENE-4 | GENE-5 | GENE-4 reasons, `not_running` |
+| `BuyGene(gene)` | running, GENE-4 | GENE-5; ends an offer of the same gene (OFFER-2) | GENE-4 reasons, `not_running` |
 | `DropGene(trait)` | running, GENE-7 | GENE-7 | GENE-7 reasons, `not_running` |
 | `AnswerOffer(accept)` | running, offer pending | OFFER-2 | `no_offer`, `not_running`; on accept, GENE-4 reasons 2–5 |
 | `CollectPickup(id)` | running, that pickup on the map | PICK-3 | `no_pickup`, `not_running` |
@@ -1179,6 +1179,7 @@ stateDiagram-v2
   pending --> none : AnswerOffer(true), re-check holds → gene developing, drawback applied
   pending --> none : AnswerOffer(true), re-check fails (withdrawn)
   pending --> none : AnswerOffer(false) (rejected)
+  pending --> none : BuyGene of the offered gene (bought)
   pending --> none : t = expiresAt (expired)
 ```
 

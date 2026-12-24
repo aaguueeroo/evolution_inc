@@ -1650,6 +1650,7 @@
     }
   },
   "geneLockedNode": "Locked",
+  "blockedSlotsNode": "Slots busy",
   "geneUnknownHelp": "Develop the genes that lead to it and it will show itself.",
   "genePreviewTitle": "{n, plural, one{Effect now on your population} other{Effect now on your {n} populations}}",
   "@genePreviewTitle": {
