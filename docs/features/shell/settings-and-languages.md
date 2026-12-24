@@ -14,7 +14,7 @@ updated: 2026-12-06
 
 The player's preferences, applied at once.
 
-- **Settings** (`docs/design/05-ux-ui-spec.md` §5.16): language (same as the phone, English, Español), pause for offers and warnings (on), vibration (on), reduce motion (same as the phone, on, off), show the tutorial again, about (version, content version). Stored with `SettingsRepository` (`shared_preferences`).
+- **Settings** (`docs/design/05-ux-ui-spec.md` §5.16): language (same as the phone, English, Español), pause for offers and warnings (on), collect bonuses automatically (off), vibration (on), reduce motion (same as the phone, on, off), show the tutorial again, about (version, content version). Stored with `SettingsRepository` (`shared_preferences`).
 - **Haptics** (`docs/design/06-design-system.md` §6): light, medium, success and error patterns, off with the setting.
 - **Reduce motion** applies to the whole game (`docs/design/05-ux-ui-spec.md` §6).
 - **Decided while building:** reduce motion now also opens sheets in place, changes screens without a transition, and shows the stage moment without its slide (the map, banners, cards and title already followed it). «Show the tutorial again» clears the tutorial beats seen and rests (greyed) until a beat is seen again. The app version comes from a constant a test keeps equal to `pubspec.yaml`, so no plugin is needed. Language names show in their own language («English», «Español»).

@@ -101,6 +101,31 @@
       }
     }
   },
+  "a11yRegionStart": "{region}, you can start here, {temperature}, {terrain}, food {food} of 5",
+  "@a11yRegionStart": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "temperature": {
+        "type": "String"
+      },
+      "terrain": {
+        "type": "String"
+      },
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yRegionNotStart": "{region}, you can't start here",
+  "@a11yRegionNotStart": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
   "hudEp": "{ep} EP",
   "@hudEp": {
     "placeholders": {
@@ -688,6 +713,45 @@
       }
     }
   },
+  "pickupGain": "+{ep} EP",
+  "@pickupGain": {
+    "placeholders": {
+      "ep": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupFirstTip": "Tap to collect",
+  "a11yPickup": "Bonus in {region}, {ep, plural, one{1 Evolution Point} other{{ep} Evolution Points}}",
+  "@a11yPickup": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "ep": {
+        "type": "int"
+      }
+    }
+  },
+  "a11yPickupSettled": "New region bonus in {region}, {ep, plural, one{1 Evolution Point} other{{ep} Evolution Points}}",
+  "@a11yPickupSettled": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "ep": {
+        "type": "int"
+      }
+    }
+  },
+  "a11yPickupCollected": "{ep, plural, one{1 Evolution Point collected} other{{ep} Evolution Points collected}}",
+  "@a11yPickupCollected": {
+    "placeholders": {
+      "ep": {
+        "type": "int"
+      }
+    }
+  },
   "bannerLost": "You've left {region}: {cause}.",
   "@bannerLost": {
     "placeholders": {
@@ -919,6 +983,8 @@
   "settingsLanguageSystem": "Same as the phone",
   "settingsPauseForDecisions": "Pause for offers and warnings",
   "settingsPauseForDecisionsHelp": "The game stops when a free mutation or a big warning needs your answer.",
+  "settingsAutoCollect": "Collect bonuses automatically",
+  "settingsAutoCollectHelp": "Bonuses on the map collect themselves when their time runs out. No need to tap.",
   "settingsHaptics": "Vibration",
   "settingsReduceMotion": "Reduce motion",
   "settingsReduceMotionSystem": "Same as the phone",

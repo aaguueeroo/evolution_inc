@@ -46,6 +46,9 @@ final class MarkScene {
   final FedBand fedBand;
 
   double size(double progress) => lerpDouble(from, to, progress)!;
+
+  /// How much of a mark it is, 0..1: less while its population comes or goes.
+  double presence(double progress) => lerpDouble(from > 0 ? 1 : 0, to > 0 ? 1 : 0, progress)!;
 }
 
 final class LandScene {

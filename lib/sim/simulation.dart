@@ -18,12 +18,13 @@ import 'systems/core_systems.dart';
 import 'tick_context.dart';
 
 /// Version of the rules engine (saves record it, architecture §11).
-const String engineVersion = '1.0.0';
+const String engineVersion = '1.2.0';
 
 final class NewRunParams {
-  const NewRunParams({required this.origin, required this.seed});
+  const NewRunParams({required this.origin, required this.seed, this.difficulty = Difficulty.gentle});
 
   final OriginId origin;
+  final Difficulty difficulty;
 
   /// 32-bit unsigned (D1).
   final int seed;
@@ -51,6 +52,7 @@ final class SavedRunScore {
     required this.epochsSurvived,
     required this.peakPopulation,
     required this.origin,
+    required this.difficulty,
     required this.seed,
     required this.contentVersion,
   });
@@ -61,6 +63,7 @@ final class SavedRunScore {
   final int epochsSurvived;
   final double peakPopulation;
   final String origin;
+  final Difficulty difficulty;
   final int seed;
   final String contentVersion;
 }
@@ -105,14 +108,17 @@ final class Simulation {
     _snapshot = _builder.build(_state);
   }
 
-  /// RUN-1: a new run waiting for the player to place life.
-  factory Simulation.newRun(ContentCatalog content, NewRunParams params) {
+  /// RUN-1: a new run waiting for the player to place life, on [files] as the
+  /// chosen level plays them (DIFF-1).
+  factory Simulation.newRun(ContentCatalog files, NewRunParams params) {
+    final content = files.effective(params.difficulty);
     final origin = content.originById[params.origin] ?? (throw ArgumentError.value(params.origin.value, 'origin'));
     final seed = params.seed & 0xffffffff;
     final regions = [for (final r in content.regions) RegionState(r)];
     final state = RunState(
       seed: seed,
       origin: origin,
+      difficulty: params.difficulty,
       regions: regions,
       routes: [for (final r in content.routes) RouteState(r)],
       species: [SpeciesState.player(origin), for (final r in content.rivals) SpeciesState.rival(r)],
@@ -156,8 +162,9 @@ final class Simulation {
       return incompatible(IncompatibleReason.timeConstants, 'ticks per epoch ${json['ticksPerEpoch']}');
     }
     try {
-      final state = decodeRun(json, content);
-      return Resumed(Simulation._(content, state), exact: json['contentHash'] == content.contentHash);
+      final effective = content.effective(decodeDifficulty(json));
+      final state = decodeRun(json, effective);
+      return Resumed(Simulation._(effective, state), exact: json['contentHash'] == content.contentHash);
     } on SaveIncompatible catch (e) {
       return incompatible(IncompatibleReason.missingContent, e.reason);
     }
@@ -210,11 +217,13 @@ final class Simulation {
       epochsSurvived: epochs,
       peakPopulation: peak,
       origin: (json['origin'] as String?) ?? '',
+      difficulty: Difficulty.tryFromId(json['difficulty'] as String?) ?? Difficulty.gentle,
       seed: (json['seed'] as int?) ?? 0,
       contentVersion: (json['contentVersion'] as String?) ?? '',
     );
   }
 
+  /// The content as this run's level plays it.
   final ContentCatalog content;
   final RunState _state;
   final SnapshotBuilder _builder;

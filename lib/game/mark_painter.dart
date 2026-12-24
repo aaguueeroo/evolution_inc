@@ -5,7 +5,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:flutter/painting.dart' show TextPainter, TextScaler, TextSpan, TextStyle;
+import 'package:flutter/painting.dart' show TextScaler, TextStyle;
 
 import '../sim/sim.dart';
 import '../theme/icons.dart';
@@ -16,6 +16,7 @@ import 'land_spots.dart';
 import 'map_camera.dart';
 import 'map_fonts.dart';
 import 'map_scene.dart';
+import 'text_cache.dart';
 
 final class MarkPainter {
   MarkPainter({required this.colors, required this.content, required this.origin, required this.sizeText});
@@ -31,7 +32,7 @@ final class MarkPainter {
 
   MapFonts fonts = MapFonts(const TextStyle());
 
-  final _TextCache _texts = _TextCache();
+  final TextCache _texts = TextCache();
 
   void dispose() => _texts.clear();
 
@@ -52,12 +53,13 @@ final class MarkPainter {
     double growth = 1,
   }) {
     final marks = land.marks;
-    final radii = [for (final m in marks) markRadius(m.size(progress), zoom) * growth];
+    final scale = crowdScale([for (final m in marks) m.presence(progress)]);
+    final radii = [for (final m in marks) markRadius(m.size(progress), zoom) * growth * scale];
     final sizes = [for (final m in marks) detail && m.to > 0 ? _texts.of(sizeText(m.to), fonts.size.text, textScaler) : null];
     // A size may be wider than its mark.
     final centers = markCenters(spots.marks.dx, [
       for (final (i, r) in radii.indexed) math.max(r, (sizes[i]?.width ?? 0) / 2),
-    ]);
+    ], gap: MapSize.markGap * scale);
     var bottom = spots.marks.dy;
     for (final (i, mark) in marks.indexed) {
       final center = Offset(centers[i], spots.marks.dy), radius = radii[i];
@@ -65,8 +67,8 @@ final class MarkPainter {
       if (mark.species == SpeciesId.player) _player(canvas, center, radius, mark.fedBand);
       if (sizes[i] case final size?) {
         final at = center + Offset(0, radius + MapSize.markToSize);
-        _centered(canvas, _texts.of(sizeText(mark.to), fonts.size.halo, textScaler), at);
-        _centered(canvas, size, at);
+        paintCentered(canvas, _texts.of(sizeText(mark.to), fonts.size.halo, textScaler), at);
+        paintCentered(canvas, size, at);
         bottom = math.max(bottom, at.dy + size.height / 2);
       }
     }
@@ -179,7 +181,7 @@ final class MarkPainter {
     canvas
       ..drawCircle(corner, 8, fill(AppColors.canvas))
       ..drawCircle(corner, 6.5, fill(AppColors.warning));
-    _centered(canvas, _texts.of('${badge.count}', fonts.badgeCount, textScaler), corner);
+    paintCentered(canvas, _texts.of('${badge.count}', fonts.badgeCount, textScaler), corner);
   }
 
   /// Burning stones fall over the whole map, [t] (0..1) into the fall.
@@ -206,32 +208,3 @@ final class MarkPainter {
     return [for (var i = 0; i < 48; i++) (random.nextDouble(), random.nextDouble(), random.nextDouble())];
   }();
 }
-
-/// Texts laid out once: populations change once a tick, not once a frame.
-final class _TextCache {
-  final Map<(String, TextStyle, double), TextPainter> _texts = {};
-
-  TextPainter of(String text, TextStyle style, TextScaler scaler) {
-    return _texts[(text, style, scaler.scale(1))] ??= TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: TextDirection.ltr,
-      textScaler: scaler,
-    )..layout();
-  }
-
-  /// Drops the old texts once there are many. Never while painting: whoever
-  /// paints may still hold some.
-  void trim() {
-    if (_texts.length > 200) clear();
-  }
-
-  void clear() {
-    for (final t in _texts.values) {
-      t.dispose();
-    }
-    _texts.clear();
-  }
-}
-
-void _centered(Canvas canvas, TextPainter text, Offset center) =>
-    text.paint(canvas, center - Offset(text.width, text.height) / 2);

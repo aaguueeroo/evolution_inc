@@ -1,7 +1,7 @@
 {
   "$schema": "../../docs/design/schemas/balance.schema.json",
   "schemaVersion": 1,
-  "contentVersion": "0.2.0",
+  "contentVersion": "0.4.0",
   "tickSeconds": 1,
   "ticksPerEpoch": 60,
   "epochsPerEra": 24,
@@ -44,10 +44,17 @@
   "dropPercent": 50,
   "kFree": 0.3,
   "offerTtlTicks": 30,
-  "kEp": 0.065,
-  "kHarsh": 0.3,
+  "kEp": 0.06,
+  "kHarsh": 0.275,
   "harshMax": 2,
   "epColony": 10,
+  "pickupEveryTicks": 40,
+  "pickupChance": 0.8,
+  "pickupTtlTicks": 40,
+  "pickupMaxAlive": 4,
+  "pickupHarshWeight": 3,
+  "pickupIncomeTicks": 6,
+  "pickupMinEp": 3,
   "deckStartEpoch": 3,
   "deckChance": 0.5,
   "shiftEveryEpochs": 3,
@@ -79,6 +86,35 @@
   "epStage": { "complex_life": 40, "society": 60, "civilization": 40 },
   "wStage": { "cells": 0, "complex_life": 1500, "society": 3000, "civilization": 4500 },
   "bandEdges": [0.33, 0.67],
+  "difficulty": {
+    "gentle": {
+      "epIncome": 1,
+      "knowledgeNeeded": 1,
+      "eventChance": 1,
+      "rivalArrivalShift": 0,
+      "rivalPopulation": 1,
+      "rivalStrength": 0,
+      "playerModifiers": {}
+    },
+    "normal": {
+      "epIncome": 1,
+      "knowledgeNeeded": 0.85,
+      "eventChance": 1.2,
+      "rivalArrivalShift": -2,
+      "rivalPopulation": 1.5,
+      "rivalStrength": 1,
+      "playerModifiers": { "starvation": 1.4, "stress_deaths": 1.25 }
+    },
+    "harsh": {
+      "epIncome": 0.95,
+      "knowledgeNeeded": 1.05,
+      "eventChance": 1.4,
+      "rivalArrivalShift": -3,
+      "rivalPopulation": 2,
+      "rivalStrength": 1,
+      "playerModifiers": { "starvation": 1.5, "stress_deaths": 1.35 }
+    }
+  },
   "offerDrawbacks": [
     {
       "id": "heavy_gene",

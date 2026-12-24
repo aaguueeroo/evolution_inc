@@ -1,4 +1,5 @@
-// Settings (05 §5.16): language, pause for offers and warnings, vibration,
+// Settings (05 §5.16): language, pause for offers and warnings, automatic
+// bonuses, vibration,
 // reduce motion, the tutorial again, and the versions. Every change applies
 // at once; there is no Save button.
 
@@ -51,6 +52,12 @@ final class SettingsScreen extends StatelessWidget {
                     help: l10n.settingsPauseForDecisionsHelp,
                     value: s.pauseForDecisions,
                     onChanged: (v) => set((s) => s.copyWith(pauseForDecisions: v)),
+                  ),
+                  _Toggle(
+                    title: l10n.settingsAutoCollect,
+                    help: l10n.settingsAutoCollectHelp,
+                    value: s.collectPickups,
+                    onChanged: (v) => set((s) => s.copyWith(collectPickups: v)),
                   ),
                   _Toggle(
                     title: l10n.settingsHaptics,

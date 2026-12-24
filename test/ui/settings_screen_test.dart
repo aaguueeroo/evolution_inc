@@ -53,9 +53,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(h.settings.value.pauseForDecisions, isFalse);
     expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile).first).value, isFalse, reason: 'the switch follows');
+    await tester.tap(find.text('Collect bonuses automatically'));
+    await tester.pumpAndSettle();
+    expect(h.settings.value.collectPickups, isTrue);
     await tester.tap(find.text('Vibration'));
     await tester.pumpAndSettle();
     expect(h.settings.value.haptics, isFalse);
+    await scrollTo(tester, find.text('On'));
     await tester.tap(find.text('On'));
     await tester.pumpAndSettle();
     expect(h.settings.value.reduceMotion, ReduceMotionSetting.on);

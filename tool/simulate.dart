@@ -2,7 +2,11 @@
 // headless on the real engine and writes a markdown and CSV report.
 //
 //   dart run tool/simulate.dart --seeds 200 [--origin water] [--policy competent]
-//       [--build auto] [--out build/batch] [--isolates 8]
+//       [--build auto] [--difficulty gentle|normal|harsh] [--collect 0..1]
+//       [--collect-late] [--out build/batch] [--isolates 8]
+//
+// --collect overrides every policy's chance of collecting a pickup;
+// --collect-late collects at the last moment, as the accessibility setting.
 
 import 'dart:io';
 
@@ -12,14 +16,20 @@ import 'batch/report.dart';
 import 'batch/runner.dart';
 
 Future<void> main(List<String> args) async {
+  const flags = {'collect-late'};
+  const options = {'seeds', 'origin', 'policy', 'build', 'difficulty', 'collect', 'out', 'isolates'};
   final opts = <String, String>{};
   for (var i = 0; i < args.length; i++) {
-    final a = args[i];
-    if (!a.startsWith('--') || i + 1 >= args.length) {
-      stderr.writeln('usage: dart run tool/simulate.dart --seeds N [--origin o] [--policy p] [--build b] [--out dir] [--isolates k]');
+    final name = args[i].startsWith('--') ? args[i].substring(2) : '';
+    if (flags.contains(name)) {
+      opts[name] = '';
+    } else if (options.contains(name) && i + 1 < args.length) {
+      opts[name] = args[++i];
+    } else {
+      stderr.writeln('usage: dart run tool/simulate.dart --seeds N [--origin o] [--policy p] [--build b] [--difficulty d] '
+          '[--collect 0..1] [--collect-late] [--out dir] [--isolates k]');
       exit(64);
     }
-    opts[a.substring(2)] = args[++i];
   }
   final files = {for (final n in ContentCatalog.fileNames) n: File('assets/data/$n').readAsStringSync()};
   final content = ContentCatalog.fromFiles(files);
@@ -34,8 +44,12 @@ Future<void> main(List<String> args) async {
     if (!policyNames.contains(p)) throw ArgumentError('unknown policy $p');
   }
   if (!{'auto', 'tall', 'wide', 'strong'}.contains(build)) throw ArgumentError('unknown build $build');
+  final difficulty = opts['difficulty'] == null ? Difficulty.gentle : Difficulty.tryFromId(opts['difficulty']);
+  if (difficulty == null) throw ArgumentError('unknown difficulty ${opts['difficulty']}');
+  final collect = opts['collect'] == null ? null : double.parse(opts['collect']!);
+  if (collect != null && !(collect >= 0 && collect <= 1)) throw ArgumentError('--collect goes from 0 to 1');
 
-  final jobs = jobsFor(origins: origins, policies: policies, build: build, seeds: seeds);
+  final jobs = jobsFor(origins: origins, policies: policies, build: build, seeds: seeds, difficulty: difficulty, collect: collect, collectLate: opts.containsKey('collect-late'));
   final watch = Stopwatch()..start();
   final runs = await runAll(files, jobs, isolates: opts['isolates'] == null ? null : int.parse(opts['isolates']!));
   final command = 'dart run tool/simulate.dart ${args.join(' ')}'.trim();

@@ -34,6 +34,7 @@ final class SnapshotBuilder {
       epochsPerEra: b.epochsPerEra,
       status: s.status,
       stage: s.stage,
+      difficulty: s.difficulty,
       outcome: _outcome(s),
       ep: s.player.ep,
       epIncome: EpIncomeView(fromPopulation: s.lastEpFromPopulation, fromHarsh: s.lastEpFromHarsh),
@@ -63,6 +64,17 @@ final class SnapshotBuilder {
       ],
       genes: [for (final gene in c.genes) _gene(s, gene, previews)],
       offer: _offer(s, previews),
+      pickups: [
+        for (final p in s.player.pickups)
+          PickupView(
+            id: p.id,
+            region: p.region,
+            kind: p.kind,
+            value: p.value,
+            ticksLeft: p.expiresAt - s.tick,
+            ttlTicks: b.pickupTtlTicks,
+          ),
+      ],
       society: _society(s, genomes[SpeciesId.player]!),
       stageProgress: _stageProgress(s, genomes[SpeciesId.player]!),
       events: [
@@ -319,6 +331,7 @@ final class SnapshotBuilder {
       civilizationReached: s.score.civilizationReached,
       seed: s.seed,
       origin: s.origin.id,
+      difficulty: s.difficulty,
     );
   }
 }

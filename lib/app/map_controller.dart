@@ -1,8 +1,8 @@
 // What the map shows beyond the snapshot (architecture §13.4): the selected
 // region, any regions the screens want lit, and the camera (08 §3). The map
-// sets the selection, the zoom and the layout; screens read them, set the
-// highlight and the cover, and ask the camera to move. The map never submits
-// commands.
+// sets the selection, the zoom and the layout, and reports the bonuses tapped;
+// screens read them, set the highlight and the cover, and ask the camera to
+// move. The map never submits commands.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show EdgeInsets, Rect, Size;
@@ -87,8 +87,13 @@ final class MapController {
   final ValueNotifier<MapHighlight> highlight = ValueNotifier(MapHighlight.none);
 
   /// Bumped each time a region is tapped, even the selected one again (so a
-  /// screen can react to a repeated tap, like a shake on a dim region).
+  /// screen can react to a repeated tap, like a shake on a dim region), or the
+  /// sea (nothing is selected then).
   final ValueNotifier<int> taps = ValueNotifier(0);
+
+  /// The bonus the player tapped, by its id: whoever runs the game collects it
+  /// (`CollectPickup`). With a counter, so each tap is told.
+  final ValueNotifier<(int, int)?> pickup = ValueNotifier(null);
 
   /// A region to shake (a tap the screen refuses), with a counter so the same
   /// region can shake again.
@@ -122,12 +127,19 @@ final class MapController {
   }
 
   /// A tap on the sea: nothing is selected, and the region panel closes.
-  void tapSea() => selected.value = null;
+  void tapSea() {
+    selected.value = null;
+    taps.value++;
+  }
+
+  /// A tap on a bonus: it selects nothing and closes nothing.
+  void tapPickup(int id) => pickup.value = (id, (pickup.value?.$2 ?? 0) + 1);
 
   void reset() {
     selected.value = null;
     highlight.value = MapHighlight.none;
     shake.value = null;
+    pickup.value = null;
     cover.value = EdgeInsets.zero;
     moveCamera(const ResetCamera());
     zoom.value = 1;

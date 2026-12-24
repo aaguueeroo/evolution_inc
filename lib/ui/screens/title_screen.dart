@@ -236,7 +236,7 @@ final class SaveCard extends StatelessWidget {
 /// to look at a lived-in game without playing up to it.
 void _debugPreview(BuildContext context) {
   final s = context.readServices;
-  final c = s.controller..newRun(const OriginId('water'), seed: 7);
+  final c = s.controller..newRun(const OriginId('water'), Difficulty.gentle, seed: 7);
   c.submit(const PlaceLife(RegionId('brimming_basin')));
   // Cold resistance first, so the Long Winter doesn't end the sample.
   const path = ['frost_lattice', 'ice_mantle', 'spark_nodes', 'kin_bonds', 'signal_glow', 'echo_loops', 'thought_web'];
@@ -356,13 +356,13 @@ final class _DriftPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const w = AppSize.regionWidth, h = AppSize.regionHeight;
+    const w = 106.0, h = 88.0, corner = 24.0;
     for (final (x, y, temp, phase) in _shapes) {
       final path = Rect.fromCenter(center: Offset(x * size.width, y * size.height), width: w, height: h).inflate(AppSpace.m + AppSpace.s);
       if (avoid.any(path.overlaps)) continue;
       final a = 2 * math.pi * (t + phase);
       final center = Offset(x * size.width + AppSpace.m * math.cos(a), y * size.height + AppSpace.m * math.sin(a));
-      final rect = RRect.fromRectAndRadius(Rect.fromCenter(center: center, width: w, height: h), const Radius.circular(AppRadius.region));
+      final rect = RRect.fromRectAndRadius(Rect.fromCenter(center: center, width: w, height: h), const Radius.circular(corner));
       canvas.drawRRect(rect, Paint()..color = colors.regionFill(temp).withValues(alpha: _faint));
       canvas.drawRRect(
         rect,

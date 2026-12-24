@@ -1,5 +1,5 @@
-// Best eras (architecture §14): finished eras by score, kept in the
-// LeaderboardRepository as JSON.
+// Best eras (architecture §14): finished eras by score, one list per
+// difficulty level (DIFF-4), kept in the LeaderboardRepository as JSON.
 
 import 'dart:math' show min;
 
@@ -46,6 +46,7 @@ final class EraRecord {
     required this.epochsSurvived,
     required this.peakPopulation,
     required this.origin,
+    required this.difficulty,
     required this.seed,
     required this.contentVersion,
     required this.endedAt,
@@ -94,6 +95,7 @@ final class EraRecord {
       epochsSurvived: o.epochsSurvived,
       peakPopulation: o.peakPopulation,
       origin: o.origin,
+      difficulty: o.difficulty,
       seed: o.seed,
       contentVersion: contentVersion,
       endedAt: endedAt,
@@ -115,6 +117,7 @@ final class EraRecord {
         epochsSurvived: s.epochsSurvived,
         peakPopulation: s.peakPopulation,
         origin: OriginId(s.origin),
+        difficulty: s.difficulty,
         seed: s.seed,
         contentVersion: s.contentVersion,
         endedAt: endedAt,
@@ -127,6 +130,8 @@ final class EraRecord {
         epochsSurvived: j['epochsSurvived']! as int,
         peakPopulation: (j['peakPopulation']! as num).toDouble(),
         origin: OriginId(j['origin']! as String),
+        // Eras from before levels were played at Gentle's values (DIFF-5).
+        difficulty: j['difficulty'] == null ? Difficulty.gentle : Difficulty.tryFromId(j['difficulty']! as String)!,
         seed: j['seed']! as int,
         contentVersion: j['contentVersion']! as String,
         endedAt: DateTime.parse(j['endedAt']! as String),
@@ -147,6 +152,7 @@ final class EraRecord {
   final int epochsSurvived;
   final double peakPopulation;
   final OriginId origin;
+  final Difficulty difficulty;
   final int seed;
   final String contentVersion;
   final DateTime endedAt;
@@ -172,6 +178,7 @@ final class EraRecord {
         'epochsSurvived': epochsSurvived,
         'peakPopulation': peakPopulation,
         'origin': origin.value,
+        'difficulty': difficulty.id,
         'seed': seed,
         'contentVersion': contentVersion,
         'endedAt': endedAt.toUtc().toIso8601String(),
@@ -190,8 +197,11 @@ final class BestEras {
 
   final LeaderboardRepository _repository;
 
-  /// Best first; an entry that can't be read is skipped.
-  Future<List<EraRecord>> load() async {
+  /// The eras played at [level], best first.
+  Future<List<EraRecord>> load(Difficulty level) async => [for (final e in await _all()) if (e.difficulty == level) e];
+
+  /// Every level's, best first; an entry that can't be read is skipped.
+  Future<List<EraRecord>> _all() async {
     final out = <EraRecord>[];
     for (final j in await _repository.load()) {
       try {
@@ -204,12 +214,15 @@ final class BestEras {
     return out;
   }
 
-  /// Adds [era] and keeps the best [leaderboardSize]. Returns its rank
-  /// (1 is best), or null when it didn't make the list.
+  /// Adds [era] and keeps the best [leaderboardSize] of its level. Returns its
+  /// rank among them (1 is best), or null when it didn't make the list.
   Future<int?> record(EraRecord era) async {
-    final all = [...await load(), era]..sort(_byScore);
-    final kept = all.take(leaderboardSize).toList();
-    await _repository.store([for (final e in kept) e.toJson()]);
+    final all = await _all();
+    final kept = ([for (final e in all) if (e.difficulty == era.difficulty) e, era]..sort(_byScore)).take(leaderboardSize).toList();
+    await _repository.store([
+      for (final e in all) if (e.difficulty != era.difficulty) e.toJson(),
+      for (final e in kept) e.toJson(),
+    ]);
     final i = kept.indexOf(era);
     return i < 0 ? null : i + 1;
   }

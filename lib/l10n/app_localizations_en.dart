@@ -149,6 +149,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String a11yRegionStart(
+    String region,
+    String temperature,
+    String terrain,
+    String food,
+  ) {
+    return '$region, you can start here, $temperature, $terrain, food $food of 5';
+  }
+
+  @override
+  String a11yRegionNotStart(String region) {
+    return '$region, you can\'t start here';
+  }
+
+  @override
   String hudEp(String ep) {
     return '$ep EP';
   }
@@ -618,6 +633,47 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String pickupGain(String ep) {
+    return '+$ep EP';
+  }
+
+  @override
+  String get pickupFirstTip => 'Tap to collect';
+
+  @override
+  String a11yPickup(String region, int ep) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ep,
+      locale: localeName,
+      other: '$ep Evolution Points',
+      one: '1 Evolution Point',
+    );
+    return 'Bonus in $region, $_temp0';
+  }
+
+  @override
+  String a11yPickupSettled(String region, int ep) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ep,
+      locale: localeName,
+      other: '$ep Evolution Points',
+      one: '1 Evolution Point',
+    );
+    return 'New region bonus in $region, $_temp0';
+  }
+
+  @override
+  String a11yPickupCollected(int ep) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ep,
+      locale: localeName,
+      other: '$ep Evolution Points collected',
+      one: '1 Evolution Point collected',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String bannerLost(String region, String cause) {
     return 'You\'ve left $region: $cause.';
   }
@@ -854,6 +910,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsPauseForDecisionsHelp =>
       'The game stops when a free mutation or a big warning needs your answer.';
+
+  @override
+  String get settingsAutoCollect => 'Collect bonuses automatically';
+
+  @override
+  String get settingsAutoCollectHelp =>
+      'Bonuses on the map collect themselves when their time runs out. No need to tap.';
 
   @override
   String get settingsHaptics => 'Vibration';

@@ -9,15 +9,13 @@ import 'tokens.dart';
 final class DialChip extends StatelessWidget {
   const DialChip({super.key, this.icon, required this.text, this.moved = 0, this.large = false});
 
-  /// None on the map's temperature chip (the region's color and texture
-  /// carry it; the mockup's chip is text only).
   final GameIcon? icon;
   final String text;
 
   /// −1 below normal, +1 above, 0 normal.
   final int moved;
 
-  /// The region panel's larger chips.
+  /// The panels' chips.
   final bool large;
 
   @override
@@ -25,7 +23,7 @@ final class DialChip extends StatelessWidget {
     final height = large ? 28.0 : 18.0;
     final style = (large ? AppType.label : AppType.chip).copyWith(color: AppColors.textPrimary);
     return Container(
-      // On the map a fixed height; in a panel it grows with the text.
+      // In a panel it grows with the text.
       height: large ? null : height,
       constraints: large ? BoxConstraints(minHeight: height) : null,
       padding: EdgeInsets.symmetric(horizontal: large ? AppSpace.s : AppSpace.xs),

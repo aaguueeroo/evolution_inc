@@ -1,3 +1,7 @@
+// Whole eras by the dozen: more than the default 30 s on a busy machine.
+@Timeout(Duration(minutes: 3))
+library;
+
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,6 +32,36 @@ void main() {
     }
     expect(csvReport(runs).split('\n'), hasLength(jobs.length + 1));
     expect(runs.fold(0, (a, r) => a + r.unexplained), 0);
+  });
+
+  test('policies collect pickups with their own chance; the options override it', () async {
+    Future<double> share(String policy, {double? collect, bool late = false}) async {
+      final runs = await runAll(files,
+          jobsFor(origins: ['water', 'fire'], policies: [policy], build: 'auto', seeds: 2, collect: collect, collectLate: late),
+          isolates: 2);
+      int sum(int Function(EpBooks) of) => runs.fold(0, (a, r) => a + of(r.ep));
+      return sum((e) => e.collected) / sum((e) => e.appeared);
+    }
+
+    // About 110 pickups each, the same ones on every run of the test.
+    for (final MapEntry(key: policy, value: chance) in PickupCollector.byPolicy.entries) {
+      expect(await share(policy), closeTo(chance, 0.12), reason: policy);
+    }
+    expect(await share('competent', collect: 0), 0);
+    // All but those still on the map when the era ends.
+    expect(await share('idle', collect: 1, late: true), greaterThan(0.9));
+  });
+
+  test('a level other than Gentle is named in the report, the CSV and the job; Gentle reads as before levels', () async {
+    List<Job> at(Difficulty d) => jobsFor(origins: ['water'], policies: ['idle'], build: 'auto', seeds: 1, difficulty: d);
+    expect(at(Difficulty.gentle).single.key, 'water/idle/-/1');
+    expect(at(Difficulty.harsh).single.key, 'water/idle/-/1/harsh');
+    final gentle = await runAll(files, at(Difficulty.gentle), isolates: 1);
+    final harsh = await runAll(files, at(Difficulty.harsh), isolates: 1);
+    expect(csvReport(gentle), isNot(contains('gentle')));
+    expect(csvReport(harsh).split('\n').map((l) => l.split(',').last), ['difficulty', 'harsh']);
+    expect(markdownReport(gentle, content: content, command: 'test'), isNot(contains('difficulty')));
+    expect(markdownReport(harsh, content: content, command: 'test'), contains('difficulty harsh'));
   });
 
   test('benchmark: a headless era takes well under a second', () {
