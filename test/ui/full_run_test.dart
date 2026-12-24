@@ -81,7 +81,7 @@ void main() {
       expect(find.byType(SummaryView), findsOneWidget);
       expect(find.byType(GameScreen, skipOffstage: false), findsNothing, reason: 'the summary replaced the game');
       expect(find.text('Score'), findsOneWidget);
-      expect(find.text('Your best Normal era yet.'), findsOneWidget);
+      expect(find.text('Your best Gentle era yet.'), findsOneWidget);
       expect(s.runs.saved.value, isA<NoSave>());
 
       await tester.tap(find.text('Best eras'));

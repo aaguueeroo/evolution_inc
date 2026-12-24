@@ -44,7 +44,7 @@ final class AppServices {
   final MapController map = MapController();
 
   /// Best eras, over [leaderboard].
-  late final BestEras bestEras = BestEras(leaderboard);
+  late final BestEras bestEras = BestEras(leaderboard, onEraEnded: settings.eraEnded);
 
   /// Autosave and Continue; the app calls [RunStore.start].
   late final RunStore runs = RunStore(
