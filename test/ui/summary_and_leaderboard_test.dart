@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:evolution_inc/app/achievements/achievement_defs.dart';
 import 'package:evolution_inc/app/achievements/notebook_view.dart';
 import 'package:evolution_inc/app/best_eras.dart';
+import 'package:evolution_inc/app/map_controller.dart';
 import 'package:evolution_inc/app/settings.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/ui/screens/best_eras_screen.dart';
@@ -304,6 +305,7 @@ void main() {
     expect(find.byType(PlacementScreen), findsOneWidget);
     expect((s.controller.origin, s.controller.snapshot.value!.difficulty), (const OriginId('fire'), Difficulty.harsh));
     expect(s.settings.value.lastOrigin, 'fire');
+    expect(s.map.highlight.value.kind, MapHighlightKind.startRegions);
     Navigator.of(tester.element(find.byType(PlacementScreen))).pop();
     await tester.pumpAndSettle();
     expect(find.byType(OriginPickScreen), findsOneWidget);

@@ -67,7 +67,7 @@ final class _Column extends StatelessWidget {
     final saved = this.saved;
     final newEra = l10n.titleNewRun;
     // It has to know whether it replaces an era.
-    final start = saved == null ? null : () => _newEra(context, saved);
+    final start = saved == null ? null : () => _newEra(context);
     return SafeArea(
       left: false,
       right: false,
@@ -157,22 +157,26 @@ void _continue(BuildContext context) {
 }
 
 /// New era: a saved run ends and is scored first, after asking
-/// (`dialog.replaceSave`); an unreadable or incompatible save makes way.
-Future<void> _newEra(BuildContext context, SavedRun saved) async {
+/// (`dialog.replaceSave`), and asking again when it couldn't.
+Future<void> _newEra(BuildContext context) async {
   final runs = context.readServices.runs;
-  if (saved is ReadySave && !await confirmReplaceSave(context)) return;
-  if (saved is! NoSave) await runs.replaceSaved();
-  if (context.mounted) await Routes.newRun(context);
+  for (var failed = false; runs.saved.value is ReadySave; failed = true) {
+    if (!await confirmReplaceSave(context, failed: failed)) return;
+    await runs.replaceSaved();
+    if (!context.mounted) return;
+  }
+  await Routes.newRun(context);
 }
 
-Future<bool> confirmReplaceSave(BuildContext context) async {
+/// [failed]: the last try left the saved era as it was.
+Future<bool> confirmReplaceSave(BuildContext context, {bool failed = false}) async {
   final l10n = context.l10n;
   final yes = await showConfirmCard(
     context,
     title: l10n.dialogReplaceSaveTitle,
-    body: l10n.dialogReplaceSaveBody,
+    body: failed ? l10n.dialogReplaceSaveFailed : l10n.dialogReplaceSaveBody,
     keep: l10n.dialogReplaceSaveCancel,
-    confirm: l10n.dialogReplaceSaveConfirm,
+    confirm: failed ? l10n.saveFailedRetry : l10n.dialogReplaceSaveConfirm,
   );
   return yes ?? false;
 }

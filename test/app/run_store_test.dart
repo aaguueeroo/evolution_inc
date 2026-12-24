@@ -21,6 +21,9 @@ final class CountingSaves implements SaveRepository {
   var writes = 0;
   var full = false;
 
+  /// The slot can't be emptied.
+  var stuck = false;
+
   Map<String, Object?>? get saved => _slot.saved;
   set saved(Map<String, Object?>? v) => _slot.saved = v;
 
@@ -35,14 +38,27 @@ final class CountingSaves implements SaveRepository {
   }
 
   @override
-  Future<void> clear() => _slot.clear();
+  Future<void> clear() => stuck ? Future.error(const FileSystemException('in use')) : _slot.clear();
+}
+
+/// Best eras that can't be written while [full].
+final class FullLeaderboard implements LeaderboardRepository {
+  final _entries = MemoryLeaderboardRepository();
+  var full = true;
+
+  @override
+  Future<List<Map<String, Object?>>> load() => _entries.load();
+
+  @override
+  Future<void> store(List<Map<String, Object?>> entries) =>
+      full ? Future.error(const FileSystemException('no space left')) : _entries.store(entries);
 }
 
 void main() {
   final perEpoch = testContent.balance.ticksPerEpoch;
 
   /// A placed Water run on fresh fakes, with the store started.
-  Future<(AppServices, CountingSaves)> placed() async {
+  Future<(AppServices, CountingSaves)> placed({LeaderboardRepository? leaderboard}) async {
     final saves = CountingSaves();
     final base = testServices();
     final s = AppServices(
@@ -51,7 +67,7 @@ void main() {
       achievements: base.achievements,
       settings: base.settings,
       saves: saves,
-      leaderboard: MemoryLeaderboardRepository(),
+      leaderboard: leaderboard ?? MemoryLeaderboardRepository(),
       clock: base.clock,
     );
     await s.runs.start();
@@ -166,7 +182,7 @@ void main() {
     expect(saveOf(s), good);
   });
 
-  test('a corrupt save file shows as unreadable, and a new era clears it', () async {
+  test('a corrupt save file shows as unreadable and stays until the first save of a new era', () async {
     final dir = Directory.systemTemp.createTempSync('evo-save');
     addTearDown(() => dir.deleteSync(recursive: true));
     final file = File('${dir.path}/current_run.json')..writeAsStringSync('{"format": "evolution-inc-run", "schemaVer');
@@ -182,9 +198,30 @@ void main() {
     );
     await s.runs.start();
     expect(s.runs.saved.value, isA<UnreadableSave>());
-    await s.runs.replaceSaved();
-    expect(s.runs.saved.value, isA<NoSave>());
-    expect(file.existsSync(), isFalse);
+    final corrupt = file.readAsStringSync();
+    // An era that ends before its first save doesn't touch it either.
+    s.controller
+      ..newRun(const OriginId('water'), Difficulty.gentle)
+      ..submit(const PlaceLife(RegionId('brimming_basin')))
+      ..submit(const EndRun());
+    await s.runs.save();
+    await pumpEventQueue();
+    expect(file.readAsStringSync(), corrupt);
+    expect(s.runs.saved.value, isA<UnreadableSave>());
+
+    s.controller
+      ..newRun(const OriginId('water'), Difficulty.gentle)
+      ..submit(const PlaceLife(RegionId('brimming_basin')))
+      ..advance(1);
+    await s.runs.save();
+    expect(jsonDecode(file.readAsStringSync()), containsPair('tick', s.controller.snapshot.value!.tick));
+    s.controller.submit(const EndRun());
+    await pumpEventQueue();
+    // The disk takes its own time on a busy machine.
+    for (var i = 0; i < 200 && file.existsSync(); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(file.existsSync(), isFalse, reason: 'the new era cleared its own save');
 
     // A readable file of the wrong shape is unreadable too.
     file.writeAsStringSync('{"schemaVersion": 1, "format": "evolution-inc-run"}');
@@ -218,6 +255,34 @@ void main() {
     expect(s.runs.saved.value, isA<IncompatibleSave>().having((x) => x.counts, 'counts', isFalse));
     expect(saves.saved, isNull);
     expect(await s.bestEras.load(Difficulty.gentle), isEmpty);
+  });
+
+  test('Best eras that cannot be written keep the old save for the next start, and it is not unreadable', () async {
+    final best = FullLeaderboard();
+    final (s, saves) = await placed(leaderboard: best);
+    s.controller.advance(perEpoch * 4);
+    await s.runs.save();
+    final major = int.parse(testContent.contentVersion.split('.').first);
+    saves.saved = {...saves.saved!, 'contentVersion': '${major + 1}.0.0'};
+    await s.runs.check();
+    expect(s.runs.saved.value, isA<IncompatibleSave>());
+    expect(saves.saved, isNotNull);
+    best.full = false;
+    await s.runs.check();
+    expect(saves.saved, isNull);
+    expect(await s.bestEras.load(Difficulty.gentle), hasLength(1));
+  });
+
+  test('a finished era that cannot be recorded can be played on from its last save', () async {
+    final (s, _) = await placed(leaderboard: FullLeaderboard());
+    s.controller.advance(perEpoch * 4);
+    final last = saveOf(s);
+    await s.runs.saveAndClose();
+    s.runs.resumeSaved();
+    s.controller.submit(const EndRun());
+    await pumpEventQueue();
+    s.runs.resumeSaved();
+    expect(saveOf(s), last);
   });
 
   test('a finished era goes to Best eras with its rank, and the slot is cleared', () async {
@@ -290,6 +355,25 @@ void main() {
         );
     expect(await eras.record(early(RunOutcome.extinct)), 1);
     expect(await eras.record(early(null)), isNull, reason: 'a save that cannot continue');
+  });
+
+  test('a saved run that cannot be replaced can still continue; trying again scores it once', () async {
+    final (s, saves) = await placed();
+    s.controller.advance(perEpoch * 4);
+    final before = saveOf(s);
+    await s.runs.saveAndClose();
+    saves.stuck = true;
+    await s.runs.replaceSaved();
+    s.runs.resumeSaved();
+    expect(saveOf(s), before);
+    expect(s.controller.snapshot.value!.status, RunStatus.running);
+    s.controller.close();
+
+    await s.runs.replaceSaved();
+    saves.stuck = false;
+    await s.runs.replaceSaved();
+    expect(s.runs.saved.value, isA<NoSave>());
+    expect(await s.bestEras.load(Difficulty.gentle), hasLength(1));
   });
 
   test('Best eras keeps the best $leaderboardSize of each level by score, earlier first on a tie', () async {

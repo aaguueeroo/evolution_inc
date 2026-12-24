@@ -53,6 +53,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu era guardada termina ahora y recibe su puntuación.';
 
   @override
+  String get dialogReplaceSaveFailed =>
+      'No se ha podido terminar tu era guardada y sigue aquí. Liberar espacio en el teléfono puede ayudar.';
+
+  @override
   String get dialogReplaceSaveConfirm => 'Empezar nueva era';
 
   @override

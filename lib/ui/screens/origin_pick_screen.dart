@@ -31,6 +31,7 @@ final class _OriginPickScreenState extends State<OriginPickScreen> {
   }();
 
   void _choose() {
+    if (!ModalRoute.of(context)!.isCurrent) return; // a second tap: the placement is already open
     final s = context.readServices;
     s.settings.update((v) => v.copyWith(lastOrigin: _origin.id.value));
     s.controller.newRun(_origin.id, s.settings.value.lastDifficulty);

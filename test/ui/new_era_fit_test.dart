@@ -1,4 +1,4 @@
-// The way into an era (08 §6.1–§6.3) on the two phones, with the notch at
+// The way into an era (08 §6.1–§6.3) on three phones, with the notch at
 // either side, in both languages and with large text: nothing cut, nothing
 // under the notch, everything big enough to tap.
 
@@ -6,6 +6,8 @@ import 'package:evolution_inc/app/persistence/repositories.dart';
 import 'package:evolution_inc/app/settings.dart';
 import 'package:evolution_inc/game/world_backdrop.dart';
 import 'package:evolution_inc/game/world_map_view.dart';
+import 'package:evolution_inc/l10n/app_localizations.dart';
+import 'package:evolution_inc/l10n/formats.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/theme/tokens.dart';
 import 'package:evolution_inc/ui/app.dart';
@@ -21,6 +23,7 @@ void main() {
   const frames = [
     (smallPhone, EdgeInsets.zero),
     (smallPhone, EdgeInsets.only(right: 44)),
+    (Size(844, 390), EdgeInsets.only(left: 47, bottom: 21)),
     (largePhone, EdgeInsets.only(left: 59, bottom: 21)),
     (largePhone, EdgeInsets.only(right: 59, bottom: 21)),
   ];
@@ -60,6 +63,26 @@ void main() {
       expect(rect(e).top, greaterThanOrEqualTo(0), reason: where);
       expect(rect(e).bottom, lessThanOrEqualTo(AppSize.stripHeight), reason: '$where: over the strip');
     }
+  }
+
+  /// «Start here» leaves every climate readable.
+  void startsClearTheClimates(WidgetTester tester) {
+    final formats = Formats(AppLocalizations.of(tester.element(find.byType(WorldMapView))));
+    final startHere = formats.l10n.placementStartHere;
+    final climates = {for (var t = -3; t <= 3; t++) formats.temperature(t)};
+    final starts = find.ancestor(of: find.text(startHere), matching: find.byType(Container));
+    final onMap = find.descendant(of: find.byType(WorldMapView), matching: find.byType(RichText));
+    var checked = 0;
+    for (final start in starts.evaluate()) {
+      final chip = tester.getRect(find.byElementPredicate((e) => e == start));
+      for (final e in onMap.evaluate()) {
+        final text = (e.widget as RichText).text.toPlainText();
+        if (!climates.contains(text)) continue;
+        checked++;
+        expect(chip.overlaps(tester.getRect(find.byElementPredicate((x) => x == e))), isFalse, reason: '«$startHere» over «$text»');
+      }
+    }
+    expect(checked, greaterThan(0));
   }
 
   Future<void> scrollToEnd(WidgetTester tester) async {
@@ -131,6 +154,7 @@ void main() {
             await tapText(en, es);
             await tapText('Choose $en', 'Elegir $es');
             await check('Placement');
+            startsClearTheClimates(tester);
             s.map.tap(RegionId(refused));
             await check('Placement, a refused land');
             for (final start in s.controller.snapshot.value!.startRegions) {

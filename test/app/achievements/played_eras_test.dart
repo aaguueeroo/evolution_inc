@@ -161,6 +161,33 @@ void main() {
     expect((book.saved!['achievements']! as Map).keys, contains('complex_life'));
   });
 
+  test('an ended era reaches Best eras, and leaves the slot, only after the notebook; killed before, it counts once', () async {
+    final saves = MemorySaveRepository();
+    final book = SlowNotebookRepository();
+    final eras = MemoryLeaderboardRepository();
+    var s = await startApp(saves: saves, notebook: book, leaderboard: eras);
+    s.controller
+      ..newRun(const OriginId('water'), Difficulty.gentle, seed: 7)
+      ..submit(const PlaceLife(RegionId('brimming_basin')))
+      ..advance(testContent.balance.ticksPerEpoch * 4);
+    await s.runs.save();
+    book.held = Completer(); // never written: the app is killed before
+    s.notebook.changed();
+    s.controller.submit(const EndRun());
+    await pumpEventQueue();
+    expect(await s.bestEras.loadAll(), isEmpty);
+    expect(saves.saved, isNotNull);
+    s.runs.dispose();
+
+    book.held = null;
+    s = await startApp(saves: saves, notebook: book, leaderboard: eras);
+    s.runs.resumeSaved();
+    s.controller.submit(const EndRun());
+    await pumpEventQueue();
+    expect(await s.bestEras.loadAll(), hasLength(1));
+    expect(saves.saved, isNull);
+  });
+
   test('the engine loads a save with a tally, without one, and with a broken one', () async {
     final saves = MemorySaveRepository();
     final s = await startApp(saves: saves, notebook: MemoryNotebookRepository());

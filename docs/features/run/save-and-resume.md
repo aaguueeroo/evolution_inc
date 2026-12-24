@@ -57,3 +57,5 @@ iOS, Spanish phone. The saved era after the app was killed mid-epoch, Continue o
 
 - No offline progress (D-19): time only passes while the app is open and running.
 - `lastDifficulty` lives in the settings, not in the save: settings without it, or with a level this version doesn't know, read as Normal.
+- **A saved era is never lost to a failure:** `RunStore` only reads an unreadable slot, and the first save of a new era is written over it (`saved` stays `UnreadableSave` until then). A failed `replaceSaved()` reads the slot again, so `saved` says whether the era is still there; the Title asks again while it is.
+- Best eras holds a run once (`EraRecord.isSameRun`), so ending a saved era again after a failure is safe.

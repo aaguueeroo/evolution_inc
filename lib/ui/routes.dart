@@ -17,16 +17,21 @@ import 'screens/origin_pick_screen.dart';
 import 'screens/placement_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/summary_screen.dart';
+import 'widgets/touches_when_shown.dart';
 
 abstract final class Routes {
   static Future<void> game(BuildContext context) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GameScreen()));
 
-  static Future<void> newRun(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OriginPickScreen()));
+  static Widget _originPick(BuildContext context) => const TouchesWhenShown(child: OriginPickScreen());
 
-  static Future<void> placement(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PlacementScreen()));
+  static Future<void> newRun(BuildContext context) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: _originPick));
+
+  static Future<void> placement(BuildContext context) {
+    showStartRegions(context.readServices);
+    return Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TouchesWhenShown(child: PlacementScreen())));
+  }
 
   /// The run has begun where it was placed: the origin pick below goes, so
   /// leaving the game leads to the Title.
@@ -48,11 +53,9 @@ abstract final class Routes {
     s.settings.update((v) => v.copyWith(lastOrigin: origin.value, lastDifficulty: difficulty));
     s.controller.newRun(origin, difficulty);
     final navigator = Navigator.of(context)
-      ..pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const OriginPickScreen()),
-        (route) => route.isFirst,
-      );
-    return navigator.push(MaterialPageRoute(builder: (_) => const PlacementScreen()));
+      ..pushAndRemoveUntil(MaterialPageRoute<void>(builder: _originPick), (route) => route.isFirst);
+    // From the navigator: the summary is on its way out.
+    return placement(navigator.context);
   }
 
   /// The field notebook (08 §6.15). What is new is new until this visit.

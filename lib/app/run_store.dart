@@ -40,14 +40,15 @@ final class ReadySave extends SavedRun {
   Snapshot get snapshot => simulation.snapshot;
 }
 
-/// The slot can't be read; it stays until a new era replaces it.
+/// The slot can't be read; it stays until a new era is saved over it, in case
+/// it can be read another time.
 final class UnreadableSave extends SavedRun {
   const UnreadableSave();
 }
 
 /// The save was from an incompatible version and the slot was cleared. Its
 /// score went to Best eras if the era [counts] (RANK-1); if not, it was too
-/// short for them.
+/// short for them. When Best eras can't be written, both wait for the next start.
 final class IncompatibleSave extends SavedRun {
   const IncompatibleSave({required this.counts});
 
@@ -71,7 +72,7 @@ final class RunStore {
   final Clock clock;
   final ContentCatalog content;
 
-  /// Null until [check] has read the slot.
+  /// Null while the slot is being read or replaced.
   final ValueNotifier<SavedRun?> saved = ValueNotifier(null);
 
   /// The last finished era and its rank in Best eras (null when it didn't
@@ -121,8 +122,12 @@ final class RunStore {
             result = ReadySave(simulation, OriginId(json['origin']! as String), _tallyOf(json));
           case Incompatible(:final score):
             final era = EraRecord.saved(score, endedAt: clock.now());
-            await eras.record(era);
-            await saves.clear();
+            try {
+              await _record(era);
+              await saves.clear();
+            } on Object catch (e) {
+              debugPrint('old era not recorded, kept for the next start: $e');
+            }
             result = IncompatibleSave(counts: era.counts);
         }
       }
@@ -160,7 +165,10 @@ final class RunStore {
     // The notebook first: a save that already has a moment must never outlive
     // the notebook that lacks it (ACH-5).
     final written = _writes.then((_) => achievements.notebook.flush()).then((_) => saves.write(json)).then(
-      (_) => true,
+      (_) {
+        if (saved.value is UnreadableSave) saved.value = const NoSave();
+        return true;
+      },
       onError: (Object e) {
         debugPrint('save failed: $e');
         return false;
@@ -197,17 +205,23 @@ final class RunStore {
     controller.resume(s.simulation, s.origin);
   }
 
-  /// A new era replaces the slot: a saved run ends now and is scored
-  /// (`dialog.replaceSave`); an unreadable one is dropped.
+  /// A new era replaces the saved one, which ends now and is scored
+  /// (`dialog.replaceSave`). When that fails, the slot is read again: the era
+  /// that didn't end is still there to continue.
   Future<void> replaceSaved() async {
     final s = saved.value;
-    if (s is ReadySave) {
+    if (s is! ReadySave) return;
+    saved.value = null;
+    try {
       final sim = s.simulation;
       sim.submit(const EndRun());
-      if (sim.snapshot.outcome != null) await eras.record(_recordOf(sim.snapshot, s.tally));
+      if (sim.snapshot.outcome != null) await _record(_recordOf(sim.snapshot, s.tally));
+      await _writes;
+      await saves.clear();
+    } on Object catch (e) {
+      debugPrint('save not replaced: $e');
+      return check();
     }
-    await _writes;
-    await saves.clear();
     saved.value = const NoSave();
   }
 
@@ -221,7 +235,10 @@ final class RunStore {
       case EpochStarted():
         save();
       case RunEnded():
-        _recordEnded();
+        _recordEnded().catchError((Object e) {
+          debugPrint('ended era not recorded: $e');
+          return check(); // its last save is still there
+        });
       default:
         break;
     }
@@ -234,6 +251,13 @@ final class RunStore {
     knowledge: tally?.knowledge,
   );
 
+  /// The notebook before anything that says the era is over: a kill in between
+  /// plays the last stretch again instead of losing what it earned (ACH-5).
+  Future<int?> _record(EraRecord era) async {
+    await achievements.notebook.flush();
+    return eras.record(era);
+  }
+
   /// The summary reads [lastEra] at once; its rank follows the write.
   Future<void> _recordEnded() async {
     final snap = controller.snapshot.value;
@@ -241,12 +265,11 @@ final class RunStore {
     final era = _recordOf(snap!, achievements.tally);
     lastEraNews = achievements.notebook.closeEra(achievements.tally?.startedAt);
     lastEra.value = (era, null);
-    // The notebook before anything that says the era is over: a kill in
-    // between plays the last stretch again instead of losing what it earned.
-    await achievements.notebook.flush();
-    final rank = await eras.record(era);
+    final rank = await _record(era);
     lastEra.value = (era, rank);
     await _writes;
+    // Never saved: the slot still holds what couldn't be read.
+    if (saved.value is UnreadableSave) return;
     await saves.clear();
     saved.value = const NoSave();
   }

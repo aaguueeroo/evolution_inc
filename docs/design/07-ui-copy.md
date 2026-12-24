@@ -40,6 +40,7 @@ Placeholders in `{braces}` are filled by the app; `{n, plural, …}` follows ICU
 | `title.saveIncompatible` | the save is from an older, incompatible version | Your saved era is from an older version and can't continue. Its score is in Best eras. | Tu era guardada es de una versión anterior y no puede continuar. Su puntuación está en Mejores eras. | 110 |
 | `dialog.replaceSave.title` | New era with a save | Start a new era? | ¿Empezar una nueva era? | 40 |
 | `dialog.replaceSave.body` | | Your saved era ends now and gets its score. | Tu era guardada termina ahora y recibe su puntuación. | 90 |
+| `dialog.replaceSave.failed` | in place of the body, when it couldn't be ended | Your saved era couldn't be ended and is still here. Freeing space on your phone may help. | No se ha podido terminar tu era guardada y sigue aquí. Liberar espacio en el teléfono puede ayudar. | 110 |
 | `dialog.replaceSave.confirm` | | Start new era | Empezar nueva era | 20 |
 | `dialog.replaceSave.cancel` | | Keep playing it | Seguir jugándola | 20 |
 
