@@ -84,7 +84,7 @@ Left group, in this order, 10 apart (18 from 740 wide): **epoch** (`number`, «/
 
 ### 2.3 News line
 
-`AppBanner` in a new place: one line of news at a time between the corner buttons, 4 s (8 s above 130% text), icon 20 + `label`, up to two lines (then 48 high); warnings have the 4 pt `warning` left edge. Tap (touch height 48) → the place it names; swipe down → dismiss. A touch on a bonus under it takes the bonus. It is transient: nothing on the map depends on what's under it, and at zoom 1 no bonus lies there, not even with two lines at 130%. An event that happens at once and stays has a line when it starts and none when it «ends». The species collapsing is a warning line whose tap opens the Species panel (§6.7). With a panel open it centers in the space left of the map view button; under 200 pt of room it takes two lines.
+`AppBanner` in a new place: one line of news at a time between the corner buttons, 4 s (8 s above 130% text), icon 20 + `label`, up to two lines (then 48 high), and as many as it needs beside a panel, for it is never cut; warnings have the 4 pt `warning` left edge. Tap (touch height 48) → the place it names; swipe down → dismiss. A touch on a bonus under it takes the bonus. It is transient: nothing on the map depends on what's under it, and at zoom 1 no bonus lies there, not even with two lines at 130%. An event that happens at once and stays has a line when it starts and none when it «ends». The species collapsing is a warning line whose tap opens the Species panel (§6.7); it goes before the rest, and is dropped if the fall ends first. With a panel open it centers in the space left of the map view button.
 
 ### 2.4 World condition chip
 

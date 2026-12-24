@@ -3,6 +3,7 @@
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:evolution_inc/ui/play/gene_pane.dart';
+import 'package:evolution_inc/ui/play/news.dart';
 import 'package:evolution_inc/ui/play/species_panel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -33,5 +34,51 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(DeclineHelp), matching: find.text('Slow Burn')));
     await tester.pumpAndSettle();
     expect(tester.widget<GenePane>(find.byType(GenePane)).id, const GeneId('slow_burn'));
+  });
+
+  test('it goes before the rest of the news, and is gone once it is not so', () {
+    NewsItem item(String kind, {bool urgent = false}) => NewsItem(kind: kind, text: kind, urgent: urgent);
+    final queue = NewsQueue()..held = true;
+    addTearDown(queue.dispose);
+    queue
+      ..add(item('a'))
+      ..add(item('b'))
+      ..add(item('decline', urgent: true))
+      ..held = false;
+    expect(queue.current!.kind, 'decline');
+    queue.withdraw('decline');
+    expect(queue.current!.kind, 'a');
+    queue
+      ..add(item('decline', urgent: true))
+      ..withdraw('decline')
+      ..dismiss();
+    expect(queue.current!.kind, 'b');
+    queue.dismiss();
+    expect(queue.current, isNull);
+  });
+
+  testWidgets('a fall that ends takes its news along', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played);
+    final c = s.controller, perEpoch = s.content.balance.ticksPerEpoch;
+    c.advance(perEpoch * 2);
+    final life = debugStateOf(c.simulation!).playerSpecies.populations.first;
+    life.size *= 40;
+    c
+      ..submit(const DropGene(Traits.communication))
+      ..advance(perEpoch + 1);
+    expect(c.decline.current, isNotNull);
+    final queue = tester.widget<NewsArea>(find.byType(NewsArea)).queue..held = true;
+    c.advance(perEpoch - 1);
+    life.size *= 100; // it recovers, just before the epoch ends
+    c
+      ..submit(const DropGene(Traits.communication))
+      ..advance(1);
+    await tester.pump();
+    expect(c.decline.current, isNull);
+    queue.held = false;
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.textContaining('shrinking'), findsNothing);
+    }
   });
 }

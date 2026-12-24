@@ -522,11 +522,14 @@ final class _GameScreenState extends State<GameScreen> {
     NewsItem? news;
     switch (e) {
       case EpochStarted():
+        // Its tap leads to the help, which goes when the fall ends.
+        if (_c.decline.current == null) _news.withdraw('decline');
         if (_c.decline.current case Decline(news: true, :final cause)) {
           news = NewsItem(
             kind: 'decline',
             icon: GameIcon.warning,
             warning: true,
+            urgent: true,
             text: cause == null ? l10n.newsDecline : l10n.newsDeclineCause(names.causeBehind(cause)),
             onTap: () {
               _hear(SoundCue.open);

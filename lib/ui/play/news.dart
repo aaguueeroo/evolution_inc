@@ -25,6 +25,7 @@ final class NewsItem {
     this.strong,
     this.warning = false,
     this.quiet = false,
+    this.urgent = false,
     this.showFor,
     this.onTap,
   });
@@ -42,6 +43,9 @@ final class NewsItem {
 
   /// Waits until there is nothing else to say, and a tap doesn't answer.
   final bool quiet;
+
+  /// Before the rest of the queue: it asks to act.
+  final bool urgent;
 
   /// Longer than the queue's own time, for what must not be missed.
   final Duration? showFor;
@@ -77,7 +81,7 @@ final class NewsQueue extends ChangeNotifier {
 
   void add(NewsItem item) {
     _queue.removeWhere((b) => b.kind == item.kind);
-    _insert(item);
+    _insert(item, first: item.urgent);
     if (_current != null || _held) return;
     if (item.quiet) {
       // Something else may have happened in the same tick.
@@ -93,6 +97,12 @@ final class NewsQueue extends ChangeNotifier {
     final quiet = _queue.indexWhere((b) => b.quiet);
     final (from, to) = item.quiet ? (quiet < 0 ? _queue.length : quiet, _queue.length) : (0, quiet < 0 ? _queue.length : quiet);
     _queue.insert(first ? from : to, item);
+  }
+
+  /// What is no longer so, told or not.
+  void withdraw(String kind) {
+    _queue.removeWhere((b) => b.kind == kind);
+    if (_current?.kind == kind) dismiss();
   }
 
   void dismiss() {
@@ -207,10 +217,8 @@ final class NewsLine extends StatelessWidget {
                       Flexible(
                         child: Text.rich(
                           item.strong == null ? TextSpan(text: item.text) : withStrong(item.text, item.strong!),
-                          // Two on a phone; up to four beside a panel, before
-                          // the name of a land is cut.
-                          maxLines: 4,
-                          overflow: TextOverflow.ellipsis,
+                          // Two lines on a phone, more beside a panel: it is
+                          // never cut, for its end says where or why.
                           style: AppType.label.copyWith(color: AppColors.textPrimary),
                         ),
                       ),

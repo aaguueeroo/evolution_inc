@@ -6,10 +6,17 @@ import 'package:flutter/material.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../sounds.dart';
+import 'text_width.dart';
 
-final class PrimaryButton extends StatelessWidget {
+/// A button for one of the two places of a [ButtonPair].
+abstract interface class PairedButton implements Widget {
+  String get label;
+}
+
+final class PrimaryButton extends StatelessWidget implements PairedButton {
   const PrimaryButton({super.key, required this.label, required this.onPressed, this.detail, this.sound = SoundCue.tap});
 
+  @override
   final String label;
 
   /// A smaller second line, and how a screen reader says it.
@@ -34,9 +41,10 @@ final class PrimaryButton extends StatelessWidget {
       );
 }
 
-final class SecondaryButton extends StatelessWidget {
+final class SecondaryButton extends StatelessWidget implements PairedButton {
   const SecondaryButton({super.key, required this.label, required this.onPressed, this.icon, this.sound = SoundCue.tap});
 
+  @override
   final String label;
 
   /// Before the label.
@@ -50,9 +58,10 @@ final class SecondaryButton extends StatelessWidget {
 }
 
 /// Ends or loses something for good.
-final class DestructiveButton extends StatelessWidget {
+final class DestructiveButton extends StatelessWidget implements PairedButton {
   const DestructiveButton({super.key, required this.label, required this.onPressed, this.sound = SoundCue.tap});
 
+  @override
   final String label;
   final VoidCallback? onPressed;
   final SoundCue? sound;
@@ -66,23 +75,37 @@ final class DestructiveButton extends StatelessWidget {
 }
 
 /// Two buttons side by side, as tall as the taller one; the main action at
-/// the right, under the thumb (08 §6.8).
+/// the right, under the thumb (08 §6.8). Equal, unless a word would break in
+/// one of them: then each gets what its longest word needs, and if there isn't
+/// room for both, the main action goes under the other.
 final class ButtonPair extends StatelessWidget {
   const ButtonPair({super.key, required this.left, required this.right});
 
-  final Widget left;
-  final Widget right;
+  final PairedButton left;
+  final PairedButton right;
 
   @override
-  Widget build(BuildContext context) => IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(child: left),
-            const SizedBox(width: AppSpace.s),
-            Expanded(child: right),
-          ],
-        ),
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) {
+          const gap = AppSpace.s;
+          // The word, the padding and a point for rounding.
+          double needed(PairedButton b) => longestWordWidth(context, b.label, AppType.button) + 2 * AppSpace.m + 1;
+          final l = needed(left), r = needed(right), room = box.maxWidth - gap;
+          if (l + r > room) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [left, const SizedBox(height: gap), right],
+            );
+          }
+          final rightWidth = (room / 2).clamp(r, room - l);
+          return IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [Expanded(child: left), const SizedBox(width: gap), SizedBox(width: rightWidth, child: right)],
+            ),
+          );
+        },
       );
 }
 
