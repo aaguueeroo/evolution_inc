@@ -4,7 +4,7 @@ project: Evolution Inc
 tags: [feature, project/evolution-inc]
 status: in-progress
 depends: ["[[app-shell]]"]
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # App icon and launch screen
@@ -43,7 +43,7 @@ A circle of life between two lands: a cold land top left, a scorching one bottom
 
 ### Masters
 
-In `docs/design/brand/`:
+In `docs/design/brand/`. `python3 tool/brand/render.py` rebuilds every image below from them: change a master, never a PNG.
 
 | Master | Canvas | Holds |
 |---|---|---|
@@ -119,7 +119,7 @@ One layout for every phone, both landscape directions, light and dark system the
 The Title's background is the same `canvas`, so only the mark changes. So that it doesn't blink out where the wordmark appears, the first Title after a cold start opens with the launch mark still drawn at the same place and size, then cross-fades to the Title.
 
 - **Asset:** `assets/brand/launch_mark.png` with `2.0x/` and `3.0x/`, the same pixels as iOS (128, 256, 384), 128 × 128 logical, centered on the whole screen.
-- **Motion:** the mark fades out while the Title's content (drift, wordmark, tagline, buttons) fades in, together, `motionSlow` (400 ms, easeInOut). It starts on the first frame: it never holds the player. It is only a change of opacity, so it stays with reduce motion.
+- **Motion:** the mark fades out while the Title's content (drift, wordmark, tagline, buttons) fades in, together, `motionSlow` (400 ms, easeInOut). It starts on the first frame: it never holds the player. With reduce motion there is no mark and no fade: the Title is simply there.
 - **Interactions:** the buttons work from the first frame; the mark ignores touches.
 - **Only once:** coming back to Title from another screen, or the app from the background, shows no mark.
 - **Accessibility:** the mark is decorative and hidden from screen readers.
@@ -148,4 +148,5 @@ To be added by QA.
 - **The mark is never cropped to fill the icon.** A close-up with the lands bleeding off the edges was tried: in a round mask it turns into colored quarters around a circle, like a car badge, and on a dark home screen it breaks apart.
 - **No triangle in the mark:** triangles are rivals; the icon is about the player's life.
 - iOS and Android keep old launch screens and icons in a cache: delete the app before checking a change.
+- **The cross-fade is `LaunchHandover`,** around the app's first screen in `lib/ui/app.dart`, so Title knows nothing about it. `main.dart` decodes the mark before the first frame (`loadLaunchMark`); otherwise it would blink out while the image loads.
 - The launch screen follows the orientation allowed in `Info.plist` and the Android manifest.
