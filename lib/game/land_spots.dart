@@ -21,12 +21,15 @@ final class LandSpots {
     // Beside its chip, a row of marks still stands under the name.
     final underName = name.dy + nameLines * MapSize.nameLineHalf * textScale + MapSize.maxMarkRadius + MapSize.ringGap;
     final underChip = chip.dy + MapSize.chipToMarks + (textScale - 1) * MapSize.chipHeight / 2;
+    // «Start here» may be wide enough to reach a chip at its side, so it stays under it.
+    final start = camera.toScreen(land.food - const Offset(0, MapSize.startChipLift));
+    final clearOfChip = chip.dy + (MapSize.chipHeight + MapSize.startChipHeight) / 2 * textScale + MapSize.chipGap;
     return LandSpots._(
       name: name,
       chip: chip,
       marks: Offset(marksAnchor.dx, math.max(marksAnchor.dy, beside ? underName : underChip)),
       food: camera.toScreen(land.food),
-      start: camera.toScreen(land.food - const Offset(0, MapSize.startChipLift)),
+      start: Offset(start.dx, math.max(start.dy, clearOfChip)),
       badge: camera.toScreen(land.badge),
     );
   }

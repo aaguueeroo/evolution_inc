@@ -9,6 +9,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../app/app_scope.dart';
 import '../../app/map_controller.dart';
 import '../../sim/sim.dart';
 import '../../theme/dial_chip.dart';
@@ -24,6 +25,20 @@ import '../widgets/reading_order.dart';
 import '../widgets/side_panel.dart';
 import 'game_screen.dart';
 
+Set<RegionId> _startsOf(AppServices s) => {for (final r in s.controller.snapshot.value!.startRegions) r.region};
+
+/// Lights the new era's start regions, before the placement opens over the
+/// map: another placement may still be leaving, and listening to it.
+void showStartRegions(AppServices s) {
+  final starts = _startsOf(s);
+  s.map
+    ..reset()
+    ..highlight.value = MapHighlight(MapHighlightKind.startRegions, starts)
+    // A choice of one is already made.
+    ..selected.value = starts.length == 1 ? starts.first : null;
+}
+
+/// Opens after [showStartRegions].
 final class PlacementScreen extends StatefulWidget {
   const PlacementScreen({super.key});
 
@@ -46,12 +61,8 @@ final class _PlacementScreenState extends State<PlacementScreen> {
   void initState() {
     super.initState();
     final s = context.readServices;
-    _starts = {for (final r in s.controller.snapshot.value!.startRegions) r.region};
-    _map = s.map
-      ..reset()
-      ..highlight.value = MapHighlight(MapHighlightKind.startRegions, _starts)
-      // A choice of one is already made.
-      ..selected.value = _starts.length == 1 ? _starts.first : null;
+    _starts = _startsOf(s);
+    _map = s.map;
     _map.taps.addListener(_onTap);
     _map.selected.addListener(_onSelected);
   }
@@ -89,6 +100,7 @@ final class _PlacementScreenState extends State<PlacementScreen> {
   void _close() => _map.selected.value = null;
 
   void _place(RegionId region) {
+    if (_placed) return;
     final s = context.readServices;
     _stopListening();
     _refusal?.cancel();

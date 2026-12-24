@@ -49,6 +49,8 @@ iOS, Spanish phone: Fire chosen, then Agujas del Horno (heat and rough ground wa
 
 - The fit lines come from `StartRegionView`; never compute fit in the widget.
 - **Placement turns into the game without leaving its route:** `PlacementScreen` keeps the map under one `GlobalKey` and hands it to `GameScreen(mapKey:)`. A second map, a `map.reset()` or a cover of zero while placing makes the world jump.
+- **The map is made ready before the route is pushed** (`Routes.placement` → `showStartRegions`), never in `initState`: a placement that is still sliding away listens to it.
+- `TouchesWhenShown` keeps a double tap from acting on the page it opens. `Routes` wraps the origin pick and the placement in it.
 - `MapController.selected` is the only record of the chosen land; the panel, the hint and the outline are derived from it.
 - The difficulty chip has no state of its own: it reads and writes `AppSettings.lastDifficulty`, which `newRun` takes.
 - The origins' cards are buttons behind one table with their texts, so a row starts at the same height in the four. In a test, a tap on a card's text needs `warnIfMissed: false`.

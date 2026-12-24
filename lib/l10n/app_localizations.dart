@@ -164,6 +164,12 @@ abstract class AppLocalizations {
   /// **'Your saved era ends now and gets its score.'**
   String get dialogReplaceSaveBody;
 
+  /// No description provided for @dialogReplaceSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved era couldn\'t be ended and is still here. Freeing space on your phone may help.'**
+  String get dialogReplaceSaveFailed;
+
   /// No description provided for @dialogReplaceSaveConfirm.
   ///
   /// In en, this message translates to:

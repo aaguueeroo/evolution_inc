@@ -26,6 +26,7 @@ EraRecord era({
   Cause? lastLoss,
   List<EraMarker> markers = const [],
   int day = 1,
+  int seed = 42,
 }) =>
     EraRecord(
       score: score,
@@ -35,7 +36,7 @@ EraRecord era({
       peakPopulation: 812,
       origin: OriginId(origin),
       difficulty: Difficulty.gentle,
-      seed: 42,
+      seed: seed,
       contentVersion: testContent.contentVersion,
       endedAt: DateTime.utc(2026, 12, day),
       outcome: outcome,
@@ -188,7 +189,7 @@ void main() {
     final s = testServices();
     await s.bestEras.record(era(origin: 'fire', score: 900));
     await s.bestEras.record(era(origin: 'water', score: 800));
-    await s.bestEras.record(era(origin: 'fire', score: 700));
+    await s.bestEras.record(era(origin: 'fire', score: 700, seed: 43));
     await pumpScreen(tester, const BestErasScreen(), services: s);
     expect(find.byType(LeaderboardRow), findsNWidgets(3));
     await tester.tap(find.text('Fire'));

@@ -11,6 +11,7 @@
   "titleSaveIncompatible": "Tu era guardada es de una versión anterior y no puede continuar. Su puntuación está en Mejores eras.",
   "dialogReplaceSaveTitle": "¿Empezar una nueva era?",
   "dialogReplaceSaveBody": "Tu era guardada termina ahora y recibe su puntuación.",
+  "dialogReplaceSaveFailed": "No se ha podido terminar tu era guardada y sigue aquí. Liberar espacio en el teléfono puede ayudar.",
   "dialogReplaceSaveConfirm": "Empezar nueva era",
   "dialogReplaceSaveCancel": "Seguir jugándola",
   "originTitle": "Elige tu origen",

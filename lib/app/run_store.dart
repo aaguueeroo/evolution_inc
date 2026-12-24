@@ -34,13 +34,15 @@ final class ReadySave extends SavedRun {
   Snapshot get snapshot => simulation.snapshot;
 }
 
-/// The slot can't be read; it stays until a new era replaces it.
+/// The slot can't be read; it stays until a new era is saved over it, in case
+/// it can be read another time.
 final class UnreadableSave extends SavedRun {
   const UnreadableSave();
 }
 
 /// The save was from an incompatible version: its score went to Best eras
-/// and the slot was cleared.
+/// and the slot was cleared (or both wait for the next start, when Best eras
+/// can't be written).
 final class IncompatibleSave extends SavedRun {
   const IncompatibleSave();
 }
@@ -60,7 +62,7 @@ final class RunStore {
   final Clock clock;
   final ContentCatalog content;
 
-  /// Null until [check] has read the slot.
+  /// Null while the slot is being read or replaced.
   final ValueNotifier<SavedRun?> saved = ValueNotifier(null);
 
   /// The last finished era and its rank in Best eras (null when it didn't
@@ -99,8 +101,12 @@ final class RunStore {
           case Resumed(:final simulation):
             result = ReadySave(simulation, OriginId(json['origin']! as String));
           case Incompatible(:final score):
-            await eras.record(EraRecord.saved(score, endedAt: clock.now()));
-            await saves.clear();
+            try {
+              await eras.record(EraRecord.saved(score, endedAt: clock.now()));
+              await saves.clear();
+            } on Object catch (e) {
+              debugPrint('old era not recorded, kept for the next start: $e');
+            }
             result = const IncompatibleSave();
         }
       }
@@ -124,7 +130,10 @@ final class RunStore {
     if (sim == null || sim.snapshot.status != RunStatus.running) return _writes.then((_) => true);
     final json = sim.toSave();
     final written = _writes.then((_) => saves.write(json)).then(
-      (_) => true,
+      (_) {
+        if (saved.value is UnreadableSave) saved.value = const NoSave();
+        return true;
+      },
       onError: (Object e) {
         debugPrint('save failed: $e');
         return false;
@@ -159,19 +168,25 @@ final class RunStore {
     if (s is ReadySave) controller.resume(s.simulation, s.origin);
   }
 
-  /// A new era replaces the slot: a saved run ends now and is scored
-  /// (`dialog.replaceSave`); an unreadable one is dropped.
+  /// A new era replaces the saved one, which ends now and is scored
+  /// (`dialog.replaceSave`). When that fails, the slot is read again: the era
+  /// that didn't end is still there to continue.
   Future<void> replaceSaved() async {
     final s = saved.value;
-    if (s is ReadySave) {
+    if (s is! ReadySave) return;
+    saved.value = null;
+    try {
       final sim = s.simulation;
       sim.submit(const EndRun());
       if (sim.snapshot.outcome != null) {
         await eras.record(EraRecord.ended(sim.snapshot, contentVersion: content.contentVersion, endedAt: clock.now()));
       }
+      await _writes;
+      await saves.clear();
+    } on Object catch (e) {
+      debugPrint('save not replaced: $e');
+      return check();
     }
-    await _writes;
-    await saves.clear();
     saved.value = const NoSave();
   }
 
@@ -185,7 +200,10 @@ final class RunStore {
       case EpochStarted():
         save();
       case RunEnded():
-        _recordEnded();
+        _recordEnded().catchError((Object e) {
+          debugPrint('ended era not recorded: $e');
+          return check(); // its last save is still there
+        });
       default:
         break;
     }
@@ -200,6 +218,8 @@ final class RunStore {
     final rank = await eras.record(era);
     lastEra.value = (era, rank);
     await _writes;
+    // Never saved: the slot still holds what couldn't be read.
+    if (saved.value is UnreadableSave) return;
     await saves.clear();
     saved.value = const NoSave();
   }

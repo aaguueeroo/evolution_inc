@@ -27,6 +27,7 @@
   "titleSaveIncompatible": "Your saved era is from an older version and can't continue. Its score is in Best eras.",
   "dialogReplaceSaveTitle": "Start a new era?",
   "dialogReplaceSaveBody": "Your saved era ends now and gets its score.",
+  "dialogReplaceSaveFailed": "Your saved era couldn't be ended and is still here. Freeing space on your phone may help.",
   "dialogReplaceSaveConfirm": "Start new era",
   "dialogReplaceSaveCancel": "Keep playing it",
   "originTitle": "Choose your origin",
