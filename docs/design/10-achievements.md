@@ -157,7 +157,7 @@ A written entry shows what the game already has for it (icon, name, flavor or de
 - The summary of such an era still shows its score; in place of the rank it says why it isn't ranked (§7.2).
 - Records already stored stay; they sink as better eras come.
 
-**Achievements and notebook entries have no minimum.** What an era earned before being abandoned stays. No achievement can come from an era closed in epoch 1: the earliest any script earned one is early in the fourth epoch.
+**Achievements and notebook entries have no minimum.** What an era earned before being abandoned stays. No achievement can come from an era closed in epoch 1: with content 0.5.0 the earliest is `complex_life`, in the third epoch.
 
 ## 6. Storage
 
