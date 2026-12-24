@@ -98,8 +98,9 @@ void main() {
         // Paused: its chip is where the news comes, clear of the corners.
         void pausedFits() {
           final paused = tester.getRect(find.byType(PausedChip));
-          expect(paused.left, greaterThan(tester.getRect(find.byType(GenesButton)).right));
-          expect(paused.right, lessThan(tester.getRect(find.byType(MapViewButton)).left));
+          for (final button in [find.byType(GenesButton), find.byType(MapViewButton)]) {
+            expect(paused.overlaps(tester.getRect(button)), isFalse, reason: 'between them, or over them beside a panel');
+          }
           expect(paused.bottom, lessThanOrEqualTo(size.height - insets.bottom));
         }
 

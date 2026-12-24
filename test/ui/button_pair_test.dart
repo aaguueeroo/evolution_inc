@@ -3,13 +3,18 @@
 
 import 'package:evolution_inc/l10n/app_localizations_en.dart';
 import 'package:evolution_inc/l10n/app_localizations_es.dart';
+import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/theme/app_theme.dart';
 import 'package:evolution_inc/theme/tokens.dart';
+import 'package:evolution_inc/ui/play/map_chrome.dart';
 import 'package:evolution_inc/ui/play/news.dart';
+import 'package:evolution_inc/ui/play/region_panel.dart';
 import 'package:evolution_inc/ui/widgets/buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'game_harness.dart';
 
 void main() {
   Future<void> pumpAt(WidgetTester tester, double scale, double width, Widget child) => tester.pumpWidget(MaterialApp(
@@ -63,6 +68,23 @@ void main() {
   }
 
   for (final scale in [1.0, 1.3]) {
+    testWidgets('beside a panel on a small phone, news goes over the buttons, whole, text ×$scale', (tester) async {
+      final (s, _) = await pumpGame(tester, settings: played, textScale: scale, language: 'es');
+      s.map.tap(const RegionId('brimming_basin'));
+      await tester.pumpAndSettle();
+      s.controller.debugPublish([const EventStarted(9, EventId('uplift'), EventTargetRef.region(RegionId('brimming_basin')))]);
+      await tester.pumpAndSettle();
+      final line = find.byType(NewsLine);
+      final news = tester.getRect(line);
+      for (final button in [find.byType(GenesButton), find.byType(MapViewButton)]) {
+        expect(news.overlaps(tester.getRect(button)), isFalse);
+      }
+      expect(news.right, lessThanOrEqualTo(tester.getRect(find.byType(RegionPanel)).left));
+      expect(news.height, lessThan(80), reason: 'a few lines, not a column');
+      final text = tester.widget<NewsLine>(line).item.text;
+      expect(broken(tester, text), isEmpty);
+    });
+
     testWidgets('news beside a panel is whole, text ×$scale', (tester) async {
       const text = 'Ha empezado la Gran Crecida en Cuenca Rebosante–Llanos Cegadores';
       await pumpAt(tester, scale, 170, const NewsLine(item: NewsItem(kind: 'x', text: text), onTap: null));

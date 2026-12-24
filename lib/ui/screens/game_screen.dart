@@ -938,6 +938,11 @@ final class _GameScreenState extends State<GameScreen> {
     final panel = _showingCards ? null : _panelView(snap);
     final covered = panel == null ? 0.0 : frame.panelTotal;
     final right = panel == null ? frame.side : covered + AppSpace.s;
+    final newsRight = right + (panel == null ? corner : AppSize.touchTarget) + AppSpace.s;
+    // Beside a panel on a phone, the space between the buttons is too narrow
+    // for a long word: the news goes over them.
+    final newsAbove = panel != null &&
+        MediaQuery.sizeOf(context).width - frame.side - corner - AppSpace.s - newsRight < AppSize.newsMinWidth;
     final unseen = _logUnseen(snap);
     final world = snap.events.where((e) => e.phase == EventPhase.active && e.target.isWorld).firstOrNull;
     final extinct = _ending && snap.outcome?.outcome == RunOutcome.extinct;
@@ -1034,9 +1039,9 @@ final class _GameScreenState extends State<GameScreen> {
           ),
           Positioned(
             key: const ValueKey('news'),
-            left: frame.side + corner + AppSpace.s,
-            right: right + (panel == null ? corner : AppSize.touchTarget) + AppSpace.s,
-            bottom: frame.bottom + 6,
+            left: newsAbove ? frame.side : frame.side + corner + AppSpace.s,
+            right: newsAbove ? right : newsRight,
+            bottom: newsAbove ? frame.cornerBottom + AppSize.cornerButtonHeight + AppSpace.xs : frame.bottom + 6,
             child: Center(heightFactor: 1, child: ordered(8, NewsArea(queue: _news, idle: paused ? const PausedChip() : null))),
           ),
         ],

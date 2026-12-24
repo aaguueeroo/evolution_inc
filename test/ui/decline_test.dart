@@ -53,6 +53,14 @@ void main() {
       ..withdraw('decline')
       ..dismiss();
     expect(queue.current!.kind, 'b');
+    queue
+      ..add(item('c'))
+      ..add(item('decline', urgent: true));
+    expect(queue.current!.kind, 'decline', reason: 'before the one showing');
+    queue.dismiss();
+    expect(queue.current!.kind, 'b');
+    queue.dismiss();
+    expect(queue.current!.kind, 'c');
     queue.dismiss();
     expect(queue.current, isNull);
   });

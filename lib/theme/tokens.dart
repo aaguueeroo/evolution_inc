@@ -113,6 +113,9 @@ abstract final class AppSize {
   static const stageChipHeight = 36.0;
   static const newsHeight = 36.0;
   static const newsMaxWidth = 420.0;
+
+  /// With less room, a line of news goes over the corner buttons.
+  static const newsMinWidth = 240.0;
   static const panelWidth = 300.0;
   static const panelWidthWide = 340.0;
   static const panelWidthTablet = 380.0;

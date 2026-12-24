@@ -44,7 +44,7 @@ final class NewsItem {
   /// Waits until there is nothing else to say, and a tap doesn't answer.
   final bool quiet;
 
-  /// Before the rest of the queue: it asks to act.
+  /// Before the rest, even the one showing: it asks to act.
   final bool urgent;
 
   /// Longer than the queue's own time, for what must not be missed.
@@ -82,7 +82,16 @@ final class NewsQueue extends ChangeNotifier {
   void add(NewsItem item) {
     _queue.removeWhere((b) => b.kind == item.kind);
     _insert(item, first: item.urgent);
-    if (_current != null || _held) return;
+    if (_held) return;
+    if (_current case final current?) {
+      if (!item.urgent || current.urgent) return;
+      // What it interrupts comes after it.
+      final urgent = _queue.removeAt(0);
+      _insert(current, first: true);
+      _queue.insert(0, urgent);
+      _next();
+      return;
+    }
     if (item.quiet) {
       // Something else may have happened in the same tick.
       _timer?.cancel();
