@@ -5,44 +5,48 @@ tags: [feature, project/evolution-inc]
 status: shipped
 milestone: M2
 depends: ["[[hud-and-speed]]", "[[genes-and-trees]]"]
-updated: 2026-12-06
+updated: 2026-12-24
 ---
 
-# Genes, gene sheet and species sheet
+# Genes and species
 
 ## Behavior
 
-Choosing genes.
+Choosing genes, the player's main action.
 
-- **Genes** (`docs/design/05-ux-ui-spec.md` §5.6): full-height sheet with EP, development slots and «Your species»; Survival, Body and Mind tabs; each tree a three-column grid of 108 × 88 nodes in every display state, with connectors and cross-tree chips; legend.
-- **Gene sheet** (`docs/design/05-ux-ui-spec.md` §5.7): tree and tier, name, flavor, effects generated from data (OI-31), fit preview (CR-04), the event line when an event is warned, good when / bad when, the Permanent line for combination genes (OI-32), development time in epochs; Develop (`BuyGene`) or a disabled button whose label is the reason; Drop (`DropGene`) with confirmation.
-- **Species sheet** (`docs/design/05-ux-ui-spec.md` §5.8): origin and ability, trait levels, upkeep, EP income breakdown, genes developing.
-- Genes badge on the dock: new affordable genes since last opened.
+- **Genes** fills the screen, from its corner button. **Time stops while it is open** and goes on as it was when it closes.
+- **At the top:** how many genes are developing, the three trees (Survival, Body, Mind), help with what the marks mean, and the EP.
+- **The tree** at the left: tiers from left to right. Each gene shows its name, its trait and level, and its price or state. A gene not found yet is a «?» and says how genes are revealed when tapped.
+- **The gene** at the right, one tap away: its effects and its upkeep, apart; whether it helps or hurts the player's populations now, and where; good when and bad when; the coming event it answers. Its action is always in reach: develop, with price and time; the reason it can't be developed; the progress; or drop, which asks first.
+- **Your species** shows there when no gene is chosen: origin and ability, traits, upkeep, where EP come from. The strip's population and EP open the same in a panel beside the map.
+- A warning's «See genes» opens the gene that answers it.
+- The button's badge counts the genes that became affordable since Genes was last opened.
 
 ## Copy
 
-`docs/design/07-ui-copy.md` §8 (genes, gene sheet, blocked reasons, effects, drop dialog), §9 (species sheet).
+`docs/design/07-ui-copy.md` §17.7, §8 (blocked reasons, effects, drop dialog), §9 (species).
 
 ## Design
 
-**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §6.6, §6.7; where it differs from the lines below, it wins.
-
-`docs/design/05-ux-ui-spec.md` §5.6–§5.8; components `GeneNode`, `TreeConnector`, `EffectList`, `FitPreview`, `AppSheet` (`docs/design/06-design-system.md` §8).
+`docs/design/08-landscape-ux.md` §6.6 and §6.7, decision LX-01; mockups 06, 07 and 25 in `docs/design/ux/landscape/`.
 
 ## Screens
 
-iOS, Spanish phone, a Water run at epoch 16 with no genes yet. The gene sheet shot predates the fix that limits the event line to world-wide warnings.
-
-| Genes, Mind tree | Gene sheet |
+| Survival, first epoch | Mind, Spanish, epoch 16 |
 |---|---|
-| ![](gene-trees-ui-screens/genes-mind-es.png) | ![](gene-trees-ui-screens/gene-sheet-es.png) |
+| ![](gene-trees-ui-screens/genes-survival-en.png) | ![](gene-trees-ui-screens/genes-mind-es.png) |
 
 ## How to test
 
-1. Every node display state of `docs/design/05-ux-ui-spec.md` §5.6 appears with its look and status (debug seed with offers).
-2. Develop works while paused and starts the ring at once; Drop asks first; a pinned gene shows no Drop.
-3. Disabled Develop labels match the snapshot's `blockedBy`.
-4. Design checks: 375 pt and 440 pt phones; 200% system text (sheets and lists) and 130% cap (HUD, map); reduce motion; color-blind simulation; Spanish; VoiceOver and TalkBack labels (UX/UI spec §8, §10).
+1. Every state of a gene: affordable, too dear, locked, not found, developing, developed, being dropped, pinned.
+2. Open Genes from a running and from a paused game: time stops, and closing gives back the state and speed.
+3. Develop, stay on the screen, develop another; the third says why it can't.
+4. Drop asks first; a pinned gene shows no Drop.
+5. Each reason a gene can't be developed matches `blockedBy`.
+6. «See genes» from the Long Winter, the Warm Pulse and a rival's warning.
+7. The effect counts match the populations on the map, and tapping them names the regions.
+8. Mind at 667 and 844 wide: it scrolls and nothing is cut.
+9. Design checks: 667×375, 844×390 and 932×430, both landscape directions; text at 130% (strip and map) and 200% (panels and cards); reduce motion; color-blind simulation; English and Spanish; VoiceOver and TalkBack order (08 §7, §12).
 
 ---
 
