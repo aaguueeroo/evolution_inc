@@ -150,6 +150,7 @@ final class GeneNodeFrame extends StatelessWidget {
     required this.combination,
     required this.selected,
     required this.child,
+    this.badge,
     this.fill = AppColors.surfaceRaised,
     this.tight = false,
   });
@@ -166,6 +167,10 @@ final class GeneNodeFrame extends StatelessWidget {
   final bool tight;
   final Widget child;
 
+  /// Over the corner at the top right.
+  final Widget? badge;
+
+  static const _badge = 20.0;
   static const padding = AppSpace.s;
   static const _tight = 5.0;
   static const _border = 1.5;
@@ -196,6 +201,7 @@ final class GeneNodeFrame extends StatelessWidget {
             child: known ? child : Center(child: Text('?', style: AppType.title.copyWith(color: AppColors.textSecondary))),
           ),
         ),
+        if (badge != null) Positioned(top: -_badge / 3, right: -_badge / 3, width: _badge, height: _badge, child: badge!),
       ],
     );
   }

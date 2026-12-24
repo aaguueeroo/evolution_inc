@@ -1,5 +1,7 @@
 // Small enums shared by run state, events and snapshots.
 
+import 'ids.dart';
+
 enum RunStatus {
   awaitingPlacement('awaiting_placement'),
   running('running'),
@@ -148,4 +150,33 @@ enum ProgressSource {
   final String id;
 
   static ProgressSource fromId(String id) => values.firstWhere((v) => v.id == id);
+}
+
+/// What a stage can ask for (STAGE).
+enum StageCheckKind { population, settledRegions, trait, knowledge, cohesion }
+
+/// What developing or dropping a gene would do for the player's society
+/// (PREVIEW-1, CR-09), from Complex life until Civilization.
+final class SocietyEffect {
+  const SocietyEffect({this.requirement, this.trait, this.knowledge = 0, this.startsKnowledge = false, this.cohesion = 0});
+
+  static const none = SocietyEffect();
+
+  /// The need of the next stage it brings nearer or, dropped, takes away. A
+  /// society that lost one of its traits needs it again.
+  final StageCheckKind? requirement;
+
+  /// For [StageCheckKind.trait].
+  final TraitId? trait;
+
+  /// Change in how fast knowledge grows, as a share of today's: −1 stops it.
+  /// 0 while it doesn't grow.
+  final double knowledge;
+
+  /// Knowledge doesn't grow, and would.
+  final bool startsKnowledge;
+
+  /// Where the cohesion the society tends to would go: 1 up, −1 down, 0
+  /// neither, or no society yet.
+  final int cohesion;
 }

@@ -798,6 +798,17 @@ final class GeneView {
   final int? ticksLeft;             // while developing or dropping (CR-04)
   final int? devTicks;              // if bought now, with origin speed-ups (CR-04)
   final GenePreview? preview;       // revealed genes not yet owned (CR-04)
+  final SocietyEffect society;      // CR-09: developed, or dropped if it can be
+}
+
+/// CR-09: PREVIEW-1's facts for the society (`run_types.dart`). `none` before
+/// Complex life and after Civilization. `OfferView.society` too.
+final class SocietyEffect {
+  final StageCheckKind? requirement; // trait, knowledge or cohesion the next stage needs
+  final TraitId? trait;             // for a trait
+  final double knowledge;           // change of its rate, share of today's (−1 stops it)
+  final bool startsKnowledge;
+  final int cohesion;               // where C* goes: 1, −1 or 0
 }
 
 /// CR-04 (phase 3): what a gene would do to the player's populations if it were
@@ -805,6 +816,7 @@ final class GeneView {
 final class GenePreview {
   final int helped, unchanged, hurt; // player populations whose growth rate rises, stays, falls
   final List<RegionId> helpedRegions, hurtRegions;
+  final ({EventId event, GenePreview preview})? during; // on the climate of a warned event, if it differs (CR-13)
 }
 
 /// CR-04: one per start region while awaiting placement.
@@ -817,11 +829,13 @@ final class StartRegionView {
 final class SocietyView {
   final SocietyStatus status;
   final double cohesion, cohesionTarget, knowledge, knowledgeMax, knowledgePerTick;
+  final int? knowledgeTicksLeft;    // at this pace; null while it doesn't grow (CR-09)
+  final bool knowledgeInTime;       // before the era ends
   final List<Cause> cohesionTerms;  // base, cooperation, communication, hunger below normal (SOC-2), spread
 }
 ```
 
-**PREVIEW-1 (CR-04).** For a revealed gene the player doesn't own (and the offered gene), the simulation applies the gene's level and modifiers to a copy of each player population's derived values (fit, reach, need, modifiers) and recomputes the growth rate GROW-3 would give with last tick's food share scaled by the change in need. A population is *helped* if the rate rises by more than `PREVIEW_EPS` (engineering limit, `sim/limits.dart`), *hurt* if it falls by more, *unchanged* otherwise. Deterministic, read-only, never stored in the save; computed when the snapshot is built, so its cost is bounded by 26 genes × 7 populations.
+**PREVIEW-1 (CR-04, CR-09, CR-13; the rule is in 01 §5.8).** For a revealed gene the player doesn't own (and the offered gene), the simulation applies the gene's level and modifiers to a copy of each player population's derived values (fit, reach, need, modifiers) and recomputes the growth rate GROW-3 would give with last tick's food share scaled by the change in need. A population is *helped* if the rate rises by more than `PREVIEW_EPS` (engineering limit, `sim/limits.dart`), *hurt* if it falls by more, *unchanged* otherwise. Deterministic, read-only, never stored in the save; computed when the snapshot is built, so its cost is bounded by 26 genes × 7 populations. `rules/society.dart` works out the society's part (`societyEffect`) with the functions T10 uses.
 
 Interpolation: the snapshot carries `sizeLastTick` and the previous stock, so Flame can animate between ticks without keeping history.
 
@@ -856,8 +870,8 @@ One slot: `<app documents>/saves/current_run.json`, written atomically (write `c
 ```json
 {
   "format": "evolution-inc-run",
-  "schemaVersion": 3,
-  "engineVersion": "1.3.0",
+  "schemaVersion": 4,
+  "engineVersion": "1.4.0",
   "contentVersion": "0.3.0",
   "contentHash": "c3f1e0a29b7d4410",
   "seed": 3141592653,
@@ -880,7 +894,7 @@ One slot: `<app documents>/saves/current_run.json`, written atomically (write `c
       "populations": [ { "region": "ember_flats", "size": 120.5, "settled": true, "reportedSize": 118.0, "pending": { "births": 4.1, "hunger": -1.6 } } ]
     }
   ],
-  "player": { "ep": 41.5, "revealed": ["thick_hide", "long_stride"], "regionsEverSettled": ["ember_flats"], "offer": null, "nextPickup": 14, "pickups": [ { "id": 13, "region": "ember_flats", "kind": "natural_selection", "value": 6, "expiresAt": 761 } ] },
+  "player": { "ep": 41.5, "revealed": ["thick_hide", "long_stride"], "regionsEverSettled": ["ember_flats"], "offer": null, "declined": { "slow_burn": 9 }, "nextPickup": 14, "pickups": [ { "id": 13, "region": "ember_flats", "kind": "natural_selection", "value": 6, "expiresAt": 761 } ] },
   "society": null,
   "events": [ { "event": "ice_age", "target": { "kind": "world" }, "startEpoch": 13, "endEpoch": 16, "phase": "warned" } ],
   "deck": [ { "event": "drought", "drawn": 2, "availableFrom": 14 }, { "event": "bloom", "drawn": 0, "availableFrom": 0 } ],
@@ -904,8 +918,9 @@ The app adds two more keys when it writes the file (`RunStore`): `eraTally` (10-
 | 1 | First released shape | — |
 | 2 (CR-07) | `player.pickups`, `player.nextPickup`, `rng.pickups` | `pickups: []`, `nextPickup: 1`. `rng.pickups` is left out and `RngStreams.fromJson` seeds it from `(seed, "pickups")`, as it already does for a new rival (the migrator, in `app`, can't reach the engine's streams). Regions already settled were already paid, so they give no pickup. The run continues with the new, slightly lower passive income and pickups from the next beat. |
 | 3 (CR-08) | `difficulty` | `"gentle"`: the run was played at the neutral values (spec DIFF-5). |
+| 4 (CR-10) | `player.declined` | `{}`: earlier answers weren't kept by gene, so any gene may be offered |
 
-Two steps, because the two changes ship in different phases; if they ship together, both steps still run. An unknown `difficulty` id is `Incompatible(missingContent)`. A logged `EpBonus` with reason `colony` must keep decoding.
+Two steps for CR-07 and CR-08, because the two changes ship in different phases; if they ship together, both steps still run. An unknown `difficulty` id is `Incompatible(missingContent)`. A logged `EpBonus` with reason `colony` must keep decoding.
 
 ### 11.3 Content versions
 

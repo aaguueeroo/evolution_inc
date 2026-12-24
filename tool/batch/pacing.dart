@@ -108,8 +108,7 @@ final class PacingRun {
 
 /// Affordable genes a player has a reason to buy now: the gene sheet's
 /// preview helps more populations than it hurts, or it raises a trait the
-/// next stage asks for, or (in Society) it speeds knowledge or raises
-/// cohesion.
+/// next stage asks for, or it is good for the society.
 int usefulGenes(Snapshot s, ContentCatalog c) {
   final missing = {
     for (final k in s.stageProgress.checks)
@@ -122,8 +121,7 @@ int usefulGenes(Snapshot s, ContentCatalog c) {
     final def = c.geneById[g.id]!;
     final helps = p != null && p.helped > p.hurt;
     final step = missing.contains(def.trait);
-    final society = s.stage == Stage.society && servesSociety(def);
-    if (helps || step || society) n++;
+    if (helps || step || servesSociety(g.society)) n++;
   }
   return n;
 }

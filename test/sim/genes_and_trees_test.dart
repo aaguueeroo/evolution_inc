@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' show sqrt;
 
+import 'package:evolution_inc/sim/rules/genes.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/state/run_state.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -328,6 +329,82 @@ void main() {
     expect([for (final (t, e) in offers(7)) [t, e.toJson()]], [for (final (t, e) in a) [t, e.toJson()]]);
   });
 
+  group('which gene is offered (OFFER-1)', () {
+    ContentCatalog offering(double aptChance) => ContentCatalog.fromFiles(mutated(shippedContentFiles(), 'balance.json', (j) {
+          j['kFree'] = 1.0;
+          j['offerAptChance'] = aptChance;
+          j['shiftTempChance'] = 0.0;
+          j['shiftReturnChance'] = 0.0;
+        }));
+
+    Simulation atBoundary(ContentCatalog c, int seed) {
+      final sim = newRun(c, seed: seed)..submit(const PlaceLife(RegionId('brimming_basin')));
+      sim.put(0, 'chill_drift', 40);
+      sim.run(b.ticksPerEpoch);
+      return sim;
+    }
+
+    List<GeneDef> eligible(Simulation sim) =>
+        [for (final g in content.genes) if (eligibility(g, sim.state, sim.content, first: 2, last: 5) == null) g];
+    List<GeneId> apt(Simulation sim) {
+      final previews = PreviewBase(sim.state, sim.content);
+      return [for (final g in eligible(sim)) if (isApt(previews.of(g))) g.id];
+    }
+
+    GeneId offered(Simulation sim) => sim.step().events.whereType<OfferMade>().single.gene;
+
+    test('at OFFER_APT_CHANCE 1 only a gene that does good now; at 0 any; the same seed, the same gene', () {
+      var others = 0;
+      for (var seed = 1; seed <= 12; seed++) {
+        final sim = atBoundary(offering(1), seed);
+        final good = apt(sim);
+        expect(good.length, inExclusiveRange(0, eligible(sim).length));
+        final gene = offered(sim);
+        expect(good, contains(gene), reason: 'seed $seed');
+        expect(offered(atBoundary(offering(1), seed)), gene);
+        if (!good.contains(offered(atBoundary(offering(0), seed)))) others++;
+      }
+      expect(others, greaterThan(0));
+    });
+
+    test('a declined gene waits OFFER_REPEAT_EPOCHS, saved and loaded too; when it was the only one, no offer', () {
+      final c = offering(1);
+      var sim = atBoundary(c, 7);
+      // Only two genes left to offer.
+      final keep = [for (final g in eligible(sim)) if (g.requires.isEmpty) g.id].take(2).toList();
+      void onlyKept() {
+        final owned = sim.state.playerSpecies.owned;
+        for (var g = eligible(sim).where((g) => !keep.contains(g.id)).firstOrNull; g != null; g = eligible(sim).where((g) => !keep.contains(g.id)).firstOrNull) {
+          owned.add(g.id);
+        }
+      }
+
+      final offers = <(int, GeneId)>[];
+      for (var epoch = 1; epoch <= 12; epoch++) {
+        onlyKept();
+        for (final e in sim.step().events.whereType<OfferMade>()) {
+          offers.add((epoch, e.gene));
+          sim.submit(const AnswerOffer(accept: false));
+        }
+        sim = Simulation.fromSave(c, jsonDecode(jsonEncode(sim.toSave())) as Map<String, Object?>);
+        sim.run(b.ticksPerEpoch - 1);
+      }
+      final first = offers[0].$2, second = offers[1].$2;
+      expect({first, second}, keep.toSet());
+      expect(offers, [(1, first), (2, second), (1 + b.offerRepeatEpochs, first), (2 + b.offerRepeatEpochs, second)]);
+    });
+
+    test('with no apt gene, any other', () {
+      final sim = atBoundary(offering(1), 7);
+      while (apt(sim).isNotEmpty) {
+        sim.state.playerSpecies.owned.add(apt(sim).first);
+      }
+      final left = [for (final g in eligible(sim)) g.id];
+      expect(left, isNotEmpty);
+      expect(left, contains(offered(sim)));
+    });
+  });
+
   test('EP income follows EP-1, and each region gives its new-region pickup once', () {
     final sim = placed();
     sim
@@ -386,6 +463,57 @@ void main() {
     expect(preview.helped, stressed.length);
     expect(preview.helped + preview.unchanged + preview.hurt, pops.length);
     expect(preview.hurtRegions.toSet().intersection(stressed), isEmpty);
+  });
+
+  test('under a warned change of climate the preview also gives the counts it will have then', () {
+    EventInstance event(String id, {EventTargetRef target = const EventTargetRef.world(), int start = 1}) =>
+        EventInstance(id: 1, def: content.eventById[EventId(id)]!, target: target, startEpoch: start, phase: EventPhase.warned);
+
+    Simulation warned(EventInstance e) {
+      final sim = placed(c: quietContent());
+      for (final r in ['glare_flats', 'cinder_terraces']) {
+        sim.put(0, r, 30);
+      }
+      sim.closeAllRoutes();
+      own(sim, ['frost_lattice']);
+      sim.state.player.revealed.addAll(content.genes.map((g) => g.id));
+      sim.run(10);
+      sim.state.events.add(e);
+      refresh(sim);
+      return sim;
+    }
+
+    (int, int, int) counts(GenePreview p) => (p.helped, p.unchanged, p.hurt);
+
+    final sim = warned(event('long_winter'));
+    final before = {for (final g in sim.snapshot.genes) g.id: ?g.preview};
+    // The same moment with the winter begun: what each gene does then.
+    sim.state.events.single.phase = EventPhase.active;
+    refresh(sim);
+    var differ = 0;
+    for (final g in sim.snapshot.genes.where((g) => g.preview != null)) {
+      final during = before[g.id]!.during;
+      expect(counts(during?.preview ?? before[g.id]!), counts(g.preview!), reason: g.id.value);
+      expect(during?.event, anyOf(isNull, const EventId('long_winter')));
+      expect(g.preview!.during, isNull, reason: 'it is the climate of today');
+      if (during != null) differ++;
+    }
+    expect(differ, greaterThan(0));
+
+    // The route events move no dial; and a gene ready when the winter is over
+    // has nothing to say about it.
+    final flood = warned(event('great_flood', target: EventTargetRef.route(content.routes.first.id)));
+    expect(flood.snapshot.genes.where((g) => g.preview?.during != null), isEmpty);
+    final late_ = warned(event('long_winter', start: 1));
+    late_.state.tick = late_.state.events.single.endEpoch * b.ticksPerEpoch - 5;
+    refresh(late_);
+    expect(late_.snapshot.genes.where((g) => g.preview?.during != null), isEmpty);
+
+    // A lasting change: more rough ground for good.
+    final uplift = warned(event('uplift', target: const EventTargetRef.region(RegionId('glare_flats'))));
+    final rowing = gene(uplift, 'rowing_cilia').preview!;
+    expect(rowing.helpedRegions, isNot(contains(const RegionId('glare_flats'))));
+    expect(rowing.during!.preview.helpedRegions, contains(const RegionId('glare_flats')));
   });
 
   test('the snapshot says which owned gene can be dropped and which gene pins it', () {

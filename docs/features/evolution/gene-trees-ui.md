@@ -56,7 +56,9 @@ Choosing genes, the player's main action.
 - `GeneTree` places a gene by its tier (column) and `_rows` (row). A gene missing from `_rows` takes the next free row: add new genes there.
 - With four tiers, nodes narrow down to `AppSize.geneNodeMinWidth`; below that the tree scrolls sideways.
 - `GenePane` pins its action. Over 130% text only the button or bar stays pinned, and its notes move to the top of the text.
-- `EffectList` and `FitPreview` (`gene_bits.dart`) are shared with the free mutation card; `SpeciesDetails` with the Species panel; `SegmentTabs` with the World panel.
+- `FitPreview` shows today's counts and, from `GenePreview.during`, those of the event that is coming.
+- What a gene does for the society comes from `GeneView.society`: `GeneTexts.societyFacts` chooses and words it, once, for the pane, the drop question, the offer card and the node's label. The node's mark is `requirement != null`.
+- `EffectList`, `FitPreview` and `SocietyLine` (`gene_bits.dart`) are shared with the free mutation card; `SpeciesDetails` with the Species panel; `SegmentTabs` with the World panel.
 - What the badge has already counted is `RunStore.genesSeen`, saved with the run, so Continue doesn't count it again.
 - «See genes» on a warning: `traitFor` reads the event's effects, `firstUsefulGene` picks the gene. No gene or event ids in the code.
 - Effects and the Permanent line are built from `genes.json` and `traits.json`, never typed into ARB.

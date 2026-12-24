@@ -965,7 +965,9 @@ final class Balance {
         kComplex = j['kComplex'].asDouble(min: 0),
         dropPercent = j['dropPercent'].asInt(min: 1, max: 500),
         kFree = j['kFree'].asDouble(min: 0, max: 1),
+        offerAptChance = j['offerAptChance'].asDouble(min: 0, max: 1),
         offerTtlTicks = j['offerTtlTicks'].asInt(min: 1),
+        offerRepeatEpochs = j['offerRepeatEpochs'].asInt(min: 0),
         kEp = j['kEp'].asDouble(min: 0) * level.epIncome,
         kHarsh = j['kHarsh'].asDouble(min: 0) * level.epIncome,
         harshMax = j['harshMax'].asInt(min: 1, max: 6),
@@ -1066,7 +1068,9 @@ final class Balance {
   final double kComplex;
   final int dropPercent;
   final double kFree;
+  final double offerAptChance;
   final int offerTtlTicks;
+  final int offerRepeatEpochs;
   final double kEp;
   final double kHarsh;
   final int harshMax;

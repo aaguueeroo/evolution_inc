@@ -462,5 +462,19 @@
   "summaryBestRecovery": "Mejor recuperación: época {n}, +{people}{regions, plural, =0{} one{ · 1 región nueva} other{ · {regions} regiones nuevas}}",
   "summaryHardestEpoch": "Época más dura: la {n}, −{people}",
   "summaryHardestEpochCause": "Época más dura: la {n}, −{people}, sobre todo por {cause}",
-  "summaryHardestHunters": "los {rival}"
+  "summaryHardestHunters": "los {rival}",
+  "societyNeedsIt": "Una sociedad lo necesita",
+  "societyKnowledgeFaster": "Conocimiento un {pct} más rápido",
+  "societyKnowledgeSlower": "Conocimiento un {pct} más lento",
+  "societyStartsKnowledge": "Inicia el conocimiento",
+  "societyRaisesCohesion": "Sube la cohesión",
+  "societyLowersCohesion": "Baja la cohesión",
+  "legendSociety": "Marca de sociedad: acerca la siguiente etapa",
+  "knowledgeFullIn": "{n, plural, one{Lleno en menos de una época a este ritmo.} other{Lleno en unas {n} épocas a este ritmo.}}",
+  "knowledgeTooSlow": "Demasiado lento para esta era. Algunos genes lo aceleran.",
+  "genePreviewDuring": "Durante {event}",
+  "a11yGenePreviewDuring": "Durante {event}: ayuda a {helped}, igual {unchanged}, daña a {hurt}",
+  "stageSpreadTip": "La vida se extiende sola cuando tiene hambre o estrés. La movilidad ayuda.",
+  "stageNeedKnowledge": "Una sociedad que llene su conocimiento",
+  "societyStopsKnowledge": "Detiene el conocimiento"
 }

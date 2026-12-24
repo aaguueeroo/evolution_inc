@@ -1,5 +1,5 @@
 // What a gene does, for the Genes screen and the free mutation card (06 §8):
-// EffectList and FitPreview.
+// EffectList, FitPreview and SocietyLine.
 
 import 'package:flutter/material.dart';
 
@@ -46,19 +46,47 @@ final class EffectList extends StatelessWidget {
       );
 }
 
-/// What a gene would do now to the player's populations: how many it helps,
-/// leaves the same and hurts. With [regions], a tap opens their names.
-final class FitPreview extends StatefulWidget {
+/// What a gene would do to the player's populations: how many it helps,
+/// leaves the same and hurts, now and under the event that is coming. With
+/// [regions], a tap opens their names.
+final class FitPreview extends StatelessWidget {
   const FitPreview({super.key, required this.preview, this.regions = false});
 
   final GenePreview preview;
   final bool regions;
 
   @override
-  State<FitPreview> createState() => _FitPreviewState();
+  Widget build(BuildContext context) {
+    final now = _FitCounts(preview: preview, regions: regions);
+    final during = preview.during;
+    if (during == null) return now;
+    // Where there's no room for both, today's opens under the one to come.
+    final folds = !regions && MediaQuery.sizeOf(context).height < AppSize.tallScreen;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!folds) ...[now, const SizedBox(height: AppSpace.xs)],
+        _FitCounts(preview: during.preview, event: during.event, regions: regions, folded: folds ? now : null),
+      ],
+    );
+  }
 }
 
-final class _FitPreviewState extends State<FitPreview> {
+/// The three counts, now or during [event]. A tap opens the names of the
+/// regions, or [folded].
+final class _FitCounts extends StatefulWidget {
+  const _FitCounts({required this.preview, this.event, required this.regions, this.folded});
+
+  final GenePreview preview;
+  final EventId? event;
+  final bool regions;
+  final Widget? folded;
+
+  @override
+  State<_FitCounts> createState() => _FitCountsState();
+}
+
+final class _FitCountsState extends State<_FitCounts> {
   bool _open = false;
 
   @override
@@ -70,12 +98,16 @@ final class _FitPreviewState extends State<FitPreview> {
     final caption = AppType.caption.copyWith(color: AppColors.textSecondary);
     final count = AppType.caption.copyWith(fontWeight: FontWeight.w600);
     String list(List<RegionId> ids) => names.formats.list([for (final r in ids) names.region(r)]);
-    final opens = widget.regions && p.helpedRegions.length + p.hurtRegions.length > 0;
+    final folded = widget.folded;
+    final opens = folded != null || widget.regions && p.helpedRegions.length + p.hurtRegions.length > 0;
+    final event = widget.event == null ? null : names.eventInSentence(widget.event!);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         LabelledButton(
-          label: l10n.a11yGenePreview(total, '${p.helped}', '${p.unchanged}', '${p.hurt}'),
+          label: event == null
+              ? l10n.a11yGenePreview(total, '${p.helped}', '${p.unchanged}', '${p.hurt}')
+              : l10n.a11yGenePreviewDuring(event, '${p.helped}', '${p.unchanged}', '${p.hurt}'),
           expanded: opens ? _open : null,
           onTap: opens ? () => setState(() => _open = !_open) : null,
           builder: (onTap) => TapInk(
@@ -89,7 +121,7 @@ final class _FitPreviewState extends State<FitPreview> {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: Text(l10n.genePreviewTitle(total), style: caption)),
+                      Expanded(child: Text(event == null ? l10n.genePreviewTitle(total) : l10n.genePreviewDuring(event), style: caption)),
                       if (opens)
                         RotatedBox(
                           quarterTurns: _open ? 1 : 0,
@@ -111,11 +143,62 @@ final class _FitPreviewState extends State<FitPreview> {
             ),
           ),
         ),
-        if (opens && _open) ...[
+        if (_open && folded != null) folded,
+        if (opens && _open && widget.regions) ...[
           if (p.helpedRegions.isNotEmpty) Text(l10n.geneHelpsIn(list(p.helpedRegions)), style: caption),
           if (p.hurtRegions.isNotEmpty) Text(l10n.geneHurtsIn(list(p.hurtRegions)), style: caption),
         ],
       ],
+    );
+  }
+}
+
+/// What a gene would do for the society (CR-09), or with [dropped] what losing
+/// it would: up to two facts beside the society's icon. Nothing to say, no
+/// line.
+final class SocietyLine extends StatelessWidget {
+  const SocietyLine({super.key, required this.effect, this.dropped = false});
+
+  final SocietyEffect effect;
+  final bool dropped;
+
+  static const _icon = 14.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final facts = GeneTexts(context).societyFacts(effect, dropped: dropped);
+    if (facts.isEmpty) return const SizedBox.shrink();
+    final style = AppType.caption.copyWith(fontWeight: FontWeight.w600);
+    return Semantics(
+      container: true,
+      label: facts.map((f) => f.text).join(', '),
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.only(top: AppSpace.xs),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: GameIconView(
+                GameIcon.society,
+                color: facts.first.up ? AppColors.accent : AppColors.danger,
+                size: _icon,
+              ),
+            ),
+            const SizedBox(width: AppSpace.s),
+            Expanded(
+              child: Wrap(
+                spacing: AppSpace.s,
+                children: [
+                  for (final f in facts)
+                    Text('${f.up ? '▲' : '▼'} ${f.text}', style: style.copyWith(color: f.up ? AppColors.accent : AppColors.danger)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

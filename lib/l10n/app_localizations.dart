@@ -2934,6 +2934,95 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'the {rival}'**
   String summaryHardestHunters(String rival);
+
+  /// No description provided for @societyNeedsIt.
+  ///
+  /// In en, this message translates to:
+  /// **'A society needs it'**
+  String get societyNeedsIt;
+
+  /// No description provided for @societyKnowledgeFaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge {pct} faster'**
+  String societyKnowledgeFaster(String pct);
+
+  /// No description provided for @societyKnowledgeSlower.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge {pct} slower'**
+  String societyKnowledgeSlower(String pct);
+
+  /// No description provided for @societyStartsKnowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts knowledge'**
+  String get societyStartsKnowledge;
+
+  /// No description provided for @societyRaisesCohesion.
+  ///
+  /// In en, this message translates to:
+  /// **'Raises cohesion'**
+  String get societyRaisesCohesion;
+
+  /// No description provided for @societyLowersCohesion.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowers cohesion'**
+  String get societyLowersCohesion;
+
+  /// No description provided for @legendSociety.
+  ///
+  /// In en, this message translates to:
+  /// **'Society mark: it brings the next stage closer'**
+  String get legendSociety;
+
+  /// No description provided for @knowledgeFullIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Full in under an epoch at this pace.} other{Full in about {n} epochs at this pace.}}'**
+  String knowledgeFullIn(int n);
+
+  /// No description provided for @knowledgeTooSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Too slow for this era. Genes can speed it up.'**
+  String get knowledgeTooSlow;
+
+  /// No description provided for @genePreviewDuring.
+  ///
+  /// In en, this message translates to:
+  /// **'During {event}'**
+  String genePreviewDuring(String event);
+
+  /// No description provided for @a11yGenePreviewDuring.
+  ///
+  /// In en, this message translates to:
+  /// **'During {event}: helps {helped}, no change {unchanged}, hurts {hurt}'**
+  String a11yGenePreviewDuring(
+    String event,
+    String helped,
+    String unchanged,
+    String hurt,
+  );
+
+  /// No description provided for @stageSpreadTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Life spreads on its own when it\'s hungry or under stress. Mobility helps.'**
+  String get stageSpreadTip;
+
+  /// No description provided for @stageNeedKnowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'A society that fills its knowledge'**
+  String get stageNeedKnowledge;
+
+  /// No description provided for @societyStopsKnowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops knowledge'**
+  String get societyStopsKnowledge;
 }
 
 class _AppLocalizationsDelegate

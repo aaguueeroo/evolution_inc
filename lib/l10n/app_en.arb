@@ -2126,5 +2126,63 @@
         "type": "String"
       }
     }
-  }
+  },
+  "societyNeedsIt": "A society needs it",
+  "societyKnowledgeFaster": "Knowledge {pct} faster",
+  "@societyKnowledgeFaster": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "societyKnowledgeSlower": "Knowledge {pct} slower",
+  "@societyKnowledgeSlower": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "societyStartsKnowledge": "Starts knowledge",
+  "societyRaisesCohesion": "Raises cohesion",
+  "societyLowersCohesion": "Lowers cohesion",
+  "legendSociety": "Society mark: it brings the next stage closer",
+  "knowledgeFullIn": "{n, plural, one{Full in under an epoch at this pace.} other{Full in about {n} epochs at this pace.}}",
+  "@knowledgeFullIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "knowledgeTooSlow": "Too slow for this era. Genes can speed it up.",
+  "genePreviewDuring": "During {event}",
+  "@genePreviewDuring": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yGenePreviewDuring": "During {event}: helps {helped}, no change {unchanged}, hurts {hurt}",
+  "@a11yGenePreviewDuring": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "helped": {
+        "type": "String"
+      },
+      "unchanged": {
+        "type": "String"
+      },
+      "hurt": {
+        "type": "String"
+      }
+    }
+  },
+  "stageSpreadTip": "Life spreads on its own when it's hungry or under stress. Mobility helps.",
+  "stageNeedKnowledge": "A society that fills its knowledge",
+  "societyStopsKnowledge": "Stops knowledge"
 }

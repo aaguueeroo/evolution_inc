@@ -74,6 +74,7 @@ final class GenePane extends StatelessWidget {
           const SizedBox(height: AppSpace.xs),
           FitPreview(preview: p, regions: true),
         ],
+        if (v.display == GeneDisplay.revealed) SocietyLine(effect: v.society),
         if (warned != null && v.devTicks != null)
           Builder(builder: (context) {
             final before = v.devTicks! <= warned.startEpoch * snapshot.ticksPerEpoch - snapshot.tick;
@@ -176,6 +177,7 @@ final class GenePane extends StatelessWidget {
       context,
       title: l10n.dialogDropTitle(context.tr(gene.name)),
       body: l10n.dialogDropBody(texts.epochs(v.dropTicks ?? 0, snapshot)),
+      detail: SocietyLine(effect: v.society, dropped: true),
       keep: l10n.dialogDropCancel,
       confirm: l10n.dialogDropConfirm,
       confirmSound: null,
@@ -240,7 +242,7 @@ final class GenesLegendPane extends StatelessWidget {
       takeFocus: true,
       onClose: onClose,
       children: [
-        for (final line in [l10n.legendUnknown, l10n.legendLock, l10n.legendRing, l10n.legendCheck, l10n.legendDouble])
+        for (final line in [l10n.legendUnknown, l10n.legendLock, l10n.legendRing, l10n.legendCheck, l10n.legendDouble, l10n.legendSociety])
           Padding(padding: const EdgeInsets.only(bottom: AppSpace.m), child: Text(line, style: AppType.body)),
       ],
     );

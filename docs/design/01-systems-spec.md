@@ -127,6 +127,7 @@ Layer: **content** (fixed during a run), **slow** (dials and routes: change at e
 | `kills` | Population | double | 0..P | pop/tick | derived (tick-local) | PRED-2 | GROW-2 |
 | `ep` | Player | double | ≥ 0 | EP | fast | EP-1/2, PICK-3/4, CMD BuyGene | CMD, snapshot |
 | `revealed` | Player | set of gene ids | — | — | record (grows only) | GENE-3 | GENE-4, snapshot |
+| `declined` | Player | map gene→epoch of the last «no» | — | — | slow | OFFER-2 | OFFER-1 |
 | `pendingOffer` | Player | {gene, drawback, expiresAt} or none | — | tick | slow | OFFER-1/2 | CMD AnswerOffer |
 | `regionsEverSettled` | Player | set of region ids | — | — | record | MIG-7 | PICK-1 |
 | `pickups` | Player | list of {id, region, kind, value, expiresAt}, in order of appearance | at most 1 per region | EP, tick | fast | PICK-1..4, CMD CollectPickup | PICK, snapshot |
@@ -211,7 +212,9 @@ All live in `balance.json` unless the "File" column says otherwise. Ranges are *
 | `costFactor` (genes.json) | — | > 0 | Per-gene cost multiplier | GENE-6 | — |
 | `DROP_PERCENT` | % | 1..500 (int) | Drop time as a percentage of development time | GENE-7 | — |
 | `K_FREE` | 1/epoch | 0..1 | Chance of a free-mutation offer per epoch | OFFER-1, OFFER-4 | `k_free` |
+| `OFFER_APT_CHANCE` | 1/offer | 0..1 | Chance that an offer is drawn among the genes that would do good now | OFFER-1 | new (CR-10) |
 | `OFFER_TTL_TICKS` | tick | ≥ 1 | How long an offer waits for an answer | OFFER-2 | — |
+| `OFFER_REPEAT_EPOCHS` | epoch | ≥ 0 | How long a declined gene isn't offered again | OFFER-1 | new (CR-10) |
 | `offerDrawbacks` | list | ≥ 1 entry | Drawbacks an offer can carry (OFFER-3) | OFFER-3 | — |
 | `K_EP` | EP/(tick·√pop) | ≥ 0 | EP from population | EP-1 | `k_ep` |
 | `K_HARSH` | EP/tick | ≥ 0 | EP at 100% of population under moderate stress | EP-1 | `k_harsh` |
@@ -545,9 +548,18 @@ The drop takes `max(1, ceilDiv(devTicks · DROP_PERCENT · speedPercent, 10000))
 
 Modifier keys (closed): `upkeep` (DER-1), `births` (GROW-1), `starvation` (GROW-2), `stress_deaths` (GROW-2), `migration` (MIG-3), `transit_loss` (MIG-5), `predation_loss` (PRED-1), `knowledge` (SOC-3), `cohesion` (SOC-2 gain terms). `M_key` = product of the factors of every owned gene and every active timed modifier with that key (1 if none). Free-mutation drawbacks reuse the same keys (OFFER-3).
 
+**PREVIEW-1 What a gene would do now** (CR-04, CR-09, CR-13; read-only, never saved, no balance effect). For every revealed gene the player doesn't own, and for the gene on offer:
+
+1. **Fit:** each player population is *helped*, *unchanged* or *hurt* by comparing GROW-3's rate with and without the gene, with last tick's gathered and prey food held fixed (`PREVIEW_EPS`, `sim/limits.dart`).
+2. **Under what is coming** (CR-13): the same three counts with the dials ENV-1 will give when the nearest warned event that moves a dial starts: that event, what is active then, and what else is warned to have started by then. Given only if the gene, started now, would be ready before the event ends (a permanent change never ends), and the counts differ from today's. Once the event is under way, today's counts already are its counts.
+3. **For the society** (from Complex life until Civilization; also for an owned gene that can be dropped, where «with the gene» means «without it»). It uses SOC-1..3 on today's populations. Hunger and spread are held as they are, because a gene's upkeep changes them only until the populations settle again:
+   - **Requirement of the next stage** it brings nearer (dropped: takes away). A SOC-1 trait below its level comes first. In Society, then knowledge, if it grows faster or starts; then cohesion, if it rises while it is under `C_MIN` or heading there.
+   - **Knowledge:** the change in SOC-3's rate, as a share of today's (the population cancels out). «Starts» if knowledge doesn't grow and isn't about to, and it would: SOC-1 holds and `C*` reaches `C_MIN`. −100% if the gene is what stops it.
+   - **Cohesion:** whether `C*` goes up, down or stays. None before there is a society.
+
 ### 5.9 OFFER — free mutations
 
-**OFFER-1 Offer** (epoch boundary `e ≥ 1`, run running, no offer pending), stream `offers`: with probability `K_FREE`, pick uniformly a gene that passes GENE-4 conditions 2–5 (ignoring revealed, slots and EP); if none, no offer. Pick a drawback from `offerDrawbacks` by weight. Emit `OfferMade(gene, drawback, expiresAt = t + OFFER_TTL_TICKS)`. The gene is revealed if it was not.
+**OFFER-1 Offer** (epoch boundary `e ≥ 1`, run running, no offer pending), stream `offers`: with probability `K_FREE`, make an offer. The candidates are the genes that pass GENE-4 conditions 2–5 (ignoring revealed, slots and EP), without those the player declined less than `OFFER_REPEAT_EPOCHS` epochs ago; if none, no offer. With probability `OFFER_APT_CHANCE` (drawn whatever the candidates are), keep only the **apt** ones by PREVIEW-1: they help at least one population and hurt no more than they help, or bring the next stage nearer (CR-10); if none is apt, keep them all. Pick uniformly. Pick a drawback from `offerDrawbacks` by weight. Emit `OfferMade(gene, drawback, expiresAt = t + OFFER_TTL_TICKS)`. The gene is revealed if it was not.
 
 **OFFER-2 Answer.** `AnswerOffer(accept: true)` before expiry first **re-checks GENE-4 conditions 2–5** for the offered gene: since the offer, the player may have dropped its parent or filled its trait. If one fails, the command is rejected with that condition's reason (`needs_parent`, `stage_locked`, `trait_maxed`) and the offer is withdrawn (`OfferResolved(withdrawn)`). Otherwise the gene starts developing (GENE-5 duration, no slot, no EP; it counts in `committed`) and the drawback applies. `accept: false`, or reaching `expiresAt`: nothing happens (`OfferResolved(rejected | expired)`). An offer never stands for a gene the species has or is developing: `BuyGene` of the offered gene ends the offer in the same command (`OfferResolved(bought)`, after `GeneDevelopmentStarted`), with no drawback. The snapshot says whether the pending offer can still be accepted, so the UI can disable the button.
 

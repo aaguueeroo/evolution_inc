@@ -66,8 +66,11 @@ final class PlayerSide {
   /// OFFER-2: resolves the pending offer. On accept the gene develops free,
   /// without a slot, and the drawback applies.
   List<SimEvent> resolveOffer({required bool accept}) {
-    if (!accept) return endOffer(OfferResult.rejected);
     final offer = player.offer!;
+    if (!accept) {
+      player.declined[offer.gene] = epoch;
+      return endOffer(OfferResult.rejected);
+    }
     player.offer = null;
     final gene = _c.geneById[offer.gene]!;
     final ticks = genes.devTicksFor(gene, origin);

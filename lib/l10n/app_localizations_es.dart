@@ -2040,4 +2040,69 @@ class AppLocalizationsEs extends AppLocalizations {
   String summaryHardestHunters(String rival) {
     return 'los $rival';
   }
+
+  @override
+  String get societyNeedsIt => 'Una sociedad lo necesita';
+
+  @override
+  String societyKnowledgeFaster(String pct) {
+    return 'Conocimiento un $pct más rápido';
+  }
+
+  @override
+  String societyKnowledgeSlower(String pct) {
+    return 'Conocimiento un $pct más lento';
+  }
+
+  @override
+  String get societyStartsKnowledge => 'Inicia el conocimiento';
+
+  @override
+  String get societyRaisesCohesion => 'Sube la cohesión';
+
+  @override
+  String get societyLowersCohesion => 'Baja la cohesión';
+
+  @override
+  String get legendSociety => 'Marca de sociedad: acerca la siguiente etapa';
+
+  @override
+  String knowledgeFullIn(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Lleno en unas $n épocas a este ritmo.',
+      one: 'Lleno en menos de una época a este ritmo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get knowledgeTooSlow =>
+      'Demasiado lento para esta era. Algunos genes lo aceleran.';
+
+  @override
+  String genePreviewDuring(String event) {
+    return 'Durante $event';
+  }
+
+  @override
+  String a11yGenePreviewDuring(
+    String event,
+    String helped,
+    String unchanged,
+    String hurt,
+  ) {
+    return 'Durante $event: ayuda a $helped, igual $unchanged, daña a $hurt';
+  }
+
+  @override
+  String get stageSpreadTip =>
+      'La vida se extiende sola cuando tiene hambre o estrés. La movilidad ayuda.';
+
+  @override
+  String get stageNeedKnowledge => 'Una sociedad que llene su conocimiento';
+
+  @override
+  String get societyStopsKnowledge => 'Detiene el conocimiento';
 }

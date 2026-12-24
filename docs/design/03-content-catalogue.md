@@ -9,7 +9,7 @@ inputs:
   - docs/design/01-systems-spec.md v1.1, 02-architecture.md v1.1, schemas/ (V-01..V-19), 01a-spike-report.md (approved G1; CR-01..03 applied after the phase 2 review)
   - docs/design/open-issues.md (OI-11, OI-18, OI-21, OI-29 in particular)
   - wiki/docs/ (elemental origins, genetics, mutation–environment worksheet, P04, P16, failure pressures), sketches D1 and D2
-data: assets/data/world.json, origins.json, traits.json, genes.json, events.json, rivals.json, balance.json (contentVersion 0.5.0; written for 0.1.0, values updated by 04c and 04d)
+data: assets/data/world.json, origins.json, traits.json, genes.json, events.json, rivals.json, balance.json (contentVersion 0.6.0; written for 0.1.0, values updated by 04c and 04d)
 evidence: docs/design/04-balance-report.md, tool/balance/
 ---
 
@@ -357,7 +357,7 @@ Typical scores: Survivor ≈ 1,860 (Complex life + 24 epochs + peak), Society �
 | `K_MIG`, `K_MOB`, `MIG_MARGIN`, `MIG_MAX_SHARE`, `K_TRANSIT` | 0.15, 0.3, 0.05, 0.15, 0.15 | `MIG_GAIN` worst case 0.591 (stress 1, Mobility 3, Trail Song; aim ≤ 0.6, V-15). `K_MIG` was 0.2 before review round 1 (worst case 0.79) |
 | `P_START`, `P_FOUND`, `P_MIN`, `P_COLONY` | 30, 0.5, 1, 10 | `P_START` 30 fills the first region an epoch sooner (content 0.5.0); the rest are spike values |
 | `CROWDING_CAP`, `REPORT_THRESHOLD` | 3, 0.1 | Blight math; E8 |
-| `SHIFT_*`, `DECK_*`, `BAND_EDGES`, `RIVAL_DEV_TICKS`, `OFFER_TTL_TICKS` | 3 epochs, 0.5, 0.7, 1; epoch 3, 0.5; 0.33, 0.67; 60; 30 | §2.3, §6, §7, §8 |
+| `SHIFT_*`, `DECK_*`, `BAND_EDGES`, `RIVAL_DEV_TICKS`, `OFFER_TTL_TICKS`, `OFFER_APT_CHANCE`, `OFFER_REPEAT_EPOCHS` | 3 epochs, 0.5, 0.7, 1; epoch 3, 0.5; 0.33, 0.67; 60; 30; 0.7; 8 (CR-10) | §2.3, §6, §7, §8 |
 
 ## 12. Why it is built this way
 

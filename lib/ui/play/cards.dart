@@ -288,6 +288,7 @@ final class _OfferCard extends StatelessWidget {
           ),
           if (reason == null) ...[
             if (p != null) ...[const SizedBox(height: AppSpace.xs), FitPreview(preview: p)],
+            SocietyLine(effect: offer.society),
             const SizedBox(height: AppSpace.xs),
             EffectList(gene: gene, style: AppType.label, main: false),
           ],
