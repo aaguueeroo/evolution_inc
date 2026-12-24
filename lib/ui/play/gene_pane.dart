@@ -147,7 +147,7 @@ final class GenePane extends StatelessWidget {
                 value: dropping ? 1 - v.progress : v.progress,
                 minHeight: 6,
                 color: dropping ? AppColors.warning : AppColors.accent,
-                backgroundColor: AppColors.surfaceRaised,
+                backgroundColor: AppColors.barTrack,
               ),
             ),
           ),

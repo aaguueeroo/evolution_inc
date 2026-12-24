@@ -163,7 +163,7 @@ final class _Bar extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadius.bar),
-                child: LinearProgressIndicator(value: value.clamp(0, 1), minHeight: 6, backgroundColor: AppColors.surfaceRaised, color: color),
+                child: LinearProgressIndicator(value: value.clamp(0, 1), minHeight: 6, backgroundColor: AppColors.barTrack, color: color),
               ),
               if (mark != null)
                 Positioned(

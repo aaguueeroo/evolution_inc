@@ -256,7 +256,7 @@ final class _OfferCard extends StatelessWidget {
                     value: (offer.ticksLeft / total).clamp(0, 1),
                     strokeWidth: 2,
                     color: AppColors.warning,
-                    backgroundColor: AppColors.surfaceRaised,
+                    backgroundColor: AppColors.barTrack,
                   ),
                 ),
                 const SizedBox(width: AppSpace.xs),

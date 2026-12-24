@@ -107,7 +107,7 @@ final class NotebookPane extends StatelessWidget {
               value: p.have / p.need,
               minHeight: 6,
               color: AppColors.accent,
-              backgroundColor: AppColors.surfaceRaised,
+              backgroundColor: AppColors.barTrack,
             ),
           ),
         ),
