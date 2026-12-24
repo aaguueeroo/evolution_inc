@@ -13,9 +13,11 @@ import '../context_ext.dart';
 import '../play/gene_pane.dart';
 import '../play/gene_texts.dart';
 import '../play/gene_tree.dart';
+import '../sounds.dart';
 import '../widgets/game_frame.dart';
 import '../widgets/reading_pane.dart';
 import '../widgets/segment_tabs.dart';
+import '../widgets/text_width.dart';
 
 final class GenesScreen extends StatefulWidget {
   const GenesScreen({super.key, this.tree, this.gene});
@@ -47,9 +49,10 @@ final class _GenesScreenState extends State<GenesScreen> {
         _legend = false;
       });
 
-  /// Null: none, back to the player's species.
+  /// Null, or the gene already beside the tree: none, back to the player's
+  /// species.
   void _select(GeneId? gene) => setState(() {
-        _gene = gene;
+        _gene = gene == _gene && !_legend ? null : gene;
         _legend = false;
         if (gene != null) _tree = _content.geneById[gene]!.tree;
       });
@@ -148,7 +151,7 @@ final class _Strip extends StatelessWidget {
             IconButton(
               tooltip: l10n.genesLegend,
               isSelected: legend,
-              onPressed: onLegend,
+              onPressed: context.withSound(onLegend, legend ? SoundCue.close : SoundCue.tap),
               icon: GameIconView(GameIcon.why, color: legend ? AppColors.accent : AppColors.textSecondary, size: 20),
             ),
             Text.rich(
@@ -182,14 +185,7 @@ final class _Slots extends StatelessWidget {
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, box) {
-          final painter = TextPainter(
-            text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
-            textScaler: MediaQuery.textScalerOf(context),
-            textDirection: TextDirection.ltr,
-          )..layout();
-          final fits = painter.width <= box.maxWidth;
-          painter.dispose();
-          if (fits) return Text(text, style: style, maxLines: 1);
+          if (textWidth(context, text, style) <= box.maxWidth) return Text(text, style: style, maxLines: 1);
           return FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(

@@ -8,6 +8,7 @@ import 'package:flutter/semantics.dart' show FocusSemanticEvent;
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../sounds.dart';
 import 'game_frame.dart';
 
 /// The pane's place, at the right, through the inset. Its [pane] cross-fades
@@ -93,7 +94,7 @@ final class ReadingPane extends StatelessWidget {
                     if (onClose != null)
                       IconButton(
                         tooltip: context.l10n.a11yClose,
-                        onPressed: onClose,
+                        onPressed: context.withSound(onClose, SoundCue.close),
                         constraints: const BoxConstraints.tightFor(width: AppSize.touchTarget, height: AppSize.touchTarget),
                         icon: const GameIconView(GameIcon.close, color: AppColors.textPrimary),
                       ),

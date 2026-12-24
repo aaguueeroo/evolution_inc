@@ -15,6 +15,7 @@ import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../widgets/game_frame.dart';
 import '../widgets/gene_layout.dart';
+import '../widgets/labelled_button.dart';
 import '../widgets/notebook_marks.dart';
 import '../widgets/segment_tabs.dart';
 import 'notebook_pick.dart';
@@ -84,14 +85,11 @@ final class NotebookCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = GameFrame.of(context).wide ? AppType.cellNameWide : AppType.cellName;
-    return Semantics(
-      container: true,
-      button: true,
+    return LabelledButton(
       selected: selected,
       label: label,
-      excludeSemantics: true,
       onTap: onTap,
-      child: GestureDetector(
+      builder: (onTap) => GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
@@ -407,16 +405,13 @@ final class _GeneNoteNode extends StatelessWidget {
     final def = gene.gene;
     final developed = gene.state == GeneKnowledge.developed;
     final color = developed ? AppColors.textPrimary : AppColors.textSecondary;
-    return Semantics(
-      container: true,
-      button: true,
+    return LabelledButton(
       selected: selected,
       label: def == null
           ? l10n.a11yNotebookUnknownGene
           : l10n.a11yNotebookGene(context.tr(def.name), geneKind(context, def), '$developed', '${gene.isNew}'),
-      excludeSemantics: true,
       onTap: onTap,
-      child: GestureDetector(
+      builder: (onTap) => GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: NewDot(
@@ -434,10 +429,9 @@ final class _GeneNoteNode extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: Text(
+                        child: GeneName(
                           context.tr(def.name),
                           maxLines: _lines(context),
-                          overflow: TextOverflow.ellipsis,
                           style: _style(context).copyWith(color: color),
                         ),
                       ),

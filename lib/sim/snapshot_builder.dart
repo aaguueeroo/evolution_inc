@@ -1,7 +1,6 @@
 // RunState → Snapshot (architecture §9). Every derived value comes from
 // rules/, so widgets never compute game rules.
 
-import 'commands.dart';
 import 'content/content_catalog.dart';
 import 'content/defs.dart';
 import 'ids.dart';
@@ -172,18 +171,12 @@ final class SnapshotBuilder {
     }
     final blockedBy = genes.eligibility(gene, s, c);
     final buyable = display == GeneDisplay.revealed;
-    // GENE-7 for an owned trait gene: is it the one its trait would drop?
-    var canDrop = false;
-    GeneId? requiredBy;
+    // GENE-7: an owned gene is the one its trait would drop, or another holds
+    // it in place.
+    final owned = display == GeneDisplay.owned;
     final trait = gene.trait;
-    if (display == GeneDisplay.owned && trait != null) {
-      final t = genes.dropTarget(trait, s, c);
-      if (t.gene?.id == gene.id) canDrop = true;
-      if (t.reason == RejectionReason.requiredBy) {
-        final top = [for (final id in sp.owned.reversed) if (c.geneById[id]!.trait == trait) id].firstOrNull;
-        if (top == gene.id) requiredBy = GeneId(t.ref!);
-      }
-    }
+    final canDrop = owned && trait != null && genes.dropTarget(trait, s, c).gene?.id == gene.id;
+    final requiredBy = owned ? genes.holderOf(gene.id, sp, c) : null;
     return GeneView(
       id: gene.id,
       display: display,
@@ -197,7 +190,7 @@ final class SnapshotBuilder {
       preview: buyable ? _preview(previews, gene) : null,
       canDrop: canDrop,
       requiredBy: requiredBy,
-      dropTicks: display == GeneDisplay.owned && trait != null ? genes.dropTicksFor(gene, s.origin, b) : null,
+      dropTicks: owned && trait != null ? genes.dropTicksFor(gene, s.origin, b) : null,
     );
   }
 

@@ -1,7 +1,7 @@
 ---
 type: design
 document: D9 sound and haptics
-status: built except the call sites in the widgets; not yet heard on a phone
+status: built except some touches of the title and the start of an era; not yet heard on a phone
 owner: Audio designer
 date: 2026-12-24
 inputs:
@@ -235,7 +235,7 @@ In `lib/app/sound/`, no Flame, no `BuildContext`:
 | `sound_mixer.dart` | Pure Dart. `Decision offer(List<SoundCue>, now, speed)`: the rules of §4. No player, no timers; time comes from `Clock` |
 | `sound_engine.dart` | `abstract interface class SoundEngine`: `prepare`, `play(file, volume)`, `stop`, `ambience(file?, volume, fade)`, `otherAudioPlaying`, `dispose`. `AudioplayersEngine` for phones, `SilentEngine` for tests, Linux and web. The one that records calls is in the tests (`recording_engine.dart`) |
 | `sound_ambience.dart` | When ambience plays and which one: the question about other audio, the wait before tense, the levels and fades of §5 |
-| `sound_service.dart` | Listens to `GameController.events` and `clock`, the settings and the app's lifecycle; maps events to cues; owns ambience. For the widgets: `ui(SoundCue)`, and `card(SoundCue, show)`, which also keeps the ambience low while the card is open. Their comments list the call sites still to add |
+| `sound_service.dart` | Listens to `GameController.events` and `clock`, the settings and the app's lifecycle; maps events to cues; owns ambience. For the widgets: `ui(SoundCue)`, and `card(SoundCue, show)`, which also keeps the ambience low while the card is open. In the widgets, `lib/ui/sounds.dart` gives a touch its cue |
 
 Vibration is `lib/app/haptics.dart`: the service asks it for the kind of each cue, and widgets reach it with `haptic()` only for a touch that has no cue of its own (declining an offer).
 

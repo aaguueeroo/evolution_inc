@@ -10,6 +10,9 @@ import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../names.dart';
+import '../sounds.dart';
+import '../widgets/map_first.dart';
+import '../widgets/tap_ink.dart';
 
 @immutable
 final class NewsItem {
@@ -116,40 +119,47 @@ final class NewsQueue extends ChangeNotifier {
 }
 
 final class NewsArea extends StatelessWidget {
-  const NewsArea({super.key, required this.queue});
+  const NewsArea({super.key, required this.queue, this.idle});
 
   final NewsQueue queue;
+
+  /// What stands there while there is no news.
+  final Widget? idle;
 
   static const _secondHalf = Interval(0.5, 1);
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-        listenable: queue,
-        builder: (context, _) {
-          final item = queue.current;
-          return AnimatedSwitcher(
-            // Two halves: the old line goes before the new one comes.
-            duration: (context.reduceMotion ? AppMotion.fast : AppMotion.medium) * 2,
-            switchInCurve: _secondHalf,
-            switchOutCurve: _secondHalf,
-            child: item == null
-                ? const SizedBox.shrink()
-                : Dismissible(
-                    key: ValueKey(item),
-                    direction: DismissDirection.down,
-                    onDismissed: (_) => queue.dismiss(),
-                    child: NewsLine(
-                      item: item,
-                      onTap: item.quiet
-                          ? null
-                          : () {
-                              queue.dismiss();
-                              item.onTap?.call();
-                            },
+  Widget build(BuildContext context) => MapFirst(
+        bonuses: true,
+        child: ListenableBuilder(
+          listenable: queue,
+          builder: (context, _) {
+            final item = queue.current;
+            return AnimatedSwitcher(
+              // Two halves: the old line goes before the new one comes.
+              duration: (context.reduceMotion ? AppMotion.fast : AppMotion.medium) * 2,
+              switchInCurve: _secondHalf,
+              switchOutCurve: _secondHalf,
+              child: item == null
+                  ? idle ?? const SizedBox.shrink()
+                  : Dismissible(
+                      key: ValueKey(item),
+                      direction: DismissDirection.down,
+                      onDismissed: (_) => queue.dismiss(),
+                      child: NewsLine(
+                        item: item,
+                        // The land it opens has its own sound.
+                        onTap: item.quiet
+                            ? null
+                            : context.withSound(() {
+                                queue.dismiss();
+                                item.onTap?.call();
+                              }, item.onTap == null ? SoundCue.tap : null),
+                      ),
                     ),
-                  ),
-          );
-        },
+            );
+          },
+        ),
       );
 }
 
@@ -234,8 +244,8 @@ final class StageMoment extends StatelessWidget {
               side: const BorderSide(color: AppColors.accent),
             ),
             clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
+            child: TapInk(
+              onTap: context.withSound(onTap, SoundCue.open),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: AppSpace.m),
                 child: Row(

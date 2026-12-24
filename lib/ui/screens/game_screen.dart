@@ -18,7 +18,6 @@ import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
-import '../haptics.dart';
 import '../names.dart';
 import '../play/cards.dart';
 import '../play/coach_mark.dart';
@@ -32,6 +31,7 @@ import '../play/region_panel.dart';
 import '../play/species_panel.dart';
 import '../play/world_panel.dart';
 import '../routes.dart';
+import '../sounds.dart';
 import '../widgets/game_frame.dart';
 import '../widgets/map_first.dart';
 import '../widgets/notebook_marks.dart';
@@ -129,9 +129,17 @@ final class _GameScreenState extends State<GameScreen> {
     if (s.offer != null) _queueCard(const _Card.offer());
   }
 
-  /// A land selected: its panel takes the place of any other.
+  void _hear(SoundCue cue) => context.readServices.sound.ui(cue);
+
+  /// A land selected: its panel takes the place of any other. None, with no
+  /// other panel in its place: the player closed it.
   void _onSelected() {
     if (!mounted) return;
+    if (_map.selected.value != null) {
+      _hear(SoundCue.select);
+    } else if (_panel == null) {
+      _hear(SoundCue.close);
+    }
     setState(() {
       if (_map.selected.value != null) _setPanel(null);
     });
@@ -173,6 +181,7 @@ final class _GameScreenState extends State<GameScreen> {
   }
 
   void _closePanel() {
+    if (_panel != null) _hear(SoundCue.close);
     setState(() => _setPanel(null));
     _map.selected.value = null;
   }
@@ -261,6 +270,7 @@ final class _GameScreenState extends State<GameScreen> {
       gene: forTrait == null && tree == null ? null : firstUsefulGene(content, snap, trait: forTrait, tree: tree),
     );
     if (!mounted) return;
+    _hear(SoundCue.close);
     _inGenes = false;
     _holdNews();
     if (_stageMoment != null && !_showingCards) _timeStageMoment();
@@ -471,16 +481,13 @@ final class _GameScreenState extends State<GameScreen> {
           onTap: () => context.readServices.map.tap(region),
         );
       case GeneDeveloped(:final species, :final target) when species == SpeciesId.player:
-        haptic(context, Haptic.light);
         news = NewsItem(kind: 'ready', icon: GameIcon.check, text: l10n.bannerGeneReady(names.gene(GeneId(target))));
       case GeneDropped(:final gene):
         news = NewsItem(kind: 'dropped', text: l10n.bannerGeneDropped(names.gene(gene)));
       case CommandRejected(:final reason, :final ref):
-        haptic(context, Haptic.error);
         final text = GeneTexts(context).rejection(reason, ref);
         if (text != null) news = NewsItem(kind: 'rejected', warning: true, text: l10n.bannerRejected(text));
       case StageReached(:final stage) when stage == Stage.complexLife || stage == Stage.society:
-        haptic(context, Haptic.medium);
         _showStageMoment(stage);
       case EpBonus(:final amount) || PickupCollected(value: final amount):
         setState(() => _epGain = (_epGain ?? 0) + amount);
@@ -545,17 +552,19 @@ final class _GameScreenState extends State<GameScreen> {
         final regions = target.route != null
             ? {for (final r in s.content.routes) if (r.id == target.route) ...[r.a, r.b]}
             : {...?target.regions};
-        haptic(context, Haptic.medium);
         // Its beat speaks of heat and cold genes: only for a change of climate.
         final tip = !TutorialBeat.climate.seenIn(_seenBeats) && def.effects.any((e) => e is GlobalClimateEffect);
         if (tip) s.settings.update((v) => v.copyWith(tutorialSeen: {...v.tutorialSeen, TutorialBeat.climate.id}));
-        final choice = await _pointingAt(
-          regions,
-          () => showWarningCard(
-            context,
-            def,
-            places: [for (final r in regions) names.region(r)],
-            tip: tip ? context.l10n.tutorial5 : null,
+        final choice = await s.sound.card(
+          SoundCue.warning,
+          () => _pointingAt(
+            regions,
+            () => showWarningCard(
+              context,
+              def,
+              places: [for (final r in regions) names.region(r)],
+              tip: tip ? context.l10n.tutorial5 : null,
+            ),
           ),
         );
         if (choice == WarningChoice.genes && mounted) {
@@ -563,24 +572,31 @@ final class _GameScreenState extends State<GameScreen> {
           await _openGenes(forTrait: trait, tree: trait == null ? s.content.trees.first.id : null);
         }
       case _CardKind.rival:
-        haptic(context, Haptic.medium);
-        await _pointingAt(const {}, () => showRivalCard(context, s.content.rivalById[card.rival!]!));
+        await s.sound.card(
+          SoundCue.rival,
+          () => _pointingAt(const {}, () => showRivalCard(context, s.content.rivalById[card.rival!]!)),
+        );
       case _CardKind.offer:
         final offer = s.controller.snapshot.value?.offer;
         if (offer == null) return; // answered or gone meanwhile
         final regions = {if (offer.acceptable) ...?offer.preview?.helpedRegions};
-        await _pointingAt(regions, () => showOfferCard(context, places: [for (final r in regions) names.region(r)]), outlined: false);
+        await s.sound.card(
+          SoundCue.offer,
+          () => _pointingAt(regions, () => showOfferCard(context, places: [for (final r in regions) names.region(r)]), outlined: false),
+        );
       case _CardKind.civilization:
-        haptic(context, Haptic.success);
         final regions = {
           for (final r in s.controller.snapshot.value!.regions)
             if (r.populations.any((p) => p.species == SpeciesId.player)) r.id,
         };
-        final choice = await _pointingAt(
-          regions,
-          () => showCivilizationCard(context, places: [for (final r in regions) names.region(r)]),
-          docked: false,
-          outlined: false,
+        final choice = await s.sound.card(
+          SoundCue.civilization,
+          () => _pointingAt(
+            regions,
+            () => showCivilizationCard(context, places: [for (final r in regions) names.region(r)]),
+            docked: false,
+            outlined: false,
+          ),
         );
         if (choice == CivChoice.endNow) s.controller.submit(const EndRun());
     }
@@ -664,8 +680,10 @@ final class _GameScreenState extends State<GameScreen> {
     if (snap == null || _ending) return;
     final wasRunning = !c.clock.value.paused;
     c.pause();
+    _hear(SoundCue.open);
     final choice = await showGameMenu(context, snap);
     if (!mounted) return;
+    if (choice == null || choice == MenuChoice.resume) _hear(SoundCue.close);
     switch (choice) {
       case MenuChoice.endRun:
         if (await confirmEndRun(context)) {
@@ -725,7 +743,9 @@ final class _GameScreenState extends State<GameScreen> {
   /// the whole map again, a land brings its own panel. Dragging the map or
   /// taking a bonus leaves the panel.
   void _onMapTap() {
-    if (mounted && _panel != null) setState(() => _setPanel(null));
+    if (!mounted || _panel == null) return;
+    _hear(SoundCue.close);
+    setState(() => _setPanel(null));
   }
 
   /// A bonus tapped on the map, paused or not.
@@ -734,7 +754,6 @@ final class _GameScreenState extends State<GameScreen> {
     // It may be gone since the map drew it: nothing to refuse aloud.
     if (!mounted || !(_c.snapshot.value?.pickups.any((p) => p.id == id) ?? false)) return;
     _c.submit(CollectPickup(id!));
-    haptic(context, Haptic.light);
   }
 
   Widget? _panelView(Snapshot snap) {
@@ -800,6 +819,7 @@ final class _GameScreenState extends State<GameScreen> {
     final world = snap.events.where((e) => e.phase == EventPhase.active && e.target.isWorld).firstOrNull;
     final extinct = _ending && snap.outcome?.outcome == RunOutcome.extinct;
     final moment = _showingCards ? null : _stageMoment;
+    final paused = clock.paused && snap.status == RunStatus.running && moment == null && _beat == null;
 
     // The reader's order (08 §7.3), whatever is painted over what.
     Widget ordered(double order, Widget child) => ReadingOrder(order, child: child);
@@ -822,17 +842,14 @@ final class _GameScreenState extends State<GameScreen> {
           ),
         ),
         if (!_showingCards) ...[
-          if (_beat == null)
+          if (_beat == null && world != null)
             Positioned(
               top: frame.stripBottom,
-              left: 0,
+              left: frame.side,
               right: covered,
-              child: TopChips(
-                side: frame.side,
-                condition: world == null
-                    ? null
-                    : ordered(2, WorldConditionChip(event: world.event, onTap: () => _openWorld(WorldTab.log))),
-                paused: clock.paused && snap.status == RunStatus.running && moment == null,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: ordered(2, WorldConditionChip(event: world.event, onTap: () => _openWorld(WorldTab.log))),
               ),
             ),
           Positioned(
@@ -888,7 +905,7 @@ final class _GameScreenState extends State<GameScreen> {
             left: frame.side + corner + AppSpace.s,
             right: right + (panel == null ? corner : AppSize.touchTarget) + AppSpace.s,
             bottom: frame.bottom + 6,
-            child: Center(heightFactor: 1, child: ordered(8, NewsArea(queue: _news))),
+            child: Center(heightFactor: 1, child: ordered(8, NewsArea(queue: _news, idle: paused ? const PausedChip() : null))),
           ),
         ],
         Positioned(
@@ -931,7 +948,10 @@ final class _GameScreenState extends State<GameScreen> {
         // It follows the land it points at when the map moves.
         if (_beat != null && !_showingCards && moment == null)
           Positioned.fill(child: ListenableBuilder(listenable: _map.layout, builder: (context, _) => _coachMark(frame))),
+        // The same element whatever comes and goes before it: a coach mark looks
+        // for the stage chip in it.
         Positioned(
+          key: const ValueKey('strip'),
           top: 0,
           left: 0,
           right: 0,

@@ -11,8 +11,10 @@ import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../names.dart';
 import '../widgets/food_bar.dart';
+import '../widgets/labelled_button.dart';
 import '../widgets/side_panel.dart';
 import '../widgets/species_bits.dart';
+import '../widgets/tap_ink.dart';
 
 final class RegionPanel extends StatelessWidget {
   const RegionPanel({super.key, required this.snapshot, required this.region, required this.onRegion, required this.onClose});
@@ -216,16 +218,15 @@ final class _PopulationCardState extends State<_PopulationCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(
-            button: true,
+          LabelledButton(
             expanded: _open,
             label: '${names.species(p.species)}, ${f.population(p.size)}, '
                 '${p.fedBand == FedBand.atCapacity ? l10n.a11yFedAtCapacity : f.fedBand(p.fedBand)}, '
                 '${_open ? l10n.a11yWhyHide : l10n.a11yWhyShow}',
-            excludeSemantics: true,
-            child: InkWell(
+            onTap: () => setState(() => _open = !_open),
+            builder: (onTap) => TapInk(
               borderRadius: BorderRadius.circular(AppRadius.card),
-              onTap: () => setState(() => _open = !_open),
+              onTap: onTap,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.m, AppSpace.m, AppSpace.s),
                 child: Column(
@@ -337,13 +338,13 @@ final class _RouteRow extends StatelessWidget {
         if (x is RouteEffect) state = x.open ? l10n.routeOpensNext : l10n.routeClosesNext;
       }
     }
-    return Semantics(
-      button: true,
+    return LabelledButton(
       label: l10n.a11yRoute(names.region(from), names.region(other), state),
-      excludeSemantics: true,
-      child: InkWell(
+      sound: null, // the land it selects has its own
+      onTap: () => onRegion(other),
+      builder: (onTap) => TapInk(
         borderRadius: BorderRadius.circular(AppRadius.chip),
-        onTap: () => onRegion(other),
+        onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: AppSize.touchTarget),
           child: Row(

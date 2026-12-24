@@ -11,6 +11,7 @@ import '../notebook/notebook_pages.dart';
 import '../notebook/notebook_pane.dart';
 import '../notebook/notebook_pick.dart';
 import '../notebook/notebook_texts.dart';
+import '../sounds.dart';
 import '../widgets/page_strip.dart';
 import '../widgets/reading_pane.dart';
 import '../widgets/segment_tabs.dart';
@@ -183,7 +184,7 @@ final class _RecoveredBanner extends StatelessWidget {
               ),
               IconButton(
                 tooltip: context.l10n.a11yClose,
-                onPressed: onClose,
+                onPressed: context.withSound(onClose, SoundCue.close),
                 constraints: const BoxConstraints.tightFor(width: AppSize.touchTarget, height: AppSize.touchTarget),
                 icon: const GameIconView(GameIcon.close, color: AppColors.textPrimary),
               ),

@@ -7,6 +7,8 @@ import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../haptics.dart';
+import '../sounds.dart';
 import '../widgets/buttons.dart';
 import '../widgets/pointing_card.dart';
 import '../widgets/species_bits.dart';
@@ -87,7 +89,11 @@ Future<WarningChoice?> showWarningCard(BuildContext context, EventDef event, {Li
             ],
           ),
           actions: ButtonPair(
-            left: SecondaryButton(label: l10n.warningGenes, onPressed: () => Navigator.of(context).pop(WarningChoice.genes)),
+            left: SecondaryButton(
+              label: l10n.warningGenes,
+              sound: SoundCue.open,
+              onPressed: () => Navigator.of(context).pop(WarningChoice.genes),
+            ),
             right: PrimaryButton(label: l10n.warningOk, onPressed: () => Navigator.of(context).pop(WarningChoice.ok)),
           ),
         );
@@ -139,7 +145,7 @@ Future<CivChoice?> showCivilizationCard(BuildContext context, {List<String> plac
             ],
           ),
           actions: ButtonPair(
-            left: SecondaryButton(label: l10n.civEndNow, onPressed: () => Navigator.of(context).pop(CivChoice.endNow)),
+            left: SecondaryButton(label: l10n.civEndNow, sound: null, onPressed: () => Navigator.of(context).pop(CivChoice.endNow)),
             right: PrimaryButton(label: l10n.civKeepGoing, onPressed: () => Navigator.of(context).pop(CivChoice.keepGoing)),
           ),
         );
@@ -185,6 +191,7 @@ final class _OfferCard extends StatelessWidget {
     final total = s.content.balance.offerTtlTicks;
     void answer(bool accept) {
       s.controller.submit(AnswerOffer(accept: accept));
+      if (!accept) haptic(context, Haptic.light);
       if (Navigator.of(context).canPop()) Navigator.of(context).pop();
     }
 
@@ -266,7 +273,7 @@ final class _OfferCard extends StatelessWidget {
               ? PrimaryButton(label: l10n.offerDismiss, onPressed: () => answer(false))
               : ButtonPair(
                   left: SecondaryButton(label: l10n.offerDecline, onPressed: () => answer(false)),
-                  right: PrimaryButton(label: l10n.offerAccept, onPressed: () => answer(true)),
+                  right: PrimaryButton(label: l10n.offerAccept, sound: null, onPressed: () => answer(true)),
                 ),
         ],
       ),

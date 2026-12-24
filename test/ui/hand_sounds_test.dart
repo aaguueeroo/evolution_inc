@@ -1,0 +1,127 @@
+import 'package:evolution_inc/app/app_scope.dart';
+import 'package:evolution_inc/sim/sim.dart';
+import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
+import 'package:evolution_inc/ui/play/game_strip.dart';
+import 'package:evolution_inc/ui/widgets/side_panel.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../app/sound/recording_engine.dart';
+import 'game_harness.dart';
+import 'test_app.dart';
+
+/// Every touch sounds once, and vibrates once at most (09 §2.1, §6, §8).
+void main() {
+  late RecordingEngine engine;
+  late FixedClock clock;
+  late List<String> vibrations;
+
+  Future<AppServices> open(WidgetTester tester) async {
+    engine = RecordingEngine();
+    clock = FixedClock(DateTime.utc(2026, 12, 6));
+    vibrations = [];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method.startsWith('HapticFeedback')) vibrations.add('${call.arguments}'.split('.').last);
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    final (s, _) = await pumpGame(tester, settings: played.copyWith(sound: true), soundEngine: engine, clock: clock);
+    s.sound.start();
+    return s;
+  }
+
+  /// What [act] plays and how it vibrates, a while after the last one.
+  Future<(List<String>, List<String>)> heard(WidgetTester tester, Future<void> Function() act) async {
+    clock.time = clock.time.add(const Duration(minutes: 1));
+    engine.played.clear();
+    vibrations.clear();
+    await act();
+    await settleFrames(tester);
+    return ([...engine.played], [...vibrations]);
+  }
+
+  Matcher only(String sound, [String? vibration]) => isA<(List<String>, List<String>)>()
+      .having((h) => h.$1, 'sounds', [sound])
+      .having((h) => h.$2, 'vibrations', [?vibration]);
+
+  const tap = 'ui_tap.wav', select = 'ui_select.wav', opens = 'ui_open.wav', closes = 'ui_close.wav';
+
+  testWidgets('the map, the strip, the panels and the menu', (tester) async {
+    final s = await open(tester);
+    const sea = Offset(20, 80);
+    Future<void> touches(Finder f, String sound) async => expect(await heard(tester, () => tester.tap(f)), only(sound), reason: '$f');
+    Future<void> back() async => expect(await heard(tester, () => tester.binding.handlePopRoute()), only(closes));
+
+    await touches(find.text('2×'), tap);
+    await touches(find.bySemanticsLabel('Pause'), tap);
+    await touches(find.bySemanticsLabel('Zoom in'), tap);
+    s.map.zoom.value = 1;
+
+    // A land: its panel comes with this sound only, and so does its neighbor.
+    expect(await heard(tester, () async => s.map.tap(const RegionId('brimming_basin'))), only(select));
+    final route = find.bySemanticsLabel(RegExp('^Route from Brimming Basin to Folded Ridges'));
+    await scrollTo(tester, route);
+    await touches(route, select);
+    await touches(find.byTooltip('Close'), closes);
+    expect(await heard(tester, () async => s.map.tap(const RegionId('brimming_basin'))), only(select));
+    expect(await heard(tester, () async => s.map.tapSea()), only(closes));
+
+    await touches(find.text('World'), opens);
+    await touches(find.descendant(of: find.byType(SidePanelSlot), matching: find.text('Log')), tap);
+    expect(await heard(tester, () => tester.tapAt(sea)), only(closes));
+    await touches(find.bySemanticsLabel(RegExp('^Your species:')), opens);
+    await back();
+
+    await touches(find.byTooltip('Menu'), opens);
+    await back();
+    await touches(find.byTooltip('Menu'), opens);
+    await touches(find.text('Resume'), closes);
+    s.sound.dispose();
+  });
+
+  testWidgets('Genes: a command sounds by itself, and vibrates once', (tester) async {
+    final s = await open(tester);
+    Future<(List<String>, List<String>)> touch(Finder f) => heard(tester, () => tester.tap(f));
+    expect(await touch(find.text('Genes')), only(opens));
+    expect(await touch(find.text('Frost Lattice')), only(tap));
+    expect(await touch(find.textContaining('Develop for')), only('gene_develop.m4a', 'lightImpact'));
+    expect(await touch(find.byTooltip('What the marks mean')), only(tap));
+    expect(await touch(find.byTooltip('Close')), only(closes));
+    debugStateOf(s.controller.simulation!).playerSpecies.owned.add(const GeneId('slow_burn'));
+    s.controller.submit(const DropGene(Traits.communication)); // republish
+    await tester.pump();
+    expect(await touch(find.text('Slow Burn')), only(tap));
+    expect(await touch(find.text('Drop gene')), only(tap));
+    expect(await touch(find.text('Drop gene').last), only('gene_drop.m4a', 'lightImpact'));
+    expect(await touch(find.byTooltip('Back')), only(closes));
+    s.sound.dispose();
+  });
+
+  testWidgets('Settings: a switch taps, and says itself whether there is sound', (tester) async {
+    await open(tester);
+    Future<(List<String>, List<String>)> touch(Finder f) => heard(tester, () => tester.tap(f));
+    await touch(find.byTooltip('Menu'));
+    expect(await touch(find.text('Settings')), only(tap));
+    expect(await touch(find.text('Español')), only(tap));
+    expect(await touch(find.text('English')), only(tap));
+    expect((await touch(find.text('Sounds'))).$1, isEmpty);
+    expect(await touch(find.text('Sounds')), only(tap));
+    expect(await touch(find.byTooltip('Back')), only(tap));
+    AppScope.of(tester.element(find.byType(GameStrip))).sound.dispose();
+  });
+
+  testWidgets('cards come with the sound of what they tell, and Genes from one opens once', (tester) async {
+    final s = await open(tester);
+    Future<(List<String>, List<String>)> publish(SimEvent e) => heard(tester, () async => s.controller.debugPublish([e]));
+    expect(await publish(const EventWarned(90, EventId('long_winter'), EventTargetRef.world(), 1)), only('warning.m4a', 'mediumImpact'));
+    expect(await heard(tester, () => tester.tap(find.text('See genes'))), only(opens));
+    expect(await heard(tester, () => tester.tap(find.byTooltip('Back'))), only(closes));
+    expect(await publish(RivalWarned(s.content.rivals.first.id, 1)), only('rival_arrives.m4a', 'mediumImpact'));
+    expect(await heard(tester, () => tester.tap(find.text('Got it'))), only(tap));
+    expect(await publish(const CivilizationReached(0)), only('civilization.m4a', 'heavyImpact'));
+    expect(await heard(tester, () => tester.tap(find.text('Keep going'))), only(tap));
+    // What the world tells without a card vibrates once too.
+    expect(await publish(const StageReached(Stage.complexLife)), only('stage_reached.m4a', 'mediumImpact'));
+    s.sound.dispose();
+  });
+}

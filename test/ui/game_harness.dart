@@ -1,7 +1,9 @@
 import 'package:evolution_inc/app/app_scope.dart';
 import 'package:evolution_inc/app/game_controller.dart';
 import 'package:evolution_inc/app/persistence/repositories.dart';
+import 'package:evolution_inc/app/services.dart';
 import 'package:evolution_inc/app/settings.dart';
+import 'package:evolution_inc/app/sound/sound_engine.dart';
 import 'package:evolution_inc/game/world_map_game.dart';
 import 'package:evolution_inc/game/world_map_view.dart';
 import 'package:evolution_inc/l10n/app_localizations.dart';
@@ -31,9 +33,11 @@ Future<(AppServices, ManualTicks)> pumpGame(
   EdgeInsets insets = EdgeInsets.zero,
   SaveRepository? saves,
   void Function(GameController)? beforeOpening,
+  SoundEngine soundEngine = const SilentEngine(),
+  Clock? clock,
 }) async {
   final ticks = ManualTicks();
-  final base = testServices(settings: settings, ticks: ticks, content: content);
+  final base = testServices(settings: settings, ticks: ticks, content: content, clock: clock);
   final s = AppServices(
     content: base.content,
     controller: base.controller,
@@ -42,6 +46,7 @@ Future<(AppServices, ManualTicks)> pumpGame(
     saves: saves ?? base.saves,
     leaderboard: base.leaderboard,
     clock: base.clock,
+    soundEngine: soundEngine,
     mapBuilder: (context) => WorldMapView(services: AppScope.of(context)),
   );
   // As the app does: autosave and Best eras follow the run.

@@ -2,12 +2,15 @@
 // (§6.15), so a gene is in the same place in both: tiers are columns, left to
 // right, and chains are rows, with their connectors and the frame of a node.
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../../sim/sim.dart';
 import '../../theme/tokens.dart';
 import 'dashes.dart';
+import 'text_width.dart';
 
 /// The row of each gene; its column is its tier. A row of 1.5 is centered
 /// between two. Genes not listed take the next free row of their column.
@@ -239,4 +242,28 @@ final class _DashedBorder extends CustomPainter {
 
   @override
   bool shouldRepaint(_DashedBorder old) => false;
+}
+
+/// A gene's name in its node; it shrinks rather than break a word that is
+/// wider than the node.
+final class GeneName extends StatelessWidget {
+  const GeneName(this.text, {super.key, required this.style, this.maxLines = 2});
+
+  final String text;
+  final TextStyle style;
+  final int maxLines;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) {
+          // Text doesn't shrink quite evenly: a point to spare.
+          final fits = math.min(1.0, (box.maxWidth - 1) / longestWordWidth(context, text, style));
+          return Text(
+            text,
+            maxLines: maxLines,
+            overflow: TextOverflow.ellipsis,
+            style: style.copyWith(fontSize: style.fontSize! * fits),
+          );
+        },
+      );
 }

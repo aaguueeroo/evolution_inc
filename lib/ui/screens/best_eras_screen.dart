@@ -14,8 +14,10 @@ import '../notebook/notebook_texts.dart';
 import '../routes.dart';
 import '../widgets/buttons.dart';
 import '../widgets/game_frame.dart';
+import '../widgets/labelled_button.dart';
 import '../widgets/page_strip.dart';
 import '../widgets/segment_tabs.dart';
+import '../widgets/tap_ink.dart';
 import 'summary_screen.dart';
 
 final class BestErasScreen extends StatefulWidget {
@@ -163,12 +165,11 @@ final class _Filter extends StatelessWidget {
   static const _height = 36.0;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
+  Widget build(BuildContext context) => LabelledButton(
         selected: selected,
         label: semanticsLabel,
-        excludeSemantics: true,
-        child: InkWell(
+        onTap: onTap,
+        builder: (onTap) => TapInk(
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadius.chip),
           child: Padding(
@@ -236,19 +237,17 @@ final class LeaderboardRow extends StatelessWidget {
       ),
       Text(date, style: caption),
     ];
-    return Semantics(
-      container: true,
-      button: true,
+    return LabelledButton(
       label: l10n.a11yLeaderboardRow('$rank', tier, f.whole(r.score), origin, details, date),
-      excludeSemantics: true,
-      child: Material(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => SummaryView(record: r, readOnly: true)),
+      ),
+      builder: (onTap) => Material(
         color: AppColors.surfaceRaised,
         borderRadius: BorderRadius.circular(AppRadius.card),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => SummaryView(record: r, readOnly: true)),
-          ),
+        child: TapInk(
+          onTap: onTap,
           child: Container(
             constraints: const BoxConstraints(minHeight: _minHeight),
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.panel, vertical: AppSpace.xs),

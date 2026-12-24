@@ -21,13 +21,16 @@ import '../names.dart';
 import '../notebook/notebook_pick.dart';
 import '../notebook/notebook_texts.dart';
 import '../routes.dart';
+import '../sounds.dart';
 import '../widgets/buttons.dart';
 import '../widgets/era_record_strip.dart';
 import '../widgets/game_frame.dart';
+import '../widgets/labelled_button.dart';
 import '../widgets/notebook_marks.dart';
 import '../widgets/page_strip.dart';
 import '../widgets/reading_order.dart';
 import '../widgets/scroll_fade.dart';
+import '../widgets/tap_ink.dart';
 
 /// The era that just ended (RunStore.lastEra), with its rank once written.
 final class SummaryScreen extends StatelessWidget {
@@ -576,7 +579,7 @@ final class _RowButton extends StatelessWidget {
           button: true,
           child: Material(
             type: MaterialType.transparency,
-            child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(AppRadius.chip), child: child),
+            child: TapInk(onTap: context.withSound(onTap), borderRadius: BorderRadius.circular(AppRadius.chip), child: child),
           ),
         ),
       );
@@ -638,7 +641,7 @@ final class _Bar extends StatelessWidget {
     void again() => Routes.again(context, record.origin, record.difficulty);
     Widget iconOnly(GameIcon icon, String label, VoidCallback onPressed) => IconButton(
           tooltip: label,
-          onPressed: onPressed,
+          onPressed: context.withSound(onPressed),
           constraints: const BoxConstraints.tightFor(width: AppSize.touchTarget, height: AppSize.touchTarget),
           icon: GameIconView(icon, color: AppColors.textPrimary),
         );
@@ -686,15 +689,14 @@ final class _Bar extends StatelessWidget {
                     flex: 4,
                     child: ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: large ? double.infinity : (f.wide ? 200 : 180)),
-                      child: Semantics(
-                        button: true,
+                      child: LabelledButton(
                         label: l10n.a11ySummaryAgain(origin, names.formats.difficulty(record.difficulty)),
-                        excludeSemantics: true,
                         onTap: again,
-                        child: SecondaryButton(
+                        builder: (onTap) => SecondaryButton(
                           icon: iconForId(record.origin.value),
                           label: l10n.summaryAgain(origin),
-                          onPressed: again,
+                          sound: null, // [onTap] has it
+                          onPressed: onTap,
                         ),
                       ),
                     ),

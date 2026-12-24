@@ -1,7 +1,5 @@
-// What floats over the map's corners (08 §2): Genes and World, the map view
-// button, the world condition chip and the «Paused» chip.
-
-import 'dart:math' as math;
+// What floats over the map (08 §2): Genes and World, the map view button, the
+// world condition chip and the «Paused» chip.
 
 import 'package:flutter/material.dart';
 
@@ -11,6 +9,9 @@ import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../names.dart';
+import '../sounds.dart';
+import '../widgets/labelled_button.dart';
+import '../widgets/tap_ink.dart';
 
 /// Map chrome follows the system's text size up to 130% (08 §7.2).
 Widget _chrome(Widget child) => MediaQuery.withClampedTextScaling(maxScaleFactor: AppSize.maxTextScaleHud, child: child);
@@ -47,11 +48,11 @@ final class CornerButton extends StatelessWidget {
   static const _dot = 12.0;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
+  Widget build(BuildContext context) => LabelledButton(
         label: semantics,
-        excludeSemantics: true,
-        child: _chrome(
+        sound: SoundCue.open,
+        onTap: onTap,
+        builder: (onTap) => _chrome(
           SizedBox(
             width: widthOf(context),
             height: AppSize.cornerButtonHeight,
@@ -68,7 +69,7 @@ final class CornerButton extends StatelessWidget {
                       side: const BorderSide(color: AppColors.outline, width: 1.5),
                     ),
                     clipBehavior: Clip.antiAlias,
-                    child: InkWell(
+                    child: TapInk(
                       onTap: onTap,
                       highlightColor: AppColors.surfaceRaised,
                       child: Row(
@@ -195,11 +196,10 @@ final class MapViewButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
+  Widget build(BuildContext context) => LabelledButton(
         label: zoomedIn ? context.l10n.a11yWholeWorld : context.l10n.a11yZoomIn,
-        excludeSemantics: true,
-        child: DecoratedBox(
+        onTap: onTap,
+        builder: (onTap) => DecoratedBox(
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.card), boxShadow: AppElevation.shadow),
           child: Material(
             color: AppColors.surface,
@@ -208,7 +208,7 @@ final class MapViewButton extends StatelessWidget {
               side: const BorderSide(color: AppColors.outline, width: 1.5),
             ),
             clipBehavior: Clip.antiAlias,
-            child: InkWell(
+            child: TapInk(
               onTap: onTap,
               highlightColor: AppColors.surfaceRaised,
               child: SizedBox.square(
@@ -231,11 +231,11 @@ final class WorldConditionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = Names(context).event(event);
-    return Semantics(
-      button: true,
+    return LabelledButton(
       label: context.l10n.a11yWorldCondition(name),
-      excludeSemantics: true,
-      child: GestureDetector(
+      sound: SoundCue.open,
+      onTap: onTap,
+      builder: (onTap) => GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: ConstrainedBox(
@@ -251,60 +251,14 @@ final class WorldConditionChip extends StatelessWidget {
   }
 }
 
-/// The chips under the strip: the world condition at the left, and «Paused»
-/// centered, or beside it when the center is taken.
-final class TopChips extends StatelessWidget {
-  const TopChips({super.key, required this.side, required this.condition, required this.paused});
-
-  /// The free space at each side.
-  final double side;
-  final Widget? condition;
-  final bool paused;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        height: AppSize.touchTarget,
-        child: CustomMultiChildLayout(
-          delegate: _TopChipsLayout(side),
-          children: [
-            if (condition != null) LayoutId(id: _TopChip.condition, child: condition!),
-            if (paused) LayoutId(id: _TopChip.paused, child: const IgnorePointer(child: PausedChip())),
-          ],
-        ),
-      );
-}
-
-enum _TopChip { condition, paused }
-
-final class _TopChipsLayout extends MultiChildLayoutDelegate {
-  _TopChipsLayout(this.side);
-
-  final double side;
-
-  @override
-  void performLayout(Size size) {
-    var left = side;
-    if (hasChild(_TopChip.condition)) {
-      final chip = layoutChild(_TopChip.condition, BoxConstraints.loose(size));
-      positionChild(_TopChip.condition, Offset(side, (size.height - chip.height) / 2));
-      left += chip.width + AppSpace.s;
-    }
-    if (hasChild(_TopChip.paused)) {
-      final chip = layoutChild(_TopChip.paused, BoxConstraints.loose(size));
-      positionChild(_TopChip.paused, Offset(math.max(left, (size.width - chip.width) / 2), (size.height - chip.height) / 2));
-    }
-  }
-
-  @override
-  bool shouldRelayout(_TopChipsLayout old) => old.side != side;
-}
-
-/// «Paused», while the player holds the game (08 §6.4).
+/// «Paused», while the player holds the game (08 §6.4). The map under it
+/// keeps its touches.
 final class PausedChip extends StatelessWidget {
   const PausedChip({super.key});
 
   @override
-  Widget build(BuildContext context) => _Chip(text: context.l10n.hudPaused, border: AppColors.outline);
+  Widget build(BuildContext context) =>
+      IgnorePointer(child: _Chip(text: context.l10n.hudPaused, border: AppColors.outline));
 }
 
 final class _Chip extends StatelessWidget {

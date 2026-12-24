@@ -95,14 +95,15 @@ void main() {
           final box = number.renderObject! as RenderBox;
           expect(box.getTransformTo(null).getMaxScaleOnAxis(), moreOrLessEquals(1, epsilon: 0.001), reason: '$number');
         }
-        // Paused, with a world-wide event: its chip and «Paused» side by side.
-        void chipsApart() {
-          final condition = tester.getRect(find.byType(WorldConditionChip)), paused = tester.getRect(find.byType(PausedChip));
-          expect(condition.right, lessThan(paused.left));
-          expect(paused.right, lessThanOrEqualTo(size.width - s.map.cover.value.right));
+        // Paused: its chip is where the news comes, clear of the corners.
+        void pausedFits() {
+          final paused = tester.getRect(find.byType(PausedChip));
+          expect(paused.left, greaterThan(tester.getRect(find.byType(GenesButton)).right));
+          expect(paused.right, lessThan(tester.getRect(find.byType(MapViewButton)).left));
+          expect(paused.bottom, lessThanOrEqualTo(size.height - insets.bottom));
         }
 
-        chipsApart();
+        pausedFits();
         expect(tester.getRect(find.byTooltip(language == 'en' ? 'Menu' : 'Menú')).right, lessThanOrEqualTo(size.width - insets.left));
         for (final t in [find.byType(StageChip), find.byType(GenesButton), find.byType(MapViewButton), find.byType(WorldConditionChip)]) {
           expect(tester.getSize(t).height, greaterThanOrEqualTo(48));
@@ -119,7 +120,7 @@ void main() {
         await tester.drag(find.byType(RegionPanel), const Offset(0, -300));
         await tester.pumpAndSettle();
         fits('the region panel');
-        chipsApart();
+        pausedFits();
         await tester.tap(find.byType(StageChip));
         await tester.pumpAndSettle();
         expect(find.byType(RegionPanel), findsNothing);
