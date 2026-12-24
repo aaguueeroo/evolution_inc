@@ -91,7 +91,7 @@ void main() {
     }),
     'quiet_corner': ({required short}) => era((e) => (e..liveIn(regions.take(short ? 3 : 2))).see([civilization])),
     'far_voices': ({required short}) => era((e) => (e..liveIn(regions.take(short ? 4 : 5))).see([civilization])),
-    'few_and_enough': ({required short}) => era((e) => (e..own(genes.take(short ? 11 : 10))).see([civilization])),
+    'few_and_enough': ({required short}) => era((e) => (e..own(genes.take(short ? 12 : 11))).see([civilization])),
     'before_the_heat': ({required short}) => era((e) => e.see([if (short) started('warm_pulse'), civilization])),
     'full_notebook': ({required short}) {
       final book = Notebook();
@@ -101,7 +101,7 @@ void main() {
       return era(book: book, (e) => e.see([developed(genes.first)]));
     },
     'stubborn_life': ({required short}) =>
-        era(difficulty: short ? Difficulty.normal : Difficulty.harsh, (e) => e.end(RunOutcome.eraEnd)),
+        era(difficulty: Difficulty.harsh, (e) => (e..liveIn(regions.take(short ? 2 : 3))).end(RunOutcome.eraEnd)),
     'in_spite_of_it_all': ({required short}) =>
         era(difficulty: short ? Difficulty.normal : Difficulty.harsh, (e) => e.see([civilization])),
     'twice_over': ({required short}) {
