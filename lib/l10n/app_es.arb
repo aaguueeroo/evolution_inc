@@ -490,6 +490,7 @@
   "behindCold": "el frío",
   "behindHunger": "el hambre",
   "declineHurts": "Lo que le hace daño",
+  "declineCause": "{people} menos que hace una época, sobre todo por {cause}.",
   "declineNoCause": "{people} menos que hace una época, sin una causa principal clara.",
   "declineHelps": "Lo que puede ayudar",
   "declineShort": "Faltan {n} PE",

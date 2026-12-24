@@ -29,6 +29,7 @@ void main() {
     await tester.tap(find.text('Your species is shrinking, mostly from hunger'));
     await tester.pumpAndSettle();
     expect(find.descendant(of: find.byType(SpeciesPanel), matching: find.text('What hurts it')), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^[\d.]+[kM]? fewer than an epoch ago, mostly from hunger\.$')), findsOneWidget);
     await tester.tap(find.descendant(of: find.byType(DeclineHelp), matching: find.text('Slow Burn')));
     await tester.pumpAndSettle();
     expect(tester.widget<GenePane>(find.byType(GenePane)).id, const GeneId('slow_burn'));

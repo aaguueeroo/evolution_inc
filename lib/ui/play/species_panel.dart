@@ -14,7 +14,6 @@ import '../names.dart';
 import '../sounds.dart';
 import '../widgets/labelled_button.dart';
 import '../widgets/side_panel.dart';
-import '../widgets/species_bits.dart';
 import '../widgets/tap_ink.dart';
 import 'gene_texts.dart';
 
@@ -63,17 +62,19 @@ final class DeclineHelp extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final content = context.services.content;
-    final cause = decline.cause;
+    final names = Names(context);
+    final cause = decline.cause, lost = names.formats.population(decline.lost);
     final genes = genesAgainst(cause, snapshot, content);
     final spare = genes.isEmpty && cause?.kind == CauseKind.hunger ? spareGene(snapshot, content) : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PanelHeading(l10n.declineHurts, first: true),
-        if (cause == null)
-          Text(l10n.declineNoCause(Names(context).formats.population(decline.lost)), style: AppType.body)
-        else
-          CauseList(causes: [cause]),
+        // How many fewer there are, not all who died: births made up for some.
+        Text(
+          cause == null ? l10n.declineNoCause(lost) : l10n.declineCause(lost, names.causeBehind(cause)),
+          style: AppType.body,
+        ),
         PanelHeading(l10n.declineHelps),
         for (final g in genes) _GeneRow(gene: g, snapshot: snapshot, onTap: () => onGene(g.id)),
         if (spare != null)

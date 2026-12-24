@@ -207,9 +207,9 @@ final class NewsLine extends StatelessWidget {
                       Flexible(
                         child: Text.rich(
                           item.strong == null ? TextSpan(text: item.text) : withStrong(item.text, item.strong!),
-                          // Two on a phone; a third beside a panel, before
+                          // Two on a phone; up to four beside a panel, before
                           // the name of a land is cut.
-                          maxLines: 3,
+                          maxLines: 4,
                           overflow: TextOverflow.ellipsis,
                           style: AppType.label.copyWith(color: AppColors.textPrimary),
                         ),

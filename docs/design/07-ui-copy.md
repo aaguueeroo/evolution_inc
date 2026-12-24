@@ -206,6 +206,7 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 | `species.title` | always | Your species | Tu especie | 20 |
 | `declineHurts` | while the species collapses, first | What hurts it | Lo que le hace daño | 24 |
 | (its line) | the main cause and its people, as in «Why?» | Hunger −30k | Hambre −30 mil | |
+| `declineCause` | with a sure main cause; the net change, not all who died | {people} fewer than an epoch ago, mostly from {cause}. | {people} menos que hace una época, sobre todo por {cause}. | 80 |
 | `declineNoCause` | no sure main cause | {people} fewer than an epoch ago, with no single main cause. | {people} menos que hace una época, sin una causa principal clara. | 80 |
 | `declineHelps` | under it | What can help | Lo que puede ayudar | 24 |
 | `declineShort` | under a gene's name, instead of its cost (`gene.cost`) | {n} EP short | Faltan {n} PE | 20 |

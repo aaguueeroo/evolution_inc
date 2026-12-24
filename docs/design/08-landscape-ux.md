@@ -391,7 +391,7 @@ Same slot and width as the region panel; one panel at a time.
 - **Society:** status (icon + `headline`); cohesion line, bar with the needed mark, signed terms; knowledge bar and rate; the tip. **Before stage 3:** what a society needs, with a link to the Stage tab.
 - **Log:** as today: groups by epoch, `LogTile` cards. A line about a region selects it and swaps to its panel. Empty: `logEmpty`.
 
-**Species** (from population or EP, or the news that it shrinks): while the species collapses, first «What hurts it» (the main cause and its people over the last epoch, as a row of «Why?»; without a sure one, a sentence) and «What can help»: up to 2 rows, `surfaceRaised`, radius 12, 48 high, the trait's icon 20 in `accent`, the gene in `bodyStrong` over its cost in `accent` (or what is missing, in `textSecondary`; or when it will be ready), chevron → Genes on it; or one row to drop a gene; or a sentence. A divider, then origin and ability, traits, upkeep, income, developing now (05 §5.8), as one scrolling column.
+**Species** (from population or EP, or the news that it shrinks): while the species collapses, first «What hurts it» (a sentence: how many fewer than an epoch ago, and the main cause when it is sure) and «What can help»: up to 2 rows, `surfaceRaised`, radius 12, 48 high, the trait's icon 20 in `accent`, the gene in `bodyStrong` over its cost in `accent` (or what is missing, in `textSecondary`; or when it will be ready), chevron → Genes on it; or one row to drop a gene; or a sentence. A divider, then origin and ability, traits, upkeep, income, developing now (05 §5.8), as one scrolling column.
 
 ### 6.8 Cards that point at the map
 

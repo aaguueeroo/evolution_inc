@@ -2158,6 +2158,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get declineHurts => 'What hurts it';
 
   @override
+  String declineCause(String people, String cause) {
+    return '$people fewer than an epoch ago, mostly from $cause.';
+  }
+
+  @override
   String declineNoCause(String people) {
     return '$people fewer than an epoch ago, with no single main cause.';
   }

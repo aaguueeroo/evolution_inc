@@ -2253,6 +2253,17 @@
   "behindCold": "the cold",
   "behindHunger": "hunger",
   "declineHurts": "What hurts it",
+  "declineCause": "{people} fewer than an epoch ago, mostly from {cause}.",
+  "@declineCause": {
+    "placeholders": {
+      "people": {
+        "type": "String"
+      },
+      "cause": {
+        "type": "String"
+      }
+    }
+  },
   "declineNoCause": "{people} fewer than an epoch ago, with no single main cause.",
   "@declineNoCause": {
     "placeholders": {

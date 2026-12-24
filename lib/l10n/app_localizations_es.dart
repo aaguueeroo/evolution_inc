@@ -2159,6 +2159,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get declineHurts => 'Lo que le hace daño';
 
   @override
+  String declineCause(String people, String cause) {
+    return '$people menos que hace una época, sobre todo por $cause.';
+  }
+
+  @override
   String declineNoCause(String people) {
     return '$people menos que hace una época, sin una causa principal clara.';
   }

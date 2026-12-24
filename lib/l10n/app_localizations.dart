@@ -3102,6 +3102,12 @@ abstract class AppLocalizations {
   /// **'What hurts it'**
   String get declineHurts;
 
+  /// No description provided for @declineCause.
+  ///
+  /// In en, this message translates to:
+  /// **'{people} fewer than an epoch ago, mostly from {cause}.'**
+  String declineCause(String people, String cause);
+
   /// No description provided for @declineNoCause.
   ///
   /// In en, this message translates to:
