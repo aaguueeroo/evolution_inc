@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../sim/sim.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../widgets/cross_fade.dart';
 import '../widgets/segment_tabs.dart';
 import '../widgets/side_panel.dart';
 import 'log_tab.dart';
@@ -54,6 +55,7 @@ final class WorldPanel extends StatelessWidget {
         onClose: onClose,
         child: AnimatedSwitcher(
           duration: AppMotion.fast,
+          transitionBuilder: crossFade,
           child: KeyedSubtree(
             key: ValueKey(tab),
             child: switch (tab) {

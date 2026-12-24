@@ -395,7 +395,8 @@ final class _RegionList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final snapshot = services.controller.snapshot.value, layout = services.map.layout.value;
-    if (snapshot == null || layout == null) return const SizedBox.shrink();
+    // The layout may still be another map's, which this one replaces.
+    if (snapshot == null || layout == null || game.driver.frame == null) return const SizedBox.shrink();
     final (box, lands) = layout;
     final highlight = services.map.highlight.value;
     final placing = highlight.kind == MapHighlightKind.startRegions;

@@ -63,6 +63,20 @@ void main() {
     expect(find.text('Your species'), findsOneWidget);
   });
 
+  testWidgets('back to a gene still fading out: a quick look at another breaks nothing', (tester) async {
+    await pumpGame(tester);
+    await openGenes(tester);
+    await tester.tap(find.text('Ember Skin').first);
+    await tester.pumpAndSettle();
+    for (final gene in ['Frost Lattice', 'Ember Skin']) {
+      await tester.tap(find.text(gene).first);
+      await tester.pump(const Duration(milliseconds: 40));
+    }
+    expect(tester.takeException(), isNull);
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byType(GenePane), matching: find.text('Ember Skin')), findsOneWidget);
+  });
+
   testWidgets('a gene that can\'t be developed says why, to a screen reader too; Drop asks first; a pinned gene has no Drop',
       (tester) async {
     final (s, _) = await pumpGame(tester);

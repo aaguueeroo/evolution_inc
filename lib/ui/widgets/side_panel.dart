@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import 'cross_fade.dart';
 import 'game_frame.dart';
 
 /// The place of the side panel: slides its [panel] in and out (fades with
@@ -74,6 +75,7 @@ final class _SidePanelSlotState extends State<SidePanelSlot> with SingleTickerPr
           ),
           child: AnimatedSwitcher(
             duration: AppMotion.fast,
+            transitionBuilder: crossFade,
             layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, ?current]),
             child: shown,
           ),

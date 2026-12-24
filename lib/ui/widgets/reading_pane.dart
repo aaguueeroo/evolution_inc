@@ -9,6 +9,7 @@ import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../sounds.dart';
+import 'cross_fade.dart';
 import 'game_frame.dart';
 
 /// The pane's place, at the right, through the inset. Its [pane] cross-fades
@@ -28,6 +29,7 @@ final class ReadingPaneSlot extends StatelessWidget {
           ),
           child: AnimatedSwitcher(
             duration: AppMotion.fast,
+            transitionBuilder: crossFade,
             layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, ?current]),
             child: pane,
           ),

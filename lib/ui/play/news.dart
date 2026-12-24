@@ -11,6 +11,7 @@ import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../names.dart';
 import '../sounds.dart';
+import '../widgets/cross_fade.dart';
 import '../widgets/map_first.dart';
 import '../widgets/tap_ink.dart';
 
@@ -140,9 +141,7 @@ final class NewsArea extends StatelessWidget {
               duration: (context.reduceMotion ? AppMotion.fast : AppMotion.medium) * 2,
               switchInCurve: _secondHalf,
               switchOutCurve: _secondHalf,
-              // Without the default's key: news held just after it came leaves
-              // two empty places, or the same line twice, on their way out.
-              transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: child),
+              transitionBuilder: crossFade,
               child: item == null
                   ? idle ?? const SizedBox.shrink()
                   : Dismissible(

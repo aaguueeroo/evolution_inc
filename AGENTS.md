@@ -30,6 +30,7 @@ This file keeps only facts about this repository.
 
 ## Testing
 
+- **Random taps:** `test/ui/random_taps_test.dart` taps at random all over the app. After changing screens, hunt for longer: `RANDOM_TAPS=1500 RANDOM_SEED=100 RANDOM_SEEDS=8 flutter test test/ui/random_taps_test.dart`.
 - **Build side effects:** `ios/Runner.xcodeproj/project.pbxproj` and `ios/Podfile.lock` can change on iOS builds; restore them unless a feature changed them on purpose.
 - **iOS builds:** run with `export LANG=en_US.UTF-8` (CocoaPods fails without UTF-8). Simulator builds are arm64 only (`ARCHS[sdk=iphonesimulator*] = arm64`): this Xcode's `lipo` rejects Flutter's two-architecture check. Minimum iOS 15 (Runner and pods).
 - **Android:** `adb` and `emulator` are in `~/Library/Android/sdk/`; the app id is `es.aaguueeroo.evolution_inc`.

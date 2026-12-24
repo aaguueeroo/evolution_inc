@@ -17,6 +17,18 @@ import 'test_app.dart';
 void main() {
   const basin = RegionId('brimming_basin'), crown = RegionId('pale_crown'), terraces = RegionId('cinder_terraces');
 
+  testWidgets('a game opened again with a bonus on its map', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played);
+    await leaveBonus(tester, s, const RegionId('brimming_basin'));
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    await settleFrames(tester);
+    expect(find.bySemanticsLabel(RegExp('Brimming Basin')), findsWidgets);
+  });
+
   testWidgets('a tap takes a bonus, paused too, and nothing else: not its land, not a zoom, not the open panel', (tester) async {
     final (s, _) = await pumpGame(tester, settings: played);
     final c = s.controller, map = s.map;
