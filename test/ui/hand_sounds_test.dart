@@ -1,6 +1,7 @@
 import 'package:evolution_inc/app/app_scope.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
+import 'package:evolution_inc/ui/app.dart';
 import 'package:evolution_inc/ui/play/game_strip.dart';
 import 'package:evolution_inc/ui/widgets/side_panel.dart';
 import 'package:flutter/services.dart';
@@ -16,15 +17,19 @@ void main() {
   late FixedClock clock;
   late List<String> vibrations;
 
-  Future<AppServices> open(WidgetTester tester) async {
+  void listen(WidgetTester tester) {
     engine = RecordingEngine();
     clock = FixedClock(DateTime.utc(2026, 12, 6));
     vibrations = [];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method.startsWith('HapticFeedback')) vibrations.add('${call.arguments}'.split('.').last);
+      if (call.method.startsWith('HapticFeedback')) vibrations.add('${call.arguments ?? 'vibrate'}'.split('.').last);
       return null;
     });
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+  }
+
+  Future<AppServices> open(WidgetTester tester) async {
+    listen(tester);
     final (s, _) = await pumpGame(tester, settings: played.copyWith(sound: true), soundEngine: engine, clock: clock);
     s.sound.start();
     return s;
@@ -94,6 +99,56 @@ void main() {
     expect(await touch(find.text('Drop gene')), only(tap));
     expect(await touch(find.text('Drop gene').last), only('gene_drop.m4a', 'lightImpact'));
     expect(await touch(find.byTooltip('Back')), only(closes));
+    s.sound.dispose();
+  });
+
+  testWidgets('the start of an era: the Title, the origin, the difficulty and the first land', (tester) async {
+    listen(tester);
+    final s = testServices(settings: played.copyWith(sound: true), soundEngine: engine, clock: clock, map: true);
+    onPhone(tester);
+    await tester.pumpWidget(EvolutionIncApp(services: s));
+    await settleFrames(tester);
+    Future<void> touches(Finder f, String sound, [String? vibration]) async =>
+        expect(await heard(tester, () => tester.tap(f, warnIfMissed: false)), only(sound, vibration), reason: '$f');
+    Future<void> land(String id, String sound, [String? vibration]) async =>
+        expect(await heard(tester, () async => s.map.tap(RegionId(id))), only(sound, vibration), reason: id);
+
+    await touches(find.text('Best eras'), tap);
+    await touches(find.byTooltip('Back'), tap);
+    await touches(find.text('New era'), tap);
+    await touches(find.bySemanticsLabel(RegExp('^Fire, 2 of 4')), tap);
+    final difficulty = find.bySemanticsLabel(RegExp('^Difficulty, '));
+    await touches(difficulty, tap);
+    await touches(find.text('Harsh'), tap);
+    await touches(difficulty, tap);
+    expect(await heard(tester, () => tester.tapAt(const Offset(20, 300))), only(tap), reason: 'beside the card');
+    expect(find.text('Harsh'), findsOneWidget, reason: 'only the chip');
+    await touches(find.bySemanticsLabel(RegExp('^Air, 1 of 4')), tap);
+    await touches(find.text('Choose Air'), tap);
+
+    await land('pale_crown', 'ui_refused.wav', 'vibrate');
+    await land('brimming_basin', select);
+    await touches(find.byTooltip('Close'), closes);
+    await land('brimming_basin', select);
+    await land('glare_flats', select);
+    expect(await heard(tester, () => tester.binding.handlePopRoute()), only(closes), reason: "the phone's back");
+    await land('glare_flats', select);
+    expect(await heard(tester, () async => s.map.tapSea()), only(closes), reason: 'the sea');
+    await land('glare_flats', select);
+    await land('pale_crown', 'ui_refused.wav', 'vibrate');
+
+    // Another origin while the placement leaves: only the button is heard.
+    await land('glare_flats', select);
+    clock.time = clock.time.add(const Duration(minutes: 1));
+    engine.played.clear();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pump();
+    clock.time = clock.time.add(const Duration(minutes: 1));
+    await tester.tapAt(tester.getCenter(find.text('Choose Air')));
+    await settleFrames(tester);
+    expect(engine.played, [tap, tap]);
+    await land('brimming_basin', select);
+    await touches(find.text('Place life here'), 'region_settled.m4a');
     s.sound.dispose();
   });
 

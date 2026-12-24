@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../sounds.dart';
+import 'tap_ink.dart';
 
 /// Equal tiles that grow together with their names: side by side, or one under
 /// another when the text is too large for a word to fit in a third.
@@ -43,8 +45,8 @@ final class TitleTile extends StatelessWidget {
           color: AppColors.surfaceOverMap,
           clipBehavior: Clip.antiAlias,
           borderRadius: BorderRadius.circular(AppRadius.card),
-          child: InkWell(
-            onTap: onPressed,
+          child: TapInk(
+            onTap: context.withSound(onPressed),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: AppSize.titleTileHeight),
               child: Padding(

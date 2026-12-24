@@ -18,7 +18,6 @@ Short sounds answer the player's hand and the moments of the world, over a quiet
 - **Ambience** plays only in an era: tense in a Long Winter or a Warm Pulse, half as loud while the game waits, and not at all over the player's own music or a screen reader (§5, §6).
 - **The setting** «Sounds» turns off effects and ambience together; vibration has its own (§7).
 - **A touch** sounds once: a tap, a land selected, something opened or closed, or what the touch caused (a gene, a bonus). A card comes with the sound of what it tells (§2.1, §6).
-- **Still to come:** the touches that don't go through the shared buttons in Title, the choice of an origin and start placement (a land chosen, or refused).
 
 ## Copy
 

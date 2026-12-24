@@ -18,6 +18,7 @@ import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../names.dart';
 import '../routes.dart';
+import '../sounds.dart';
 import '../widgets/buttons.dart';
 import '../widgets/game_frame.dart';
 import '../widgets/map_first.dart';
@@ -84,18 +85,32 @@ final class _PlacementScreenState extends State<PlacementScreen> {
   /// has another one selected.)
   RegionId? get _chosen => _starts.contains(_map.selected.value) ? _map.selected.value : null;
 
-  void _onSelected() => setState(() {
-        if (_chosen != null) _refusal?.cancel();
-      });
+  void _onSelected() {
+    // The next placement gets the map ready while this one may still be
+    // leaving: that isn't the player's hand here.
+    if (ModalRoute.of(context)!.isCurrent) {
+      if (_chosen != null) {
+        _hear(SoundCue.select);
+      } else if (_map.selected.value == null && !_refused) {
+        _hear(SoundCue.close);
+      }
+    }
+    setState(() {
+      if (_chosen != null) _refusal?.cancel();
+    });
+  }
+
+  void _hear(SoundCue cue) => context.readServices.sound.ui(cue);
 
   void _onTap() {
     final region = _map.selected.value;
     if (region == null || _starts.contains(region)) return;
+    _hear(SoundCue.refused);
+    _refusal?.cancel();
+    setState(() => _refusal = Timer(AppMotion.banner, () => setState(() {})));
     _map
       ..selected.value = null
       ..shakeRegion(region);
-    _refusal?.cancel();
-    setState(() => _refusal = Timer(AppMotion.banner, () => setState(() {})));
   }
 
   void _close() => _map.selected.value = null;
@@ -245,7 +260,7 @@ final class _StartPanel extends StatelessWidget {
     return SidePanel.titled(
       title: names.region(region),
       onClose: onClose,
-      footer: PrimaryButton(label: l10n.placementPlace, onPressed: onPlace),
+      footer: PrimaryButton(label: l10n.placementPlace, sound: null, onPressed: onPlace),
       child: ListView(
         padding: SidePanel.contentPadding(context),
         children: [

@@ -14,6 +14,8 @@ import '../context_ext.dart';
 import '../names.dart';
 import 'first_line_icon.dart';
 import 'game_frame.dart';
+import 'labelled_button.dart';
+import 'tap_ink.dart';
 
 final class OriginCards extends StatelessWidget {
   const OriginCards({
@@ -116,18 +118,18 @@ final class _CardButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
+  Widget build(BuildContext context) => LabelledButton(
         selected: selected,
         label: label,
-        child: Material(
+        onTap: onTap,
+        builder: (onTap) => Material(
           color: selected ? AppColors.accentFill : AppColors.surface,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.card),
             side: selected ? const BorderSide(color: AppColors.accent, width: 2) : const BorderSide(color: AppColors.outline),
           ),
-          child: InkWell(onTap: onTap),
+          child: TapInk(onTap: onTap),
         ),
       );
 }

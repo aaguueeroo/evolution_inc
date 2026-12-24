@@ -1,7 +1,7 @@
 ---
 type: design
 document: D9 sound and haptics
-status: built except some touches of the title and the start of an era; not yet heard on a phone
+status: built; not yet heard on a phone
 owner: Audio designer
 date: 2026-12-24
 inputs:
@@ -35,7 +35,7 @@ inputs:
 
 ### 2.1 The player's hand
 
-These answer a touch, so they always play, at every speed and in pause.
+These answer a touch, so they always play, at every speed and in pause. Android's own click on buttons is off: with it every touch would sound twice, and it doesn't follow our setting (§7).
 
 | Id | File | When | Level | Haptic | Gap |
 |---|---|---|---|---|---|
