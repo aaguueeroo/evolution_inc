@@ -62,6 +62,7 @@ const ICON = {
   timer: `<circle cx="12" cy="13" r="8"/>` + P('M12,13V8.5M10,3H14'), plus: P('M12,6V18M6,12H18'),
   zoomIn: `<circle cx="10.5" cy="10.5" r="6.5"/>` + P('M15.5,15.5L21,21M10.5,7.5V13.5M7.5,10.5H13.5'),
   wholeWorld: P('M4,9V5H8M16,5H20V9M20,15V19H16M8,19H4V15') + `<circle cx="12" cy="12" r="3"/>`,
+  warning: P('M12,3.5L21.5,20.5H2.5ZM12,10V14.5') + dots([[12, 17.4, 1.2]]),
   leaderboard: P('M3,21V13H9V21M9,13V7H15V21M15,16H21V21M3,21H21'),
   up: `<path d="M12,6L20,18H4Z" fill="currentColor"/>`, downT: `<path d="M12,18L4,6H20Z" fill="currentColor"/>`,
 };

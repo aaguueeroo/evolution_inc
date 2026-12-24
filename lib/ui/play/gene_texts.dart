@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../sim/sim.dart';
+import '../../theme/icons.dart';
 import '../context_ext.dart';
 import '../names.dart';
 
@@ -29,16 +30,19 @@ final class GeneTexts {
     return bias + chain.indexOf(gene) + 1;
   }
 
-  /// The effects block (OI-31): trait level, upkeep, each modifier signed.
-  List<String> effects(GeneDef gene) {
+  /// The effects block (OI-31): trait level, upkeep, each modifier signed,
+  /// with the icon of what it changes.
+  List<({GameIcon? icon, String text})> effects(GeneDef gene) {
     final f = names.formats;
     final trait = gene.trait;
     final upkeep = trait != null ? content.traitById[trait]!.upkeepPerLevel : (gene.upkeep ?? 0);
     String signed(double share) => '${share >= 0 ? '+' : '−'}${f.percent(share.abs())}';
     return [
-      if (trait != null) l10n.geneEffectTrait(names.trait(trait), '${levelGiven(gene)}'),
-      if (upkeep > 0) l10n.geneEffectUpkeep(f.percent(upkeep)),
-      for (final m in gene.modifiers) l10n.geneEffectModifier(modifier(m.key), signed(m.factor - 1)),
+      if (trait != null)
+        (icon: iconForId(trait.value), text: l10n.geneEffectTrait(names.trait(trait), '${levelGiven(gene)}')),
+      if (upkeep > 0) (icon: GameIcon.food, text: l10n.geneEffectUpkeep(f.percent(upkeep))),
+      for (final m in gene.modifiers)
+        (icon: null, text: l10n.geneEffectModifier(modifier(m.key), signed(m.factor - 1))),
     ];
   }
 

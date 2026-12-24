@@ -1,13 +1,14 @@
 ---
 type: design
 document: D8 landscape UX and world map
-status: ready to build (CR-06, accepted by Julia 2026-12-22)
+status: ready to build (CR-06, accepted by Julia 2026-12-22; §6.10, §6.11 and §6.15 completed for CR-20, 2026-12-24)
 owner: Designer
 date: 2026-12-22
 inputs:
   - docs/design/change-log.md CR-06
   - docs/design/05-ux-ui-spec.md, 06-design-system.md, 07-ui-copy.md
   - assets/data/world.json, assets/data/map.json (this document's geometry)
+  - docs/design/10-achievements.md, assets/data/achievements.json (§6.15)
 ---
 
 # Evolution Inc. — Landscape and the world map
@@ -257,15 +258,16 @@ Display only; no rule reads it. `world.json` stays the source for names, dials, 
 
 ### 6.1 Title
 
-*Goal: get back into the era, or start one.* Mockups 17, 18.
+*Goal: get back into the era, or start one.* Mockups 17, 18, 44.
 
 - **Background:** the world map without names, chips or populations, 1.15× of zoom 1, drifting sideways ±40 units over 60 s (`titleDrift`; still with reduce motion). Over it, a gradient from `canvas` (left 0–38%) to 15% `canvas` on the right.
 - **Left column**, x = 20 (or I + 8), width 292 (320 from 740 wide), centered vertically:
-  1. Wordmark (`display`, dot in `accent`) · 2. `titleTagline` (`body`, secondary) · 3. save card (origin glyph 28 in `accent` + `titleSaveCard`, `label`, two lines) · 4. **Continue** (primary, 48) · 5. **New era** (secondary, 48; primary with no save) · 6. row of 48: Best eras · Settings (icon + text).
+  1. Wordmark (`display`, dot in `accent`) · 2. `titleTagline` (`body`, secondary) · 3. save card (origin glyph 28 in `accent` + `titleSaveCard`, `label`, two lines) · 4. **Continue** (primary, 48) · 5. **New era** (secondary, 48; primary with no save) · 6. three equal tiles, 8 apart: **Notebook · Best eras · Settings** (`TitleTile`: 52 high, radius 12, `surface` at 80%, icon 20 over `label`).
+- **The notebook's new mark:** a 10 pt `accent` dot at the icon's top right while something was added since the notebook was last opened. No number: what is new is for the player to find.
 - **States:** no save (no card, no Continue; the column centers); save; **save error** or **incompatible save**: the message in `body` `warning` with a warning icon takes the card's place, New era is primary. The background never shows the saved world's state.
-- **Large text:** the column scrolls, wordmark first. At 200% the tagline stays; the map keeps still.
+- **Large text:** the column scrolls, wordmark first. At 200% the tagline stays; the map keeps still. A tile whose name doesn't fit in one line takes two and the three grow together.
 - **Replace dialog** (`dialogReplaceSave*`): centered `AppCard`, 360 wide, buttons side by side: «Keep playing it» left (secondary), «Start new era» right (destructive).
-- **Reader:** wordmark, tagline, save card (one element), Continue, New era, Best eras, Settings. The map is decoration.
+- **Reader:** wordmark, tagline, save card (one element), Continue, New era, Notebook («Notebook, new entries» when marked), Best eras, Settings. The map is decoration.
 
 ### 6.2 Origin pick, with difficulty
 
@@ -414,17 +416,54 @@ Mockup 21. Opened with ☰: pauses. Centered card 520 wide (560) over the 60% sc
 
 ### 6.10 Summary
 
-Mockups 19, 20. The map behind at 16%, as the era left it.
+*Goal: take in how the era went, see what it left you, and start another.* Mockups 19, 20 (Civilization), 40, 41 (Society), 42 (Extinct), 43 (too short). The map behind at 16%, as the era left it, under a `canvas` gradient on the left column and at the bottom, so no line crosses a text.
 
-- **Left** (0.8 of the width): tier icon 30 + name (`display`; `danger` for Extinct), story (`body`, secondary), «Score», the number (`score`, 48/54), rank note (`accent`).
-- **Right** (1): card with the three parts (rows of 36–40), the 24-epoch timeline (cells 14 high, climate epochs in their temperature color **and** marked with the event's icon above), facts (`caption`: origin · difficulty · seed · genes).
-- **Bottom bar** 64 + B: «Back to title» (text) at the left; Best eras (secondary, 150) and **New era** (primary, 180/220) at the right.
-- **Large text:** both columns become one scrolling page; the bar stays.
-- **Read only** (from Best eras): strip with back and the tier's name; no rank note, no bar.
+```
+[era record: 24 cells, edge to edge, its events above]                 32
+[tier                    ]   ┌ card ────────────────────────────┐
+[story · what was missing]   │ New in this era                  │
+[4,862  Score            ]   │ How the score adds up            │
+[       rank             ]   └──────────────────────────────────┘
+                              (nudge: one still to do          ›)      52
+[Back to title] [Best eras]            [Water again]  [New era]        64 + B
+```
+
+| Part | Content |
+|---|---|
+| **Era record** (`EraRecordStrip`, replaces `TimelineStrip` here) | The era line of the game, grown: 24 cells 8 high, 2 apart, 32 in all with the marks (16) above them; from y 8 (14 from 740 wide), side margin 16 (I). Lived in `accent` 75%, climate epochs in their temperature color **and** marked with the event's icon, the extinct epoch in `danger` with ✕, not lived in `surfaceRaised`. Rivals as their triangles. One mark per epoch, as built |
+| **Left column** | Tier icon 30 + name (`display`; 28/36 under 740 wide; `danger` for Extinct) · **story** (`body`, `textPrimary`) · **what was missing** (`label`, secondary; 07 §17.10; none on Civilization) · the score (`score`) with, at its right, «Score» (`caption`) over the **rank note** (`label` semibold, `accent`), or, when the era is too short to rank, why (`label`, secondary). Centered vertically |
+| **Card** (318 wide; 420), one scrolling column | 1. **New in this era**, only if something is: a 40 mark, name (`bodyStrong`) and description (`caption`) per achievement, **newest first**; then a 44 row (48 of touch), notebook icon + «5 new entries in your notebook» + chevron → the notebook. With achievements but no other entries, the row stays and only opens the notebook. 2. **How the score adds up:** the three parts and the facts line (origin · difficulty · seed · genes). Rows of 30 (32), or 38 (40) when nothing is new and the card is all theirs. A 24 fade marks the cut edge |
+| **Nudge** (`NudgeRow`) | Right above the two play buttons, 52 high: the hollow mark 36, «Still to do: {name}.» in `textPrimary` semibold + the description, `caption`, up to three lines, progress last when it has any; chevron → that entry in the notebook. None left: the card takes the room |
+| **Bar** | «Back to title» and «Best eras» (icon + text) as quiet buttons at the left; at the right **«Water again»** (secondary, origin glyph, 156–200) and **New era** (primary, 140 · 190) |
+
+- **Playing again in one tap:** «Water again» goes straight to Placement (§6.3) with the same origin and difficulty and a new world seed. Back from there leads to Origin pick with that origin selected. New era goes to Origin pick, as always.
+- **What gives way at 667×375:** the card scrolls, so the score's parts slip under the edge when there is news; the score itself never does. Then the third line of the nudge. Tier, story, what was missing, score, rank and the bar are always whole.
+
+**How it comes in.** The era replays, the score grows with it, and what it left lands last. The layout is final from the first frame: nothing moves to make room.
+
+| From | What |
+|---|---|
+| 0 ms | The map dims from full to 16% (`motionSlow`); tier and story fade in. **The bar is there and works at once** |
+| 400 | The era record fills left to right for `motionEraReplay` (1,200 ms); each mark pops in (120 ms) as the fill reaches it; the score counts up in step with it. An extinct era stops at its epoch |
+| 1600 | What was missing and the rank note fade in (220 ms) |
+| 1800 | The card fades in; each new mark turns from hollow to filled (scale 1.12 → 1, 160 ms), 120 ms apart, up to four; the rest are already filled. One `hapticLight` with the first |
+| last | The nudge fades in (220 ms) |
+
+A tap anywhere, or any scroll, jumps to the end. Reduce motion or a screen reader: everything at once. It plays once, when the era ends; coming back from the notebook or Best eras shows it finished.
+
+- **Large text:** from 130%, one scrolling page: record, left column, card, nudge; the bar stays, and under 740 wide its quiet buttons keep only their icons (Back, Best eras).
+- **Read only** (from Best eras): strip with back and the tier's name; the record under it, no replay, no rank or «too short» note, no New in this era, no nudge, no bar. What was missing stays, if the era stored it.
+- **Reader:** tier (heading), story, what was missing, «Score, 4,862» and the rank, new achievements («Far Voices, noted. Reach Civilization…»), entries row, score parts, facts, the record as one list, the nudge, Back to title, Best eras, «Water again, Normal», New era.
 
 ### 6.11 Best eras
 
-Mockup 22. Strip: back, title, filters (All + 4 origins; icon only under 740 wide; 36 high in 48 targets, selected in `accent`). Rows of 60 on `surfaceRaised`, full width, max 900: rank · tier icon · «4,862 · Civilization» over «Epoch 24 · peak 812k» · origin glyph · date · chevron. Tap → read-only summary. Empty: text and «Start an era», centered. **One difficulty at a time** (spec DIFF-4): a three-segment switch Gentle · Normal · Harsh at the right of the strip (segments 36 high in 48 targets, selected in `accent`), opening on the level of the last era played; the origin filters apply inside it, and the empty state names the level. Records without a difficulty (older ones) are Gentle (DIFF-5).
+Mockups 22, 45, 46. Strip: back, title, origin filters, then the **difficulty switch** at the right.
+
+- **Difficulty switch:** the segmented control of §6.7, three segments (Gentle · Normal · Harsh), one list at a time (DIFF-4). It opens on the level of the last era played. Records without a level are Gentle (DIFF-5).
+- **Origin filters** apply inside the level: «All», then the four origins as 36×36 glyphs in 48 targets, 6 apart (8); the chosen one in `accent` border and icon and, from 740 wide, with its name.
+- **Rows** of 60 on `surfaceRaised`, full width, max 900: rank · tier icon · «4,862 · Civilization» over «Epoch 24 · peak 812k» · origin glyph and name · date · chevron. **No difficulty on the row:** the switch says it. Tap → read-only summary.
+- **Empty:** icon, the text that names the level (and the origin, with a filter on) and «Start an era», centered.
+- **Large text:** above 130% the filters move under the strip as a row of their own.
 
 ### 6.12 Settings and How to play
 
@@ -451,6 +490,74 @@ Pickups need no beat: the first one ever shows its tag «Tap to collect» under 
 - **Content error:** `canvas`, centered column of 420: warning icon 32, title, text (existing copy), no map.
 - **Save error while playing:** a news line in warning style, for 8 s, repeated on the next failed autosave: «Your era couldn't be saved.» Playing goes on. After «Save and quit» fails, a dialog: try again, or quit without saving.
 - **Save that can't be opened:** on the Title (6.1).
+
+### 6.15 Notebook
+
+*Goal: leaf through what my species has met, and find something I haven't tried.* Mockups 29–38 (screens), 47, 48 (marks). Rules: `10-achievements.md` §4, §7.4.
+
+A page of the same chart the world is drawn on, that fills in as you play. What is there is lit; what is missing is an outline waiting, in its place. No paper, no shelves, no totals to beat, no «completed %».
+
+```
+[‹  Notebook        [Achievements 9/24 • | Genes 11/26 • | World 10/16]]
+[ page: chart grid, entries                      ]│ reading pane 264 (300 + I)
+[                                                ]│ mark · name · status
+[                                                ]│ text
+[                                                ]│ ── specimen label ──
+```
+
+- **Strip:** back, title, the three sections as tabs with their counts (`numberSmall` 13, secondary) and an `accent` dot 8 on a section with something new.
+- **Page:** the chart grid of the sea (§4.1), `outline` at 13% over `canvas`. On Achievements its lines are the cells; on Genes and World, squares of 44. Margins 4 (I and 8 from 740 wide).
+- **Pane:** same place, width and look as the pane of Genes (§6.6). Tapping an entry reads it there; the page never leaves and never scrolls by itself. Content cross-fades (120 ms). It has no button: nothing here is spent or chosen.
+- **What is selected on opening:** the newest entry added since the last visit, in its section; else the achievement last nudged, if still not earned; else the first not earned, else the first. From the summary's nudge: that achievement. From its entries row: the newest of this era.
+- **New:** the dot stays on its entry for the whole visit, and leaves the tab when the section is opened. «New» compares with the `openedAt` **before** this visit.
+
+**Achievements** (mockups 29, 30, 31). The 24 at once, 6 × 4, in content order: a row to begin with, two in the middle, the hard one last. Cell: `AchievementMark` 42 (46) + name (11/13; 12/14 from 740 wide; semibold when earned). A name over ten letters with a space breaks into its two most even lines, so neighbors never touch; names use the full width of the cell. Rows 80 (88).
+
+| Entry | On the page | In the pane |
+|---|---|---|
+| Earned | Filled mark, name in `textPrimary` | Mark 56, name (`headline`), ✓ «Noted» (`accent`; «· new»), description, **specimen label**: date · origin · difficulty · epoch |
+| Earned, from records | Same | The label says «from your earlier eras» instead of the epoch |
+| Not earned | Hollow mark, name secondary | Empty ring «Not yet», description; progress for the `notebook` ones: the four origins as circles, lit or hollow; or count + 6 pt bar |
+| Hard | Six rays round the frame | «· hard» after the status |
+| Hidden | Dashed frame with «?», no name | «Hidden until it happens» |
+
+**Genes** (mockups 32, 33, 34). A second switch, 40 high, under the strip: Survival · Body · Mind, each «6/10». Under it the tree of §6.6 in the same places, so the player knows where they are; it opens on the tree of the selected gene. Node 59 high (68), 12/14 text under 740 wide; Mind has four columns that fit at every size, without sideways scroll.
+
+| State (NOTE-2) | Node | In the pane |
+|---|---|---|
+| Developed | As in §6.6: `accent` fill 20% (opaque, over `canvas`) and border, ✓, trait icon | Name, trait, flavor (italic), Good when, Bad when, label: first time · origin |
+| Seen | `canvas` fill, `outline` border, name secondary, empty ring instead of ✓ | Name, trait, «Not developed yet». Nothing else |
+| Unknown | Dashed, «?» | «Not found yet», «Grows from **Kin Bonds** and another gene» |
+| Hidden | **Nothing**, no gap marked, no line toward it, nothing for the reader | — |
+
+Combinations keep the double border. No EP, no level, no lock: this is not the shop.
+
+**World** (mockups 35, 36). One page, three groups with their counts (`caption` semibold): **Origins** (4) and **Rivals** (2) in one row of six, **Events** (10) in two rows of five. Same cell as Achievements with a `SpecimenMark`:
+
+| | Met | Not met |
+|---|---|---|
+| Origin | `accent` circle with the glyph | Hollow circle with the glyph, its name (origin pick shows all four) |
+| Rival | Its triangle, its color | Dashed triangle, «?», the word «Rival» |
+| Event | `surfaceRaised` disc, `textSecondary` ring, icon in `textPrimary`; never yellow, which means a warning | Dashed disc, «?», its category |
+
+In the pane: origin: flavor + **farthest stage** per difficulty (three rows of 28, ✓ or empty ring). Rival and event: description + label. Not met: «?», the category and when it can come.
+
+**States**
+
+- **First launch** (mockup 37): the page as it is, all outlines, counts at 0. The pane, with nothing selected, says what the notebook is and to tap a mark. Any tap replaces it.
+- **After an unreadable file** (mockup 38): one `AppBanner` in warning style across the top of the page, 48 high, with ✕; the page starts 54 lower and scrolls. It shows on the first opening only and stays until ✕ or until the player leaves.
+- **Everything filled:** no message; a page full of light says it.
+- **Loading:** none. The notebook is in memory from the start.
+- **Large text:** page text follows the system up to 130%: from 115% the achievements go to four columns and the page scrolls, events to four; names may take three lines, and the row grows. The pane goes to 200% and scrolls. The tabs drop their counts before they cut a name (the counts then open each page).
+- **Reader:** back, title, sections («Achievements, 9 of 24, new entries, selected»), entries by row («Nowhere Empty, noted, new» · «Lighter Again, not yet» · «Hidden achievement» · «Unknown gene»), then the pane. Activating an entry moves focus to the pane's name. The grid lines and rays are decoration; «hard» is said.
+
+### 6.16 Achievements while playing
+
+Mockup 39. `AppBanner` of §2.3, normal style: the filled `AchievementMark` at 28 instead of the 20 icon (6 from the left edge), «Noted: » + the name in semibold. The hexagon tells it from the world's news at a glance.
+
+- 4 s, like the rest. No sound, no haptic, no pause, not tappable; swipe down dismisses.
+- Last in the queue: after warnings, the world's news, the stage moment and any card.
+- Several in one observation: the first one's mark, «Noted: {name} and {n} more», where {n} counts the others.
 
 ## 7. Rules for every screen
 
@@ -493,6 +600,9 @@ Strip, corner buttons, map labels and gene nodes follow the system's size up to 
 | `buttonHeight` | 48 (was 52) | Landscape height is scarce |
 | `geneNode` | 114–144 × 70 · 76 | §6.6 |
 | `motionPickup` | 900 ms | Collected tag |
+| `motionEraReplay` | 1,200 ms, easeInOut | The era record and the score at the end of an era |
+| `notebookCell` | row 80 · 88; mark 42 · 46 | §6.15 |
+| `achievementMark` | 56 pane · 42/46 page · 40 summary · 36 nudge · 28 news | Sizes of the mark |
 
 | Component | What it is |
 |---|---|
@@ -503,9 +613,14 @@ Strip, corner buttons, map labels and gene nodes follow the system's size up to 
 | `MapViewButton`, `WorldConditionChip` | §3, §2.4 |
 | `LandShape`, `CoastRings`, `ReliefMarks`, `RoutePath`, `PickupMark` (Flame) | §4; the first replaces `RegionShape`, the fourth `RouteLine` |
 | `DifficultyPicker` | §6.2 |
-| Icons | World (globe with two bands), Menu (three lines), Zoom in, Whole world (frame with a dot) |
+| `AchievementMark` | A mark in its hexagon. Earned: `accent` fill, `onAccent` mark. Not earned: `canvas` fill, 1.5 `outline` border, `textSecondary` mark. Hidden: dashed border, «?». Hard: six short rays. New: `accent` dot 10, 2.5 `canvas` ring, top right. Filled or hollow, dashed and rays carry the meaning without color |
+| `SpecimenMark` | Origin, rival or event in the notebook, met or not (§6.15) |
+| `NotebookCell` | Mark + name in a cell; the whole cell is the button. Selected: `surfaceRaised` fill, 2 pt `accent` ring, radius 12 |
+| `SpecimenLabel` | Top rule and rows of 22: name (`caption`) 66 wide (74 in Spanish), value (`label`). When and as what an entry was first met |
+| `EraRecordStrip`, `NudgeRow`, `TitleTile` | §6.10, §6.1 |
+| Icons | World (globe with two bands), Menu (three lines), Zoom in, Whole world (frame with a dot), Notebook (book with a hexagon), the 24 achievement marks. SVG masters and how to turn them into `GameIcon`s: `ux/notebook/icons/README.md` |
 
-Reused: `SpeedControl`, `StageChip` (now holds `SocietyMeter`), `EraBar`, `DialChip`, `FoodBar`, `FedBandChip`, `PopulationRow`, `CauseList`, `EffectList`, `FitPreview`, `GeneNode`, `TreeConnector`, `AppBanner`, `StageMoment`, `CoachMark`, `OriginCard`, `TimelineStrip`, `LeaderboardRow`, `LogTile`.
+Reused: `SpeedControl`, `StageChip` (now holds `SocietyMeter`), `EraBar`, `DialChip`, `FoodBar`, `FedBandChip`, `PopulationRow`, `CauseList`, `EffectList`, `FitPreview`, `GeneNode`, `TreeConnector`, `AppBanner`, `StageMoment`, `CoachMark`, `OriginCard`, `LeaderboardRow`, `LogTile`.
 
 ## 9. What changes in 05
 
@@ -562,6 +677,48 @@ New or changed texts, for the writer; both languages. Limits in characters. All 
 | `summaryFacts` (changed) | Summary | Add {difficulty} | — |
 | `howto1`–`howto6` (check) | How to play | Mention dragging, zooming and pickups | 120 |
 
+**Notebook, achievements and the finished summary (CR-20).** Names and descriptions of the achievements are in `achievements.json`; no name over 20 characters, and each must split into two lines of at most 11 letters («El cuaderno / entero»).
+
+| Key (proposed) | Where | Purpose | Limit |
+|---|---|---|---|
+| `titleNotebook` | Title tile, notebook's title | The notebook, one word | 10 |
+| `a11yNotebook` | Title tile | «Notebook», «Notebook, new entries» | — |
+| `notebookAchievements`, `notebookGenes`, `notebookWorld` | Section tabs | Section names | 12 / 8 / 8 |
+| `a11yNotebookTab` | Section and tree tabs | «Genes, 11 of 26, new entries, selected» | — |
+| `notebookOrigins`, `notebookRivals`, `notebookEvents` | World, group headings | Group names, before the count | 12 |
+| `notebookNoted`, `notebookNew` | Pane, status | It is written; added since the last visit | 12 / 8 |
+| `notebookNotYet` | Pane, status | Not earned, or stage not reached there | 14 |
+| `notebookHard` | Pane, status | One of the six hard ones | 10 |
+| `notebookHidden`, `notebookHiddenHelp` | Pane, hidden one | Its name for now; hidden until it happens | 20 / 50 |
+| `notebookDate`, `notebookOrigin`, `notebookDifficulty`, `notebookEpoch` | Specimen label, achievements | Row names | 11 |
+| `notebookFirst` | Specimen label, genes, rivals, events | Row name: when first met | 12 |
+| `notebookFromRecords` | Specimen label | From your earlier eras | 28 |
+| `notebookProgressOrigins`, `notebookProgressGenes`, `notebookProgressHarsh` | Pane, nudge | «3 of 4 origins», «11 of 26 genes», «1 of 2 origins on Harsh» | 28 |
+| `notebookGeneSeen` | Pane, seen gene | Not developed yet | 24 |
+| `notebookGeneUnknown` | Pane, unknown gene | Its name for now | 24 |
+| `notebookGrowsFrom`, `notebookGrowsFromMore` | Same | Grows from {genes}; … and another gene | 80 |
+| `notebookCombination` | Pane, under the name of a combination with no trait of its own | A combination gene | 22 |
+| `notebookFarthest` | Pane, origin | Heading: farthest stage reached per difficulty | 24 |
+| `notebookNotPlayed` | Pane, origin | Not played yet | 24 |
+| `notebookRivalUnknown`, `notebookRivalUnknownHelp` | Page and pane, unmet rival | «Rival»; arrives when your species has grown | 10 / 60 |
+| `notebookCategoryClimate`, `…Food`, `…Disaster`, `…Route`, `…Disease`, `…Cosmic` | Page and pane, events | Kind of event | 11 |
+| `notebookEventUnknownHelp` | Pane, unmet event | It hasn't happened in an era of yours | 60 |
+| `notebookEmptyTitle`, `notebookEmptyBody` | Pane, first launch | Nothing written yet; what is kept here and to tap a mark | 28 / 110 |
+| `notebookRecovered` | Banner | The notebook couldn't be read; this is what was recovered | 70 |
+| `a11yAchievement` | Entry | «{name}, noted, new, hard», «{name}, not yet» | — |
+| `a11yNotebookUnknownGene` | Entry | An unknown gene of this tree | — |
+| `newsNoted`, `newsNotedMore` | News line | «Noted: {name}», «… and {n} more» | 45 |
+| `summaryNewHere` | Summary, card | Heading: what this era wrote | 24 |
+| `summaryNewEntries` | Summary, row | «{n} new entries in your notebook» | 36 |
+| `summaryOpenNotebook` | Same row, achievements but no other entries | Open the notebook | 30 |
+| `summaryPartsTitle` | Summary, card | Heading: how the score adds up | 30 |
+| `summaryNudge` | Nudge | «Still to do: {name}.», then the description | 32 |
+| `summaryTooShort` | In place of the rank | Too short for Best eras; an era counts from epoch {n} | 70 |
+| `summaryAgain` | Secondary button | Play again as {origin}: one tap, same origin and difficulty | 16 |
+| `a11ySummaryAgain` | Same | The same, with the difficulty and that it goes to placement | — |
+
+`summaryMissing*` (07 §17.10) goes under the story, one line of data in up to three of text: limit 120 checked at 667 wide.
+
 No longer used: `dockLog`, `a11yLogBadge`, `a11yOriginPager`, `genesYourSpecies` as a link, `blockedNeedsNode`, `blockedStageNode`, `blockedMaxedNode`, `blockedSlotsNode`, `blockedEpNode`, `a11yHudSociety` as its own element (joins the stage chip).
 
 ## 11. Decisions
@@ -583,6 +740,20 @@ No longer used: `dockLog`, `a11yLogBadge`, `a11yOriginPager`, `genesYourSpecies`
 | LX-13 | The larger side inset on both sides | Turning the phone moves nothing |
 | LX-14 | A world condition chip under the strip | Explains why every land shows ▼ (pillar P2); it holds no number |
 | LX-15 | The player's «Why?» is open by default | The panel has room; the answer is what the player came for |
+| LX-16 | The notebook is a page on the chart grid with a reading pane, not a list | All 24 at once show how much is left to find; a list of rows reads as trophies to tick |
+| LX-17 | Achievements live in a hexagon, filled when earned | Circle, triangle, diamond and yellow disc are taken; a cell of a comb belongs to a page that fills. Filled against hollow reads without color |
+| LX-18 | Hard ones have six rays, not another color, metal or star | Rank by gold and silver is a trophy shelf; a double border already means combination |
+| LX-19 | The first line of the page is what to begin with; tiers have no headings | The order is the curve; «hard» is said in the pane |
+| LX-20 | Genes in the notebook keep the places of the tree and drop prices, levels and locks | One map to learn; the notebook remembers, it doesn't sell |
+| LX-21 | A specimen label (date, origin, difficulty, epoch) closes each entry | It is what a field notebook writes under a find, and makes each entry the player's own |
+| LX-22 | The era line becomes the era record across the top of the summary | The line the player watched for 20 minutes turns out to be their era's history, and frees the card |
+| LX-23 | On the summary the story and the score come before what is new, and the score's parts give way | First what happened, then what it left; the parts are for the curious |
+| LX-24 | New achievements newest first | Those of the end of the era were never announced, and on a small phone the first two or three are what shows |
+| LX-25 | New era stays primary; «Water again» beside it | The nudge usually asks for something else than the same again; repeating is one tap all the same |
+| LX-26 | The replay never holds the buttons | It is there to be enjoyed, not waited for |
+| LX-27 | The way into the notebook from the summary is the entries row and the nudge | A fifth button in the bar would make the end of an era a menu |
+| LX-28 | Three equal tiles on the Title | Three icon-and-word buttons don't fit in 292 in Spanish |
+| LX-29 | An origin filter shows its name only when chosen, from 740 wide | With the difficulty switch, five named chips run into the title in Spanish |
 
 ## 12. How to test
 
@@ -597,7 +768,10 @@ No longer used: `dockLog`, `a11yLogBadge`, `a11yOriginPager`, `genesYourSpecies`
 9. Cards: each kind lights its lands; setting «Pause for offers» on and off; the longest Spanish warning (110).
 10. Text at 130% and 200%; reduce motion; VoiceOver and TalkBack orders of §7.3.
 11. Difficulty: chosen, remembered, shown in the menu, the summary and Best eras.
-12. In one glance at a running game, can you say who is where, what is coming and what you can buy?
+12. **Summary:** each tier; too short; nothing new; one, four and seven new achievements; no nudge left. Play it to the end, tap during the replay, press New era at once, reduce motion. «Water again» lands on Placement with that origin and difficulty.
+13. **Notebook:** first launch, half filled, full; each entry state; the dot appears on the Title, on the tab and on the entry, and is gone the next time; no trace of a hidden gene, also with the reader. Longest Spanish names («Levantamiento», «Ningún lugar vacío», «Firme como una roca») at 667 wide: no cut, no overlap.
+14. Marks in grayscale: earned, not earned, hidden and hard are told apart at 28 and 42.
+15. In one glance at a running game, can you say who is where, what is coming and what you can buy?
 
 ## 13. Context for agents
 
@@ -607,3 +781,6 @@ No longer used: `dockLog`, `a11yLogBadge`, `a11yOriginPager`, `genesYourSpecies`
 - **The Basin is meant to be big and central:** five routes meet there.
 - **The region panel isn't modal; cards are.** A panel must never stop the map from answering.
 - Moving a land means moving its neighbor's border, the `seam`, the ports and the anchors: run the checks of §5.
+- **The six achievement columns depend on names of two lines of at most 11 letters.** A longer one grows its row and the page starts to scroll.
+- **The notebook reads `openedAt` before it writes it.** The other way round nothing is ever new.
+- **The summary's layout is final from its first frame.** The replay only changes opacity, fill and the number (reserve its final width).

@@ -1,18 +1,24 @@
+import 'dart:io';
+
 import 'package:evolution_inc/app/app_scope.dart';
 import 'package:evolution_inc/app/map_controller.dart';
 import 'package:evolution_inc/game/land_spots.dart';
 import 'package:evolution_inc/game/map_camera.dart';
 import 'package:evolution_inc/game/map_scene.dart';
 import 'package:evolution_inc/game/map_world.dart';
+import 'package:evolution_inc/game/world_map_game.dart';
 import 'package:evolution_inc/game/world_map_view.dart';
 import 'package:evolution_inc/l10n/app_localizations.dart';
+import 'package:evolution_inc/l10n/formats.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:evolution_inc/sim/state/run_state.dart';
 import 'package:evolution_inc/theme/app_theme.dart';
 import 'package:evolution_inc/theme/map_tokens.dart';
+import 'package:flame/game.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' hide Simulation;
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -43,9 +49,9 @@ void main() {
         final spots = LandSpots(land.geometry, frame.camera(frame.home), nameLines: lines, textScale: textScale);
         final chipHalf = MapSize.chipHeight * textScale / 2;
         expect(spots.chip.dy - chipHalf, greaterThanOrEqualTo(spots.name.dy + lines * 7 * textScale), reason: land.id.value);
-        if (spots.marks.dx == spots.chip.dx) {
-          expect(spots.marks.dy - MapSize.maxMarkRadius - MapSize.ringGap, greaterThanOrEqualTo(spots.chip.dy + chipHalf));
-        }
+        // Furnace Spires has them side by side: there they clear the name.
+        final above = land.id.value == 'furnace_spires' ? spots.name.dy + lines * 7 * textScale : spots.chip.dy + chipHalf;
+        expect(spots.marks.dy - MapSize.maxMarkRadius - MapSize.ringGap, greaterThanOrEqualTo(above - 1e-6), reason: land.id.value);
       }
     }
   });
@@ -143,15 +149,149 @@ void main() {
     return services;
   }
 
-  for (final lang in ['en', 'es']) {
-    testWidgets('$lang: every region shows its name and chips without overflow, even at 200% text (capped at 130%)', (tester) async {
-      await pumpMap(tester, lang: lang, textScale: 2);
-      for (final r in content.regions) {
-        expect(find.text(r.name.inLanguage(lang)), findsOneWidget);
+  WorldMapGame gameOf(WidgetTester tester) =>
+      tester.widget<GameWidget<WorldMapGame>>(find.byWidgetPredicate((w) => w is GameWidget<WorldMapGame>)).game!;
+
+  /// Puts [event] on the world, as if it had just started.
+  Future<void> startWorldEvent(WidgetTester tester, AppServices services, String event) async {
+    final c = services.controller;
+    debugStateOf(c.simulation!).events.add(EventInstance(
+      id: 99,
+      def: content.eventById[EventId(event)]!,
+      target: const EventTargetRef.world(),
+      startEpoch: 0,
+      phase: EventPhase.active,
+    ));
+    c.submit(const DropGene(Traits.communication)); // a rejected command republishes the snapshot
+    await tester.pump();
+  }
+
+  // Measured with the letters of a phone: the test font's are twice as wide.
+  setUpAll(() async {
+    final fonts = '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
+    final loader = FontLoader('Roboto');
+    for (final weight in ['Regular', 'Medium', 'Bold']) {
+      loader.addFont(File('$fonts/Roboto-$weight.ttf').readAsBytes().then(ByteData.sublistView));
+    }
+    await loader.load();
+  });
+
+  for (final (lang, textScale) in [('en', 1.0), ('es', 1.0), ('en', 2.0), ('es', 2.0)]) {
+    testWidgets('$lang at ${textScale * 100}% text: on every land the name, chip, marks, badge and pickup stand apart', (tester) async {
+      final services = await pumpMap(tester, lang: lang, textScale: textScale);
+      final game = gameOf(tester), formats = Formats(AppLocalizations.of(tester.element(find.byType(WorldMapView))));
+      void check(String when) {
+        for (final (i, land) in atlas.lands.indexed) {
+          final spots = game.spotsOf(land), temperature = services.controller.snapshot.value!.regions[i].dials.temperature;
+          final name = tester.getRect(find.text(content.regionById[land.id]!.name.inLanguage(lang)));
+          final chip = find
+              .ancestor(of: find.text(formats.temperature(temperature)), matching: find.byType(Container))
+              .evaluate()
+              .map((e) => tester.getRect(find.byElementPredicate((other) => other == e)))
+              .firstWhere((r) => (r.center - spots.chip).distance < 1);
+          expect(name.overlaps(chip), isFalse, reason: '$when, ${land.id.value}: name over chip');
+          // A player and a rival at their largest, the ring round the first.
+          const radius = MapSize.maxMarkRadius;
+          final xs = markCenters(spots.marks.dx, const [radius, radius]);
+          final marks = [(Offset(xs[0], spots.marks.dy), radius + MapSize.ringGap), (Offset(xs[1], spots.marks.dy), radius)];
+          final badge = [(spots.badge, MapSize.badge), (spots.badge + const Offset(10, -10), 6.5)];
+          final pickup = [(spots.pickup, 17.0)];
+          for (final (what, circles) in [('marks', marks), ('badge', badge), ('pickup', pickup)]) {
+            for (final (c, r) in circles) {
+              for (final (text, rect) in [('name', name), ('chip', chip)]) {
+                final nearest = Offset(c.dx.clamp(rect.left, rect.right), c.dy.clamp(rect.top, rect.bottom));
+                expect((c - nearest).distance, greaterThanOrEqualTo(r), reason: '$when, ${land.id.value}: $what over $text');
+              }
+            }
+          }
+          for (final (a, b) in [(marks, badge), (marks, pickup), (badge, pickup)]) {
+            for (final (ca, ra) in a) {
+              for (final (cb, rb) in b) {
+                expect((ca - cb).distance, greaterThanOrEqualTo(ra + rb), reason: '$when, ${land.id.value}');
+              }
+            }
+          }
+        }
       }
+
+      check('normal');
+      await startWorldEvent(tester, services, 'long_winter');
+      check('Long Winter');
+      debugStateOf(services.controller.simulation!).events.clear();
+      await startWorldEvent(tester, services, 'warm_pulse');
+      check('Warm Pulse');
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('zoomed in, the map keeps drawing its numbers through a long run', (tester) async {
+    final services = await pumpMap(tester);
+    services.map.moveCamera(const ZoomIn());
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 300; i++) {
+      services.controller.advance(1);
+      services.map.shakeRegion(flats); // awake
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(tester.takeException(), isNull, reason: 'tick $i');
+    }
+  });
+
+  testWidgets('a pinch that ends while moving leaves the map where the fingers left it; a drag carries on', (tester) async {
+    final services = await pumpMap(tester);
+    services.map.moveCamera(const ZoomIn());
+    await tester.pumpAndSettle();
+    final driver = gameOf(tester).driver;
+    var ms = 0;
+    Duration now() => Duration(milliseconds: ms += 8);
+    final one = await tester.startGesture(const Offset(250, 200), pointer: 1);
+    final two = await tester.startGesture(const Offset(400, 200), pointer: 2);
+    for (var i = 0; i < 10; i++) {
+      await one.moveBy(const Offset(-8, 0), timeStamp: now());
+      await two.moveBy(const Offset(-8, 2), timeStamp: now());
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await one.up(timeStamp: now());
+    await two.moveBy(const Offset(-8, 0), timeStamp: now());
+    await two.moveBy(const Offset(-8, 0), timeStamp: now());
+    await two.up(timeStamp: now());
+    final left = driver.pose;
+    await tester.pumpAndSettle();
+    expect(driver.pose, left);
+
+    await tester.flingFrom(const Offset(300, 200), const Offset(60, 0), 900);
+    final let = driver.pose;
+    await tester.pumpAndSettle();
+    expect(driver.pose.center.dx, lessThan(let.center.dx - 10));
+  });
+
+  testWidgets('a double tap whose first tap opens a panel still zooms to the place tapped', (tester) async {
+    for (final land in atlas.lands) {
+      final services = await pumpMap(tester);
+      final map = services.map, driver = gameOf(tester).driver;
+      map.selected.addListener(() => map.cover.value = const EdgeInsets.fromLTRB(8, 52, 300, 8));
+      final point = land.geometry.label, at = driver.camera.toScreen(point);
+      await tester.tapAt(at);
+      await tester.pump(const Duration(milliseconds: 1));
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.tapAt(at);
+      await tester.pumpAndSettle();
+      expect(map.zoom.value, 2);
+      expect(driver.frame!.free.contains(driver.camera.toScreen(point)), isTrue, reason: land.id.value);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    }
+  });
+
+  testWidgets('a shake called off leaves its land in place', (tester) async {
+    final services = await pumpMap(tester);
+    services.map.shakeRegion(flats);
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 32));
+    expect(gameOf(tester).shiftOf(flats), isNot(0));
+    services.map.shake.value = null;
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(gameOf(tester).shiftOf(flats), 0);
+  });
 
   testWidgets('each region is a button with its screen-reader label, and a tap selects it', (tester) async {
     final handle = tester.ensureSemantics();
@@ -177,16 +317,7 @@ void main() {
 
   testWidgets('a Long Winter shows Glacial on Pale Crown', (tester) async {
     final services = await pumpMap(tester);
-    final c = services.controller;
-    debugStateOf(c.simulation!).events.add(EventInstance(
-      id: 99,
-      def: content.eventById[const EventId('long_winter')]!,
-      target: const EventTargetRef.world(),
-      startEpoch: 0,
-      phase: EventPhase.active,
-    ));
-    c.submit(const DropGene(Traits.communication)); // a rejected command republishes the snapshot
-    await tester.pump();
+    await startWorldEvent(tester, services, 'long_winter');
     expect(find.text('Glacial'), findsOneWidget);
   });
 

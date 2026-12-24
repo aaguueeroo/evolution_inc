@@ -15,7 +15,8 @@ import 'ui/screens/content_error_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // Landscape only, both ways round (08).
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
   final content = await loadContent(rootBundle, validate: kDebugMode);
   final catalog = content.catalog;
   if (catalog == null) {

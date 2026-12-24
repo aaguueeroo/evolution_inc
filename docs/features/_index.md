@@ -44,6 +44,7 @@ Every user-facing capability of Evolution Inc, grouped by area. Agents read this
 - [[event-log]]: the run's log · M2 · `shipped`
 - [[save-and-resume]]: autosave, Continue, save errors · M2 · `shipped`
 - [[summary-and-leaderboard]]: run summary and Best eras · M2 · `shipped`
+- [[achievements]]: achievements and the field notebook across eras · `in-progress`
 
 ## shell
 

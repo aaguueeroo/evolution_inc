@@ -35,6 +35,10 @@ final class MarkPainter {
 
   void dispose() => _texts.clear();
 
+  /// Before the first mark of a frame: texts laid out from here on last until
+  /// the next one.
+  void startFrame() => _texts.trim();
+
   /// Populations in a row round their anchor; [growth] scales them while the
   /// first one appears. When [detail] shows, sizes and the food bar too.
   void paintLand(
@@ -208,12 +212,17 @@ final class _TextCache {
   final Map<(String, TextStyle, double), TextPainter> _texts = {};
 
   TextPainter of(String text, TextStyle style, TextScaler scaler) {
-    if (_texts.length > 200) clear();
     return _texts[(text, style, scaler.scale(1))] ??= TextPainter(
       text: TextSpan(text: text, style: style),
       textDirection: TextDirection.ltr,
       textScaler: scaler,
     )..layout();
+  }
+
+  /// Drops the old texts once there are many. Never while painting: whoever
+  /// paints may still hold some.
+  void trim() {
+    if (_texts.length > 200) clear();
   }
 
   void clear() {

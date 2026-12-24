@@ -5,6 +5,8 @@ import 'package:evolution_inc/app/services.dart';
 import 'package:evolution_inc/app/settings.dart';
 import 'package:evolution_inc/app/sound/sound_engine.dart';
 import 'package:evolution_inc/sim/sim.dart';
+import 'package:flutter/widgets.dart' show Scrollable, Size;
+import 'package:flutter_test/flutter_test.dart';
 
 import '../sim/helpers/content_files.dart';
 
@@ -58,3 +60,21 @@ AppServices testServices({
       clock: clock ?? FixedClock(DateTime.utc(2026, 12, 6)),
       soundEngine: soundEngine,
     );
+
+/// The two phones every screen must work on (08 §2), in landscape.
+const smallPhone = Size(667, 375);
+const largePhone = Size(932, 430);
+
+/// Scrolls the last list on screen (a panel's, a sheet's) until [finder] is
+/// there to see and tap.
+Future<void> scrollTo(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(finder, 80, scrollable: find.byType(Scrollable).last);
+  await tester.pumpAndSettle();
+}
+
+/// Puts the test on a phone of [size].
+void onPhone(WidgetTester tester, [Size size = smallPhone]) {
+  tester.view.physicalSize = size * 3;
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+}

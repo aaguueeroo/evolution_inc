@@ -21,6 +21,7 @@ import '../theme/map_tokens.dart';
 import '../theme/tokens.dart';
 import 'map_fonts.dart';
 import 'map_labels.dart';
+import 'map_marks.dart';
 import 'map_scene.dart';
 import 'map_world.dart';
 import 'world_map_game.dart';
@@ -138,6 +139,7 @@ final class _WorldMapViewState extends State<WorldMapView> {
                   ),
                 ),
               ),
+              IgnorePointer(child: ExcludeSemantics(child: MapMarks(game: game))),
               ListenableBuilder(
                 listenable: Listenable.merge([s.controller.snapshot, s.map.highlight, s.map.layout]),
                 builder: (context, _) => _RegionList(services: s, formats: formats, nameOf: _nameOf),
@@ -169,6 +171,15 @@ final class _HandsState extends State<_Hands> {
   Timer? _secondTap;
   Offset _firstTapAt = Offset.zero;
 
+  /// The place of the map under the first tap, which may move the camera.
+  Offset _firstTapOn = Offset.zero;
+
+  int _fingers = 0;
+
+  /// Whether two fingers have been down since the first one landed. They never
+  /// leave at the same instant, so what the last one does isn't a drag.
+  bool _pinched = false;
+
   @override
   void dispose() {
     _secondTap?.cancel();
@@ -179,11 +190,19 @@ final class _HandsState extends State<_Hands> {
     final at = details.localPosition;
     final second = (_secondTap?.isActive ?? false) && (at - _firstTapAt).distance < MapCameraSize.doubleTapReach;
     _secondTap?.cancel();
-    if (second) return _game.driver.doubleTap(at);
+    if (second) return _game.driver.doubleTap(_firstTapOn);
+    if (_game.driver.frame == null) return;
     _firstTapAt = at;
+    _firstTapOn = _game.driver.camera.toWorld(at);
     _secondTap = Timer(kDoubleTapTimeout, () {});
     final region = _game.landAt(at);
     region == null ? _game.map.tapSea() : _game.map.tap(region);
+  }
+
+  void _onDown(PointerDownEvent event) {
+    _fingers++;
+    _pinched = _fingers > 1;
+    _game.driver.stop();
   }
 
   void _onSignal(PointerSignalEvent event) {
@@ -196,7 +215,9 @@ final class _HandsState extends State<_Hands> {
 
   @override
   Widget build(BuildContext context) => Listener(
-    onPointerDown: (_) => _game.driver.stop(),
+    onPointerDown: _onDown,
+    onPointerUp: (_) => _fingers--,
+    onPointerCancel: (_) => _fingers--,
     onPointerSignal: _onSignal,
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -204,7 +225,7 @@ final class _HandsState extends State<_Hands> {
       onTapUp: _onTap,
       onScaleStart: (_) => _game.driver.hold(),
       onScaleUpdate: (d) => _game.driver.pull(d.localFocalPoint, d.focalPointDelta, d.scale),
-      onScaleEnd: (d) => _game.driver.release(d.velocity.pixelsPerSecond),
+      onScaleEnd: (d) => _game.driver.release(_pinched ? Offset.zero : d.velocity.pixelsPerSecond),
       child: widget.child,
     ),
   );

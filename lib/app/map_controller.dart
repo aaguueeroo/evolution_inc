@@ -77,6 +77,11 @@ final class ReleaseFrame extends MapCameraRequest {
   const ReleaseFrame();
 }
 
+/// Back to zoom 1 at once, forgetting any frame or panel ([MapController.reset]).
+final class ResetCamera extends MapCameraRequest {
+  const ResetCamera();
+}
+
 final class MapController {
   final ValueNotifier<RegionId?> selected = ValueNotifier(null);
   final ValueNotifier<MapHighlight> highlight = ValueNotifier(MapHighlight.none);
@@ -124,7 +129,7 @@ final class MapController {
     highlight.value = MapHighlight.none;
     shake.value = null;
     cover.value = EdgeInsets.zero;
-    camera.value = null;
+    moveCamera(const ResetCamera());
     zoom.value = 1;
   }
 }

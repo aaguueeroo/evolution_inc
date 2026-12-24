@@ -13,7 +13,9 @@ import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../routes.dart';
 import '../widgets/buttons.dart';
+import '../widgets/screen_header.dart';
 import '../widgets/food_bar.dart';
+import '../widgets/game_frame.dart';
 
 final class PlacementScreen extends StatefulWidget {
   const PlacementScreen({super.key});
@@ -83,6 +85,7 @@ final class _PlacementScreenState extends State<PlacementScreen> {
     final s = context.services;
     final origin = s.content.originById[s.controller.origin]!;
     final map = s.mapBuilder;
+    final frame = GameFrame.of(context);
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) _map.reset();
@@ -93,28 +96,10 @@ final class _PlacementScreenState extends State<PlacementScreen> {
             SafeArea(
               child: Column(
                 children: [
-                  SizedBox(
-                    height: AppSize.hudHeight,
-                    child: Row(
-                      children: [
-                        IconButton(
-                          tooltip: l10n.a11yBack,
-                          onPressed: () => Navigator.of(context).maybePop(),
-                          icon: const GameIconView(GameIcon.back, color: AppColors.textPrimary),
-                        ),
-                        Expanded(
-                          child: Semantics(
-                            header: true,
-                            child: Text(l10n.placementTitle, textAlign: TextAlign.center, style: AppType.title),
-                          ),
-                        ),
-                        const SizedBox(width: AppSize.touchTarget),
-                      ],
-                    ),
-                  ),
+                  ScreenHeader(title: l10n.placementTitle),
                   Expanded(child: map == null ? const SizedBox.shrink() : map(context)),
                   SizedBox(
-                    height: AppSize.dockHeight,
+                    height: AppSize.stripHeight,
                     child: Center(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: AppSpace.screenMargin),
@@ -129,10 +114,12 @@ final class _PlacementScreenState extends State<PlacementScreen> {
                 ],
               ),
             ),
-            // The peek sheet covers the dock band and as little map as it can.
+            // The region's sheet covers as little map as it can.
             if (_chosen != null)
-              Align(
-                alignment: Alignment.bottomCenter,
+              Positioned(
+                right: 0,
+                bottom: 0,
+                width: frame.panelTotal,
                 child: _PeekSheet(region: _chosen!, onClose: _close, onPlace: _place),
               ),
           ],
@@ -159,6 +146,7 @@ final class _PeekSheet extends StatelessWidget {
     final start = snap.startRegions.firstWhere((r) => r.region == region);
     final name = context.tr(s.content.regionById[region]!.name);
     final d = view.dials;
+    final frame = GameFrame.of(context);
     final fit = [
       if (start.stressCold > 0) l10n.placementFitCold,
       if (start.stressHeat > 0) l10n.placementFitHeat,
@@ -168,28 +156,22 @@ final class _PeekSheet extends StatelessWidget {
     final good = fit.length == 1 && start.stressCold == 0 && start.stressHeat == 0 && start.reach >= 1;
     return Container(
       width: double.infinity,
+      constraints: BoxConstraints(maxHeight: frame.size.height - frame.padding.top - AppSize.stripHeight),
       decoration: const BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
+        borderRadius: BorderRadius.only(topLeft: Radius.circular(AppRadius.sheet)),
         boxShadow: AppElevation.shadow,
       ),
       padding: EdgeInsets.fromLTRB(
         AppSpace.screenMargin,
         AppSpace.s,
-        AppSpace.screenMargin,
-        AppSpace.l + MediaQuery.paddingOf(context).bottom,
+        AppSpace.screenMargin + frame.inset,
+        AppSpace.l + frame.bottom,
       ),
-      child: Column(
+      child: SingleChildScrollView(child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Center(
-            child: Container(
-              width: AppGrabber.width,
-              height: AppGrabber.height,
-              decoration: BoxDecoration(color: AppColors.outline, borderRadius: BorderRadius.circular(AppGrabber.height / 2)),
-            ),
-          ),
           Row(
             children: [
               Expanded(child: Text(name, style: AppType.title)),
@@ -210,7 +192,7 @@ final class _PeekSheet extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpace.m),
-          SheetFoodBar(share: view.capacity <= 0 ? 0 : view.stock / view.capacity),
+          PanelFoodBar(share: view.capacity <= 0 ? 0 : view.stock / view.capacity),
           const SizedBox(height: AppSpace.m),
           for (final line in fit)
             Padding(
@@ -220,7 +202,7 @@ final class _PeekSheet extends StatelessWidget {
           const SizedBox(height: AppSpace.s),
           PrimaryButton(label: l10n.placementPlace(name), onPressed: onPlace),
         ],
-      ),
+      )),
     );
   }
 }

@@ -20,7 +20,7 @@ The app's frame: it starts, looks like Evolution Inc., speaks English or Spanish
 - **Languages:** ARB files `app_en.arb` and `app_es.arb` with the keys of `docs/design/07-ui-copy.md`; content texts through `LocalizedText`; the language follows the phone unless Settings says otherwise.
 - **Content errors:** in debug builds, content that fails to parse or validate shows the errors on a plain screen instead of the Title.
 - **Navigation** (`docs/design/05-ux-ui-spec.md` §3): Title → Origin pick → Start placement → Game → Run summary; panels and cards over the game; back closes what is on top, and on the map opens the menu.
-- **Title** (`docs/design/05-ux-ui-spec.md` §5.1): wordmark, tagline, New era, Best eras, Settings; the Continue card and save states come with [[save-and-resume]].
+- **Title** (`docs/design/05-ux-ui-spec.md` §5.1): wordmark, tagline, New era, and three tiles: Notebook ([[achievements]]), Best eras, Settings (layout: `docs/design/08-landscape-ux.md` §6.1); the Continue card and save states come with [[save-and-resume]].
 
 ## Copy
 
@@ -28,9 +28,7 @@ The app's frame: it starts, looks like Evolution Inc., speaks English or Spanish
 
 ## Design
 
-**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §2, §6.1, §7; where it differs from the lines below, it wins.
-
-`docs/design/05-ux-ui-spec.md` §2, §3, §5.1; tokens and components in `docs/design/06-design-system.md` §1–§9.
+`docs/design/08-landscape-ux.md` §2, §6.1, §7; navigation in `docs/design/05-ux-ui-spec.md` §2, §3; tokens and components in `docs/design/06-design-system.md` §1–§9 and `08-landscape-ux.md` §8.
 
 ## Screens
 
@@ -52,3 +50,5 @@ The app's frame: it starts, looks like Evolution Inc., speaks English or Spanish
 
 - Dark only is a founder decision (G3); a light theme needs her yes.
 - Space Grotesk's license file ships with the font in `assets/fonts/`.
+- Landscape both ways is set in three places that must agree: `lib/main.dart`, `AndroidManifest.xml` (`sensorLandscape`) and `Info.plist` (both orientation keys; `UIRequiresFullScreen`, or an iPad ignores the lock).
+- Screens not yet designed for landscape sit in `CenteredPage`, a centered column; each gets its own layout in a later run.

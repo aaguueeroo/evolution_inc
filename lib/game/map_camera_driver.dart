@@ -60,10 +60,15 @@ final class MapCameraDriver {
 
   // Moves made for a panel, a selection or a card are visits: when nothing
   // asks for them any more, the camera goes back to where it was, unless the
-  // player (or a request to stay) moved it meanwhile.
+  // player (or a request to stay) moved it meanwhile. A card can come and go
+  // while a panel is open, so each keeps its own way back.
   bool _visiting = false;
-  MapPose? _before;
+  MapPose? _beforePanel;
   FrameRegions? _framing;
+  MapPose? _beforeCard;
+
+  /// A request came before the map had a size.
+  bool _waiting = false;
 
   bool _changed = false;
   bool _settled = false;
@@ -91,6 +96,7 @@ final class MapCameraDriver {
     _setFrame(box, map.cover.value);
     if (first) _pose = _target = _frame!.home;
     _makeRoom();
+    if (_waiting) _onRequest();
     _jump(_target);
   }
 
@@ -106,28 +112,28 @@ final class MapCameraDriver {
   }
 
   /// Brings what the screens point at into the free area, or takes the camera
-  /// back when they no longer do.
-  void _makeRoom() {
+  /// back when they no longer do. [from] is the view to start from, when it
+  /// isn't where the camera is going.
+  void _makeRoom([MapPose? from]) {
     final frame = _frame;
     if (frame == null) return;
     final selected = map.selected.value, framing = _framing;
     final visit = selected != null || framing != null || frame.panelOpen;
-    if (visit && !_visiting) _before = _target;
+    final start = from ?? _target;
     if (!visit) {
-      final back = _visiting ? _before ?? _target : _target;
+      final back = _beforePanel ?? start;
       _visiting = false;
-      _before = null;
+      _beforePanel = null;
       _go(frame.rest(back));
       return;
     }
+    if (!_visiting) _beforePanel = _beforeCard ?? start;
     _visiting = true;
     final area = framing == null ? null : world.boundsOfAll(framing.regions);
     if (area != null) {
-      _go(frame.framing(_target, area, minZoom: framing!.minZoom));
-    } else if (selected != null) {
-      _go(_showing(selected, _target));
-    } else if (!frame.panelOpen) {
-      _go(frame.rest(_target));
+      _go(frame.framing(start, area, minZoom: framing!.minZoom));
+    } else {
+      _go(selected == null ? frame.rest(start) : _showing(selected, start));
     }
   }
 
@@ -138,7 +144,10 @@ final class MapCameraDriver {
 
   void _onRequest() {
     final request = map.camera.value?.$1, frame = _frame;
+    _waiting = frame == null;
     if (request == null || frame == null) return;
+    // What a screen asks for wins over a finger still on the map.
+    if (request is! ReleaseFrame) _held = false;
     final selected = map.selected.value;
     switch (request) {
       case ShowWholeWorld():
@@ -154,19 +163,25 @@ final class MapCameraDriver {
           _stay(view.zoom < 1 ? view : frame.clamp(view));
         }
       case FrameRegions():
+        if (_framing == null) _beforeCard = _target;
         _framing = request;
         _makeRoom();
       case ReleaseFrame():
         if (_framing == null) return;
+        final back = _beforeCard;
+        _framing = _beforeCard = null;
+        _makeRoom(back);
+      case ResetCamera():
         _framing = null;
-        if (_before != null) _target = _before!;
-        _makeRoom();
+        _visiting = false;
+        _beforePanel = _beforeCard = null;
+        _jump(frame.home);
     }
   }
 
   /// A move that isn't undone when a panel or a card closes.
   void _stay(MapPose pose, {Duration duration = AppMotion.medium}) {
-    _before = null;
+    _beforePanel = _beforeCard = null;
     _go(pose, duration: duration);
   }
 
@@ -174,7 +189,7 @@ final class MapCameraDriver {
     final selected = map.selected.value, home = _frame!.home;
     _stay(selected == null ? home : _showing(selected, home));
     // The whole world is where a panel's closing leaves the camera.
-    _before = home;
+    if (_visiting) _beforePanel = home;
   }
 
   // -------------------------------------------------------------- the hands
@@ -182,7 +197,7 @@ final class MapCameraDriver {
   void hold() {
     if (_frame == null) return;
     _held = true;
-    _before = null;
+    _beforePanel = _beforeCard = null;
     _from = null;
     _velocity = Offset.zero;
     _pulled = _target = _pose;
@@ -209,6 +224,8 @@ final class MapCameraDriver {
   void stop() => _velocity = Offset.zero;
 
   /// The fingers left with [velocity], in pt a second.
+  /// Zero after a pinch: the fingers never leave at once, and the speed of
+  /// the last one says nothing about the map.
   void release(Offset velocity) {
     final frame = _frame;
     if (frame == null || !_held) return;
@@ -230,13 +247,16 @@ final class MapCameraDriver {
     _stay(frame.rest(frame.zoomAround(_target, focus, zoom)), duration: AppMotion.fast);
   }
 
-  void doubleTap(Offset at) {
+  /// A double tap on [point] of the map (in its units). The first tap may have
+  /// moved the camera, so the place on the screen says nothing: the point stays
+  /// where the camera was taking it, inside the free area.
+  void doubleTap(Offset point) {
     final frame = _frame;
     if (frame == null) return;
     if (_target.zoom > MapCameraSize.wholeWorldUpTo) {
       _showWholeWorld();
     } else {
-      _stay(frame.rest(frame.zoomAround(_target, at, MapCameraSize.closeZoom)));
+      _stay(frame.closeUp(_target, point));
     }
   }
 

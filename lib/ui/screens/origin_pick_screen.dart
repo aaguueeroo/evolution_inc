@@ -3,12 +3,12 @@
 
 import 'package:flutter/material.dart';
 
-import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../routes.dart';
 import '../widgets/buttons.dart';
 import '../widgets/origin_card.dart';
+import '../widgets/screen_header.dart';
 
 final class OriginPickScreen extends StatefulWidget {
   const OriginPickScreen({super.key});
@@ -58,25 +58,7 @@ final class _OriginPickScreenState extends State<OriginPickScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            SizedBox(
-              height: AppSize.hudHeight,
-              child: Row(
-                children: [
-                  IconButton(
-                    tooltip: l10n.a11yBack,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const GameIconView(GameIcon.back, color: AppColors.textPrimary),
-                  ),
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(l10n.originTitle, textAlign: TextAlign.center, style: AppType.title),
-                    ),
-                  ),
-                  const SizedBox(width: AppSize.touchTarget),
-                ],
-              ),
-            ),
+            ScreenHeader(title: l10n.originTitle),
             Expanded(
               child: PageView.builder(
                 controller: _pages,

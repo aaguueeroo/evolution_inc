@@ -12,10 +12,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../ui/test_app.dart';
 
-/// A save slot in memory that counts its writes.
+/// A save slot in memory that counts its writes, and can fail them.
 final class CountingSaves implements SaveRepository {
   final _slot = MemorySaveRepository();
   var writes = 0;
+  var full = false;
 
   Map<String, Object?>? get saved => _slot.saved;
   set saved(Map<String, Object?>? v) => _slot.saved = v;
@@ -26,6 +27,7 @@ final class CountingSaves implements SaveRepository {
   @override
   Future<void> write(Map<String, Object?> save) {
     writes++;
+    if (full) return Future.error(const FileSystemException('no space left'));
     return _slot.write(save);
   }
 
@@ -121,6 +123,38 @@ void main() {
     expect(s.runs.saved.value, isA<ReadySave>());
     s.runs.resumeSaved();
     expect(saveOf(s), now);
+  });
+
+  test('a failed autosave is reported and the run goes on; the next one can succeed', () async {
+    final (s, saves) = await placed();
+    s.controller.advance(perEpoch);
+    await s.runs.save();
+    final good = jsonEncode(saves.saved);
+    saves.full = true;
+    s.controller.advance(perEpoch);
+    await s.runs.save();
+    expect(s.runs.failedAutosaves.value, greaterThan(0));
+    expect(jsonEncode(saves.saved), good);
+    saves.full = false;
+    final failures = s.runs.failedAutosaves.value;
+    await s.runs.save();
+    expect(s.runs.failedAutosaves.value, failures);
+    expect(jsonEncode(saves.saved), saveOf(s));
+  });
+
+  test('Save and quit that fails keeps the run open; quitting anyway offers the last good save', () async {
+    final (s, saves) = await placed();
+    s.controller.advance(perEpoch);
+    await s.runs.save();
+    final good = jsonEncode(saves.saved);
+    saves.full = true;
+    s.controller.advance(5);
+    expect(await s.runs.saveAndClose(), isFalse);
+    expect(s.controller.simulation, isNotNull);
+    await s.runs.closeUnsaved();
+    expect(s.controller.simulation, isNull);
+    s.runs.resumeSaved();
+    expect(saveOf(s), good);
   });
 
   test('a corrupt save file shows as unreadable, and a new era clears it', () async {

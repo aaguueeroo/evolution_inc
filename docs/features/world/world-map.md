@@ -5,7 +5,7 @@ tags: [feature, project/evolution-inc]
 status: shipped
 milestone: M2
 depends: ["[[app-shell]]"]
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # World map
@@ -54,15 +54,18 @@ Epoch 15 of a Water run during the Long Winter (debug preview).
 
 ## Context for agents
 
-**Where things are.** `lib/app/map_controller.dart` is the only contract between the screens and the map. The camera is `lib/game/map_camera.dart` (pure math) and `map_camera_driver.dart` (motion, requests, what it publishes). What a snapshot looks like is `map_scene.dart`; where it stands on screen, `land_spots.dart`; the painters only draw. Pickups go at the comment in `WorldMapGame.render`, at `LandSpots.pickup`.
+**Where things are.** `lib/app/map_controller.dart` is the only contract between the screens and the map. The camera is `lib/game/map_camera.dart` (pure math) and `map_camera_driver.dart` (motion, requests, what it publishes). What a snapshot looks like is `map_scene.dart`; where it stands on screen, `land_spots.dart`; the painters only draw. The drawing has three layers: Flame (ground, routes, migration), the labels (`map_labels.dart`), and `map_marks.dart` above them (populations, badges, hail). Pickups go at the comment in `WorldMapGame.renderMarks`, at `LandSpots.pickup`.
 
 **What breaks easily**
 
 - **Notify only from the ticker.** `zoom`, `layout` and `moved` are published from `MapCameraDriver.update`. Screens write `cover` and `selected` while they build, so notifying from those listeners throws. Flame also calls `update(0)` while building: it is ignored on purpose.
 - **A panel never changes the zoom.** Zoom 1 fits the area without a panel, and the difference between the left and right `cover` is read as the panel's width: the side insets a screen passes must be equal when no panel is open.
-- **Camera moves made for a panel or a card are undone** when it closes, unless the player moved the map meanwhile.
+- **Camera moves made for a panel or a card are undone** when it closes, unless the player moved the map meanwhile. The panel and the card each keep their own way back, because a card can come and go while a panel is open.
+- **What a camera request asks wins over a finger on the map:** it ends the drag.
+- **Only a one-finger drag carries on by itself.** Two fingers never leave at the same instant, so the end of a pinch looks like a fast drag.
+- **A double tap goes to the map point of its first tap,** not to the place on the screen: the first tap can open a panel and move the camera.
 - **A double tap is two near taps** (40 pt). Flutter's own reach (100 pt) takes two quick choices of neighboring lands as one double tap.
-- **Names keep their size at every zoom,** so what fits must be checked at zoom 1 on 667 × 375, in Spanish, at 130% text: a two-line name pushes its chip and marks down.
+- **Names keep their size at every zoom,** so what fits must be checked at zoom 1 on 667 × 375, in Spanish, at 130% text: a two-line name pushes its chip and marks down. `world_map_test.dart` compares the real rectangles: run it after touching an anchor in `map.json`.
 - Shapes encode species; a new species type needs a new shape.
 
 **Performance**
@@ -71,3 +74,4 @@ Epoch 15 of a Water run during the Long Winter (debug preview).
 - Textures are small tiles repeated by a shader, made once per pixel ratio. Never hatch line by line, and never make them with `toImageSync`: its GPU images aborted the engine now and then (Skia renderer) when released while a frame was drawn.
 - Names and chips are widgets in a `Flow` placed while painting: moving the camera neither rebuilds nor lays them out.
 - The scene is computed once per snapshot, never per frame. The engine sleeps when the game is paused and nothing moves.
+- Laid-out texts are cached and dropped only between frames (`MarkPainter.startFrame`): a painter still in use must never be disposed.

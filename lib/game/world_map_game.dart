@@ -1,5 +1,6 @@
-// The world map's drawing (08 §4): sea, lands, routes, populations, migration
-// and events, from the latest snapshot and the camera. Flame draws; the
+// The world map's drawing (08 §4), from the latest snapshot and the camera.
+// Flame draws the ground and who travels over it; the populations, badges and
+// hail go above the names, in a layer of their own ([MapMarks]). The
 // Flutter layers above it (map_labels.dart, world_map_view.dart) hold the
 // names and chips, the gestures and the screen-reader labels, so this never
 // takes input or submits commands.
@@ -204,11 +205,11 @@ final class WorldMapGame extends FlameGame {
   RegionId? _mainRegion() {
     RegionId? best;
     var most = 0.0;
-    for (final land in _scene?.lands ?? const <LandScene>[]) {
-      for (final m in land.marks) {
-        if (m.species == SpeciesId.player && m.to > most) {
-          most = m.to;
-          best = land.id;
+    for (final region in snapshot.value?.regions ?? const <RegionView>[]) {
+      for (final p in region.populations) {
+        if (p.species == SpeciesId.player && p.size > most) {
+          most = p.size;
+          best = region.id;
         }
       }
     }
@@ -216,7 +217,8 @@ final class WorldMapGame extends FlameGame {
   }
 
   void _onShake() {
-    if (map.shake.value == null || look.reduceMotion) return;
+    // With no region left to shake, the next update puts the land back.
+    if (map.shake.value != null && look.reduceMotion) return;
     _shakeStart = _time;
     _wake();
   }
@@ -237,7 +239,15 @@ final class WorldMapGame extends FlameGame {
     final ratio = look.pixelRatio;
     if (ratio == _texturesFor) return;
     _texturesFor = ratio;
-    final made = await LandTextures.make(colors, ratio);
+    final LandTextures made;
+    try {
+      made = await LandTextures.make(colors, ratio);
+    } on Exception catch (e, stack) {
+      // The map reads without them; the next snapshot tries again.
+      if (ratio == _texturesFor) _texturesFor = null;
+      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: stack, library: 'world map'));
+      return;
+    }
     // The map closed, or moved to another screen, while they were made.
     if (ratio != _texturesFor) return made.dispose();
     _landPainter.textures?.dispose();
@@ -271,6 +281,7 @@ final class WorldMapGame extends FlameGame {
         _openness.putIfAbsent(route.path.id, () => route.open ? 1 : 0);
       }
     }
+    unawaited(_makeTextures());
     _redraw();
   }
 
@@ -300,7 +311,12 @@ final class WorldMapGame extends FlameGame {
     } else if ((_idle += dt) > _idleBeforeSleep) {
       pauseEngine();
     }
+    _frames.value++;
   }
+
+  /// Told once a frame, when everything is up to date.
+  Listenable get frames => _frames;
+  final ValueNotifier<int> _frames = ValueNotifier(0);
 
   double get _hailSeconds => (look.reduceMotion ? MapMotion.hailBadges : MapMotion.hail).inMilliseconds / 1000;
 
@@ -327,8 +343,8 @@ final class WorldMapGame extends FlameGame {
 
   void _shake() {
     final start = _shakeStart, region = map.shake.value?.$1;
-    if (start == null || region == null) return;
-    final t = _time - start, over = t * 1000 >= MapMotion.shake.inMilliseconds;
+    if (start == null) return;
+    final t = _time - start, over = region == null || t * 1000 >= MapMotion.shake.inMilliseconds;
     if (over) _shakeStart = null;
     shaken.value = over ? null : (region, shakeOffset(t));
     _redraw();
@@ -344,31 +360,46 @@ final class WorldMapGame extends FlameGame {
       ..save()
       ..clipRect(Offset.zero & size)
       ..drawPicture(_ground ??= _recordGround(scene, size, camera));
-    // Nothing pulses with reduce motion, nor while the game is paused.
-    final still = look.reduceMotion || clock.value.paused;
-    final pulse = still ? 1.0 : 0.7 + 0.3 * math.cos(2 * math.pi * _gameTime / (AppMotion.pulse.inMilliseconds / 1000));
+    final pulse = _pulse;
     for (final route in scene.routes) {
       if (route.change != RouteChange.none) _routePainter.paint(canvas, camera, route, _routeLook(route), pulse: pulse);
     }
-    final someDimmed = map.highlight.value.regions.isNotEmpty;
-    // What is dimmed fades as one, not shape by shape.
-    void bothBrightAndDimmed(void Function({required bool dimmed}) draw) {
-      draw(dimmed: false);
-      if (!someDimmed) return;
-      canvas.saveLayer(Offset.zero & size, Paint()..color = const Color(0xFF000000).withValues(alpha: mapDimmed));
-      draw(dimmed: true);
-      canvas.restore();
-    }
-
-    bothBrightAndDimmed(({required dimmed}) => _flows(canvas, scene, camera, dimmed: dimmed));
+    _brightThenDimmed(canvas, size, ({required dimmed}) => _flows(canvas, scene, camera, dimmed: dimmed));
     for (final route in scene.routes) {
       _routePainter.paintDisc(canvas, camera, route, _routeLook(route), pulse: pulse);
     }
-    bothBrightAndDimmed(({required dimmed}) => _marks(canvas, scene, size, dimmed: dimmed, pulse: pulse));
+    canvas.restore();
+  }
+
+  /// What stands above the names and chips: populations, badges and the hail.
+  void renderMarks(Canvas canvas) {
+    final scene = _scene;
+    if (scene == null || driver.frame == null) return;
+    final size = driver.frame!.box, pulse = _pulse;
+    _markPainter.startFrame();
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size);
+    _brightThenDimmed(canvas, size, ({required dimmed}) => _marks(canvas, scene, size, dimmed: dimmed, pulse: pulse));
     // Pickups (08 §4.8) go here, over the badges, at each land's
     // `LandSpots.pickup`, once the snapshot lists them.
     final hail = _hailStart;
     if (hail != null && !look.reduceMotion) _markPainter.paintHail(canvas, size, (_time - hail) / _hailSeconds);
+    canvas.restore();
+  }
+
+  /// Nothing pulses with reduce motion, nor while the game is paused.
+  double get _pulse => look.reduceMotion || clock.value.paused
+      ? 1
+      : 0.7 + 0.3 * math.cos(2 * math.pi * _gameTime / (AppMotion.pulse.inMilliseconds / 1000));
+
+  /// What a card or placement leaves in the background fades as one, not shape
+  /// by shape.
+  void _brightThenDimmed(Canvas canvas, Size size, void Function({required bool dimmed}) draw) {
+    draw(dimmed: false);
+    if (map.highlight.value.regions.isEmpty) return;
+    canvas.saveLayer(Offset.zero & size, Paint()..color = const Color(0xFF000000).withValues(alpha: mapDimmed));
+    draw(dimmed: true);
     canvas.restore();
   }
 
