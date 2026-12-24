@@ -2051,4 +2051,11 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return 'During $event: helps $helped, no change $unchanged, hurts $hurt';
   }
+
+  @override
+  String get stageSpreadTip =>
+      'Life spreads on its own when it\'s hungry or under stress. Mobility helps.';
+
+  @override
+  String get stageNeedKnowledge => 'A society that fills its knowledge';
 }

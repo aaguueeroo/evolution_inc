@@ -2053,4 +2053,11 @@ class AppLocalizationsEs extends AppLocalizations {
   ) {
     return 'Durante $event: ayuda a $helped, igual $unchanged, daña a $hurt';
   }
+
+  @override
+  String get stageSpreadTip =>
+      'La vida se extiende sola cuando tiene hambre o estrés. La movilidad ayuda.';
+
+  @override
+  String get stageNeedKnowledge => 'Una sociedad que llene su conocimiento';
 }

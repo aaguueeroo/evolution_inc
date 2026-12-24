@@ -268,8 +268,19 @@ final class SnapshotBuilder {
 
   /// What the next stage needs and what the player has (STAGE).
   StageProgressView _stageProgress(RunState s, Genome genome) {
+    final after = Stage.values.skip(s.stage.index + 1);
+    return StageProgressView(
+      current: s.stage,
+      next: after.firstOrNull,
+      checks: _checksAfter(s.stage, s, genome),
+      later: [for (final stage in after.skip(1)) (stage: stage, checks: _checksAfter(Stage.values[stage.index - 1], s, genome))],
+    );
+  }
+
+  /// What leaving [stage] for the next one takes (STAGE-1..3).
+  List<StageCheck> _checksAfter(Stage stage, RunState s, Genome genome) {
     final society = s.society;
-    final checks = switch (s.stage) {
+    return switch (stage) {
       Stage.cells => [
           StageCheck(kind: StageCheckKind.population, required: b.pComplex, current: s.playerSpecies.total),
           StageCheck(
@@ -293,11 +304,6 @@ final class SnapshotBuilder {
         ],
       Stage.civilization => const <StageCheck>[],
     };
-    return StageProgressView(
-      current: s.stage,
-      next: s.stage == Stage.civilization ? null : Stage.values[s.stage.index + 1],
-      checks: checks,
-    );
   }
 
   List<StartRegionView> _startRegions(RunState s, Genome genome, int g) => [

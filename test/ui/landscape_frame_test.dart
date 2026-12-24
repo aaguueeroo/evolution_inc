@@ -348,7 +348,7 @@ void main() {
     // Before Society its tab says so, and leads to what it takes.
     await tester.tap(find.text('World'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Society'));
+    await tester.tap(find.text('Society').first); // the tab; the Stage tab names the stage too
     await tester.pumpAndSettle();
     await tester.tap(find.text('See what\'s missing'));
     await tester.pumpAndSettle();

@@ -2958,6 +2958,18 @@ abstract class AppLocalizations {
     String unchanged,
     String hurt,
   );
+
+  /// No description provided for @stageSpreadTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Life spreads on its own when it\'s hungry or under stress. Mobility helps.'**
+  String get stageSpreadTip;
+
+  /// No description provided for @stageNeedKnowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'A society that fills its knowledge'**
+  String get stageNeedKnowledge;
 }
 
 class _AppLocalizationsDelegate

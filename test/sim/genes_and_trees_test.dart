@@ -472,7 +472,7 @@ void main() {
     (int, int, int) counts(GenePreview p) => (p.helped, p.unchanged, p.hurt);
 
     final sim = warned(event('long_winter'));
-    final before = {for (final g in sim.snapshot.genes) if (g.preview case final p?) g.id: p};
+    final before = {for (final g in sim.snapshot.genes) g.id: ?g.preview};
     // The same moment with the winter begun: what each gene does then.
     sim.state.events.single.phase = EventPhase.active;
     refresh(sim);

@@ -466,5 +466,7 @@
   "knowledgeFullIn": "{n, plural, one{Llena en menos de una época a este ritmo.} other{Llena en unas {n} épocas a este ritmo.}}",
   "knowledgeTooSlow": "Demasiado lento para esta era. Algunos genes lo aceleran.",
   "genePreviewDuring": "Durante {event}",
-  "a11yGenePreviewDuring": "Durante {event}: ayuda a {helped}, igual {unchanged}, daña a {hurt}"
+  "a11yGenePreviewDuring": "Durante {event}: ayuda a {helped}, igual {unchanged}, daña a {hurt}",
+  "stageSpreadTip": "La vida se extiende sola cuando tiene hambre o estrés. La movilidad ayuda.",
+  "stageNeedKnowledge": "Una sociedad que llene su conocimiento"
 }

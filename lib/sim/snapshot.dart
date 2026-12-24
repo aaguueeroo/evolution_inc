@@ -423,12 +423,22 @@ final class StageCheck {
 }
 
 final class StageProgressView {
-  StageProgressView({required this.current, required this.next, required List<StageCheck> checks})
-      : checks = List.unmodifiable(checks);
+  StageProgressView({
+    required this.current,
+    required this.next,
+    required List<StageCheck> checks,
+    List<({Stage stage, List<StageCheck> checks})> later = const [],
+  })  : checks = List.unmodifiable(checks),
+        later = List.unmodifiable(later);
 
   final Stage current;
   final Stage? next;
+
+  /// What [next] needs.
   final List<StageCheck> checks;
+
+  /// The stages after [next], in order, with what each needs.
+  final List<({Stage stage, List<StageCheck> checks})> later;
 }
 
 final class EventView {

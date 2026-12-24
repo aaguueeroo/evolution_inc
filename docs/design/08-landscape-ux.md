@@ -385,7 +385,7 @@ Same slot and width as the region panel; one panel at a time.
 
 **World** (mockups 15, 16): tabs `Stage · Society · Log` (40 high in 48) + close. The World button opens Log when it has a badge, otherwise the last tab used. A dot on the Log tab marks unseen entries.
 
-- **Stage:** current stage (icon, `headline`); «Next: Society»; checklist from `stageProgress`, 48 rows: ✓ or an empty ring, what is needed, what you have, chevron → Genes on that trait. Under knowledge: when it will be full at this pace, that it is too slow for the era, or why it stopped (CR-09). Civilization reached: `stageCivSince`.
+- **Stage:** current stage (icon, `headline`); «Next: Society»; checklist from `stageProgress`, 48 rows: ✓ or an empty ring, what is needed, what you have, chevron → Genes on that trait. Under knowledge: when it will be full at this pace, that it is too slow for the era, or why it stopped (CR-09). In Cells, under the regions, how life spreads. Then the later stages in order, in short and in secondary: their name and what they ask for; a trait → Genes on it. Civilization reached: `stageCivSince`.
 - **Society:** status (icon + `headline`); cohesion line, bar with the needed mark, signed terms; knowledge bar and rate; the tip. **Before stage 3:** what a society needs, with a link to the Stage tab.
 - **Log:** as today: groups by epoch, `LogTile` cards. A line about a region selects it and swaps to its panel. Empty: `logEmpty`.
 

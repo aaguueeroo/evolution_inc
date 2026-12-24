@@ -1,6 +1,6 @@
 // The World panel's Stage tab (05 §5.11, 08 §6.7): the current stage and
-// what it opened, and what the next one needs against what the player has, from the snapshot's
-// stageProgress.
+// what it opened, what the next one needs against what the player has, and in
+// short what the later ones will ask for, from the snapshot's stageProgress.
 
 import 'package:flutter/material.dart';
 
@@ -69,6 +69,7 @@ final class StageTab extends StatelessWidget {
                 f.population(population.current),
                 '${regions.current.round()}',
               ),
+              detail: regions.met ? null : (text: l10n.stageSpreadTip, well: true),
               met: population.met && regions.met,
             ),
           for (final c in p.checks.where((c) => c.kind == StageCheckKind.trait))
@@ -89,6 +90,7 @@ final class StageTab extends StatelessWidget {
               text: l10n.stageCheckCohesion(f.twoDecimals(cohesion.required), f.twoDecimals(cohesion.current)),
               met: cohesion.met,
             ),
+          for (final l in p.later) _LaterStage(stage: l.stage, checks: l.checks, onTrait: onTrait),
         ],
       ],
     );
@@ -106,6 +108,61 @@ final class StageTab extends StatelessWidget {
         : (v.knowledgeInTime ? l10n.knowledgeFullIn((left / s.ticksPerEpoch).ceil()) : l10n.knowledgeTooSlow),
     well: v.knowledgeInTime,
   );
+}
+
+/// A stage after the next one, in short: what it will ask for.
+final class _LaterStage extends StatelessWidget {
+  const _LaterStage({required this.stage, required this.checks, required this.onTrait});
+
+  final Stage stage;
+  final List<StageCheck> checks;
+  final ValueChanged<TraitId> onTrait;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final names = Names(context);
+    final style = AppType.label.copyWith(color: AppColors.textSecondary);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PanelHeading(names.formats.stage(stage)),
+        Wrap(
+          spacing: AppSpace.m,
+          children: [
+            for (final c in checks.where((c) => c.kind == StageCheckKind.trait))
+              () {
+                final need = l10n.summaryNeed(names.trait(c.trait!), '${c.required.round()}');
+                return LabelledButton(
+                  label: c.met ? '$need, ${l10n.stageCheckDone}' : need,
+                  onTap: () => onTrait(c.trait!),
+                  sound: SoundCue.open,
+                  builder: (onTap) => TapInk(
+                    onTap: onTap,
+                    borderRadius: BorderRadius.circular(AppRadius.chip),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: AppSize.touchTarget),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (c.met) ...[
+                            const GameIconView(GameIcon.check, color: AppColors.accent, size: 14),
+                            const SizedBox(width: AppSpace.xs),
+                          ],
+                          Flexible(child: Text(need, style: style)),
+                          const GameIconView(GameIcon.chevron, color: AppColors.textSecondary, size: 14),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }(),
+          ],
+        ),
+        if (checks.any((c) => c.kind == StageCheckKind.knowledge)) Text(l10n.stageNeedKnowledge, style: style),
+      ],
+    );
+  }
 }
 
 final class _CheckRow extends StatelessWidget {

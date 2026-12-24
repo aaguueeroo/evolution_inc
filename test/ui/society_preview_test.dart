@@ -2,6 +2,7 @@ import 'package:evolution_inc/app/app_scope.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:evolution_inc/sim/state/run_state.dart';
+import 'package:evolution_inc/ui/play/game_strip.dart';
 import 'package:evolution_inc/ui/play/gene_pane.dart';
 import 'package:evolution_inc/ui/play/gene_tree.dart';
 import 'package:evolution_inc/ui/play/stage_tab.dart';
@@ -150,6 +151,29 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('^Far Mind, .*society')), findsNothing);
     handle.dispose();
   });
+
+  for (final (language, stageName, intelligence, society_, civilization, tip) in [
+    ('en', 'Complex life', 'Intelligence 3', 'Society', 'A society that fills its knowledge', "Life spreads on its own when it's hungry or under stress. Mobility helps."),
+    ('es', 'Vida compleja', 'Inteligencia 3', 'Sociedad', 'Una sociedad que llene su conocimiento', 'La vida se extiende sola cuando tiene hambre o estrés. La movilidad ayuda.'),
+  ]) {
+    testWidgets('from epoch 1 the Stage tab shows the whole road, and a trait leads to its genes, $language', (tester) async {
+      final (s, _) = await pumpGame(tester, settings: played, language: language, textScale: 1.3);
+      await tester.tap(find.byType(StageChip));
+      await tester.pumpAndSettle();
+      if (find.byType(StageTab).evaluate().isEmpty) fail('the Stage tab is not the one that opens');
+      Finder on(String text) => find.descendant(of: find.byType(StageTab), matching: find.textContaining(text));
+      // The next stage is what is seen first.
+      expect(on(stageName).hitTestable(), findsOneWidget);
+      expect(on(tip), findsOneWidget);
+      await scrollTo(tester, on(civilization));
+      expect(on(society_), findsWidgets);
+      expect(tester.takeException(), isNull);
+      await tester.tap(on(intelligence));
+      await tester.pumpAndSettle();
+      final gene = s.content.geneById[const GeneId('spark_nodes')]!.name.inLanguage(language);
+      expect(find.descendant(of: find.byType(GenePane), matching: find.text(gene)), findsOneWidget);
+    });
+  }
 
   for (final (text, knowledge, cohesion, tick) in [
     ('Full in under an epoch at this pace.', 990.0, 0.6, 0),
