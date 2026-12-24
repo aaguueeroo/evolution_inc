@@ -571,7 +571,8 @@ All other `region*`, `route*`, `cause*` and `fedBand*` keys: unchanged. None nam
 | `knowledgeTooSlow` | Too slow for this era. Genes can speed it up. | Demasiado lento para esta era. Algunos genes lo aceleran. | 60 | new (CR-09); same place. While it is stopped: `societyKnowledgeStopped` or `societyKnowledgeNoTraits` |
 | `stageCheckCohesion` | Cohesion {required} · you have {current} | Cohesión {required} · tienes {current} | 50 | new row: the snapshot already has this check. Same number format as the Society tab |
 | `stageSpreadTip` | Life spreads on its own when it's hungry or under stress. Mobility helps. | La vida se extiende sola cuando tiene hambre o estrés. La movilidad ayuda. | 90 | new; `caption` under the regions row in Cells until there are enough regions (MIG-1, MIG-3) |
-| `stageNeedKnowledge` | A society that fills its knowledge | Una sociedad que llene su conocimiento | 40 | new; what Civilization asks, in the list of later stages. Their heading is the stage's name and their traits use `summaryNeed` |
+| `stageSheetThen` | Then: {stage} | Después: {stage} | 28 | new; heading of each stage after the next |
+| `stageNeedKnowledge` | A society that fills its knowledge | Una sociedad que llene su conocimiento | 40 | new; what Civilization asks, in the list of later stages. Their heading is `stageSheetThen` and their traits use `summaryNeed` |
 | `stageComplexUnlocks` | Stronger genes are open. The path to a society begins. | Se abren genes más potentes. Empieza el camino a una sociedad. | 80 | changed: tiers have no number on screen, and in Spanish «nivel 3» meant a trait's level |
 | `stageSocietyUnlocks` | The last genes are open. Keep it together and knowledge will grow. | Se abren los últimos genes. Mantenla unida y el conocimiento crecerá. | 80 | changed, same reason |
 
@@ -644,7 +645,7 @@ The other `pause*` and `dialog*` keys: unchanged.
 
 | Key | When it shows | EN | ES | Limit |
 |:--|:--|:--|:--|:--|
-| `summaryShapedTitle` | heading, with at least one line | What shaped it | Lo que la marcó | 24 |
+| `summaryShapedTitle` | heading, with at least one line; under 740 wide only read by the screen reader | What shaped it | Lo que la marcó | 24 |
 | `summaryBestRecovery` | the epoch it recovered the most people in; the regions, only if it settled any | Best recovery: epoch {n}, +{people} · {regions} new regions | Mejor recuperación: época {n}, +{people} · {regions} regiones nuevas | 64 |
 | `summaryHardestEpoch` | the epoch it lost the most people in, with no sure cause | Hardest: epoch {n}, −{people} | Época más dura: la {n}, −{people} | 36 |
 | `summaryHardestEpochCause` | the same, with its cause | Hardest: epoch {n}, −{people}, mostly {cause} | Época más dura: la {n}, −{people}, sobre todo por {cause} | 72 |

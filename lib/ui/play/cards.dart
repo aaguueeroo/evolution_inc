@@ -168,7 +168,7 @@ Future<CivChoice?> showCivilizationCard(BuildContext context, {List<String> plac
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Center(child: GameIconView(GameIcon.society, color: AppColors.accent, size: 48)),
+              const Center(child: GameIconView(GameIcon.achFirstCivilization, color: AppColors.accent, size: 48)),
               const SizedBox(height: AppSpace.s),
               Semantics(header: true, child: Text(l10n.civTitle, textAlign: TextAlign.center, style: AppType.display)),
               const SizedBox(height: AppSpace.s),
