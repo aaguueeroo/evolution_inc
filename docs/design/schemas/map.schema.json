@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "assets/data/map.json",
+  "description": "The world map's geometry: outlines of the lands, where things stand on them, the routes' paths and the islets (docs/design/08-landscape-ux.md §5). Display only: no rule of the simulation reads it, and it is not part of the content hash. Cross-file and geometric checks: README.md M-01..M-07.",
+  "type": "object",
+  "required": ["schemaVersion", "world", "regions", "routes", "islets"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "$ref": "common.schema.json#/$defs/schemaRef" },
+    "schemaVersion": { "const": 1 },
+    "world": {
+      "description": "The world rectangle in map units; origin top left, y down. Zoom 1 fits it in the free map area.",
+      "type": "object",
+      "required": ["width", "height"],
+      "additionalProperties": false,
+      "properties": {
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "regions": {
+      "description": "Same ids and order as world.json.",
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": { "$ref": "#/$defs/region" }
+    },
+    "routes": {
+      "description": "Same ids and order as world.json.",
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 12,
+      "items": { "$ref": "#/$defs/route" }
+    },
+    "islets": {
+      "description": "Small shapes with no name and no tap.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["outline"],
+        "additionalProperties": false,
+        "properties": { "outline": { "$ref": "#/$defs/closedShape" } }
+      }
+    }
+  },
+  "$defs": {
+    "point": {
+      "description": "[x, y] in map units.",
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "closedShape": {
+      "description": "Points of a closed smooth shape (uniform Catmull-Rom spline), clockwise.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/point" },
+      "minItems": 3
+    },
+    "region": {
+      "type": "object",
+      "required": ["id", "outline", "anchors"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "outline": { "$ref": "#/$defs/closedShape" },
+        "anchors": {
+          "description": "Where things stand, all inside the land.",
+          "type": "object",
+          "required": ["label", "chip", "marks", "food", "badge", "pickup", "relief"],
+          "additionalProperties": false,
+          "properties": {
+            "label": { "description": "Center of the name.", "$ref": "#/$defs/point" },
+            "chip": { "description": "Center of the dial chips.", "$ref": "#/$defs/point" },
+            "marks": { "description": "Center of the row of populations.", "$ref": "#/$defs/point" },
+            "food": { "description": "Center of the food bar (drawn 10 pt under it when zoomed).", "$ref": "#/$defs/point" },
+            "badge": { "description": "Center of the event badge.", "$ref": "#/$defs/point" },
+            "pickup": { "description": "Center of a pickup.", "$ref": "#/$defs/point" },
+            "relief": {
+              "description": "Spots for the terrain's peaks.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/point" },
+              "minItems": 1,
+              "maxItems": 4
+            }
+          }
+        }
+      }
+    },
+    "route": {
+      "type": "object",
+      "required": ["id", "kind", "path"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "kind": {
+          "description": "border: the lands touch, and it floods when closed; strait: narrow water; crossing: a sea lane.",
+          "enum": ["border", "strait", "crossing"]
+        },
+        "path": {
+          "description": "From land a to land b of world.json; the ends are the ports.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/point" },
+          "minItems": 2,
+          "maxItems": 3
+        },
+        "seam": {
+          "description": "The shared border; required for kind border (M-06).",
+          "type": "array",
+          "items": { "$ref": "#/$defs/point" },
+          "minItems": 2
+        },
+        "bridge": { "description": "The land that rises when a land bridge opens the route.", "$ref": "#/$defs/closedShape" }
+      }
+    }
+  }
+}

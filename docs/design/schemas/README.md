@@ -22,6 +22,7 @@ All tunable content is JSON in `assets/data/` (plan §6.4). One JSON Schema per 
 | `events.json` | `events.schema.json` | EVT, ENV-3 |
 | `rivals.json` | `rivals.schema.json` | RIV, PRED |
 | `balance.json` | `balance.schema.json` | every constant of spec §4.2 |
+| `map.json` | `map.schema.json` | none: display only (`docs/design/08-landscape-ux.md` §5) |
 | — | `common.schema.json` | shared definitions (ids, texts, filters, enums) |
 
 Each content file starts with `"$schema": "../../docs/design/schemas/<file>.schema.json"` and `"schemaVersion": 1`, so editors validate as you type. The content version of the whole set lives once, in `balance.json` (`contentVersion`).
@@ -57,5 +58,19 @@ Each content file starts with `"$schema": "../../docs/design/schemas/<file>.sche
 | V-17 | all | Ids match `^[a-z][a-z0-9_]{1,47}$` and are unique across all files of their kind; the species id `player` is reserved. Process rules (save compatibility, architecture §11.3): released ids are never renamed or removed, and `TICKS_PER_EPOCH` and `EPOCHS_PER_ERA` never change, without a major `contentVersion` bump. | error |
 | V-18 | balance | Core values: `socInt = 3`, `socCoop = 1`, `socComm = 1`, `complexRegions = 2` (plan §2.6; also `const` in the schema). Changing them needs a `CR-xx` approved by Julia. | error |
 | V-19 | all | Every file's `schemaVersion` is one the loader supports; `contentVersion` is a semantic version. | error |
+
+### The map's geometry
+
+`map.json` is read by the app only, so its checks live there: `MapGeometryValidator` (`lib/app/map_geometry_validator.dart`), run at start in debug builds and by `test/app/map_geometry_test.dart`, with one failing fixture per rule. Shapes are sampled at 12 points per curve. All are errors.
+
+| Id | Rule |
+|---|---|
+| M-01 | `schemaVersion` is supported; region and route ids are those of `world.json`, in the same order. |
+| M-02 | No outline crosses itself. |
+| M-03 | Two lands are at least 3 units apart. |
+| M-04 | Each route's path starts inside its land `a` and ends inside its land `b`. |
+| M-05 | Every anchor is inside its land. |
+| M-06 | Every `border` route has a `seam`. |
+| M-07 | No land enters x < 205 or x > 800 below y 385 (the corner buttons); names, chips and marks stay above y 410 (the news line). |
 
 What validation cannot check and the batch simulator measures instead (phase 2 balance report): no origin stronger (E6), no single winning build (E7), decision rhythm (E3), skill matters (E5).

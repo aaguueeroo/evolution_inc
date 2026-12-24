@@ -6,7 +6,7 @@ export 'commands.dart';
 export 'content/content_catalog.dart';
 export 'content/content_validator.dart' show ContentIssue, ContentValidator, IssueLevel, equilibriumStockShare;
 export 'content/defs.dart';
-export 'content/json_reader.dart' show ContentFormatException;
+export 'content/json_reader.dart' show ContentFormatException, JsonReader;
 export 'ids.dart';
 export 'run_types.dart';
 export 'sim_events.dart';
