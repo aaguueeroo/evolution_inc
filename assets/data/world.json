@@ -101,7 +101,8 @@
   ],
   "climateSchedule": [
     { "event": "long_winter", "epoch": 10, "jitterEpochs": 1 },
-    { "event": "warm_pulse", "epoch": 18, "jitterEpochs": 1 }
+    { "event": "warm_pulse", "epoch": 15, "jitterEpochs": 1 },
+    { "event": "long_winter", "epoch": 20, "jitterEpochs": 1 }
   ],
   "routeSchedule": [
     { "event": "land_bridge", "route": "drift_basin", "epoch": 8, "jitterEpochs": 1 },
