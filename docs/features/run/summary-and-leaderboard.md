@@ -5,7 +5,7 @@ tags: [feature, project/evolution-inc]
 status: shipped
 milestone: M2
 depends: ["[[save-and-resume]]", "[[stages-and-score]]"]
-updated: 2026-12-06
+updated: 2026-12-24
 ---
 
 # Run summary and Best eras
@@ -24,7 +24,7 @@ How the era ended, and the player's best eras.
 
 ## Design
 
-**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §6.10, §6.11; where it differs from the lines below, it wins.
+**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §6.10, §6.11; where it differs from the lines below, it wins. It was completed with [[achievements]]: the era record across the top (instead of `TimelineStrip` in the card), what was missing, what is new in this era, the nudge, «too short for Best eras», playing the same origin and difficulty again in one tap, and how it comes in. Best eras shows one difficulty at a time, chosen with a switch; rows don't repeat it. Mockups 19, 20, 22, 40–43, 45, 46.
 
 `docs/design/05-ux-ui-spec.md` §5.14, §5.15; components `TimelineStrip`, `LeaderboardRow`, `PrimaryButton` (`docs/design/06-design-system.md` §8).
 

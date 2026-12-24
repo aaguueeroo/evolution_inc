@@ -201,7 +201,7 @@ One broken entry is skipped, not the whole file. A failed write is logged and tr
 
 ## 7. Where the player meets it
 
-What each place must show; the designer decides how. Texts are proposals for the writer.
+What each place must show; how: `08-landscape-ux.md` §6.1, §6.10, §6.15, §6.16. Texts are proposals for the writer.
 
 ### 7.1 During the era: one line of news
 
@@ -212,7 +212,7 @@ What each place must show; the designer decides how. Texts are proposals for the
 
 ### 7.2 Summary
 
-- **New in this era:** name and description of each achievement with this era's `run`, in the order earned; and «{n} new entries in your notebook» when there are any (genes developed, origins, rivals and events first written since `startedAt`). Nothing new: no empty section.
+- **New in this era:** name and description of each achievement with this era's `run`, newest first (LX-24); and «{n} new entries in your notebook» when there are any (genes developed, origins, rivals and events first written since `startedAt`). Nothing new: no empty section.
 - **The nudge**, one: «Still to do: {name}. {description}», with progress when it is a `notebook` one («3 of 4 origins»). It sits near New era. Chosen by NUDGE-1.
 - **An era that doesn't count** (RANK-1), in place of the rank: «Too short for Best eras: an era counts from epoch 4.» / «Demasiado corta para Mejores eras: una era cuenta desde la época 4.» The number comes from `MIN_ERA_EPOCHS + 1`.
 - Read-only summaries, opened from Best eras, show none of the three.
