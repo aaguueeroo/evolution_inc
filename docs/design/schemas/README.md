@@ -1,7 +1,7 @@
 ---
 type: design
 document: D1.3 content schemas and validation rules
-status: approved v1.1 (CR-02, CR-03 and the MIG_GAIN worst case applied, 2026-12-05)
+status: approved v1.2 (CR-02, CR-03 and the MIG_GAIN worst case applied, 2026-12-05; CR-07 (engine 1.1.0) and CR-08 specified 2026-12-22; CR-08 not yet built)
 owner: Game Systems Designer
 date: 2026-12-05
 inputs:
@@ -21,7 +21,7 @@ All tunable content is JSON in `assets/data/` (plan §6.4). One JSON Schema per 
 | `genes.json` | `genes.schema.json` | GENE |
 | `events.json` | `events.schema.json` | EVT, ENV-3 |
 | `rivals.json` | `rivals.schema.json` | RIV, PRED |
-| `balance.json` | `balance.schema.json` | every constant of spec §4.2 |
+| `balance.json` | `balance.schema.json` | every constant of spec §4.2; `difficulty` (DIFF-2) |
 | — | `common.schema.json` | shared definitions (ids, texts, filters, enums) |
 
 Each content file starts with `"$schema": "../../docs/design/schemas/<file>.schema.json"` and `"schemaVersion": 1`, so editors validate as you type. The content version of the whole set lives once, in `balance.json` (`contentVersion`).
@@ -56,6 +56,8 @@ Each content file starts with `"$schema": "../../docs/design/schemas/<file>.sche
 | V-16 | all | Every localized text has `en` and `es`, both non-empty. | error |
 | V-17 | all | Ids match `^[a-z][a-z0-9_]{1,47}$` and are unique across all files of their kind; the species id `player` is reserved. Process rules (save compatibility, architecture §11.3): released ids are never renamed or removed, and `TICKS_PER_EPOCH` and `EPOCHS_PER_ERA` never change, without a major `contentVersion` bump. | error |
 | V-18 | balance | Core values: `socInt = 3`, `socCoop = 1`, `socComm = 1`, `complexRegions = 2` (plan §2.6; also `const` in the schema). Changing them needs a `CR-xx` approved by Julia. | error |
-| V-19 | all | Every file's `schemaVersion` is one the loader supports; `contentVersion` is a semantic version. | error |
+| V-19 | all | Every file's `schemaVersion` is one the loader supports (still 1 after CR-07 and CR-08: content ships with its engine, so new required keys need no bump); `contentVersion` is a semantic version. | error |
+| V-20 | balance | Pickups (CR-07): `PICKUP_TTL_TICKS ≤ PICKUP_EVERY_TICKS` (a pickup left to its last moment never blocks the next, spec PICK); `PICKUP_MIN_EP` and `EP_COLONY` are whole numbers (the map prints them). Warnings: pickups worth more than a quarter of passive income, `PICKUP_CHANCE · PICKUP_INCOME_TICKS / PICKUP_EVERY_TICKS > 0.25` (they are meant to be small); `PICKUP_TTL_TICKS · TICK_SECONDS / 4 < 8` seconds (too short to catch at 4×). | error / warning |
+| V-21 | balance, rivals, genes | Difficulty (CR-08): exactly the levels `gentle`, `normal`, `harsh`, each stating every lever; **`gentle` is neutral** (factors 1, offsets 0, `playerModifiers` empty). For **each** level, on its effective catalog (spec DIFF-1): `DECK_CHANCE ≤ 1`; every rival's `arrival.minEpoch ≥ 1`, and V-14 holds; V-15 holds, with the level's `playerModifiers` as constant factors: `starvation` and `births` in CR-03's `σ*_min`, and `stress_deaths`, `starvation` and `migration` in `MIG_GAIN` (multiply `K_STRESS`, `K_STARVE` and `M_MIG_MAX`). Warnings: a population at stress 1 can't grow even fully fed, `K_BIRTH · (1 − K_T) · M_births ≤ K_NATURAL + K_STRESS · M_stress_deaths` (no «hard but survivable» places left, I-11); Normal and Harsh are the same. | error / warning |
 
 What validation cannot check and the batch simulator measures instead (phase 2 balance report): no origin stronger (E6), no single winning build (E7), decision rhythm (E3), skill matters (E5).

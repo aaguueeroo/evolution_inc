@@ -11,6 +11,7 @@ sealed class Command {
         'buy_gene' => BuyGene(GeneId(j['gene']! as String)),
         'drop_gene' => DropGene(TraitId(j['trait']! as String)),
         'answer_offer' => AnswerOffer(accept: j['accept']! as bool),
+        'collect_pickup' => CollectPickup(j['pickup']! as int),
         'end_run' => const EndRun(),
         final t => throw FormatException('unknown command type $t'),
       };
@@ -54,6 +55,16 @@ final class AnswerOffer extends Command {
   Map<String, Object?> toJson() => {'type': 'answer_offer', 'accept': accept};
 }
 
+/// Takes the EP of the pickup [id] (PICK-3).
+final class CollectPickup extends Command {
+  const CollectPickup(this.id);
+
+  final int id;
+
+  @override
+  Map<String, Object?> toJson() => {'type': 'collect_pickup', 'pickup': id};
+}
+
 final class EndRun extends Command {
   const EndRun();
 
@@ -77,7 +88,8 @@ enum RejectionReason {
   nothingToDrop('nothing_to_drop'),
   requiredBy('required_by'),
   alreadyDropping('already_dropping'),
-  noOffer('no_offer');
+  noOffer('no_offer'),
+  noPickup('no_pickup');
 
   const RejectionReason(this.id);
 

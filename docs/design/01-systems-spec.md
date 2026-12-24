@@ -1,7 +1,7 @@
 ---
 type: design
 document: D1.1 systems spec
-status: approved v1.1 (G1, Julia, 2026-12-05; CR-01, CR-02, CR-03 accepted by the team lead, 2026-12-05)
+status: approved v1.2 (G1, Julia, 2026-12-05; CR-01, CR-02, CR-03 accepted by the team lead, 2026-12-05; CR-07 (engine 1.1.0) and CR-08 specified 2026-12-22; CR-08 not yet built)
 owner: Game Systems Designer
 date: 2026-12-05
 inputs:
@@ -17,7 +17,9 @@ This document turns the approved core (plan §2) and the parameter baseline (pla
 
 **Changes since G1** (accepted by the team lead, 2026-12-05; details in `change-log.md`): CR-01 cohesion's hunger is measured below each population's normal fed level (GROW-4, SOC-2); CR-02 start rules and rival entry filters read normal dials (EVT-1, RIV-2, RUN-2); CR-03 private food is bounded (DER-7, V-15). Also GENE-7 states that combination genes pin their parents, and MIG-3's stability check includes stress.
 
-**No number in this document is a balance value.** Every coefficient is a named constant with a unit and an allowed range. The first values come from phase 2 (`balance.json`); the spike's placeholders live only in `tool/spike/placeholders.dart`.
+**Changes of 2026-12-22** (accepted by Julia in the plan of that day): **CR-07** map pickups (§5.19 PICK, EP-2, MIG-7, step T12b); **CR-08** difficulty levels (§5.20 DIFF, RUN-1). Until the developer builds them, the engine and `assets/data/` are those of content 0.2.0.
+
+**No number in this document is a balance value.** The first guesses of CR-07 and CR-08 (§5.19, §5.20) are starting points for the Game Content Designer's batch. Every coefficient is a named constant with a unit and an allowed range. The first values come from phase 2 (`balance.json`); the spike's placeholders live only in `tool/spike/placeholders.dart`.
 
 ## Contents
 
@@ -59,6 +61,8 @@ Everything here stays inside the approved core: **7 regions, 3 dials, one food s
 | **Private food** (DER-7) | Fire's and Earth's abilities as written in §2.2 and §3.2. Not a second stock. |
 | **Crowding** (COMP-5) | The measure behind "plague (worse in crowded regions)" (§3.4). |
 | **Gather share** (COMP-1) | A constant inside the competition rule, needed so a depleted region can recover (spike finding F1). |
+| **Pickups** (PICK, CR-07) | Another way to receive EP the core already gives (first population in a region; natural selection). They touch only the player's EP, never the world, a population or a gene. |
+| **Difficulty levels** (DIFF, CR-08) | The same rules with other constants, chosen before the run. No rule reads the level. |
 
 Deferred (C34 and plan §4.1 "Later"): culture sliders, innovations, land vs. water, sea level, reproduction modes, speciation, dark ages, codex, extra traits, element × form skills, food webs, rival societies, online leaderboards, endless mode.
 
@@ -121,10 +125,13 @@ Layer: **content** (fixed during a run), **slow** (dials and routes: change at e
 | `χ` (crowding) | Region | double | 0..`CROWDING_CAP` | — | derived (tick-local) | COMP-5 | EVT-4 (plague) |
 | `h` (harshness) | Population | int | ≥ 0 | level | derived | DER-9 | EP-1 |
 | `kills` | Population | double | 0..P | pop/tick | derived (tick-local) | PRED-2 | GROW-2 |
-| `ep` | Player | double | ≥ 0 | EP | fast | EP-1/2, CMD BuyGene | CMD, snapshot |
+| `ep` | Player | double | ≥ 0 | EP | fast | EP-1/2, PICK-3/4, CMD BuyGene | CMD, snapshot |
 | `revealed` | Player | set of gene ids | — | — | record (grows only) | GENE-3 | GENE-4, snapshot |
 | `pendingOffer` | Player | {gene, drawback, expiresAt} or none | — | tick | slow | OFFER-1/2 | CMD AnswerOffer |
-| `regionsEverSettled` | Player | set of region ids | — | — | record | MIG-7 | EP-2 |
+| `regionsEverSettled` | Player | set of region ids | — | — | record | MIG-7 | PICK-1 |
+| `pickups` | Player | list of {id, region, kind, value, expiresAt}, in order of appearance | at most 1 per region | EP, tick | fast | PICK-1..4, CMD CollectPickup | PICK, snapshot |
+| `nextPickup` | Player | int | ≥ 1 | — | record | PICK-1, PICK-2 | PICK-1, PICK-2 |
+| `difficulty` | Run | enum `gentle`, `normal`, `harsh` | — | — | record (fixed at run start) | RUN-1 | DIFF-1 (effective content), snapshot, leaderboard |
 | `C` (cohesion) | Society | double | 0..1 | — | fast | SOC-2 | SOC-3/4, snapshot |
 | `C*` (cohesion target) | Society | double | 0..1 | — | derived | SOC-2 | SOC-2 |
 | `K` (knowledge) | Society | double | 0..`K_CIV` | knowledge | fast | SOC-3 | SOC-4 |
@@ -134,7 +141,7 @@ Layer: **content** (fixed during a run), **slow** (dials and routes: change at e
 | `tick` | Run | int | 0..`ERA_TICKS` | tick | fast | pipeline | everything |
 | `events` | Run | list of EventInstance | — | epoch | slow | EVT | ENV-1, GROW-2 |
 | `rivals` (schedule) | Run | per rival: state §8.7 | — | epoch | slow | RIV | RIV |
-| `rng` | Run | named streams: `climate`, `events`, `offers`, and one per rival (keyed by rival id; seeded from the name `rival:<id>`) | — | — | record | every random draw | — |
+| `rng` | Run | named streams: `climate`, `events`, `offers`, `pickups`, and one per rival (keyed by rival id; seeded from the name `rival:<id>`) | — | — | record | every random draw | — |
 | `deck` | Run | per deck event: `{drawn, availableFrom}` | `drawn` ≥ 0; epoch | — | record | EVT-2 | EVT-2 |
 | `peakPopulation` | ScoreCard | double | ≥ 0 | pop | record | END-1 | END-2 |
 | `epochsSurvived` | ScoreCard | int | 0..`EPOCHS_PER_ERA` (whole epochs lived through) | epoch | record | END-1 | END-2 |
@@ -210,7 +217,14 @@ All live in `balance.json` unless the "File" column says otherwise. Ranges are *
 | `K_HARSH` | EP/tick | ≥ 0 | EP at 100% of population under moderate stress | EP-1 | `k_harsh` |
 | `HARSH_MAX` | level | 1..6 | Highest harshness that still counts as "moderate" | EP-1 | — |
 | `EP_STAGE[complex_life, society, civilization]` | EP | ≥ 0 | Stage bonus | EP-2 | "stage bonus" |
-| `EP_COLONY` | EP | ≥ 0 | First settlement of a region | EP-2 | `P_COLONY` bonus |
+| `EP_COLONY` | EP | ≥ 0 | Value of the pickup for the first settlement of a region | PICK-1 | `P_COLONY` bonus |
+| `PICKUP_EVERY_TICKS` | tick | 10..600 | Rhythm of natural-selection pickups | PICK-2 | new (CR-07) |
+| `PICKUP_CHANCE` | — | 0..1 | Chance that one appears at each beat | PICK-2 | new (CR-07) |
+| `PICKUP_TTL_TICKS` | tick | 5..`PICKUP_EVERY_TICKS` | How long any pickup stays on the map | PICK-1, PICK-2, PICK-4 | new (CR-07) |
+| `PICKUP_MAX_ALIVE` | pickups | 1..7 | No natural-selection pickup appears while this many are on the map | PICK-2 | new (CR-07) |
+| `PICKUP_HARSH_WEIGHT` | — | ≥ 1 | How many times likelier a region under moderate stress is than another | PICK-2 | new (CR-07) |
+| `PICKUP_INCOME_TICKS` | tick | ≥ 0 | Value of a natural-selection pickup, in ticks of current EP income | PICK-2 | new (CR-07) |
+| `PICKUP_MIN_EP` | EP | ≥ 1 (int) | Lowest value of a natural-selection pickup | PICK-2 | new (CR-07) |
 | `DECK_START_EPOCH` | epoch | ≥ 1 | First epoch the deck can draw | EVT-2 | — |
 | `DECK_CHANCE` | 1/epoch | 0..1 | Chance of a deck draw per epoch | EVT-2 | — |
 | `BAND_EDGES[2]` | share of era | 0 < a < b < 1 | Ends of the early and mid bands | EVT-2 | "era progress" |
@@ -237,6 +251,8 @@ All live in `balance.json` unless the "File" column says otherwise. Ranges are *
 | `W_STAGE[4]` | points | non-decreasing | Score per stage reached | END-2 | D-16 |
 | `W_PEAK` | points/√pop | ≥ 0 | Score per √peak population | END-2 | D-16 |
 | `REPORT_THRESHOLD` | — | 0 < v ≤ 0.1 | Relative change that triggers a `PopulationChanged` report | CAUSE-2 | E8 |
+
+The `difficulty` block of `balance.json` (levers per level) is described in DIFF-2.
 
 Per-origin ability parameters (`origins.json`) and per-event magnitudes (`events.json`) are content, listed in their schemas.
 
@@ -470,7 +486,7 @@ V-15 takes the **worst case**: the largest `MIG_GAIN(s, M_SD)` over every stress
 
 **MIG-6 Apply and clean up.** Subtract every flow from its source and add every arrival to its destination (creating the population if needed), then remove every population with `P < P_MIN` **that received no migrants this tick** (cause `dwindled`). The exemption lets a steady trickle found a colony.
 
-**MIG-7 Settled and lost.** A population becomes `settled` the first time `P ≥ P_COLONY` (emits `RegionSettled`; for the player, the first time each region is settled in the run adds it to `regionsEverSettled`). When a population is removed, `RegionLost` is emitted if it was settled. `settled` never resets while the population exists.
+**MIG-7 Settled and lost.** A population becomes `settled` the first time `P ≥ P_COLONY` (emits `RegionSettled`; for the player, the first time each region is settled in the run adds it to `regionsEverSettled` and places its new-region pickup, PICK-1). When a population is removed, `RegionLost` is emitted if it was settled. `settled` never resets while the population exists.
 
 Edges: no open route and no spores → no migration. A destination where a migrant would not grow faster than at home by `MIG_MARGIN` receives nothing. A region where a predator keeps the resident prey declining has a negative `rate`, so the MIG-6 exemption cannot feed a predator with a perpetual trickle of prey: a flow into it needs a source that is declining even faster, which cannot last.
 
@@ -559,7 +575,7 @@ Populations and sizes are those frozen at T4 (start of the tick), with this tick
 
 Natural selection pays for living in places that are hard but survivable (C31).
 
-**EP-2 Bonuses:** `EP_STAGE[stage]` when a stage is reached; `EP_COLONY` the first time each region is settled by the player (start region included). Emitted as `EpBonus(amount, reason)`.
+**EP-2 Bonuses:** `EP_STAGE[stage]` when a stage is reached, granted at once and emitted as `EpBonus(amount, stage)`. The bonus for the first settlement of a region is a pickup on that region (PICK-1, CR-07), no longer an automatic grant.
 
 **EP-3 Spending:** only `BuyGene` spends EP. EP never goes negative.
 
@@ -691,7 +707,7 @@ A species that reached Society and then died out is **Extinct** (its stage still
 
 ### 5.16 RUN — starting a run
 
-**RUN-1 New run** from `(content, origin, seed)`: build regions (dials from content, stock full) and routes; seed the RNG streams (`climate`, `events`, `offers`, one per rival; architecture §10); resolve schedules (ENV-3); create the player species (`baseLevels` = origin bias, nothing owned); reveal root genes; `ep = EP_START`; `stage = cells`; `status = awaiting_placement`; `tick = 0`.
+**RUN-1 New run** from `(content, origin, seed, difficulty)`: take the level's effective content (DIFF-1) and use it for everything that follows; build regions (dials from content, stock full) and routes; seed the RNG streams (`climate`, `events`, `offers`, `pickups`, one per rival; architecture §10); resolve schedules (ENV-3); create the player species (`baseLevels` = origin bias, nothing owned); reveal root genes; `ep = EP_START`; `stage = cells`; `status = awaiting_placement`; `tick = 0`.
 
 **RUN-2 Placement:** `PlaceLife(region)` is valid only while `awaiting_placement` and when the region passes the origin's `startRule` (a dial filter on the region's normal dials, CR-02). It creates the player population with `P_START` (`LifePlaced`, cause `placement`) and sets `status = running`; the next `step()` runs tick 0. The origin "gives a start region" (§2.2) by restricting the choice; the player picks among the matching regions (P3). Content rule V-05 guarantees at least one.
 
@@ -705,6 +721,7 @@ Commands are applied **between ticks, as soon as they are submitted**, in every 
 | `BuyGene(gene)` | running, GENE-4 | GENE-5 | GENE-4 reasons, `not_running` |
 | `DropGene(trait)` | running, GENE-7 | GENE-7 | GENE-7 reasons, `not_running` |
 | `AnswerOffer(accept)` | running, offer pending | OFFER-2 | `no_offer`, `not_running`; on accept, GENE-4 reasons 2–5 |
+| `CollectPickup(id)` | running, that pickup on the map | PICK-3 | `no_pickup`, `not_running` |
 | `EndRun` | running or awaiting placement | ends the run at once (END-3) | `already_ended` |
 
 Pause, resume and speed are **not** simulation commands: they belong to the app's tick scheduler and never enter the command log (OI-07).
@@ -715,13 +732,222 @@ Pause, resume and speed are **not** simulation commands: they belong to the app'
 
 **CAUSE-2 Population reports:** each population keeps `reportedSize` and the tagged amounts accumulated since. When `|P − reportedSize| ≥ REPORT_THRESHOLD · max(reportedSize, P_COLONY)`, emit `PopulationChanged(region, species, from, to, causes)` and reset. With `REPORT_THRESHOLD ≤ 0.1`, every regional change above 10% is logged with its causes (E8). Creation and removal are reported by `RegionSettled` / `RegionLost` with their causes.
 
+### 5.19 PICK — map pickups (CR-07)
+
+Small EP bonuses that appear on regions; the player taps one to collect it. **A pickup changes only the player's EP** (Julia, 2026-12-22; pillar P3): it reads the ecology and nothing in the ecology reads it.
+
+| Kind | Where | Value | If ignored |
+|---|---|---|---|
+| `new_region` | A region the player settles for the first time in the run (start region included) | `EP_COLONY` | **Never lost** (design LX-09): collects itself when its time is up |
+| `natural_selection` | A region where the player has a settled population, likelier where life is under moderate stress (I-11) | a few ticks of current income | Fades: the EP is lost |
+
+**PICK-1 New region.** When MIG-7 adds a region to `regionsEverSettled` in tick `t` and `EP_COLONY > 0`, a pickup of kind `new_region` appears there with `value = EP_COLONY` and `expiresAt = t + 1 + PICKUP_TTL_TICKS`. It ignores `PICKUP_MAX_ALIVE`. The region is always free: natural-selection pickups need a region already settled.
+
+**PICK-2 Natural selection** (step T12b), stream `pickups`, at every tick `t > 0` with `t mod PICKUP_EVERY_TICKS = 0`:
+
+1. Draw `chance(PICKUP_CHANCE)`; stop if it fails.
+2. Stop if `PICKUP_MAX_ALIVE` pickups or more are on the map.
+3. Candidates, in region order: regions with a **settled** player population and no pickup. Stop if there is none.
+4. Pick one by weight: `PICKUP_HARSH_WEIGHT` if the population's harshness this tick is moderate (`0 < h ≤ HARSH_MAX`, exactly EP-1's condition, `h` from T4), else 1. A population founded this tick has no `h` yet and weighs 1.
+5. It appears with `expiresAt = t + 1 + PICKUP_TTL_TICKS` and
+
+```
+value = max( PICKUP_MIN_EP , floor( PICKUP_INCOME_TICKS · EP-1 income of this tick ) )
+```
+
+The value is a whole number, fixed when the pickup appears, so the map can print it. Being a share of income, it stays small against gene costs all era long and gives pickups a constant weight in the economy: about `PICKUP_CHANCE · PICKUP_INCOME_TICKS / PICKUP_EVERY_TICKS` of passive income.
+
+**PICK-3 Collect.** `CollectPickup(id)`: `ep += value`, the pickup is removed, `PickupCollected(auto: false)`. Works while paused like every command (OI-26). A second tap on the same pickup is rejected with `no_pickup` and changes nothing.
+
+**PICK-4 Time up** (T12, before PICK-2). A pickup can be collected before every tick up to and including `expiresAt − 1`; T12 of that tick (`t + 1 ≥ expiresAt`) resolves it: `new_region` gives its EP (`PickupCollected(auto: true)`), `natural_selection` is removed (`PickupExpired`). `ticksLeft = expiresAt − tick` is `PICKUP_TTL_TICKS` in the first snapshot that shows it and 1 at the last chance.
+
+**Edges.** A pickup stays when the population under it dies or leaves: it belongs to the player, not to the population. Pickups left when the run ends vanish without EP or events; an ended snapshot lists none. No player population: no candidate, so none appears.
+
+**Collecting late costs nothing but time** (the measurements below agree)**.** V-20 keeps `PICKUP_TTL_TICKS ≤ PICKUP_EVERY_TICKS`, so the previous natural-selection pickup is always gone before the next beat: at most one is on the map, and leaving it to the last moment never blocks another. The accessibility setting «collect pickups automatically» relies on this: before each step, the app's controller submits `CollectPickup` for every natural-selection pickup with `ticksLeft = 1`, for its full value. It is the ordinary command, logged and replayed like a tap; the engine doesn't know the setting. One rare exception: a new-region pickup left on the only settled region (or `PICKUP_MAX_ALIVE` of them) can cancel a beat; the start region's is always gone by the first beat. And a pickup still on the map when the era ends is lost, when EP have no use left.
+
+**Randomness.** This is the one system that draws inside an epoch (§7.2 #4). The stream is its own and only EP depends on it, so it never shifts the ecology's, the events' or the rivals' randomness. Collecting does change EP, so through genes it changes the run, like any decision; same seed and same commands still give the same run.
+
+**Log.** Pickup events are never significant: nothing goes to the event log. The log and banner already say that a region was settled; the map shows the rest.
+
+**The stage bonus stays automatic** (OI-42): it belongs to the species, not to a region; it is large (40–60 EP) and missing it would hurt; and it has its own full-screen moment.
+
+**The game pauses while the Genes screen is open** (design LX-01): an app matter, but it means no pickup fades while the player reads genes.
+
+**First values** (placeholders for the batch) and what makes room:
+
+| Constant | Value | Was | Why |
+|---|---|---|---|
+| `PICKUP_EVERY_TICKS` | 40 | — | With the chance, one every 50 s at 1×: about one tap between two gene decisions; 28 per era |
+| `PICKUP_CHANCE` | 0.8 | — | A gap now and then, so it isn't a metronome |
+| `PICKUP_TTL_TICKS` | 40 | — | 40 s at 1×, 10 s at 4× |
+| `PICKUP_MAX_ALIVE` | 4 | — | Guard for bursts of new regions |
+| `PICKUP_HARSH_WEIGHT` | 3 | — | Hard places visibly pay |
+| `PICKUP_INCOME_TICKS` | 6 | — | Typically 5–9 EP mid-era against gene costs of 40–250 |
+| `PICKUP_MIN_EP` | 3 | — | Worth a tap in the first minutes |
+| `K_EP` | **0.06** | 0.065 | −8%: makes room |
+| `K_HARSH` | **0.275** | 0.3 | −8%: the same cut, so no origin gains from its share of harsh places |
+| `EP_COLONY`, `EP_STAGE` | 10; 40/60/40 | same | — |
+
+A throwaway copy of the engine (deleted; seeds × 4 origins) gave, for the competent policy:
+
+| | Civilization | EP per run: passive + pickups (new regions + natural selection) | E3 medians early / mid / late |
+|---|---|---|---|
+| Before (content 0.2.0, 100 seeds) | 94% | 1,655 + about 64 granted | 32 / 42 / 47 s |
+| Collects 90% (200 seeds) | 94%; origins 87–100% | 1,524 + about 64 + 150 | 31 / 42 / 46 s |
+| Collects all at once (100 seeds) | 93% | 1,523 + 63 + 167 | 31 / 41 / 46 s |
+| Collects all at the last moment (100 seeds) | 94% | 1,523 + 64 + 163 | 30 / 40 / 45 s |
+| Ignores every pickup (60 seeds) | 86% | 1,528 + about 64 + 0 | 33 / 45 / 52 s |
+
+Greedy went from 64% to 62%, within noise; random stayed at 0%.
+
+So the economy stays where phase 7 left it for a player who collects most pickups, and ignoring all of them is slower but playable.
+
+**Batch policies** (`tool/batch/`): each pickup is decided once, when first seen, with probability **random 0.5, greedy 0.8, competent 0.9, idle 0**, from a stream of its own (so purchase decisions keep their draws), and collected 5 ticks later. `--collect <0..1>` overrides the probability; `--collect-late` collects at `ticksLeft = 1`, as the accessibility setting does.
+
+**Implementation checklist (CR-07)** — engine 1.1.0, save schema 2, content 0.3.0
+
+| Area | Do |
+|---|---|
+| `assets/data/balance.json` | The seven `pickup*` keys, `kEp`, `kHarsh`, `contentVersion` 0.3.0 |
+| `lib/sim/content/defs.dart`, `content_validator.dart` | Balance fields with the schema's ranges; V-20 |
+| `lib/sim/commands.dart`, `command_system.dart` | `CollectPickup`, `RejectionReason.noPickup`; `PlayerSide.collectPickup` |
+| `lib/sim/rng.dart` | Stream `pickups`; when a save has none, seeded from `(seed, "pickups")` as at run start |
+| `lib/sim/state/run_state.dart`, `state_codec.dart` | `Pickup`, `PlayerState.pickups` and `nextPickup`; `saveSchemaVersion` 2 |
+| `lib/sim/systems/` | MIG-7 places the pickup instead of the `EpBonus`; `OfferExpirySystem` stays T12, followed by `PickupExpirySystem` (T12) and `PickupSystem` (T12b); the pipeline's order check must accept two systems in one step |
+| `lib/sim/sim_events.dart`, `run_types.dart` | `PickupKind`, three events, `significant: false`; **keep `EpBonusReason.colony`** so old saved logs still decode |
+| `lib/sim/snapshot.dart`, `snapshot_builder.dart` | `PickupView` |
+| `lib/app/persistence/save_migrator.dart` | Step 1 → 2 (architecture §11.2) |
+| `lib/app/game_controller.dart`, `settings.dart` | The setting, off by default; submits between single steps, in both step loops, because one frame can run several ticks |
+| `lib/ui/` | `bannerSettled` and the log's settled line say «+{ep} EP» at settlement, which is no longer true: new copy (writer) |
+| `tool/batch/` | Policies as above; pickup EP in the report |
+
+Tests to add or change:
+
+- Determinism: two runs with the same seed and a command log with collections are identical, event for event; replay equals the save.
+- Save round trip with both kinds on the map, then the same future as an uninterrupted run; the 1 → 2 migration of a real schema 1 save (no pickups, stream seeded, regions already settled give no pickup, the run plays to its end).
+- «No command edits the world»: `CollectPickup` (valid, unknown id, twice, paused, every run status) leaves `worldJson()` identical.
+- PICK-4: collectable exactly `PICKUP_TTL_TICKS` times; `new_region` pays itself once, never twice; `natural_selection` fades.
+- PICK-2: one per region; at most one natural-selection pickup alive; the cap; stressed regions weigh 3 : 1; value from that tick's income and at least the minimum.
+- Collecting late: a passive run collecting every natural-selection pickup at `ticksLeft = 1` collects the same number and total as one collecting at once, but for a pickup still on the map at era end.
+- Streams: with a player who buys nothing, collecting or not gives the same world and populations at every tick.
+- `genes_and_trees_test.dart` «each region gives its colony bonus once» now reads pickups.
+- V-20 negative fixtures.
+- Batch, 200 seeds, against 04c: competent Civilization within ±3 points overall and ±6 per origin; E3 medians within ±5 s in each band; the same with `--collect-late --collect 1`; `--collect 0` at least 75%.
+
+### 5.20 DIFF — difficulty levels (CR-08)
+
+Three levels chosen at new-era setup and fixed for the run: **Gentle**, **Normal**, **Harsh**. **Gentle is the neutral level: the constants as written in the content, which are today's balance.** Normal is where the game has real stakes; Harsh goes beyond (team lead, 2026-12-22, after QA found today's balance without danger).
+
+**DIFF-1 Effective content.** The level is resolved **once**, at run start and on load, into an effective copy of the content: `effective(content, level)` applies DIFF-2's levers and returns the same kind of catalog. Every rule reads its constants from it; **no rule, system or widget ever asks which level it is.** For the neutral level the function returns the content itself, untouched, so Gentle is bit-identical to a game without levels. `contentVersion` and `contentHash` stay those of the files.
+
+**DIFF-2 Levers** (`balance.json`, `difficulty.<level>`; every level states every lever):
+
+| Lever | Kind, neutral | Range | Effective value | What the player feels |
+|---|---|---|---|---|
+| `epIncome` | factor, 1 | 0.5..2 | `K_EP`, `K_HARSH` × it (pickups follow, PICK-2) | Fewer or more gene choices |
+| `knowledgeNeeded` | factor, 1 | 0.5..2 | `K_CIV` × it | A longer or shorter knowledge bar |
+| `eventChance` | factor, 1 | 0..2 | `DECK_CHANCE` × it | Events come more or less often |
+| `rivalArrivalShift` | epochs, 0 | −6..+6 | every rival's `arrival.minEpoch` and `maxEpoch` + it | Rivals sooner or later |
+| `rivalPopulation` | factor, 1 | 0.5..3 | every rival's `startPopulation` × it | Rivals land in greater numbers |
+| `rivalStrength` | levels, 0 | 0..3 | every rival's base Strength + it, capped at the trait's maximum | Rivals win more of the shared food; the answer is the player's own Strength |
+| `playerModifiers` | map of GENE-9 keys to factors, empty | 0.5..2 each | multiplied into the player species' `M_key`, always on; rivals are untouched | e.g. `starvation`: hunger kills faster; `stress_deaths`: heat and cold kill faster |
+
+`playerModifiers` reuses the closed keys of GENE-9, so births, upkeep, predation losses, cohesion and knowledge can also be levered from data without code. It enters every formula that reads `M_key`, including `σ*` (GROW-4), migration (MIG-2) and gene previews, so previews and fed bands stay truthful at every level.
+
+**Not levers, on purpose:**
+
+- **Event magnitudes and durations:** the warnings state them in words («a quarter of each population»), and a lever would make them lie (OI-46). Frequency carries the danger instead.
+- **Time constants, stage conditions, score weights:** an era, a stage and a score mean the same at every level.
+- **Global values.** If tuning changes a base constant instead of a lever, that is a new content version and it moves Gentle too: Gentle's batch is then re-baselined. Levers are the way to change Normal and Harsh alone.
+
+**DIFF-3 Where the level lives.** A run parameter next to origin and seed (`NewRunParams.difficulty`; starting a run is not a logged command, OI-07), saved with the run, in the snapshot, in the outcome and in the leaderboard record. No command changes it.
+
+**DIFF-4 Score and Best eras.** The score formula is the same at every level (END-2), with no multiplier: one large enough to matter would break «stage first» (OI-02, V-15). Eras are **labeled, not converted**: Best eras keeps one list per level, `LEADERBOARD_SIZE` entries each, and an era ranks only among eras of its level (OI-45).
+
+**DIFF-5 Older saves and records.** Runs saved and eras recorded before levels existed were played at today's values: they become **Gentle** (OI-48).
+
+**First values** (placeholders; the Game Content Designer sets the real ones):
+
+| Lever | Gentle (neutral) | Normal | Harsh |
+|---|---|---|---|
+| `epIncome` | 1 | 1 | 0.95 |
+| `knowledgeNeeded` | 1 | 0.85 | 1.05 |
+| `eventChance` | 1 | 1.2 | 1.4 |
+| `rivalArrivalShift` | 0 | −2 | −3 |
+| `rivalPopulation` | 1 | 1.5 | 2 |
+| `rivalStrength` | 0 | 1 | 1 |
+| `playerModifiers` | none | `starvation` 1.4, `stress_deaths` 1.25 | `starvation` 1.5, `stress_deaths` 1.35 |
+
+Normal needs less knowledge than Gentle on purpose: the danger already slows the society, and the bar must not punish twice.
+
+**Targets** (batch, 200 seeds × 4 origins) and what the first values gave in the throwaway copy (40 seeds × 4 origins for Normal and Harsh):
+
+| | Gentle | Normal | Harsh |
+|---|---|---|---|
+| Competent reaches Civilization: target | ≥ 90% | 60–80% | 30–50% |
+| … first values | 94% | 61% | 35% |
+| Idle play dies out: target | about 5%, as today | ≥ 50%, never before epoch 6 | at least Normal's, never before epoch 6 |
+| … first values (earliest epoch) | 5% | 60% (12) | 63% (11) |
+| Random play dies out: target | about 0%, as today | 20–40% | at least Normal's |
+| … first values | 0% | about 6% (measured with `knowledgeNeeded` 1, `eventChance` 1) | 13% |
+| Every policy reaches Complex life (a first-time player) | ≥ 99% | ≥ 95% | — |
+| Origins within ±10 of the mean (E6) | yes | target yes; **first values no** | reported, not a gate |
+
+The Gentle, Normal and random targets are the team lead's of 2026-12-22; the rest are proposals.
+
+**What each lever does alone** (same copy, 60 seeds × 4 origins, pickups included; Gentle is 94% competent Civilization, 5% idle extinct):
+
+| Lever alone | Competent Civilization | Idle extinct |
+|---|---|---|
+| `knowledgeNeeded` 1.3 | 76% | — |
+| `epIncome` 0.85 | 78% | — |
+| `starvation` 1.4 | 80% (Air 43%) | 9% |
+| `stress_deaths` 1.5 | 94% | 13% |
+| `rivalStrength` 1 | 76% (Air 27%) | 21% |
+| `rivalArrivalShift` −2 | 94% | 10% |
+| `rivalPopulation` 2 | 95% | 7% |
+| `eventChance` 1.5 | 92% | 5% |
+| `starvation` 0.8 and `stress_deaths` 0.7 | 96% | 1% |
+
+Knowledge and EP levers set how hard Civilization is; Strength, arrival and the player modifiers set how dangerous survival is; event frequency does little alone.
+
+**Three things the tuning must watch:**
+
+1. **Air's wide build collapses against stronger rivals** (0% Civilization for the scripted Air at both first guesses), so E6 fails on Normal and Harsh as they stand (OI-47).
+2. **Random play survives better than careful play dies** (6–13% extinct against the 20–40% wanted): it buys many genes of every kind and is well armored by accident. No combination tried got random above 13%, whatever it did to the others (OI-49).
+3. **Keep one level of stress livable** (V-21 warning): if `stress_deaths` and `births` leave a fully fed population shrinking at stress 1, «hard but survivable» places stop existing and natural selection (I-11, PICK-2) has nothing to pay for. With `births` at 1, `stress_deaths` must stay below 1.375.
+
+**Implementation checklist (CR-08)** — engine 1.2.0, save schema 3, new content version
+
+| Area | Do |
+|---|---|
+| `assets/data/balance.json` | The `difficulty` block, with the content designer's values if ready |
+| `lib/sim/run_types.dart` | `enum Difficulty { gentle, normal, harsh }` with ids |
+| `lib/sim/content/` | `DifficultyDef`; `ContentCatalog.effective(Difficulty)` (DIFF-1), returning `this` when every lever is neutral; `Balance.playerModifiers`, empty in the files' own catalog; V-21, which validates the effective catalog of each level |
+| `lib/sim/rules/derive.dart` | `Genome.of` multiplies `playerModifiers` for the player only |
+| `lib/sim/simulation.dart` | `NewRunParams.difficulty` (default `gentle`, so existing engine tests keep their meaning); `newRun`, `load`, `replay` build the effective catalog; `SavedRunScore.difficulty` |
+| `lib/sim/state/`, `snapshot*.dart` | `RunState.difficulty`, saved; `Snapshot.difficulty`, `OutcomeView.difficulty`; `saveSchemaVersion` 3 |
+| `lib/app/` | `newRun(origin, difficulty, seed?)` with no default; migration 2 → 3; `EraRecord.difficulty` (missing reads as `gentle`); `BestEras` keeps and ranks per level |
+| `lib/ui/` | Level choice at setup (default Normal, then the last one chosen: design LX-06); the label on the summary and Best eras, which shows one level at a time (OI-45). `services.content` is the neutral catalog: a widget that shows a levered value must take it from the snapshot (none reads one today) |
+| `tool/simulate.dart` | `--difficulty gentle\|normal\|harsh`, default `gentle`; the level in the report's header, the CSV and the job key **only when it isn't Gentle**, so Gentle's policy streams don't change |
+
+Tests to add:
+
+- Gentle is untouched: `effective(gentle)` is the same object; a full scripted run gives the same save JSON as before CR-08 apart from the new field and versions; the Gentle batch's CSV is identical to CR-07's.
+- Each lever: one test that its effective value is the one in DIFF-2 and nothing else changed; rivals never get `playerModifiers`; previews and `σref` include them.
+- Determinism, replay and save → load → continue on Harsh; the level survives the round trip; a run saved on Harsh keeps its levers after loading.
+- Migration 2 → 3 (and 1 → 3) gives `gentle`; old leaderboard entries read as Gentle; ranks and trimming are per level.
+- «No command edits the world» still passes at every level.
+- V-21 negative fixtures.
+- Batch: the targets above, once the content designer's values are in.
+
 ---
 
 ## 6. Interaction matrix
 
 ### 6.1 Interactions and their rules
 
-Plan §3.6 (I-01..I-18) completed with the rules that implement each, plus the interactions the rules above add (I-19..I-30).
+Plan §3.6 (I-01..I-18) completed with the rules that implement each, plus the interactions the rules above add (I-19..I-32).
 
 | ID | From → To | Rule | Key parameters | Player sees |
 |---|---|---|---|---|
@@ -742,7 +968,7 @@ Plan §3.6 (I-01..I-18) completed with the rules that implement each, plus the i
 | I-15 | Hunger, spread → Cohesion | SOC-2 | `K_COH_HUNGER`, `K_COH_SPREAD` | Cohesion meter |
 | I-16 | Global climate → All regions | ENV-1 | `G` | Global banner |
 | I-17 | Rival populations, dials → Rival AI → Rival genes | RIV-3 | `ai` weights, rival's `φ`, `α`, `u` | "Rival X evolved Y" |
-| I-18 | Population → Region settled | MIG-7, EP-2 | `P_COLONY`, `EP_COLONY` | Toast |
+| I-18 | Population → Region settled → Pickup | MIG-7, PICK-1 | `P_COLONY`, `EP_COLONY` | Pickup on the region |
 | I-19 | Thermal stress → Migration | MIG-1 | `push = 1 − σφ` | Migration arrows ("fleeing the cold") |
 | I-20 | Cooperation → Hunger losses | GROW-2 | `K_COOP` | Growth breakdown |
 | I-21 | Crowding → Plague | COMP-5, EVT `population_loss` | `χ`, `CROWDING_CAP` | Event card |
@@ -755,6 +981,8 @@ Plan §3.6 (I-01..I-18) completed with the rules that implement each, plus the i
 | I-28 | Free-mutation drawback → Population | OFFER-3 (`population_loss`) | drawback `fraction` | Offer card; cause `mutation` |
 | I-29 | Dials, routes, populations → Event targets | EVT-1, EVT-2, EVT-6 | region filters, route state, `occupied` | Which region or route an event hits |
 | I-30 | Genes → Harshness → EP | DER-9, EP-1 | Mobility, heat and cold resistance vs. dials | EP breakdown |
+| I-31 | Settled populations, harshness → Pickups | PICK-2 | `PICKUP_*`, `HARSH_MAX` | Pickup on the region |
+| I-32 | Player → Pickup → EP | PICK-3, PICK-4 | `value` | EP rises by the number shown |
 
 ### 6.2 Every pair
 
@@ -768,7 +996,7 @@ Rows act on columns. A cell holds the interactions above, or `·` for **none**. 
 | **Rt** | · | · | · | · | · | · | I-07 | · | · | · | · | · | I-29 | · |
 | **G** | I-16 | · | · | · | · | · | (via T) | · | (via T) | (via T) | · | · | (via T) | · |
 | **S** | · | · | · | · | · | · | I-04, I-07 | · | · | · | · | · | · | · |
-| **P** | · | · | · | · | · | I-05 | I-04, I-07, I-08 | · | I-17 | I-23, I-11 | I-14, I-15 | I-24 | I-21, I-29 | I-25 |
+| **P** | · | · | · | · | · | I-05 | I-04, I-07, I-08 | · | I-17 | I-23, I-11, I-18, I-31 | I-14, I-15 | I-24 | I-21, I-29 | I-25 |
 | **Gp** | · | · | · | · | · | · | I-01, I-02, I-13, I-20 | GENE-3 (reveal), OFFER-1 (candidates) | · | I-30 | I-14 | I-14 | · | · |
 | **Gr** | · | · | · | · | · | · | I-01, I-02, I-13 | · | I-17 | · | · | · | · | · |
 | **Ability** | · | · | · | · | · | · | I-09 | I-09 | · | · | · | · | · | · |
@@ -776,7 +1004,7 @@ Rows act on columns. A cell holds the interactions above, or `·` for **none**. 
 | **EP** | · | · | · | · | · | · | · | I-12 | · | · | · | · | · | · |
 | **Soc** | · | · | · | · | · | · | · | · | · | · | · | I-14 | · | · |
 | **St** | · | · | · | · | · | · | I-22 (rival arrival) | I-22 | · | EP-2 | SOC-0 | · | I-22 | I-25 |
-| **Player** | · | · | · | · | · | · | I-27 | I-12, I-26 | · | · | · | · | · | · |
+| **Player** | · | · | · | · | · | · | I-27 | I-12, I-26 | · | I-32 | · | · | · | · |
 | **Free mutations** | · | · | · | · | · | · | I-28 | I-26 | I-26 | · | · | · | · | · |
 
 Notable "none" cells, on purpose:
@@ -823,7 +1051,8 @@ Notable "none" cells, on purpose:
 | T9 | EP income | EP-1 | Over the populations frozen at T4. |
 | T10 | Society | SOC-2..5 | Over the populations frozen at T4. |
 | T11 | Stage checks | STAGE, EP-2 | Uses end-of-tick sizes and `settled`. |
-| T12 | Offer expiry | OFFER-2 | |
+| T12 | Offer expiry; pickups whose time is up | OFFER-2, PICK-4 | |
+| T12b | Natural-selection pickup | PICK-2 | Only when `t mod PICKUP_EVERY_TICKS = 0`, `t > 0`. |
 | T13 | Records and end conditions | END-1, END-3 | |
 | T14 | Reports; publish | CAUSE-2 | Immutable `Snapshot` + this tick's `SimEvent`s; `t ← t + 1`. |
 
@@ -841,7 +1070,7 @@ Changes from plan §3.7: commands move out of the tick (applied between ticks, s
    - shared quantities are updated once from a total (COMP-4), never once per population.
 
    Evidence: the spike gives the two species of scenario (a) swapped indices and gets each species' state identical bit for bit at every tick; two identical species with swapped indices mirror bit for bit (spike check `checks`). Production keeps this as the **relabel test** (architecture §15). Shuffling the stored order proves nothing, because the code sorts before it iterates.
-4. **Randomness only at boundaries and run start.** The ecology (T1–T14) draws no random numbers: given the world and the genes, what happens to organisms is fully determined and explainable (wiki simulation rules: no unexplained random success).
+4. **Randomness only at boundaries and run start**, with one exception: natural-selection pickups draw at their beat (T12b) from their own stream, and only EP depends on it (PICK-2). The ecology (T1–T11) draws no random numbers: given the world and the genes, what happens to organisms is fully determined and explainable (wiki simulation rules: no unexplained random success).
 5. **Commands only between ticks** (CMD), validated against the state at that moment; replay applies them at the same point.
 
 ---
@@ -961,6 +1190,18 @@ stateDiagram-v2
   extinct --> [*]
 ```
 
+### 8.8 Pickup
+
+```mermaid
+stateDiagram-v2
+  [*] --> on_map : PICK-1 (new region) or PICK-2 (natural selection)
+  on_map --> collected : CollectPickup (full value)
+  on_map --> collected : time up, new_region (full value)
+  on_map --> faded : time up, natural_selection
+  collected --> [*]
+  faded --> [*]
+```
+
 ---
 
 ## 9. Traceability: C01–C34
@@ -975,7 +1216,7 @@ stateDiagram-v2
 | C06 | Resources needed; favorable mutations improve access | DER-6..8 (need, reach), COMP-3; genes change reach, need, weight | Implemented |
 | C07 | Competition; favorable areas outgrow resources | COMP-2; FOOD-3 with GATHER_SHARE; spike scenario (a) | Implemented |
 | C08 | Nature autonomous; climate and geography change | ENV-2, ENV-3, EVT, RIV-3; MIG (climate shifts redistribute species; with OI-06, stress alone forces movement) | Implemented |
-| C09 | No player world editing | CMD (handlers cannot reach world state); "no command edits the world" test | Implemented |
+| C09 | No player world editing | CMD (handlers cannot reach world state; a pickup changes only EP, PICK-3); "no command edits the world" test | Implemented |
 | C10 | Player controls mutations; game-driven ones too | CMD BuyGene/DropGene; OFFER-1..4 (player and rivals); RIV-3 | Implemented |
 | C11 | Branching discovery; combination | GENE-3 (reveal, "?"), combination genes (two parents) | Implemented |
 | C12 | Development across generations | GENE-5 (development time), GENE-7 (drop time); effects on the whole species | Implemented (divergent regional outcomes later) |
@@ -990,14 +1231,14 @@ stateDiagram-v2
 | C21 | Genetics = capabilities; culture = their use | Genes only; society measures cohesion and knowledge | Culture **later** (C34) |
 | C22 | Civilization definition | SOC-3/4: knowledge beyond lifetimes (K accumulates), coordination (C ≥ C_MIN), autonomy (Intelligence) | Implemented |
 | C23 | Civilization without sexual reproduction | One growth rule (GROW); no reproduction modes | Implemented |
-| C24 | Survive and prosper; civilization and longevity leaderboard | END-2/4; local leaderboard (architecture §14) | Implemented (stage first: OI-02, decided by Julia at G1) |
+| C24 | Survive and prosper; civilization and longevity leaderboard | END-2/4; local leaderboard, one list per level (DIFF-4, architecture §14) | Implemented (stage first: OI-02, decided by Julia at G1) |
 | C25 | Minimum population matters | STAGE-1 (`P_COMPLEX`, `COMPLEX_REGIONS`); MIG-4/6 (`P_FOUND`, `P_MIN`) | Implemented (species recognition later) |
 | C26 | Portrait offline GUI sim; era ~20 min; score; local leaderboard | §3 pacing; END; architecture | Implemented |
 | C27 | 7 regions, 3 dials, routes; autonomous world; warnings; no editing | ENV, EVT-3, CMD; V-01, V-13 | Implemented |
 | C28 | One gene set; 6 traits + 2 social; every level costs upkeep | GENE-1, DER-1; V-06, V-10 | Implemented |
 | C29 | Origin: start region, +1 trait, one ability; none stronger | RUN-2, GENE-8; "no origin stronger" checked by batch (E6) | Implemented |
 | C30 | Fit → food share → growth/decline → migration; every change has a cause | DER → COMP → GROW → MIG; CAUSE-1/2 | Implemented; stress also triggers migration (OI-06, decided by Julia at G1) |
-| C31 | EP from population with harsh bonus; ~25 genes in 3 trees; hidden; development; drops; free mutations | EP-1/2; GENE; OFFER | Implemented |
+| C31 | EP from population with harsh bonus; ~25 genes in 3 trees; hidden; development; drops; free mutations | EP-1/2; PICK; GENE; OFFER | Implemented; pickups specified (CR-07) |
 | C32 | Two AI rivals mid-game; one preys | RIV; PRED | Implemented |
 | C33 | Four stages | STAGE; SOC | Implemented |
 | C34 | Deferred: culture sliders, innovations, land vs. water, reproduction modes, dark ages, codex, extra traits | None implemented; §2 scope guard | Later |
@@ -1025,3 +1266,5 @@ Every deviation stays inside the approved core. Each has an open issue so the te
 | 13 | "A simple AI picks genes" (§2.5) | Rivals raise trait levels directly (no trees, no EP) | One small scoring rule (RIV-3) instead of a second economy | OI-09 |
 | 14 | Free mutation is "a free gene" | Accepted offers develop without a slot, re-checked on accept | Development time is universal (C12); a slot would make offers unanswerable when the player is busy | OI-10 |
 | 15 | Cooperation: "less loss in crowded regions" | Cooperation reduces hunger losses (GROW-2) | Crowded regions are hungry regions; one rule, no second crowding measure for the ecology | OI-24 |
+| 16 | EP bonus for the first population in a region is granted (§3.3, I-18) | It is a pickup the player taps, and collects itself if ignored; plus small natural-selection pickups (PICK) | Something to do on the map between gene decisions | CR-07 (Julia) |
+| 17 | One difficulty | Three levels as constant levers (DIFF) | Lets the player choose how hard and how dangerous | CR-08 (Julia) |

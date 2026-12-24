@@ -67,6 +67,18 @@ enum OfferResult {
   static OfferResult fromId(String id) => values.firstWhere((v) => v.id == id);
 }
 
+/// Why a pickup appeared (spec PICK).
+enum PickupKind {
+  newRegion('new_region'),
+  naturalSelection('natural_selection');
+
+  const PickupKind(this.id);
+
+  final String id;
+
+  static PickupKind fromId(String id) => values.firstWhere((v) => v.id == id);
+}
+
 /// The snapshot's fed band (GROW-4, OI-11): never raw hunger.
 enum FedBand {
   thriving('thriving'),

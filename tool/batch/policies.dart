@@ -32,6 +32,39 @@ abstract interface class Policy {
   List<Command> decide(Snapshot s, List<SimEvent> events, PolicyRandom r);
 }
 
+/// How a scripted player collects pickups (spec PICK): each is decided once,
+/// when first seen, with [probability], and collected [_delayTicks] later. A
+/// [late] player collects at the last moment instead, as the accessibility
+/// setting does, and leaves new-region pickups to pay themselves.
+final class PickupCollector {
+  PickupCollector({required this.probability, required this.late});
+
+  /// Of each policy, unless the command line overrides it.
+  static const byPolicy = {'random': 0.5, 'greedy': 0.8, 'competent': 0.9, 'idle': 0.0};
+  static const _delayTicks = 5;
+
+  final double probability;
+  final bool late;
+
+  /// Pickup id → the tick to collect it at; null for one left alone.
+  final Map<int, int?> _plan = {};
+
+  /// [r] is a stream of its own, so purchases keep their draws.
+  List<Command> decide(Snapshot s, PolicyRandom r) {
+    final out = <Command>[];
+    for (final p in s.pickups) {
+      if (late && p.kind == PickupKind.newRegion) continue;
+      final at = _plan.putIfAbsent(p.id, () {
+        if (r.next() >= probability) return null;
+        final last = s.tick + p.ticksLeft - 1;
+        return late || last < s.tick + _delayTicks ? last : s.tick + _delayTicks;
+      });
+      if (at != null && s.tick >= at) out.add(CollectPickup(p.id));
+    }
+    return out;
+  }
+}
+
 /// The offer on the table, answered once.
 mixin _OfferOnce {
   int? _answered;

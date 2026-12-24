@@ -90,6 +90,23 @@ String markdownReport(List<RunRecord> runs, {required ContentCatalog content, re
   }
   out.writeln();
 
+  // EP by source (spec PICK).
+  out
+    ..writeln('## EP by source')
+    ..writeln()
+    ..writeln('Mean EP per run, stage bonuses aside; natural-selection pickups that appeared and the share collected.')
+    ..writeln()
+    ..writeln('| Policy | Passive | New regions | Natural selection | Pickups appeared | Collected |')
+    ..writeln('|---|---|---|---|---|---|');
+  for (final p in policies) {
+    final rs = runs.where((r) => r.job.policy == p).toList();
+    String mean(num Function(EpBooks e) of) => num0(rs.fold(0.0, (a, r) => a + of(r.ep)) / rs.length);
+    int count(int Function(EpBooks e) of) => rs.fold(0, (a, r) => a + of(r.ep));
+    out.writeln('| $p | ${mean((e) => e.passive)} | ${mean((e) => e.newRegions)} | ${mean((e) => e.naturalSelection)} | '
+        '${mean((e) => e.appeared)} | ${pct(count((e) => e.collected), count((e) => e.appeared))} |');
+  }
+  out.writeln();
+
   // E5.
   int civ(Iterable<RunRecord> rs) => rs.where((r) => r.civilization).length;
   final competent = runs.where((r) => r.job.policy == 'competent').toList();

@@ -314,7 +314,7 @@ void main() {
     expect([for (final (t, e) in offers(7)) [t, e.toJson()]], [for (final (t, e) in a) [t, e.toJson()]]);
   });
 
-  test('EP income follows EP-1, and each region gives its colony bonus once', () {
+  test('EP income follows EP-1, and each region gives its new-region pickup once', () {
     final sim = placed();
     sim
       ..put(0, 'chill_drift', 40) // cold stress 1: harsh but survivable
@@ -324,21 +324,21 @@ void main() {
     final total = b.pStart + 40 + 25;
     expect(sim.snapshot.epIncome.fromPopulation, closeTo(b.kEp * sqrt(total), 1e-12));
     expect(sim.snapshot.epIncome.fromHarsh, closeTo(b.kHarsh * 40 / total, 1e-12));
-    final bonuses = first.events.whereType<EpBonus>().toList();
-    expect(bonuses.map((e) => e.ref).toSet(), {'brimming_basin', 'chill_drift', 'pale_crown'});
-    expect(bonuses.every((e) => e.reason == EpBonusReason.colony && e.amount == b.epColony), isTrue);
-    expect(sim.state.player.ep - ep, closeTo(sim.snapshot.epIncome.perTick + 3 * b.epColony, 1e-9));
+    // Settling pays nothing by itself: it leaves a pickup (CR-07).
+    final placedPickups = first.events.whereType<PickupAppeared>().toList();
+    expect(placedPickups.map((e) => e.region.value).toSet(), {'brimming_basin', 'chill_drift', 'pale_crown'});
+    expect(placedPickups.every((e) => e.kind == PickupKind.newRegion && e.value == b.epColony), isTrue);
+    expect(sim.state.player.ep - ep, closeTo(sim.snapshot.epIncome.perTick, 1e-9));
 
-    // Over a long stretch, EP moves only by income and bonuses (nothing is
-    // bought), and no region pays its colony bonus twice.
-    final colonies = <String>[...bonuses.map((e) => e.ref)];
+    // Over a long stretch, EP moves only by income, bonuses and pickups
+    // (nothing is bought), and no region gives its pickup twice.
+    final colonies = [...placedPickups.map((e) => e.region)];
     var last = sim.snapshot.ep;
     sim.run(600, (r) {
-      final paid = r.events.whereType<EpBonus>();
-      final extra = paid.fold(0.0, (a, e) => a + e.amount);
+      final extra = r.events.fold(0.0, (a, e) => a + (e is EpBonus ? e.amount : e is PickupCollected ? e.value : 0));
       expect(r.snapshot.ep - last, closeTo(r.snapshot.epIncome.perTick + extra, 1e-9));
       last = r.snapshot.ep;
-      colonies.addAll(paid.where((e) => e.reason == EpBonusReason.colony).map((e) => e.ref));
+      colonies.addAll([for (final e in r.events) if (e is PickupAppeared && e.kind == PickupKind.newRegion) e.region]);
     });
     expect(colonies.toSet(), hasLength(colonies.length));
   });
