@@ -178,7 +178,7 @@ Each component lives in `lib/ui/widgets/` and takes its colors and sizes from th
 | `PopulationMark` (Flame) | New | Circle or triangle, area by log₁₀ (05 §4), 2 pt `canvas` halo, fed-band ring for the player |
 | `RouteLine` (Flame) | New | 3 pt `outline`; closed: dashed 6/6 + ✕; warned: pulse |
 | `DialChip` | New | `surfaceRaised` pill, 18 high, icon + band name (temperature) or number (terrain); moved dial: `warning` outline + ▲/▼. On the map only temperature and terrain; the region sheet adds food |
-| `FoodBar` | New | On the map: 3 pt bar whose track length is the Food dial (1–5 fifths of the region's inner width) and whose fill is stock ÷ capacity. In sheets: 6 pt bar at full width with «Food {pct}» |
+| `FoodBar` | New | On the map, zoomed in: the food icon and a 5 pt bar on a plate (08 §4.3); the track's length is the Food dial and its fill is stock ÷ capacity. In sheets: 6 pt bar at full width with «Food {pct}» |
 | `FedBandChip` | New | Ring icon + band name; thriving `accent`, at capacity `textSecondary`, starving `danger` |
 | `PopulationRow` | New | Shape icon · species name · size · trend · `FedBandChip` · «Why?» chevron; expands to `CauseList` |
 | `CauseList` | New | Signed rows (icon, cause, amount) that add up to the change; gains in `accent`, losses in `danger`, each with a +/− sign |

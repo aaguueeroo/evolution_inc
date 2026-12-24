@@ -92,6 +92,9 @@ final class MapWorld {
 
   final Size size;
 
+  /// The lands and the sea between them: where the middle of the view stays.
+  late final List<Offset> heartland = convexHull([for (final l in lands) ...l.outline]);
+
   /// In content order.
   final List<Land> lands;
   final List<RoutePath> routes;

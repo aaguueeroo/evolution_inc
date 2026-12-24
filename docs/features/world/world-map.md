@@ -75,6 +75,8 @@ Epoch 15 of a Water run during the Long Winter (debug preview).
 - **Names keep their size at every zoom,** so what fits must be checked at zoom 1 on 667 × 375, in Spanish, at 130% text: a two-line name pushes its chip and marks down. `world_map_test.dart` compares the real rectangles: run it after touching an anchor in `map.json`.
 - **A bonus's touch area (48 × 48) wins over its land's,** and more quick taps on one just taken do nothing: they must not open the land or zoom. Nor must a touch on one that ends under the finger or is still fading out.
 - **A screen reader is told of a bonus once, when it comes** (`_say`), not by a live region on its button: that is read again each time the map comes back from under another screen.
+- **No bonus stands under the news line at zoom 1** (M-07: anchors above y 363). `map_bonuses_test.dart` checks it with the real line, on three phones.
+- **The camera's limits** are in `MapFrame.clamp`: the world's box with a margin of sea, and the middle of the view inside `MapWorld.heartland`. Every hand movement goes through it, so it must stay continuous: a limit that depends on more than the pose makes the map jump.
 - **Three species draw at 80%** (`crowdScale`). Cinder Terraces and Furnace Spires have no room to spare: moving any of their anchors breaks the overlap test.
 - Shapes encode species; a new species type needs a new shape.
 

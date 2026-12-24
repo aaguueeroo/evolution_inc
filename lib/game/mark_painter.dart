@@ -72,7 +72,7 @@ final class MarkPainter {
         bottom = math.max(bottom, at.dy + size.height / 2);
       }
     }
-    if (detail) _food(canvas, land, Offset(spots.food.dx, math.max(spots.food.dy + MapSize.foodDrop, bottom + MapSize.foodHeight)));
+    if (detail) _food(canvas, land, Offset(spots.food.dx, math.max(spots.food.dy + MapSize.foodDrop, bottom + MapSize.foodPlate / 2 + MapSize.foodGap / 2)));
   }
 
   /// Circle: the player. Triangle up: the peaceful rival; down: the predator
@@ -125,14 +125,19 @@ final class MarkPainter {
       );
   }
 
-  /// The track is the Food dial, the fill what is left of it.
+  /// The track is the Food dial, the fill what is left of it. On a plate, as the
+  /// temperature: it reads on every climate's color.
   void _food(Canvas canvas, LandScene land, Offset center) {
     final width = land.region.dials.food * MapSize.foodPerStep;
     if (width <= 0) return;
     const height = MapSize.foodHeight, radius = Radius.circular(height / 2);
-    final track = Rect.fromCenter(center: center, width: width, height: height);
+    const icon = MapSize.foodIcon, gap = MapSize.foodGap;
+    final plate = Rect.fromCenter(center: center, width: icon + width + 3 * gap, height: MapSize.foodPlate);
+    final track = Rect.fromLTWH(plate.right - gap - width, center.dy - height / 2, width, height);
+    canvas.drawRRect(RRect.fromRectAndRadius(plate, const Radius.circular(MapSize.foodPlate / 2)), fill(AppColors.surface.withValues(alpha: 0.92)));
+    paintGameIcon(canvas, GameIcon.food, Rect.fromCircle(center: Offset(plate.left + gap + icon / 2, center.dy), radius: icon / 2), AppColors.textSecondary);
     canvas
-      ..drawRRect(RRect.fromRectAndRadius(track, radius), fill(AppColors.canvas))
+      ..drawRRect(RRect.fromRectAndRadius(track, radius), fill(AppColors.outline))
       ..drawRRect(
         RRect.fromRectAndRadius(Rect.fromLTWH(track.left, track.top, width * land.stockShare, height), radius),
         fill(AppColors.textPrimary),

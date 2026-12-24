@@ -8,13 +8,15 @@ import '../../sim/sim.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../names.dart';
+import '../routes.dart';
 import '../widgets/buttons.dart';
 import '../widgets/confirm_card.dart';
 import '../widgets/game_frame.dart';
 import '../widgets/pointing_card.dart';
 
-enum MenuChoice { resume, howToPlay, settings, endRun, saveQuit }
+enum MenuChoice { resume, endRun, saveQuit }
 
+/// How to play and Settings open over the menu, so their back returns to it.
 /// Null when it was closed without choosing. Whoever opens it gives it the
 /// sounds of opening and closing, Resume's too.
 Future<MenuChoice?> showGameMenu(BuildContext context, Snapshot snapshot) => showGameCard<MenuChoice>(
@@ -40,8 +42,8 @@ final class _GameMenu extends StatelessWidget {
     final secondary = AppType.label.copyWith(color: AppColors.textSecondary);
     final buttons = [
       PrimaryButton(label: l10n.pauseResume, sound: null, onPressed: () => pick(MenuChoice.resume)),
-      SecondaryButton(label: l10n.pauseHowToPlay, onPressed: () => pick(MenuChoice.howToPlay)),
-      SecondaryButton(label: l10n.pauseSettings, onPressed: () => pick(MenuChoice.settings)),
+      SecondaryButton(label: l10n.pauseHowToPlay, onPressed: () => Routes.howToPlay(context)),
+      SecondaryButton(label: l10n.pauseSettings, onPressed: () => Routes.settings(context)),
       SecondaryButton(label: l10n.pauseSaveQuit, onPressed: () => pick(MenuChoice.saveQuit)),
     ];
     return Padding(

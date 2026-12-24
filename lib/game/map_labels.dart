@@ -19,11 +19,24 @@ import 'map_world.dart';
 import 'world_map_game.dart';
 
 /// The width a name may take: its land's at zoom 1 (or at the zoom where
-/// names grow), and never less than every shipped name needs.
-double nameRoom(Land land, LabelScale scale) => math.max(
-  MapSize.nameMinWidth,
-  land.nameRoom * scale.fitScale * (scale.detail ? MapCameraSize.detailZoom : 1),
-);
+/// names grow), up to the badge and the bonus beside it, and never less than
+/// every shipped name needs.
+double nameRoom(Land land, LabelScale scale) {
+  final ptPerUnit = scale.fitScale * (scale.detail ? MapCameraSize.detailZoom : 1), geometry = land.geometry;
+  // From the name's middle to the disc beside it, on a line of large text.
+  double upTo(Offset disc, double radius) {
+    final away = (disc - geometry.label) * ptPerUnit;
+    final off = math.max<double>(0, away.dy.abs() - MapSize.nameLineHalf * AppSize.maxTextScaleHud);
+    return off >= radius ? double.infinity : away.dx.abs() - math.sqrt(radius * radius - off * off);
+  }
+
+  final half = [
+    land.nameRoom * ptPerUnit / 2,
+    upTo(geometry.badge, MapSize.badge),
+    upTo(geometry.pickup, MapSize.pickupRing),
+  ].reduce(math.min);
+  return math.max(MapSize.nameMinWidth, 2 * half);
+}
 
 /// Measures names once.
 final class NameFits {
@@ -42,6 +55,7 @@ final class NameFits {
       text: TextSpan(text: nameOf(land.id), style: (scale.detail ? fonts.nameZoomed : fonts.name).text),
       textDirection: TextDirection.ltr,
       textScaler: scaler,
+      textWidthBasis: TextWidthBasis.longestLine,
       maxLines: 2,
     )..layout(maxWidth: nameRoom(land, scale));
     final fit = (lines: painter.computeLineMetrics().length.clamp(1, 2), size: painter.size);
@@ -167,9 +181,10 @@ final class _HaloText extends StatelessWidget {
         text: TextSpan(text: text, style: style.halo),
         textAlign: TextAlign.center,
         textScaler: MediaQuery.textScalerOf(context),
+        textWidthBasis: TextWidthBasis.longestLine,
         maxLines: 2,
       ),
-      Text(text, style: style.text, textAlign: TextAlign.center, maxLines: 2),
+      Text(text, style: style.text, textAlign: TextAlign.center, textWidthBasis: TextWidthBasis.longestLine, maxLines: 2),
     ],
   );
 }

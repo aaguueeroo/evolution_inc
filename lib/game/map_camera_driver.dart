@@ -101,7 +101,7 @@ final class MapCameraDriver {
   }
 
   void _setFrame(Size box, EdgeInsets cover) {
-    _frame = MapFrame(box: box, cover: cover, world: world.size);
+    _frame = MapFrame(box: box, cover: cover, world: world.size, heartland: world.heartland);
     _touch();
   }
 

@@ -42,6 +42,10 @@ void main() {
     test('$rule fires on its fixture', () => expect(validate(f).map((i) => i.rule), contains(rule)));
   }
 
+  test('a bonus under the news line is an error too', () {
+    expect(validate(broken((j) => anchors(j, 'cinder_terraces')['pickup'] = [534, 427])).map((i) => i.rule), ['M-07']);
+  });
+
   test('a malformed map is reported with its path', () {
     expect(
       () => MapGeometry.parse(broken((j) => anchors(j, 'pale_crown')['label'] = [386])[mapFileName]!),

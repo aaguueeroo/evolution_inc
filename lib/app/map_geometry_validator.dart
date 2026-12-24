@@ -20,8 +20,10 @@ final class MapGeometryValidator {
   /// Water between two lands is at least this wide, in map units (M-03).
   static const minGap = 3.0;
 
-  /// The corner buttons' places and the news line, in map units (M-07).
-  static const _cornersBelow = 385.0, _leftCorner = 205.0, _rightCorner = 800.0, _newsBelow = 410.0;
+  /// The corner buttons' places and the news line, in map units (M-07). A
+  /// bonus stands above the news even when it takes two lines of large text,
+  /// on the lowest phone.
+  static const _cornersBelow = 385.0, _leftCorner = 205.0, _rightCorner = 800.0, _newsBelow = 410.0, _bonusBelow = 363.0;
 
   static List<ContentIssue> validate(MapGeometry map, ContentCatalog content) =>
       MapGeometryValidator._(map, content)._run();
@@ -66,6 +68,7 @@ final class MapGeometryValidator {
       _error('M-07', '$id is under a corner button');
     }
     if ([land.label, land.chip, land.marks].any((p) => p.dy > _newsBelow)) _error('M-07', '$id has a label under the news line');
+    if (land.pickup.dy > _bonusBelow) _error('M-07', '$id has its bonus under the news line');
   }
 
   void _apart(RegionId a, RegionId b, Map<RegionId, List<Offset>> outlines) {

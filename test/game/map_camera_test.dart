@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:evolution_inc/app/map_controller.dart';
 import 'package:evolution_inc/game/map_camera.dart';
 import 'package:evolution_inc/game/map_camera_driver.dart';
@@ -50,16 +52,37 @@ void main() {
       expect(open.free.width, lessThan(closed.free.width));
     });
 
-    test('however far it is pushed, the free area stays inside the world grown by 80 units', () {
-      final frame = MapFrame(box: _box, cover: _chrome, world: atlas.size);
-      final sea = (Offset.zero & atlas.size).inflate(MapCameraSize.seaMargin + 1e-6);
-      for (final push in const [Offset(1e5, 1e5), Offset(-1e5, 1e5), Offset(1e5, -1e5), Offset(-1e5, -1e5)]) {
-        final pose = frame.clamp(frame.panBy(MapPose(2, frame.home.center), push));
-        final view = frame.camera(pose).rectToWorld(frame.free);
-        expect(sea.expandToInclude(view), sea);
-        // It reaches the limit on the side it is pushed to.
-        expect(push.dx > 0 ? view.left - sea.left : sea.right - view.right, closeTo(0, 0.01));
-        expect(push.dy > 0 ? view.top - sea.top : sea.bottom - view.bottom, closeTo(0, 0.01));
+    test('however far it is pushed, half of the free area shows the world, and land is in view; no jump on the way', () {
+      for (final (box, cover) in [
+        (_box, _chrome),
+        (_box, _withPanel),
+        (const Size(932, 430), const EdgeInsets.fromLTRB(59, 52, 379, 29)),
+      ]) {
+        final frame = MapFrame(box: box, cover: cover, world: atlas.size, heartland: atlas.heartland), free = frame.free;
+        for (final zoom in [1.2, 1.5, 2.0, 3.0]) {
+          for (var a = 0; a < 24; a++) {
+            const step = 10.0;
+            final push = Offset.fromDirection(a * math.pi / 12, step);
+            var pose = frame.clamp(MapPose(zoom, frame.home.center));
+            for (var i = 0; i < 250; i++) {
+              final next = frame.pulled(frame.panBy(pose, push));
+              expect((frame.camera(next).offset - frame.camera(pose).offset).distance, lessThan(step + 1e-6));
+              pose = next;
+            }
+            final camera = frame.camera(pose), reason = '$box, zoom $zoom, pushed to $push';
+            final world = camera.rectToScreen(Offset.zero & atlas.size).intersect(free);
+            expect(world.width * world.height / (free.width * free.height), greaterThanOrEqualTo(0.5), reason: reason);
+            // Of a grid over the free area, how much is land.
+            var land = 0;
+            for (var x = 0; x < 20; x++) {
+              for (var y = 0; y < 20; y++) {
+                final at = free.topLeft + Offset(free.width * (x + 0.5) / 20, free.height * (y + 0.5) / 20);
+                if (atlas.landAt(camera.toWorld(at)) != null) land++;
+              }
+            }
+            expect(land / 400, greaterThan(0.15), reason: reason);
+          }
+        }
       }
     });
 
