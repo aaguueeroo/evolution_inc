@@ -26,8 +26,11 @@ A first run that teaches by doing.
 | Climate | A heat or cold gene now is ready in time | Inside the first warning of an event that changes the world's climate | Paused by the card |
 | Society | Knowledge, and the cohesion that holds it | After the stage moment; points at the stage | Running |
 
-- A mark never covers what it speaks of. Large text scrolls inside it, with its buttons always in reach.
-- Closing the app between beats goes on with the next one.
+- During a paused beat, Play or a speed counts as Next and keeps that speed; opening the menu and tapping Resume comes back to the paused beat.
+- The land a mark speaks of is brought into view first, if the map is zoomed in.
+- A mark never covers a population or its land's name, and covers as little of that land as it can. Large text scrolls inside it, with its buttons always in reach.
+- Closing the app between beats goes on with the next one; closed while a stage beat shows, it shows again on Continue.
+- «Show the tutorial again» starts with the next era, never in the one being played.
 - **How to play:** one screen with eight cards, from the menu and from Settings.
 
 ## Copy

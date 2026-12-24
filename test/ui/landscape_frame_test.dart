@@ -401,7 +401,7 @@ void main() {
     await tester.tap(find.text('Next'));
     await after(Duration.zero);
     only(CoachMark);
-    expect(find.textContaining('See what a society needs'), findsOneWidget, reason: "the stage's beat follows");
+    expect(find.textContaining('The way to a civilization is a society'), findsOneWidget, reason: "the stage's beat follows");
     await tester.tap(find.text('Next'));
     await after(Duration.zero);
     only(NewsLine);
