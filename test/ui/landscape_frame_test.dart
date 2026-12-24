@@ -133,9 +133,9 @@ void main() {
         // Cards.
         warn(s, 'great_flood', const EventTargetRef.route(RouteId('basin_flats')));
         c.debugPublish([
-          const EventWarned(90, EventId('great_flood'), EventTargetRef.route(RouteId('basin_flats')), 1),
-          const EventWarned(91, EventId('burning_hail'), EventTargetRef.allRegions(), 1),
-          RivalWarned(s.content.rivals.first.id, 1),
+          const EventWarned(90, EventId('great_flood'), EventTargetRef.route(RouteId('basin_flats')), 21),
+          const EventWarned(91, EventId('burning_hail'), EventTargetRef.allRegions(), 21),
+          RivalWarned(s.content.rivals.first.id, 21),
           const CivilizationReached(0),
         ]);
         await tester.pumpAndSettle();
@@ -283,7 +283,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(PointingCard), findsNothing);
 
-    s.controller.debugPublish([const EventWarned(90, EventId('long_winter'), EventTargetRef.world(), 1)]);
+    s.controller.debugPublish([const EventWarned(90, EventId('long_winter'), EventTargetRef.world(), 2)]);
     await tester.pumpAndSettle();
     expect(find.text('Long Winter'), findsWidgets);
     await tester.binding.handlePopRoute();

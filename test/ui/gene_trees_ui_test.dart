@@ -188,13 +188,15 @@ void main() {
           // It opens on the last tier found, Mind's fourth too.
           final last = genes.where((g) => g.tree == tree.id).reduce((a, b) => b.tier > a.tier ? b : a);
           expect(tester.getRect(find.text(last.name.inLanguage(language)).first).right, lessThanOrEqualTo(pane));
-          // The parents from other trees, whole.
+          // The parents from other trees, each within its node.
           for (final chip in find.textContaining('+ ').evaluate()) {
             await tester.ensureVisible(find.byWidget(chip.widget));
             await tester.pumpAndSettle();
             final r = tester.getRect(find.byWidget(chip.widget));
             expect(r.left, greaterThanOrEqualTo(insets.left), reason: '${chip.widget}');
             expect(r.right, lessThanOrEqualTo(pane), reason: '${chip.widget}');
+            final nodes = [for (final n in find.byType(GeneNode).evaluate()) tester.getRect(find.byWidget(n.widget))];
+            expect(nodes.where((n) => n.left <= r.left && r.right <= n.right && n.top <= r.bottom && r.top <= n.top), hasLength(1), reason: '${chip.widget}');
           }
           for (final g in genes.where((g) => g.tree == tree.id)) {
             // Its name, with no word broken in two.

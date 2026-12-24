@@ -267,13 +267,13 @@ Each screen: purpose, layout from top to bottom (components from `06-design-syst
 - **Purpose:** accept or decline a free gene that comes with a drawback.
 - **Layout (modal card):**
   ```
-  [Icon: spiral · title offer.title («A free mutation»)]
-  [Gene: name · effects (as in the Gene sheet) · fit preview]
+  [Icon: spiral · offer.title («A free mutation») · timer: a thin ring and «0.5 epochs»; frozen while paused]
+  [Gene: name · its main effect]
   [Drawback: name · description]
-  [Timer: «Expires in 0.5 epochs» with a thin ring; frozen while paused]
+  [Fit preview · the gene's other effects · upkeep]
   [Primary: offer.accept]   [Secondary: offer.decline]
   ```
-- **States:** acceptable; not acceptable (`blockedBy`: the reason replaces the gene's effects, only `offer.dismiss` shows); expired while open (the card closes with a banner `offer.expired`); withdrawn (closes with `offer.withdrawn`).
+- **States:** acceptable; not acceptable (`blockedBy`: the reason replaces the gene's effects, only `offer.dismiss` shows); expired while open (the card closes with a banner `offer.expired`); withdrawn (closes with `offer.withdrawn`); the player started developing its gene (it goes with no news).
 - **Interactions:** opens on `OfferMade`; pauses the game if the setting is on (default). Accept/Decline submit `AnswerOffer`. The game resumes at the previous speed when the card closes.
 
 ### 5.10 Warnings, events and banners
@@ -295,7 +295,7 @@ Each screen: purpose, layout from top to bottom (components from `06-design-syst
 | `CommandRejected` | Banner with the reason | No |
 | `RunEnded` | Summary (§5.14) | — |
 
-Only one card at a time; if two arrive together, the second waits until the first closes (offers last). Banners queue; a newer banner of the same kind replaces an older one.
+Only one card at a time; if two arrive together, the second waits until the first closes (offers last). A warning lasts until what it warns of starts: its card then closes by itself, and one still waiting is never shown. Banners queue; a newer banner of the same kind replaces an older one.
 
 ### 5.11 Stage sheet
 

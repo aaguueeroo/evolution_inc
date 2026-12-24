@@ -40,7 +40,7 @@ Choosing genes, the player's main action.
 
 1. Every state of a gene: affordable, too dear, locked, not found, developing, developed, being dropped, pinned.
 2. Open Genes from a running and from a paused game: time stops, and closing gives back the state and speed.
-3. Develop, stay on the screen, develop another; the third says why it can't.
+3. Develop, stay on the screen, develop another; the third says why it can't, and its node «Slots busy».
 4. Drop asks first; a pinned gene shows no Drop.
 5. Each reason a gene can't be developed matches `blockedBy`.
 6. «See genes» from the Long Winter, the Warm Pulse and a rival's warning.
@@ -57,5 +57,6 @@ Choosing genes, the player's main action.
 - With four tiers, nodes narrow down to `AppSize.geneNodeMinWidth`; below that the tree scrolls sideways.
 - `GenePane` pins its action. Over 130% text only the button or bar stays pinned, and its notes move to the top of the text.
 - `EffectList` and `FitPreview` (`gene_bits.dart`) are shared with the free mutation card; `SpeciesDetails` with the Species panel; `SegmentTabs` with the World panel.
+- What the badge has already counted is `RunStore.genesSeen`, saved with the run, so Continue doesn't count it again.
 - «See genes» on a warning: `traitFor` reads the event's effects, `firstUsefulGene` picks the gene. No gene or event ids in the code.
 - Effects and the Permanent line are built from `genes.json` and `traits.json`, never typed into ARB.

@@ -1614,6 +1614,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get geneLockedNode => 'Locked';
 
   @override
+  String get blockedSlotsNode => 'Slots busy';
+
+  @override
   String get geneUnknownHelp =>
       'Develop the genes that lead to it and it will show itself.';
 

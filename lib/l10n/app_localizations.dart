@@ -2421,6 +2421,12 @@ abstract class AppLocalizations {
   /// **'Locked'**
   String get geneLockedNode;
 
+  /// No description provided for @blockedSlotsNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Slots busy'**
+  String get blockedSlotsNode;
+
   /// No description provided for @geneUnknownHelp.
   ///
   /// In en, this message translates to:

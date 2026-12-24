@@ -55,9 +55,6 @@ final class _GameScreenState extends State<GameScreen> {
   StreamSubscription<SimEvent>? _events;
   StreamSubscription<List<AchievementDef>>? _earned;
   LogMark _logMark = LogMark.none;
-
-  /// Genes within reach the player has seen (the Genes badge counts new ones).
-  Set<GeneId> _genesSeen = {};
   bool _ending = false;
 
   // The panel beside the map: the selected region's, or one of these.
@@ -125,10 +122,10 @@ final class _GameScreenState extends State<GameScreen> {
   /// warnings for the next epoch, and the free mutation on offer.
   void _queuePending(Snapshot s) {
     for (final e in s.events.where((e) => e.phase == EventPhase.warned && e.target.region == null)) {
-      _queueCard(_Card.warning(e.event, e.target));
+      _queueCard(_Card.warning(e.event, e.target, comes: e.startEpoch));
     }
     for (final e in s.log.map((l) => l.event).whereType<RivalWarned>().where((e) => e.arrivesAtEpoch > s.epoch)) {
-      _queueCard(_Card.rival(e.rival));
+      _queueCard(_Card.rival(e.rival, comes: e.arrivesAtEpoch));
     }
     if (s.offer != null) _queueCard(const _Card.offer());
   }
@@ -305,7 +302,7 @@ final class _GameScreenState extends State<GameScreen> {
     _inGenes = false;
     _holdNews();
     if (_stageMoment != null && !_showingCards) _timeStageMoment();
-    setState(() => _genesSeen = GenesButton.withinReach(_c.snapshot.value!));
+    setState(() => context.readServices.runs.genesSeen = GenesButton.withinReach(_c.snapshot.value!));
     if (wasRunning && _c.clock.value.paused) _c.play();
   }
 
@@ -480,10 +477,10 @@ final class _GameScreenState extends State<GameScreen> {
     String inRegion(EventTargetRef t) => names.place(t) == null ? '' : ' ${l10n.bannerInRegion(names.place(t)!)}';
     NewsItem? news;
     switch (e) {
-      case EventWarned(:final event, :final target) when target.region == null:
-        _queueCard(_Card.warning(event, target));
-      case RivalWarned(:final rival):
-        _queueCard(_Card.rival(rival));
+      case EventWarned(:final event, :final target, :final startsAtEpoch) when target.region == null:
+        _queueCard(_Card.warning(event, target, comes: startsAtEpoch));
+      case RivalWarned(:final rival, :final arrivesAtEpoch):
+        _queueCard(_Card.rival(rival, comes: arrivesAtEpoch));
       case OfferMade():
         _queueCard(const _Card.offer());
       case OfferResolved(:final result) when result == OfferResult.expired || result == OfferResult.withdrawn:
@@ -568,6 +565,8 @@ final class _GameScreenState extends State<GameScreen> {
     var paused = false;
     while (_cards.isNotEmpty && mounted && !_ending) {
       final card = _cards.removeAt(0);
+      final now = c.snapshot.value;
+      if (now == null || !card.stands(now)) continue; // it waited too long
       if ((pauseFor || card.kind == _CardKind.civilization) && !c.clock.value.paused) {
         c.pause();
         paused = true;
@@ -607,6 +606,7 @@ final class _GameScreenState extends State<GameScreen> {
             () => showWarningCard(
               context,
               def,
+              stands: card.stands,
               places: [for (final r in regions) names.region(r)],
               tip: tip ? context.l10n.tutorial5 : null,
             ),
@@ -619,11 +619,10 @@ final class _GameScreenState extends State<GameScreen> {
       case _CardKind.rival:
         await s.sound.card(
           SoundCue.rival,
-          () => _pointingAt(const {}, () => showRivalCard(context, s.content.rivalById[card.rival!]!)),
+          () => _pointingAt(const {}, () => showRivalCard(context, s.content.rivalById[card.rival!]!, stands: card.stands)),
         );
       case _CardKind.offer:
-        final offer = s.controller.snapshot.value?.offer;
-        if (offer == null) return; // answered or gone meanwhile
+        final offer = s.controller.snapshot.value!.offer!;
         final regions = {if (offer.acceptable) ...?offer.preview?.helpedRegions};
         await s.sound.card(
           SoundCue.offer,
@@ -915,7 +914,7 @@ final class _GameScreenState extends State<GameScreen> {
               5,
               GenesButton(
                 snapshot: snap,
-                newGenes: GenesButton.withinReach(snap).difference(_genesSeen).length,
+                newGenes: GenesButton.withinReach(snap).difference(context.services.runs.genesSeen).length,
                 // Tapping Genes during its beat is that beat's Next.
                 onTap: () => _beat == TutorialBeat.genes ? _beatDone() : _openGenes(),
               ),
@@ -1050,10 +1049,10 @@ enum _Panel { world, species }
 enum _CardKind { warning, rival, offer, civilization }
 
 final class _Card {
-  const _Card.warning(EventId this.event, EventTargetRef this.target)
+  const _Card.warning(EventId this.event, EventTargetRef this.target, {required int this.comes})
       : kind = _CardKind.warning,
         rival = null;
-  const _Card.rival(RivalId this.rival)
+  const _Card.rival(RivalId this.rival, {required int this.comes})
       : kind = _CardKind.rival,
         event = null,
         target = null;
@@ -1061,15 +1060,28 @@ final class _Card {
       : kind = _CardKind.offer,
         event = null,
         target = null,
-        rival = null;
+        rival = null,
+        comes = null;
   const _Card.civilization()
       : kind = _CardKind.civilization,
         event = null,
         target = null,
-        rival = null;
+        rival = null,
+        comes = null;
 
   final _CardKind kind;
   final EventId? event;
   final EventTargetRef? target;
   final RivalId? rival;
+
+  /// The epoch that what it warns of starts at.
+  final int? comes;
+
+  /// Whether it still has something to say: a warning until what it warns of
+  /// starts, an offer until it ends.
+  bool stands(Snapshot s) => switch (kind) {
+        _CardKind.warning || _CardKind.rival => s.epoch < comes!,
+        _CardKind.offer => s.offer != null,
+        _CardKind.civilization => true,
+      };
 }
