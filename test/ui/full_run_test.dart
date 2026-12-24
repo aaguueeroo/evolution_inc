@@ -12,7 +12,6 @@ import 'package:evolution_inc/ui/app.dart';
 import 'package:evolution_inc/ui/screens/best_eras_screen.dart';
 import 'package:evolution_inc/ui/screens/game_screen.dart';
 import 'package:evolution_inc/ui/screens/summary_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'test_app.dart';
@@ -52,9 +51,7 @@ void main() {
         clock: base.clock,
         mapBuilder: (context) => WorldMapView(services: AppScope.of(context)),
       );
-      tester.view.physicalSize = const Size(375 * 3, 812 * 3);
-      tester.view.devicePixelRatio = 3;
-      addTearDown(tester.view.reset);
+      onPhone(tester);
       await tester.pumpWidget(EvolutionIncApp(services: s));
       await settle(tester);
 
@@ -90,17 +87,17 @@ void main() {
       expect(snap.status, RunStatus.ended);
       expect(find.byType(SummaryView), findsOneWidget);
       expect(find.byType(GameScreen, skipOffstage: false), findsNothing, reason: 'the summary replaced the game');
-      expect(find.text('Your best era yet.'), findsOneWidget);
       expect(find.text('Score'), findsOneWidget);
+      await scrollTo(tester, find.text('Your best era yet.'));
       expect(s.runs.saved.value, isA<NoSave>());
 
-      await tester.ensureVisible(find.text('Best eras'));
+      await scrollTo(tester, find.text('Best eras'));
       await tester.tap(find.text('Best eras'));
       await settle(tester);
       expect(find.byType(LeaderboardRow), findsOneWidget);
       await tester.tap(find.byTooltip('Back'));
       await settle(tester);
-      await tester.ensureVisible(find.text('Back to title'));
+      await scrollTo(tester, find.text('Back to title'));
       await tester.tap(find.text('Back to title'));
       await settle(tester);
       expect(find.text('Seed a world. Guide its genes. Let nature decide.'), findsOneWidget);

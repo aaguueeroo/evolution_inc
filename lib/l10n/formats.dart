@@ -28,6 +28,14 @@ final class Formats {
   /// One decimal («1.3», «1,3»).
   String oneDecimal(double x) => NumberFormat('0.0', _locale).format(x);
 
+  /// Two decimals: cohesion («0.56», «0,56»).
+  String twoDecimals(double x) => NumberFormat('0.00', _locale).format(x);
+
+  /// «A», «A and B», «A, B and C».
+  String list(List<String> items) => items.length < 2
+      ? items.join()
+      : l10n.listAnd(items.sublist(0, items.length - 1).join(', '), items.last);
+
   /// Durations in epochs with one decimal; exactly 1 reads «1 epoch».
   String epochs(double e) {
     final rounded = (e * 10).round() / 10;

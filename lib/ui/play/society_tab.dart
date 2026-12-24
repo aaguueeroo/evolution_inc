@@ -1,4 +1,4 @@
-// Society sheet (05 §5.12): keep the society together and see how far
+// The World panel's Society tab (05 §5.12, 08 §6.7): keep the society together and see how far
 // Civilization is. Every number comes from the snapshot's SocietyView.
 
 import 'package:flutter/material.dart';
@@ -8,36 +8,49 @@ import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../names.dart';
-import '../widgets/app_sheet.dart';
+import '../widgets/buttons.dart';
+import '../widgets/side_panel.dart';
 
-Future<void> showSocietySheet(BuildContext context) => showAppSheet<void>(
-      context,
-      builder: (context, scroll) => ValueListenableBuilder<Snapshot?>(
-        valueListenable: context.services.controller.snapshot,
-        builder: (context, snap, _) {
-          final society = snap?.society;
-          if (snap == null || society == null) return const SizedBox.shrink();
-          return _SocietySheet(snapshot: snap, view: society, scroll: scroll);
-        },
-      ),
-    );
+/// The cohesion terms worth a line: those that don't round to 0.00.
+List<CohesionTerm> visibleTerms(SocietyView v) => [for (final t in v.cohesionTerms) if (t.value.abs() >= 0.005) t];
 
 /// The largest negative cohesion term, when it is hunger or spread (the two
 /// with a tip).
 CohesionTermKind? largestLoss(SocietyView v) {
   CohesionTerm? worst;
-  for (final t in v.cohesionTerms) {
+  for (final t in visibleTerms(v)) {
     if (t.value < 0 && (worst == null || t.value < worst.value)) worst = t;
   }
   return worst?.kind;
 }
 
-final class _SocietySheet extends StatelessWidget {
-  const _SocietySheet({required this.snapshot, required this.view, required this.scroll});
+final class SocietyTab extends StatelessWidget {
+  const SocietyTab({super.key, required this.snapshot, required this.onSeeStage});
+
+  final Snapshot snapshot;
+
+  /// Before there is a society: to what it needs.
+  final VoidCallback onSeeStage;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+        padding: SidePanel.contentPadding(context),
+        children: switch (snapshot.society) {
+          final view? => [_Society(snapshot: snapshot, view: view)],
+          null => [
+              Text(context.l10n.societyNotYet('${context.services.content.balance.socInt}'), style: AppType.body.copyWith(color: AppColors.textSecondary)),
+              const SizedBox(height: AppSpace.l),
+              SecondaryButton(label: context.l10n.societySeeStage, onPressed: onSeeStage),
+            ],
+        },
+      );
+}
+
+final class _Society extends StatelessWidget {
+  const _Society({required this.snapshot, required this.view});
 
   final Snapshot snapshot;
   final SocietyView view;
-  final ScrollController scroll;
 
   @override
   Widget build(BuildContext context) {
@@ -59,37 +72,37 @@ final class _SocietySheet extends StatelessWidget {
         };
     final rate = v.knowledgePerTick / context.services.content.balance.tickSeconds;
     final loss = largestLoss(v);
-    final civEpoch = snapshot.log
-        .map((l) => l.event)
-        .whereType<CivilizationReached>()
-        .map((e) => e.tick ~/ snapshot.ticksPerEpoch + 1)
-        .firstOrNull;
-    return ListView(
-      controller: scroll,
-      padding: EdgeInsets.zero,
-      children: [
-        SheetHeader(title: l10n.societyTitle, leading: const GameIconView(GameIcon.society, color: AppColors.accent)),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpace.screenMargin, 0, AppSpace.screenMargin, AppSpace.xxl),
-          child: Column(
+    final civEpoch = civilizationEpoch(snapshot);
+    return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(status, style: AppType.headline.copyWith(color: low ? AppColors.warning : AppColors.textPrimary)),
+              Row(
+                children: [
+                  GameIconView(GameIcon.society, color: low ? AppColors.warning : AppColors.accent),
+                  const SizedBox(width: AppSpace.m),
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(status, style: AppType.headline.copyWith(color: low ? AppColors.warning : AppColors.textPrimary)),
+                    ),
+                  ),
+                ],
+              ),
               if (v.status == SocietyStatus.civilized && civEpoch != null)
                 Text(l10n.stageCivSince('$civEpoch'), style: AppType.body.copyWith(color: AppColors.accent)),
               const SizedBox(height: AppSpace.m),
-              Text(l10n.societyCohesion(_fixed2(v.cohesion, l10n.localeName), _fixed2(v.cohesionNeeded, l10n.localeName)), style: AppType.body),
+              Text(l10n.societyCohesion(f.twoDecimals(v.cohesion), f.twoDecimals(v.cohesionNeeded)), style: AppType.bodyStrong),
               const SizedBox(height: AppSpace.xs),
               _Bar(value: v.cohesion, mark: v.cohesionNeeded, color: low ? AppColors.warning : AppColors.accent),
               const SizedBox(height: AppSpace.m),
-              for (final t in v.cohesionTerms)
+              for (final t in visibleTerms(v))
                 Padding(
                   padding: const EdgeInsets.only(bottom: 2),
                   child: Row(
                     children: [
                       Expanded(child: Text(term(t), style: AppType.body)),
                       Text(
-                        '${t.value >= 0 ? '+' : '−'}${_fixed2(t.value.abs(), l10n.localeName)}',
+                        '${t.value >= 0 ? '+' : '−'}${f.twoDecimals(t.value.abs())}',
                         style: AppType.numberSmall.copyWith(
                           color: t.value > 0 ? AppColors.accent : (t.value < 0 ? AppColors.danger : AppColors.textSecondary),
                         ),
@@ -98,13 +111,16 @@ final class _SocietySheet extends StatelessWidget {
                   ),
                 ),
               const SizedBox(height: AppSpace.sectionGap),
-              Text(l10n.societyKnowledge, style: AppType.body),
+              Text(l10n.societyKnowledge, style: AppType.bodyStrong),
               const SizedBox(height: AppSpace.xs),
-              _Bar(value: v.knowledge / v.knowledgeMax, color: low ? AppColors.warning : AppColors.accent),
+              _Bar(value: v.knowledge / v.knowledgeMax, color: AppColors.textPrimary),
               const SizedBox(height: AppSpace.xs),
               if (v.status != SocietyStatus.civilized)
                 Text(
-                  rate > 0 ? l10n.societyKnowledgeRate(f.oneDecimal(rate)) : l10n.societyKnowledgeStopped,
+                  rate > 0
+                      ? l10n.societyKnowledgeRate(f.oneDecimal(rate))
+                      // Dormant: it stops for its missing traits, not for cohesion.
+                      : (v.status == SocietyStatus.dormant ? l10n.societyKnowledgeNoTraits : l10n.societyKnowledgeStopped),
                   style: AppType.caption.copyWith(color: rate > 0 ? AppColors.textSecondary : AppColors.warning),
                 ),
               if (loss == CohesionTermKind.hunger || loss == CohesionTermKind.spread) ...[
@@ -115,19 +131,16 @@ final class _SocietySheet extends StatelessWidget {
                 ),
               ],
             ],
-          ),
-        ),
-      ],
-    );
+          );
   }
-
 }
 
-/// Two decimals in the app's language («0.56», «0,56»).
-String _fixed2(double x, String locale) {
-  final text = x.toStringAsFixed(2);
-  return locale.startsWith('es') ? text.replaceAll('.', ',') : text;
-}
+/// The epoch in which the species became a civilization.
+int? civilizationEpoch(Snapshot s) => s.log
+    .map((l) => l.event)
+    .whereType<CivilizationReached>()
+    .map((e) => e.tick ~/ s.ticksPerEpoch + 1)
+    .firstOrNull;
 
 final class _Bar extends StatelessWidget {
   const _Bar({required this.value, required this.color, this.mark});

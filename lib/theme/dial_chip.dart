@@ -17,7 +17,7 @@ final class DialChip extends StatelessWidget {
   /// −1 below normal, +1 above, 0 normal.
   final int moved;
 
-  /// The region sheet's larger chips.
+  /// The region panel's larger chips.
   final bool large;
 
   @override
@@ -25,7 +25,9 @@ final class DialChip extends StatelessWidget {
     final height = large ? 28.0 : 18.0;
     final style = (large ? AppType.label : AppType.chip).copyWith(color: AppColors.textPrimary);
     return Container(
-      height: height,
+      // On the map a fixed height; in a panel it grows with the text.
+      height: large ? null : height,
+      constraints: large ? BoxConstraints(minHeight: height) : null,
       padding: EdgeInsets.symmetric(horizontal: large ? AppSpace.s : AppSpace.xs),
       decoration: BoxDecoration(
         color: AppColors.surfaceRaised,

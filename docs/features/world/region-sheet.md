@@ -26,9 +26,9 @@ Everything about one region, in a panel beside the map.
 
 ## Design
 
-**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §6.5; where it differs from the lines below, it wins.
+`docs/design/08-landscape-ux.md` §6.5; causes and fed bands in `docs/design/05-ux-ui-spec.md` §5.5.
 
-`docs/design/05-ux-ui-spec.md` §5.5; components `AppSheet`, `DialChip`, `FoodBar`, `PopulationRow`, `CauseList`, `FedBandChip` (`docs/design/06-design-system.md` §8).
+Components: `SidePanel`, `RegionPanel`, `DialChip`, `PanelFoodBar`, `Trend`, `FedBandLine`.
 
 ## Screens
 
@@ -49,3 +49,5 @@ iOS, Spanish phone: Glare Flats in the Long Winter, with a Mineral Bloom active 
 ## Context for agents
 
 - Cause rows, fed bands and dial causes all come from the snapshot.
+- The panel is open exactly while `MapController.selected` has a region: there is no second state for it. Closing the panel clears the selection.
+- Your species' «Why?» is open from the start; the others open on tap.

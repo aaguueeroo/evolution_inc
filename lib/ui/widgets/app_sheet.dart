@@ -1,5 +1,7 @@
-// AppSheet (06 §8, 05 §3): bottom sheets with three heights (30%, 55%, 92%)
-// that scroll inside; back closes the top one.
+// AppSheet (06 §8): a sheet from the bottom that scrolls inside; back closes
+// the top one. In the game it holds only Genes and How to play, until they
+// get their landscape screens (08 §6.6, §6.12); every other panel is a
+// SidePanel.
 
 import 'package:flutter/material.dart';
 
@@ -7,16 +9,12 @@ import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 
-abstract final class SheetHeight {
-  static const peek = 0.30;
-  static const half = 0.55;
-  static const full = 0.92;
-}
+/// Landscape height is scarce: a sheet always opens at its full height.
+const _height = 0.92;
 
 Future<T?> showAppSheet<T>(
   BuildContext context, {
   required Widget Function(BuildContext context, ScrollController scroll) builder,
-  double initial = SheetHeight.half,
 }) =>
     showModalBottomSheet<T>(
       context: context,
@@ -25,15 +23,13 @@ Future<T?> showAppSheet<T>(
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: false,
+      constraints: const BoxConstraints(maxWidth: AppSize.maxContentWidth),
       backgroundColor: AppColors.none,
       barrierColor: AppColors.scrim.withValues(alpha: 0.3),
       builder: (context) => DraggableScrollableSheet(
         expand: false,
-        snap: true,
-        initialChildSize: initial,
-        minChildSize: SheetHeight.peek,
-        maxChildSize: SheetHeight.full,
-        snapSizes: const [SheetHeight.peek, SheetHeight.half, SheetHeight.full],
+        initialChildSize: _height,
+        maxChildSize: _height,
         builder: (context, scroll) => DecoratedBox(
           decoration: const BoxDecoration(
             color: AppColors.surface,

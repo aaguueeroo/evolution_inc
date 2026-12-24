@@ -101,17 +101,6 @@
       }
     }
   },
-  "hudEpoch": "{epoch}/{total}",
-  "@hudEpoch": {
-    "placeholders": {
-      "epoch": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
   "hudEp": "{ep} EP",
   "@hudEp": {
     "placeholders": {
@@ -120,17 +109,8 @@
       }
     }
   },
-  "hudPopulation": "{population}",
-  "@hudPopulation": {
-    "placeholders": {
-      "population": {
-        "type": "String"
-      }
-    }
-  },
   "hudPaused": "Paused",
   "dockGenes": "Genes",
-  "dockLog": "Log",
   "a11yHudEpoch": "Epoch {epoch} of {total}",
   "@a11yHudEpoch": {
     "placeholders": {
@@ -167,17 +147,6 @@
   "a11yTrendUp": "growing",
   "a11yTrendDown": "shrinking",
   "a11yTrendFlat": "steady",
-  "a11yHudSociety": "Society: cohesion {cohesionState}, knowledge {pct} of the way to Civilization",
-  "@a11yHudSociety": {
-    "placeholders": {
-      "cohesionState": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "String"
-      }
-    }
-  },
   "a11yCohesionOk": "enough",
   "a11yCohesionLow": "too low",
   "a11ySpeed": "Speed, {speed}{selected, select, true{, selected} other{}}",
@@ -193,16 +162,8 @@
   },
   "speedPause": "Pause",
   "speedPlay": "Play",
-  "a11yGenesBadge": "Genes, {n, plural, =0{} one{1 gene you can develop} other{{n} genes you can develop}}",
+  "a11yGenesBadge": "Genes{n, plural, =0{} one{, 1 gene you can develop} other{, {n} genes you can develop}}",
   "@a11yGenesBadge": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "a11yLogBadge": "Log, {n, plural, =0{} one{1 new entry} other{{n} new entries}}",
-  "@a11yLogBadge": {
     "placeholders": {
       "n": {
         "type": "int"
@@ -306,7 +267,6 @@
   },
   "regionWhoLives": "Who lives here",
   "regionConditions": "Conditions",
-  "regionEvents": "Events here",
   "regionRoutes": "Routes",
   "regionWhy": "Why?",
   "regionYouLabel": "Your species",
@@ -349,7 +309,7 @@
     }
   },
   "fedBandAtCapacityHelp": "At capacity is normal for a full region: births and deaths balance.",
-  "whyFit": "Fit {pct}{reason}",
+  "whyFit": "Suits the climate: {pct}{reason}",
   "@whyFit": {
     "placeholders": {
       "pct": {
@@ -360,23 +320,23 @@
       }
     }
   },
-  "whyFitReasonCold": "(cold {n})",
+  "whyFitReasonCold": "{n, plural, one{(1 step too cold)} other{({n} steps too cold)}}",
   "@whyFitReasonCold": {
     "placeholders": {
       "n": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
-  "whyFitReasonHeat": "(heat {n})",
+  "whyFitReasonHeat": "{n, plural, one{(1 step too hot)} other{({n} steps too hot)}}",
   "@whyFitReasonHeat": {
     "placeholders": {
       "n": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
-  "whyReach": "Reach {pct}",
+  "whyReach": "Reaches {pct} of the food here",
   "@whyReach": {
     "placeholders": {
       "pct": {
@@ -384,7 +344,7 @@
       }
     }
   },
-  "whyFood": "Food received: {pct} of need",
+  "whyFood": "Gets {pct} of the food it needs",
   "@whyFood": {
     "placeholders": {
       "pct": {
@@ -737,13 +697,10 @@
       }
     }
   },
-  "bannerSettled": "New region: {region} · +{ep} EP",
+  "bannerSettled": "New region: {region}",
   "@bannerSettled": {
     "placeholders": {
       "region": {
-        "type": "String"
-      },
-      "ep": {
         "type": "String"
       }
     }
@@ -768,9 +725,9 @@
     }
   },
   "stageComplexTitle": "Complex life",
-  "stageComplexUnlocks": "Tier 3 genes are open. The path to a society begins.",
+  "stageComplexUnlocks": "Stronger genes are open. The path to a society begins.",
   "stageSocietyTitle": "Society",
-  "stageSocietyUnlocks": "Tier 4 genes are open. Keep it together and knowledge will grow.",
+  "stageSocietyUnlocks": "The last genes are open. Keep it together and knowledge will grow.",
   "stageSheetNext": "Next: {stage}",
   "@stageSheetNext": {
     "placeholders": {
@@ -810,7 +767,7 @@
       }
     }
   },
-  "stageCheckKnowledge": "Knowledge full while cohesion holds",
+  "stageCheckKnowledge": "Knowledge {required} · you have {current}",
   "stageCheckDone": "done",
   "stageCivSince": "Civilization since epoch {epoch}",
   "@stageCivSince": {
@@ -820,8 +777,7 @@
       }
     }
   },
-  "societyTitle": "Society",
-  "societyStatusForming": "Forming",
+  "societyStatusForming": "At a standstill",
   "societyStatusHolding": "Holding together",
   "societyStatusFalling": "Falling apart",
   "societyCohesion": "Cohesion {value} · needs {min}",
@@ -845,8 +801,8 @@
     }
   },
   "societyKnowledgeStopped": "Stopped: cohesion is too low",
-  "societyTipHunger": "Your populations are going hungry. Fewer mouths or more food will steady it.",
-  "societyTipSpread": "Your species is spread thin. Fewer regions, Cooperation or Communication will steady it.",
+  "societyTipHunger": "Hunger costs the most cohesion now. Efficiency or Cooperation eases it.",
+  "societyTipSpread": "Living in so many regions costs the most cohesion. Cooperation and Communication make up for it.",
   "civTitle": "Civilization",
   "civBody": "Your society has become a civilization. Every epoch from now still adds to your score.",
   "civKeepGoing": "Keep going",
@@ -1195,7 +1151,7 @@
   "cohesionTermBase": "Base",
   "cohesionTermCooperation": "Cooperation",
   "cohesionTermCommunication": "Communication",
-  "cohesionTermHunger": "Hunger below normal",
+  "cohesionTermHunger": "Hunger",
   "cohesionTermSpread": "Spread over {n} regions",
   "@cohesionTermSpread": {
     "placeholders": {
@@ -1531,6 +1487,151 @@
         "type": "String"
       },
       "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dockWorld": "World",
+  "a11yGenesSlots": "{used, plural, =0{nothing developing} other{developing {used} of {total}, {progress}}}",
+  "@a11yGenesSlots": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      },
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yMenu": "Menu",
+  "a11yZoomIn": "Zoom in",
+  "a11yWholeWorld": "See the whole world",
+  "a11yWorldCondition": "{event} over the whole world",
+  "@a11yWorldCondition": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "worldTabStage": "Stage",
+  "worldTabSociety": "Society",
+  "worldTabLog": "Log",
+  "societyNotYet": "A society needs Intelligence {level}, Cooperation and Communication: genes of the Mind tree.",
+  "societySeeStage": "See what's missing",
+  "saveFailed": "Your era couldn't be saved. The game will try again.",
+  "saveFailedTitle": "Your era isn't saved",
+  "saveFailedBody": "If you quit now, you lose what's happened since the last save. Freeing space on your phone may help.",
+  "saveFailedRetry": "Try again",
+  "saveFailedQuit": "Quit without saving",
+  "a11yWorldBadge": "World{n, plural, =0{} one{, 1 new log entry} other{, {n} new log entries}}",
+  "@a11yWorldBadge": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "a11yStage": "Stage, {stage}",
+  "@a11yStage": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yStageSociety": "Stage, {stage}, cohesion {cohesionState}, knowledge {pct} of the way to Civilization",
+  "@a11yStageSociety": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      },
+      "cohesionState": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yWorldTabLogNew": "Log, new entries",
+  "@societyNotYet": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "@stageCheckKnowledge": {
+    "placeholders": {
+      "required": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "stageCheckCohesion": "Cohesion {required} · you have {current}",
+  "@stageCheckCohesion": {
+    "placeholders": {
+      "required": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "societyKnowledgeNoTraits": "Stopped: a trait your society needs is missing",
+  "pauseEpoch": "Epoch {epoch} of {total} · {stage}",
+  "@pauseEpoch": {
+    "placeholders": {
+      "epoch": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "genePreviewHelps": "Helps {n}",
+  "@genePreviewHelps": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "genePreviewSame": "No change {n}",
+  "@genePreviewSame": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "genePreviewHurts": "Hurts {n}",
+  "@genePreviewHurts": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "listAnd": "{items} and {last}",
+  "@listAnd": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "last": {
         "type": "String"
       }
     }

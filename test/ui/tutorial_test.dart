@@ -4,7 +4,9 @@ import 'package:evolution_inc/app/settings.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/theme/tokens.dart';
 import 'package:evolution_inc/ui/play/coach_mark.dart';
+import 'package:evolution_inc/ui/play/game_strip.dart';
 import 'package:evolution_inc/ui/play/how_to_play.dart';
+import 'package:evolution_inc/ui/play/map_chrome.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,7 +14,6 @@ import 'game_harness.dart';
 import 'test_app.dart';
 
 const firstRun = AppSettings(reduceMotion: ReduceMotionSetting.on);
-const allSeen = AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 3, 4, 5, 6});
 
 void main() {
   Future<void> settle(WidgetTester tester) async {
@@ -37,7 +38,7 @@ void main() {
 
     // Its pointer is right above the Genes button.
     final pointer = tester.getRect(find.descendant(of: find.byType(CoachMark), matching: find.byType(CustomPaint)).last);
-    final genes = tester.getCenter(find.text('Genes'));
+    final genes = tester.getCenter(find.byType(GenesButton));
     final painter = tester.widget<CustomPaint>(find.descendant(of: find.byType(CoachMark), matching: find.byType(CustomPaint)).last);
     expect(painter.painter, isNotNull);
     expect(pointer.left + (painter.painter as dynamic).x - genes.dx, closeTo(0, 1));
@@ -112,8 +113,6 @@ void main() {
     expect(find.text('Hunger and stress push life into new regions. A new region gives EP.'), findsOneWidget);
     expect(s.map.highlight.value, const MapHighlight(MapHighlightKind.regions, {RegionId('glare_flats')}));
     expect(s.controller.clock.value.paused, isTrue, reason: 'beat 3 does not change the clock');
-    final middle = tester.view.physicalSize.height / tester.view.devicePixelRatio / 2;
-    expect(tester.getRect(find.byType(CoachMark)).bottom, lessThan(middle), reason: 'Glare Flats is low on the map');
     await tester.tap(find.text('Next'));
     await settle(tester);
     expect(s.map.highlight.value, MapHighlight.none);
@@ -126,7 +125,7 @@ void main() {
     expect(find.text('Complex life: new genes are open. Tap here to see what a society needs.'), findsOneWidget);
     // It points up at the stage chip.
     final mark = tester.getRect(find.byType(CoachMark));
-    expect(mark.top, greaterThan(tester.getRect(find.textContaining('Cells')).bottom - 1));
+    expect(mark.top, greaterThan(tester.getRect(find.byType(StageChip)).bottom - 1));
     await tester.tap(find.text('Next'));
     await settle(tester);
 
@@ -139,16 +138,22 @@ void main() {
     expect(s.settings.value.tutorialSeen, {1, 2, 3, 4, 5, 6});
   });
 
-  testWidgets('a region\'s beat sits on the other half of the map from the region', (tester) async {
+  testWidgets('a region\'s beat sits on the other half of the map, off the land it speaks of', (tester) async {
     final (s, _) = await pumpGame(tester, settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 5}));
     await settle(tester);
-    final middle = tester.view.physicalSize.height / tester.view.devicePixelRatio / 2;
-    s.controller.debugPublish([const RegionSettled(RegionId('pale_crown'), SpeciesId.player, firstTimeForPlayer: true)]);
-    await settle(tester);
-    expect(tester.getRect(find.byType(CoachMark)).top, greaterThan(middle), reason: 'Pale Crown is at the top');
-    await tester.tap(find.text('Next'));
-    await settle(tester);
-    expect(s.settings.value.tutorialSeen, contains(3));
+    // The westernmost and the easternmost land, wherever the map draws them.
+    final lands = s.map.layout.value!.$2.entries.where((e) => e.key != const RegionId('brimming_basin')).toList()
+      ..sort((a, b) => a.value.center.dx.compareTo(b.value.center.dx));
+    for (final (land, left) in [(lands.first, false), (lands.last, true)]) {
+      await s.settings.update((v) => v.copyWith(tutorialSeen: {1, 2, 5}));
+      s.controller.debugPublish([RegionSettled(land.key, SpeciesId.player, firstTimeForPlayer: true)]);
+      await settle(tester);
+      final mark = tester.getRect(find.byType(CoachMark));
+      expect(left ? mark.right < smallPhone.width / 2 : mark.left > smallPhone.width / 2, isTrue, reason: land.key.value);
+      await tester.tap(find.text('Next'));
+      await settle(tester);
+      expect(s.settings.value.tutorialSeen, contains(3));
+    }
   });
 
   testWidgets('beat 5 rides on the first world-wide warning card, once, not on a route\'s', (tester) async {
@@ -181,7 +186,7 @@ void main() {
   });
 
   testWidgets('with the tutorial seen nothing shows; «Show the tutorial again» brings it back on the next run', (tester) async {
-    final (s, _) = await pumpGame(tester, settings: allSeen);
+    final (s, _) = await pumpGame(tester, settings: played);
     await settle(tester);
     expect(find.byType(CoachMark), findsNothing);
     await s.settings.update((v) => v.copyWith(tutorialSeen: const {}));
@@ -193,7 +198,7 @@ void main() {
   });
 
   testWidgets('How to play: six sections from the pause menu, each with its bold lead-in', (tester) async {
-    await pumpGame(tester, settings: allSeen);
+    await pumpGame(tester, settings: played);
     await settle(tester);
     await tester.binding.handlePopRoute();
     await settle(tester);

@@ -149,18 +149,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String hudEpoch(String epoch, String total) {
-    return '$epoch/$total';
-  }
-
-  @override
   String hudEp(String ep) {
     return '$ep EP';
-  }
-
-  @override
-  String hudPopulation(String population) {
-    return '$population';
   }
 
   @override
@@ -168,9 +158,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dockGenes => 'Genes';
-
-  @override
-  String get dockLog => 'Log';
 
   @override
   String a11yHudEpoch(String epoch, String total) {
@@ -195,11 +182,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get a11yTrendFlat => 'steady';
-
-  @override
-  String a11yHudSociety(String cohesionState, String pct) {
-    return 'Society: cohesion $cohesionState, knowledge $pct of the way to Civilization';
-  }
 
   @override
   String get a11yCohesionOk => 'enough';
@@ -227,23 +209,11 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n genes you can develop',
-      one: '1 gene you can develop',
+      other: ', $n genes you can develop',
+      one: ', 1 gene you can develop',
       zero: '',
     );
-    return 'Genes, $_temp0';
-  }
-
-  @override
-  String a11yLogBadge(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n new entries',
-      one: '1 new entry',
-      zero: '',
-    );
-    return 'Log, $_temp0';
+    return 'Genes$_temp0';
   }
 
   @override
@@ -320,9 +290,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get regionConditions => 'Conditions';
 
   @override
-  String get regionEvents => 'Events here';
-
-  @override
   String get regionRoutes => 'Routes';
 
   @override
@@ -357,27 +324,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String whyFit(String pct, String reason) {
-    return 'Fit $pct$reason';
+    return 'Suits the climate: $pct$reason';
   }
 
   @override
-  String whyFitReasonCold(String n) {
-    return '(cold $n)';
+  String whyFitReasonCold(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '($n steps too cold)',
+      one: '(1 step too cold)',
+    );
+    return '$_temp0';
   }
 
   @override
-  String whyFitReasonHeat(String n) {
-    return '(heat $n)';
+  String whyFitReasonHeat(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '($n steps too hot)',
+      one: '(1 step too hot)',
+    );
+    return '$_temp0';
   }
 
   @override
   String whyReach(String pct) {
-    return 'Reach $pct';
+    return 'Reaches $pct of the food here';
   }
 
   @override
   String whyFood(String pct) {
-    return 'Food received: $pct of need';
+    return 'Gets $pct of the food it needs';
   }
 
   @override
@@ -642,8 +621,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String bannerSettled(String region, String ep) {
-    return 'New region: $region · +$ep EP';
+  String bannerSettled(String region) {
+    return 'New region: $region';
   }
 
   @override
@@ -661,14 +640,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stageComplexUnlocks =>
-      'Tier 3 genes are open. The path to a society begins.';
+      'Stronger genes are open. The path to a society begins.';
 
   @override
   String get stageSocietyTitle => 'Society';
 
   @override
   String get stageSocietyUnlocks =>
-      'Tier 4 genes are open. Keep it together and knowledge will grow.';
+      'The last genes are open. Keep it together and knowledge will grow.';
 
   @override
   String stageSheetNext(String stage) {
@@ -691,7 +670,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get stageCheckKnowledge => 'Knowledge full while cohesion holds';
+  String stageCheckKnowledge(String required, String current) {
+    return 'Knowledge $required · you have $current';
+  }
 
   @override
   String get stageCheckDone => 'done';
@@ -702,10 +683,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get societyTitle => 'Society';
-
-  @override
-  String get societyStatusForming => 'Forming';
+  String get societyStatusForming => 'At a standstill';
 
   @override
   String get societyStatusHolding => 'Holding together';
@@ -731,11 +709,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get societyTipHunger =>
-      'Your populations are going hungry. Fewer mouths or more food will steady it.';
+      'Hunger costs the most cohesion now. Efficiency or Cooperation eases it.';
 
   @override
   String get societyTipSpread =>
-      'Your species is spread thin. Fewer regions, Cooperation or Communication will steady it.';
+      'Living in so many regions costs the most cohesion. Cooperation and Communication make up for it.';
 
   @override
   String get civTitle => 'Civilization';
@@ -1183,7 +1161,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cohesionTermCommunication => 'Communication';
 
   @override
-  String get cohesionTermHunger => 'Hunger below normal';
+  String get cohesionTermHunger => 'Hunger';
 
   @override
   String cohesionTermSpread(String n) {
@@ -1437,5 +1415,126 @@ class AppLocalizationsEn extends AppLocalizations {
     String date,
   ) {
     return 'Number $rank: $tier, $score points, $origin, $details, $date';
+  }
+
+  @override
+  String get dockWorld => 'World';
+
+  @override
+  String a11yGenesSlots(int used, String total, String progress) {
+    String _temp0 = intl.Intl.pluralLogic(
+      used,
+      locale: localeName,
+      other: 'developing $used of $total, $progress',
+      zero: 'nothing developing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get a11yMenu => 'Menu';
+
+  @override
+  String get a11yZoomIn => 'Zoom in';
+
+  @override
+  String get a11yWholeWorld => 'See the whole world';
+
+  @override
+  String a11yWorldCondition(String event) {
+    return '$event over the whole world';
+  }
+
+  @override
+  String get worldTabStage => 'Stage';
+
+  @override
+  String get worldTabSociety => 'Society';
+
+  @override
+  String get worldTabLog => 'Log';
+
+  @override
+  String societyNotYet(String level) {
+    return 'A society needs Intelligence $level, Cooperation and Communication: genes of the Mind tree.';
+  }
+
+  @override
+  String get societySeeStage => 'See what\'s missing';
+
+  @override
+  String get saveFailed =>
+      'Your era couldn\'t be saved. The game will try again.';
+
+  @override
+  String get saveFailedTitle => 'Your era isn\'t saved';
+
+  @override
+  String get saveFailedBody =>
+      'If you quit now, you lose what\'s happened since the last save. Freeing space on your phone may help.';
+
+  @override
+  String get saveFailedRetry => 'Try again';
+
+  @override
+  String get saveFailedQuit => 'Quit without saving';
+
+  @override
+  String a11yWorldBadge(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: ', $n new log entries',
+      one: ', 1 new log entry',
+      zero: '',
+    );
+    return 'World$_temp0';
+  }
+
+  @override
+  String a11yStage(String stage) {
+    return 'Stage, $stage';
+  }
+
+  @override
+  String a11yStageSociety(String stage, String cohesionState, String pct) {
+    return 'Stage, $stage, cohesion $cohesionState, knowledge $pct of the way to Civilization';
+  }
+
+  @override
+  String get a11yWorldTabLogNew => 'Log, new entries';
+
+  @override
+  String stageCheckCohesion(String required, String current) {
+    return 'Cohesion $required · you have $current';
+  }
+
+  @override
+  String get societyKnowledgeNoTraits =>
+      'Stopped: a trait your society needs is missing';
+
+  @override
+  String pauseEpoch(String epoch, String total, String stage) {
+    return 'Epoch $epoch of $total · $stage';
+  }
+
+  @override
+  String genePreviewHelps(String n) {
+    return 'Helps $n';
+  }
+
+  @override
+  String genePreviewSame(String n) {
+    return 'No change $n';
+  }
+
+  @override
+  String genePreviewHurts(String n) {
+    return 'Hurts $n';
+  }
+
+  @override
+  String listAnd(String items, String last) {
+    return '$items and $last';
   }
 }

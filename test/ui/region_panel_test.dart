@@ -4,10 +4,11 @@ import 'package:evolution_inc/sim/state/run_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'game_harness.dart';
+import 'test_app.dart';
 
 void main() {
-  testWidgets('a tap opens the region sheet; «Why?» shows causes that add up to the change', (tester) async {
-    final (s, _) = await pumpGame(tester);
+  testWidgets('a tap opens the region panel; your own «Why?» is open, with causes that add up to the change', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played);
     s.controller.advance(30);
     await tester.pump();
     await tester.tap(find.text('Brimming Basin'));
@@ -15,12 +16,6 @@ void main() {
     expect(s.map.selected.value, const RegionId('brimming_basin'));
     expect(find.text('Brimming Basin'), findsWidgets);
     expect(find.text('Food 5'), findsWidgets);
-
-    // Open to full, then the player's «Why?».
-    await tester.drag(find.text('Who lives here'), const Offset(0, -400));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Why?').first);
-    await tester.pumpAndSettle();
     final p = s.controller.snapshot.value!.regions
         .firstWhere((r) => r.id == const RegionId('brimming_basin'))
         .populations
@@ -28,13 +23,13 @@ void main() {
     final sum = p.lastTick.fold(0.0, (a, c) => a + c.amount);
     expect(sum, closeTo(p.size - p.sizeLastTick, 1e-9));
     expect(find.text('Births'), findsOneWidget);
-    expect(find.textContaining('Fit '), findsOneWidget);
-    expect(find.textContaining('Food received:'), findsOneWidget);
+    await scrollTo(tester, find.textContaining('of the food it needs'));
+    expect(find.textContaining('Suits the climate: '), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a region under a warned event shows the warning at the top; routes move the sheet', (tester) async {
-    final (s, _) = await pumpGame(tester);
+  testWidgets('a region under a warned event shows the warning at the top; a route swaps the panel', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played);
     final c = s.controller;
     debugStateOf(c.simulation!).events.add(EventInstance(
       id: 50,
@@ -49,8 +44,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Drought next epoch'), findsWidgets);
 
-    await tester.drag(find.text('Drought next epoch').first, const Offset(0, -500));
-    await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('Cinder Terraces').last);
     await tester.tap(find.text('Cinder Terraces').last);
     await tester.pumpAndSettle();
     expect(s.map.selected.value, const RegionId('cinder_terraces'));

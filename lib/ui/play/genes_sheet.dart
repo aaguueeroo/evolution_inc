@@ -10,11 +10,10 @@ import '../context_ext.dart';
 import '../widgets/app_sheet.dart';
 import 'gene_sheet.dart';
 import 'gene_texts.dart';
-import 'species_sheet.dart';
 
-Future<void> showGenesSheet(BuildContext context, {TreeId? tree}) => showAppSheet<void>(
+/// True when the player asked for their species instead.
+Future<bool?> showGenesSheet(BuildContext context, {TreeId? tree}) => showAppSheet<bool>(
       context,
-      initial: SheetHeight.full,
       builder: (context, scroll) => _GenesSheet(scroll: scroll, initialTree: tree),
     );
 
@@ -146,7 +145,7 @@ final class _GenesSheetState extends State<_GenesSheet> {
                         ),
                       ),
                       TextButton(
-                        onPressed: () => showSpeciesSheet(context),
+                        onPressed: () => Navigator.of(context).pop(true),
                         child: Text('${l10n.genesYourSpecies} ›'),
                       ),
                     ],

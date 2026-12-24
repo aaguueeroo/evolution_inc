@@ -26,9 +26,7 @@ void main() {
   }
 
   Future<void> openOriginPick(WidgetTester tester, AppServices s) async {
-    tester.view.physicalSize = const Size(375 * 3, 812 * 3);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
+    onPhone(tester);
     await tester.pumpWidget(EvolutionIncApp(services: s));
     await tester.pumpAndSettle();
     await tester.tap(find.text('New era'));

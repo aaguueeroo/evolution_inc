@@ -67,6 +67,9 @@ final class RunStore {
   /// make the list), for the run summary.
   final ValueNotifier<(EraRecord, int?)?> lastEra = ValueNotifier(null);
 
+  /// Bumped each time an autosave fails, so the game can say so (08 §6.14).
+  final ValueNotifier<int> failedAutosaves = ValueNotifier(0);
+
   StreamSubscription<SimEvent>? _events;
   Future<void> _writes = Future.value();
 
@@ -80,6 +83,7 @@ final class RunStore {
     _events?.cancel();
     saved.dispose();
     lastEra.dispose();
+    failedAutosaves.dispose();
   }
 
   /// Reads the slot: an old schema is migrated, a save that can't continue
@@ -108,23 +112,45 @@ final class RunStore {
     saved.value = result;
   }
 
-  /// Writes the controller's run to the slot, while it is running.
-  Future<void> save() {
+  /// Autosave: writes the controller's run to the slot, while it is running.
+  Future<void> save() async {
+    if (!await _write()) failedAutosaves.value++;
+  }
+
+  /// False when the run couldn't be written. Without a running run there is
+  /// nothing to write.
+  Future<bool> _write() {
     final sim = controller.simulation;
-    if (sim == null || sim.snapshot.status != RunStatus.running) return _writes;
+    if (sim == null || sim.snapshot.status != RunStatus.running) return _writes.then((_) => true);
     final json = sim.toSave();
-    return _writes = _writes.then((_) => saves.write(json)).catchError((Object e) => debugPrint('autosave failed: $e'));
+    final written = _writes.then((_) => saves.write(json)).then(
+      (_) => true,
+      onError: (Object e) {
+        debugPrint('save failed: $e');
+        return false;
+      },
+    );
+    _writes = written;
+    return written;
   }
 
   /// Save and quit: writes the run, closes it, and offers it on the Title.
-  Future<void> saveAndClose() async {
+  /// False when it couldn't be written: the run stays open.
+  Future<bool> saveAndClose() async {
     final sim = controller.simulation;
     final origin = controller.origin;
-    await save();
+    if (!await _write()) return false;
     controller.close();
     if (sim != null && origin != null && sim.snapshot.status == RunStatus.running) {
       saved.value = ReadySave(sim, origin);
     }
+    return true;
+  }
+
+  /// Quits without saving: the Title offers what the slot still holds.
+  Future<void> closeUnsaved() {
+    controller.close();
+    return check();
   }
 
   /// Continue: the saved run, paused.

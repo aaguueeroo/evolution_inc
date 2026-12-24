@@ -87,7 +87,7 @@ final class _GeneSheet extends StatelessWidget {
               const SizedBox(height: AppSpace.xs),
               Text(context.tr(gene.flavor), style: AppType.caption.copyWith(color: AppColors.textSecondary, fontStyle: FontStyle.italic)),
               const SizedBox(height: AppSpace.m),
-              for (final line in texts.effects(gene))
+              for (final (icon: _, text: line) in texts.effects(gene))
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpace.xs),
                   child: Row(

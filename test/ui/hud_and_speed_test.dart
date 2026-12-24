@@ -2,7 +2,7 @@ import 'package:evolution_inc/app/game_controller.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:evolution_inc/sim/state/run_state.dart';
-import 'package:evolution_inc/ui/play/banners.dart';
+import 'package:evolution_inc/ui/play/news.dart';
 import 'package:evolution_inc/ui/screens/game_screen.dart';
 import 'package:evolution_inc/ui/screens/summary_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,13 +10,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'game_harness.dart';
 
 void main() {
-  testWidgets('the HUD shows epoch, stage, population and EP; the society row only from Society', (tester) async {
-    final (s, _) = await pumpGame(tester);
+  testWidgets('the strip shows epoch, stage and society, also while paused', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played);
     expect(find.text('Cells'), findsOneWidget);
+    // Paused, the epoch stays: «Paused» has its own chip (QA 5).
     expect(find.text('Paused'), findsOneWidget);
+    expect(find.text('1/24'), findsOneWidget);
     s.controller.play();
     await tester.pump();
-    expect(find.textContaining('/24'), findsOneWidget);
+    expect(find.text('Paused'), findsNothing);
+    expect(find.text('1/24'), findsOneWidget);
     s.controller.pause();
     await tester.pump(const Duration(seconds: 1));
     final hud = find.byType(GameScreen);
@@ -31,31 +34,65 @@ void main() {
     c.submit(const DropGene(Traits.communication)); // republishes the snapshot
     await tester.pump();
     expect(find.text('Society'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'^Society: cohesion enough, knowledge 10%')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Stage, Society, cohesion enough, knowledge 10%')), findsOneWidget);
     expect(tester.takeException(), isNull);
     handle.dispose();
   });
 
-  testWidgets('speeds change the clock; pause opens the menu and Resume plays at the same speed', (tester) async {
-    final (s, ticks) = await pumpGame(tester);
+  testWidgets('speeds change the clock; pause only pauses, and Play goes on at the last speed', (tester) async {
+    final (s, ticks) = await pumpGame(tester, settings: played);
     final c = s.controller;
     await tester.tap(find.text('2×'));
     await tester.pump();
     expect(c.clock.value, const ClockState(paused: false, speed: 2));
     expect(ticks.running, isTrue);
     await tester.tap(find.bySemanticsLabel('Pause'));
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
     expect(c.clock.value.paused, isTrue);
-    expect(find.text('Resume'), findsOneWidget);
+    expect(find.text('Resume'), findsNothing, reason: 'the menu has its own button');
+    await tester.tap(find.bySemanticsLabel('Play'));
+    await tester.pump();
+    expect(c.clock.value, const ClockState(paused: false, speed: 2));
+    c.pause();
+    await tester.pump();
+    await tester.tap(find.text('4×'));
+    expect(c.clock.value, const ClockState(paused: false, speed: 4));
+    c.pause();
+  });
+
+  testWidgets('closing the menu gives back the state before it; only Resume plays a paused game (QA 2)', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played);
+    final c = s.controller;
+    Future<void> openMenu() async {
+      await tester.tap(find.byTooltip('Menu'));
+      await settleFrames(tester);
+      expect(c.clock.value.paused, isTrue);
+      expect(find.text('Resume'), findsOneWidget);
+    }
+
+    for (final wasPaused in [true, false]) {
+      wasPaused ? c.pause() : c.play(2);
+      await tester.pump();
+      await openMenu();
+      await tester.tapAt(const Offset(5, 200)); // outside the card
+      await settleFrames(tester);
+      expect(find.text('Resume'), findsNothing);
+      expect(c.clock.value.paused, wasPaused);
+      await openMenu();
+      await tester.binding.handlePopRoute();
+      await settleFrames(tester);
+      expect(c.clock.value.paused, wasPaused);
+    }
+    c.pause();
+    await openMenu();
     await tester.tap(find.text('Resume'));
-    await tester.pump(const Duration(seconds: 1));
+    await settleFrames(tester);
     expect(c.clock.value, const ClockState(paused: false, speed: 2));
     c.pause();
   });
 
   testWidgets('back opens the pause menu; End this era asks first, then ends and opens the summary', (tester) async {
-    final (s, _) = await pumpGame(tester);
+    final (s, _) = await pumpGame(tester, settings: played);
     final c = s.controller;
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -77,18 +114,18 @@ void main() {
     expect(find.byType(SummaryView), findsOneWidget);
   });
 
-  testWidgets('banners show one at a time, a newer one of a kind replaces a queued one, and they time out', (
+  testWidgets('news show one at a time, a newer one of a kind replaces a queued one, and they time out', (
     tester,
   ) async {
-    final (s, _) = await pumpGame(tester);
+    final (s, _) = await pumpGame(tester, settings: played);
     final c = s.controller;
     c.advance(1);
     await tester.pump();
-    final queue = BannerQueue();
+    final queue = NewsQueue();
     queue
-      ..add(const BannerItem(kind: 'a', text: 'first'))
-      ..add(const BannerItem(kind: 'b', text: 'second'))
-      ..add(const BannerItem(kind: 'b', text: 'third'));
+      ..add(const NewsItem(kind: 'a', text: 'first'))
+      ..add(const NewsItem(kind: 'b', text: 'second'))
+      ..add(const NewsItem(kind: 'b', text: 'third'));
     expect(queue.current!.text, 'first');
     queue.dismiss();
     expect(queue.current!.text, 'third');
@@ -113,10 +150,10 @@ void main() {
     expect(find.text('Frost Lattice is ready.'), findsNothing);
   });
 
-  testWidgets('reaching Complex life shows the stage moment for 3 s; the stage sheet lists what Society needs', (
+  testWidgets('reaching Complex life shows the stage moment for 3 s; the Stage tab says what it opened and what Society needs (QA 3)', (
     tester,
   ) async {
-    final (s, _) = await pumpGame(tester);
+    final (s, _) = await pumpGame(tester, settings: played);
     final c = s.controller;
     final st = debugStateOf(c.simulation!);
     for (final r in ['folded_ridges', 'chill_drift']) {
@@ -125,16 +162,28 @@ void main() {
     c.advance(1);
     await tester.pump();
     expect(find.text('Complex life'), findsWidgets);
-    expect(find.text('Tier 3 genes are open. The path to a society begins.'), findsOneWidget);
+    expect(find.text('Stronger genes are open. The path to a society begins.'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Tier 3 genes are open. The path to a society begins.'), findsNothing);
+    expect(find.text('Stronger genes are open. The path to a society begins.'), findsNothing);
 
     await tester.tap(find.text('Complex life'));
     await tester.pumpAndSettle();
+    expect(find.text('Stronger genes are open. The path to a society begins.'), findsOneWidget);
+    expect(find.textContaining('The last genes'), findsNothing, reason: 'that is what Society opens');
     expect(find.text('Next: Society'), findsOneWidget);
-    expect(find.text('Intelligence 3 · you have 0'), findsOneWidget);
     expect(find.text('Cooperation 1 · you have 0'), findsOneWidget);
-    expect(find.text('Tier 4 genes are open. Keep it together and knowledge will grow.'), findsOneWidget);
+    // A trait it needs opens Genes on its tree.
+    await tester.tap(find.text('Intelligence 3 · you have 0'));
+    await tester.pumpAndSettle();
+    expect(find.text('Spark Nodes'), findsOneWidget);
+  });
+
+  testWidgets('in Cells, the Stage tab promises nothing yet opened (QA 3)', (tester) async {
+    await pumpGame(tester, settings: played);
+    await tester.tap(find.text('Cells'));
+    await tester.pumpAndSettle();
+    expect(find.text('Next: Complex life'), findsOneWidget);
+    expect(find.textContaining('genes are open'), findsNothing);
   });
 }
