@@ -23,6 +23,7 @@ All tunable content is JSON in `assets/data/` (plan §6.4). One JSON Schema per 
 | `rivals.json` | `rivals.schema.json` | RIV, PRED |
 | `balance.json` | `balance.schema.json` | every constant of spec §4.2; `difficulty` (DIFF-2) |
 | `map.json` | `map.schema.json` | none: display only (`docs/design/08-landscape-ux.md` §5) |
+| `achievements.json` | `achievements.schema.json` | none: read by the app only (`docs/design/10-achievements.md`) |
 | — | `common.schema.json` | shared definitions (ids, texts, filters, enums) |
 
 Each content file starts with `"$schema": "../../docs/design/schemas/<file>.schema.json"` and `"schemaVersion": 1`, so editors validate as you type. The content version of the whole set lives once, in `balance.json` (`contentVersion`).
@@ -74,5 +75,20 @@ Each content file starts with `"$schema": "../../docs/design/schemas/<file>.sche
 | M-05 | Every anchor is inside its land. |
 | M-06 | Every `border` route has a `seam`. |
 | M-07 | No land enters x < 205 or x > 800 below y 385 (the corner buttons); names, chips and marks stay above y 410 (the news line). |
+
+### Achievements
+
+`achievements.json` is read by the app only (CR-20, `docs/design/10-achievements.md`), so its checks live there: `AchievementValidator` (`lib/app/achievements/achievement_validator.dart`), run at start in debug builds and by its test, with one failing fixture per rule. It is not part of the content hash. All are errors.
+
+| Id | Rule |
+|---|---|
+| A-01 | `schemaVersion` is supported; ids are unique. Released ids are never renamed, reused or removed: notebooks refer to them. |
+| A-02 | Every reference exists: regions, events, rivals, traits, origins. |
+| A-03 | Every condition can be met: `min` and `max` within the 7 regions, `max` ≥ `min` and ≥ the regions in `include`; `minLevel` ≤ the trait's `maxLevel`; `combinations` ≤ the combination genes that exist; `max` genes ≥ 5 at Society or Civilization (what Society needs); `count` ≤ the page's entries; an `event_ended` moment names an event that lasts (`durationEpochs` ≥ 1); `event_warned` names an event with `warn: true`. |
+| A-04 | An achievement with moment `any` has at least one condition. |
+| A-05 | Content order is `first`, then `middle`, then `hard`; 5 or 6 are `first`, and none of those is hidden or has an `era` filter. |
+| A-06 | A `notebook` condition stands alone: moment `any`, no `era` filter, no other condition. |
+| A-07 | Names ≤ 20 characters and unique per language; descriptions ≤ 90; both languages present. |
+| A-08 | An `origin` filter and `include` name what the description names (by eye, writer's review: a renamed region or origin changes these texts too). |
 
 What validation cannot check and the batch simulator measures instead (phase 2 balance report): no origin stronger (E6), no single winning build (E7), decision rhythm (E3), skill matters (E5).
