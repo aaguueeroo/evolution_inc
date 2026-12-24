@@ -64,7 +64,10 @@ final class PlayerSide {
   List<SimEvent> resolveOffer({required bool accept}) {
     final offer = player.offer!;
     player.offer = null;
-    if (!accept) return [OfferResolved(offer.gene, OfferResult.rejected)];
+    if (!accept) {
+      player.declined[offer.gene] = epoch;
+      return [OfferResolved(offer.gene, OfferResult.rejected)];
+    }
     final gene = _c.geneById[offer.gene]!;
     final ticks = genes.devTicksFor(gene, origin);
     species.progress.add(GeneProgress.develop(gene.id, ticks, ProgressSource.offer));

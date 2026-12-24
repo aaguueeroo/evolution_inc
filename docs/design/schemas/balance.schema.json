@@ -49,6 +49,7 @@
     "kFree",
     "offerAptChance",
     "offerTtlTicks",
+    "offerRepeatEpochs",
     "kEp",
     "kHarsh",
     "harshMax",
@@ -335,6 +336,11 @@
       "description": "OFFER_TTL_TICKS [tick] (OFFER-2). How long an offer waits for an answer.",
       "type": "integer",
       "minimum": 1
+    },
+    "offerRepeatEpochs": {
+      "description": "OFFER_REPEAT_EPOCHS [epoch] (OFFER-1). How long a gene the player declined isn't offered again.",
+      "type": "integer",
+      "minimum": 0
     },
     "kEp": {
       "description": "K_EP [EP/(tick*sqrt(pop))] (EP-1). EP from population.",

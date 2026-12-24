@@ -322,6 +322,9 @@ final class PlayerState {
   final Set<RegionId> regionsEverSettled = {};
   PendingOffer? offer;
 
+  /// Genes the player declined, and the epoch of the last time (OFFER-1).
+  final Map<GeneId, int> declined = {};
+
   /// On the map now, in order of appearance; at most one per region.
   final List<Pickup> pickups = [];
   int nextPickup = 1;

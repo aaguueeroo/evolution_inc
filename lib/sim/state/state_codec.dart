@@ -9,7 +9,7 @@ import '../run_types.dart';
 import '../sim_events.dart';
 import '../state/run_state.dart';
 
-const int saveSchemaVersion = 3;
+const int saveSchemaVersion = 4;
 
 Map<String, Object?> encodeRun(RunState s, ContentCatalog c, {required String engineVersion}) {
   final revealed = [
@@ -50,6 +50,9 @@ Map<String, Object?> encodeRun(RunState s, ContentCatalog c, {required String en
       'revealed': revealed,
       'regionsEverSettled': settled,
       'offer': s.player.offer?.toJson(),
+      'declined': {
+        for (final g in c.genes) g.id.value: ?s.player.declined[g.id],
+      },
       'nextPickup': s.player.nextPickup,
       'pickups': [for (final p in s.player.pickups) p.toJson()],
       'epIncome': {'population': s.lastEpFromPopulation, 'harsh': s.lastEpFromHarsh},
@@ -172,6 +175,7 @@ RunState decodeRun(Map<String, Object?> j, ContentCatalog c) {
   final playerState = PlayerState(ep: dbl(player['ep']))..offer = offer;
   playerState.revealed.addAll([for (final g in player['revealed']! as List) gene(g)]);
   playerState.regionsEverSettled.addAll([for (final r in player['regionsEverSettled']! as List) region(r).id]);
+  playerState.declined.addAll({for (final e in obj(player['declined']).entries) gene(e.key): e.value! as int});
   playerState.nextPickup = player['nextPickup']! as int;
   for (final p in objs(player['pickups'])) {
     region(p['region']);

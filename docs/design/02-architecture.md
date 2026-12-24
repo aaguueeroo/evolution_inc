@@ -869,7 +869,7 @@ One slot: `<app documents>/saves/current_run.json`, written atomically (write `c
 ```json
 {
   "format": "evolution-inc-run",
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "engineVersion": "1.3.0",
   "contentVersion": "0.3.0",
   "contentHash": "c3f1e0a29b7d4410",
@@ -893,7 +893,7 @@ One slot: `<app documents>/saves/current_run.json`, written atomically (write `c
       "populations": [ { "region": "ember_flats", "size": 120.5, "settled": true, "reportedSize": 118.0, "pending": { "births": 4.1, "hunger": -1.6 } } ]
     }
   ],
-  "player": { "ep": 41.5, "revealed": ["thick_hide", "long_stride"], "regionsEverSettled": ["ember_flats"], "offer": null, "nextPickup": 14, "pickups": [ { "id": 13, "region": "ember_flats", "kind": "natural_selection", "value": 6, "expiresAt": 761 } ] },
+  "player": { "ep": 41.5, "revealed": ["thick_hide", "long_stride"], "regionsEverSettled": ["ember_flats"], "offer": null, "declined": { "slow_burn": 9 }, "nextPickup": 14, "pickups": [ { "id": 13, "region": "ember_flats", "kind": "natural_selection", "value": 6, "expiresAt": 761 } ] },
   "society": null,
   "events": [ { "event": "ice_age", "target": { "kind": "world" }, "startEpoch": 13, "endEpoch": 16, "phase": "warned" } ],
   "deck": [ { "event": "drought", "drawn": 2, "availableFrom": 14 }, { "event": "bloom", "drawn": 0, "availableFrom": 0 } ],
@@ -917,8 +917,9 @@ The app adds one more key when it writes the file, `eraTally` (`RunStore`, 10-ac
 | 1 | First released shape | — |
 | 2 (CR-07) | `player.pickups`, `player.nextPickup`, `rng.pickups` | `pickups: []`, `nextPickup: 1`. `rng.pickups` is left out and `RngStreams.fromJson` seeds it from `(seed, "pickups")`, as it already does for a new rival (the migrator, in `app`, can't reach the engine's streams). Regions already settled were already paid, so they give no pickup. The run continues with the new, slightly lower passive income and pickups from the next beat. |
 | 3 (CR-08) | `difficulty` | `"gentle"`: the run was played at the neutral values (spec DIFF-5). |
+| 4 (CR-10) | `player.declined` | `{}`: earlier answers weren't kept by gene, so any gene may be offered |
 
-Two steps, because the two changes ship in different phases; if they ship together, both steps still run. An unknown `difficulty` id is `Incompatible(missingContent)`. A logged `EpBonus` with reason `colony` must keep decoding.
+Two steps for CR-07 and CR-08, because the two changes ship in different phases; if they ship together, both steps still run. An unknown `difficulty` id is `Incompatible(missingContent)`. A logged `EpBonus` with reason `colony` must keep decoding.
 
 ### 11.3 Content versions
 

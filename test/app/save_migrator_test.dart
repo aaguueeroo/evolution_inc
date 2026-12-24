@@ -21,7 +21,8 @@ void main() {
 
   /// A real save written by an earlier version (Water, seed 7): schema 1 at
   /// tick 500 with every region settled, schema 2 at tick 200 with both kinds
-  /// of pickup on the map.
+  /// of pickup on the map, schema 3 (Normal, content 0.5.0) at tick 481 with an
+  /// offer pending and another declined before.
   Map<String, Object?> released(int schema) =>
       (jsonDecode(File('test/fixtures/saves/schema_$schema.json').readAsStringSync()) as Map).cast<String, Object?>();
 
@@ -54,6 +55,18 @@ void main() {
       sim.step();
     }
     expect(sim.snapshot.outcome!.difficulty, Difficulty.gentle);
+  });
+
+  test('a schema 3 save, from before declined genes were kept, still has its offer and remembers the next no', () {
+    final old = released(3);
+    final sim = Simulation.fromSave(content, migrateSave(old));
+    expect(sim.snapshot.difficulty, Difficulty.normal);
+    final gene = sim.snapshot.offer!.gene;
+    sim.submit(const AnswerOffer(accept: false));
+    expect(((sim.toSave()['player']! as Map)['declined'] as Map).keys, [gene.value]);
+    while (sim.snapshot.status == RunStatus.running) {
+      sim.step();
+    }
   });
 
   test('a current save passes through; a newer one or a gap in the steps is refused', () {

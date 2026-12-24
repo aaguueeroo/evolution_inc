@@ -353,6 +353,33 @@ void main() {
       expect(others, greaterThan(0));
     });
 
+    test('a declined gene waits OFFER_REPEAT_EPOCHS, saved and loaded too; when it was the only one, no offer', () {
+      final c = offering(1);
+      var sim = atBoundary(c, 7);
+      // Only two genes left to offer.
+      final keep = [for (final g in eligible(sim)) if (g.requires.isEmpty) g.id].take(2).toList();
+      void onlyKept() {
+        final owned = sim.state.playerSpecies.owned;
+        for (var g = eligible(sim).where((g) => !keep.contains(g.id)).firstOrNull; g != null; g = eligible(sim).where((g) => !keep.contains(g.id)).firstOrNull) {
+          owned.add(g.id);
+        }
+      }
+
+      final offers = <(int, GeneId)>[];
+      for (var epoch = 1; epoch <= 12; epoch++) {
+        onlyKept();
+        for (final e in sim.step().events.whereType<OfferMade>()) {
+          offers.add((epoch, e.gene));
+          sim.submit(const AnswerOffer(accept: false));
+        }
+        sim = Simulation.fromSave(c, jsonDecode(jsonEncode(sim.toSave())) as Map<String, Object?>);
+        sim.run(b.ticksPerEpoch - 1);
+      }
+      final first = offers[0].$2, second = offers[1].$2;
+      expect({first, second}, keep.toSet());
+      expect(offers, [(1, first), (2, second), (1 + b.offerRepeatEpochs, first), (2 + b.offerRepeatEpochs, second)]);
+    });
+
     test('with no apt gene, any other', () {
       final sim = atBoundary(offering(1), 7);
       while (apt(sim).isNotEmpty) {

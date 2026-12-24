@@ -12,6 +12,7 @@ typedef SaveMigration = ({int from, Map<String, Object?> Function(Map<String, Ob
 const List<SaveMigration> saveMigrations = [
   (from: 1, migrate: _addPickups),
   (from: 2, migrate: _addDifficulty),
+  (from: 3, migrate: _addDeclined),
 ];
 
 /// CR-07: no pickups on the map; regions settled before were already paid.
@@ -23,6 +24,12 @@ Map<String, Object?> _addPickups(Map<String, Object?> save) => {
 
 /// CR-08: runs from before levels were played at the neutral values (DIFF-5).
 Map<String, Object?> _addDifficulty(Map<String, Object?> save) => {...save, 'difficulty': Difficulty.gentle.id};
+
+/// CR-10: which genes the player declined wasn't kept; none counts.
+Map<String, Object?> _addDeclined(Map<String, Object?> save) => {
+      ...save,
+      'player': {...(save['player']! as Map).cast<String, Object?>(), 'declined': <String, Object?>{}},
+    };
 
 /// Brings [save] up to [saveSchemaVersion] through [steps]. Throws
 /// [FormatException] for a save from a newer app or with a missing step.

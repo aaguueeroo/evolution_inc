@@ -357,7 +357,7 @@ Typical scores: Survivor ≈ 1,860 (Complex life + 24 epochs + peak), Society �
 | `K_MIG`, `K_MOB`, `MIG_MARGIN`, `MIG_MAX_SHARE`, `K_TRANSIT` | 0.15, 0.3, 0.05, 0.15, 0.15 | `MIG_GAIN` worst case 0.591 (stress 1, Mobility 3, Trail Song; aim ≤ 0.6, V-15). `K_MIG` was 0.2 before review round 1 (worst case 0.79) |
 | `P_START`, `P_FOUND`, `P_MIN`, `P_COLONY` | 30, 0.5, 1, 10 | `P_START` 30 fills the first region an epoch sooner (content 0.5.0); the rest are spike values |
 | `CROWDING_CAP`, `REPORT_THRESHOLD` | 3, 0.1 | Blight math; E8 |
-| `SHIFT_*`, `DECK_*`, `BAND_EDGES`, `RIVAL_DEV_TICKS`, `OFFER_TTL_TICKS` | 3 epochs, 0.5, 0.7, 1; epoch 3, 0.5; 0.33, 0.67; 60; 30 | §2.3, §6, §7, §8 |
+| `SHIFT_*`, `DECK_*`, `BAND_EDGES`, `RIVAL_DEV_TICKS`, `OFFER_TTL_TICKS`, `OFFER_APT_CHANCE`, `OFFER_REPEAT_EPOCHS` | 3 epochs, 0.5, 0.7, 1; epoch 3, 0.5; 0.33, 0.67; 60; 30; 0.7; 8 (CR-10) | §2.3, §6, §7, §8 |
 
 ## 12. Why it is built this way
 

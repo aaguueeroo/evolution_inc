@@ -107,7 +107,7 @@ final class OfferSystem implements TickSystem {
     if (!rng.chance(ctx.b.kFree)) return;
     final candidates = [
       for (final g in ctx.content.genes)
-        if (eligibility(g, s, ctx.content, first: 2, last: 5) == null) g,
+        if (!_declinedLately(ctx, g.id) && eligibility(g, s, ctx.content, first: 2, last: 5) == null) g,
     ];
     if (candidates.isEmpty) return;
     // The draw is made even when it can't change anything, so the stream
@@ -127,6 +127,11 @@ final class OfferSystem implements TickSystem {
     s.player.offer = offer;
     if (s.player.revealed.add(gene.id)) ctx.emit(GeneRevealed(gene.id));
     ctx.emit(OfferMade(gene.id, drawback.id, offer.expiresAt));
+  }
+
+  static bool _declinedLately(TickContext ctx, GeneId gene) {
+    final at = ctx.state.player.declined[gene];
+    return at != null && ctx.epoch < at + ctx.b.offerRepeatEpochs;
   }
 
   /// OFFER-4: no drawback; completion emits RivalEvolved(free_mutation).

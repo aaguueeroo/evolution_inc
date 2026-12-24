@@ -45,6 +45,7 @@
   "kFree": 0.2,
   "offerAptChance": 0.7,
   "offerTtlTicks": 30,
+  "offerRepeatEpochs": 8,
   "kEp": 0.052,
   "kHarsh": 0.24,
   "harshMax": 2,
