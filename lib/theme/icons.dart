@@ -25,6 +25,8 @@ enum GameIcon {
   temperature,
   terrain,
   food,
+  // Fed bands
+  starving,
   // Events
   longWinter,
   warmPulse,
@@ -283,6 +285,9 @@ void _draw(Canvas c, GameIcon icon, Paint s, Paint f) {
         c.drawOval(Rect.fromCenter(center: Offset(x, 10), width: 4, height: 7), s);
         line(x, 13.5, x, 20);
       }
+    case GameIcon.starving:
+      circle(12, 12, 8, Paint.from(s)..color = s.color.withValues(alpha: s.color.a * 0.4));
+      c.drawArc(Rect.fromCircle(center: const Offset(12, 12), radius: 8), -math.pi / 2, math.pi / 2, false, s);
     case GameIcon.longWinter:
       snow(12, 12, 8);
       for (var k = 0; k < 6; k++) {

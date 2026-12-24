@@ -281,6 +281,7 @@ final class _OfferCard extends StatelessWidget {
             TextSpan(
               style: AppType.label.copyWith(color: AppColors.textPrimary),
               children: [
+                directionMark(good: false),
                 TextSpan(text: context.tr(drawback.name), style: const TextStyle(fontWeight: FontWeight.w600)),
                 TextSpan(text: ' · ${context.tr(drawback.description)}'),
               ],

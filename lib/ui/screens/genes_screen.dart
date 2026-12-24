@@ -121,6 +121,7 @@ final class _Strip extends StatelessWidget {
     final f = GeneTexts(context).names.formats;
     final content = context.services.content;
     final frame = GameFrame.of(context);
+    final gap = frame.wide ? AppSpace.m : AppSpace.s;
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: AppSize.maxTextScaleHud,
       child: Container(
@@ -129,7 +130,7 @@ final class _Strip extends StatelessWidget {
           border: Border(bottom: BorderSide(color: AppColors.outline.withValues(alpha: 0.4), width: AppSize.eraLine)),
         ),
         height: frame.stripBottom,
-        padding: EdgeInsets.fromLTRB(frame.inset, frame.padding.top, math.max(frame.inset, AppSpace.m), 0),
+        padding: EdgeInsets.fromLTRB(frame.side, frame.padding.top, math.max(frame.inset, AppSpace.m), 0),
         child: Row(
           children: [
             IconButton(
@@ -138,14 +139,14 @@ final class _Strip extends StatelessWidget {
               icon: const GameIconView(GameIcon.back, color: AppColors.textPrimary),
             ),
             Semantics(header: true, child: Text(l10n.genesTitle, style: AppType.title)),
-            const SizedBox(width: AppSpace.m),
+            SizedBox(width: gap),
             Expanded(
               child: Align(
                 alignment: Alignment.centerRight,
                 child: _Slots(used: GeneTexts.slotsUsed(snapshot), total: content.balance.devSlots),
               ),
             ),
-            const SizedBox(width: AppSpace.m),
+            SizedBox(width: gap),
             SegmentTabs(
               padding: frame.wide ? AppSpace.xl : AppSpace.m,
               tabs: [for (final t in content.trees) SegmentTab(t.id, context.tr(t.name))],

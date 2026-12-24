@@ -156,9 +156,11 @@ One set, 24 pt grid, 2 pt rounded strokes, drawn for this game (no stock creatur
 | Origins | Air (three-line swirl), Fire (flame), Earth (hexagonal stone), Water (drop) |
 | Traits | Heat resistance (sun with shield), Cold resistance (snow crystal with shield), Mobility (three chevrons), Efficiency (half-filled drop), Strength (stacked stones), Intelligence (three linked nodes), Cooperation (two overlapping circles), Communication (signal waves) |
 | Dials | Temperature (thermometer), Terrain (two peaks), Food (three grains) |
-| Fed bands | Thriving (filled ring), At capacity (¾ ring), Starving (¼ ring) |
+| Fed bands | Thriving (filled ring), At capacity (¾ ring), Starving (¼ ring over a full one at 40%) |
 | Events | Long Winter (snow crystal), Warm Pulse (sun ring), Land Bridge (arch), Great Flood (waves), Drought (cracked ground), Mineral Bloom (sparkle), Eruption (cone with burst), Blight (speckled circle), Uplift (arrow up over peak), Burning Hail (falling streaks) |
 | Interface | Genes (double helix drawn as two crossing waves), Log (list), Pause, Play, Close, Back, Chevron, Lock, Check, Why (question in circle), Spiral (free mutation), Timer, Stage (step), Society (three linked circles), Leaderboard (podium), Settings (sliders) |
+
+**What a gene changes** (rows of its effects): its trait's icon for the level; births, the cells of the achievement «Complex life»; starvation, Starving; heat and cold deaths, Temperature; migration and losses on the way, Mobility; losses to rivals, Strength; cohesion and knowledge, Society; upkeep, Food.
 
 ## 8. Components
 

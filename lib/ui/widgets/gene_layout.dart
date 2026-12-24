@@ -170,7 +170,7 @@ final class GeneNodeFrame extends StatelessWidget {
   /// Over the corner at the top right.
   final Widget? badge;
 
-  static const _badge = 20.0;
+  static const badgeSize = 20.0;
   static const padding = AppSpace.s;
   static const _tight = 5.0;
   static const _border = 1.5;
@@ -201,19 +201,66 @@ final class GeneNodeFrame extends StatelessWidget {
             child: known ? child : Center(child: Text('?', style: AppType.title.copyWith(color: AppColors.textSecondary))),
           ),
         ),
-        if (badge != null) Positioned(top: -_badge / 3, right: -_badge / 3, width: _badge, height: _badge, child: badge!),
+        if (badge != null) Positioned(top: -badgeSize / 3, right: -badgeSize / 3, width: badgeSize, height: badgeSize, child: badge!),
       ],
     );
   }
 }
 
+/// The frame of an unknown gene, or of a combination, small enough to stand
+/// beside a text (08 §6.6, legend).
+final class GeneFrameMark extends StatelessWidget {
+  const GeneFrameMark.unknown({super.key}) : _known = false;
+  const GeneFrameMark.combination({super.key}) : _known = true;
+
+  final bool _known;
+
+  static const _size = Size(20, 16);
+  static const _radius = 3.0;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.fromSize(
+        size: _size,
+        child: _known
+            ? Padding(
+                padding: const EdgeInsets.all(2 * GeneNodeFrame._border),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  fit: StackFit.expand,
+                  children: [
+                    const _Outline(gap: GeneNodeFrame._border, width: GeneNodeFrame._border, color: AppColors.outline, radius: _radius),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(_radius),
+                        border: Border.all(color: AppColors.outline, width: GeneNodeFrame._border),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : CustomPaint(
+                foregroundPainter: const _DashedBorder(radius: _radius, on: 3, off: 2.5),
+                child: Center(
+                  child: Text(
+                    '?',
+                    textScaler: TextScaler.noScaling,
+                    style: AppType.nodeStatus.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+      );
+}
+
 /// A second border round a node, [gap] away from it.
 final class _Outline extends StatelessWidget {
-  const _Outline({required this.gap, required this.width, required this.color});
+  const _Outline({required this.gap, required this.width, required this.color, this.radius = AppRadius.card});
 
   final double gap;
   final double width;
   final Color color;
+
+  /// Of the node.
+  final double radius;
 
   @override
   Widget build(BuildContext context) => Positioned.fill(
@@ -223,7 +270,7 @@ final class _Outline extends StatelessWidget {
         bottom: -gap - width,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.card + gap + width),
+            borderRadius: BorderRadius.circular(radius + gap + width),
             border: Border.all(color: color, width: width),
           ),
         ),
@@ -231,14 +278,18 @@ final class _Outline extends StatelessWidget {
 }
 
 final class _DashedBorder extends CustomPainter {
-  const _DashedBorder();
+  const _DashedBorder({this.radius = AppRadius.card, this.on = 5, this.off = 4});
+
+  final double radius;
+  final double on;
+  final double off;
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawPath(
         dashed(
-          Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(AppRadius.card))),
-          on: 5,
-          off: 4,
+          Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius))),
+          on: on,
+          off: off,
         ),
         Paint()
           ..style = PaintingStyle.stroke

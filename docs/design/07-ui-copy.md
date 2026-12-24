@@ -197,7 +197,7 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 | `dialog.drop.cancel` | | Keep it | Conservarlo | 20 |
 | `banner.geneReady` | GeneDeveloped | {gene} is ready. | Gen listo: {gene}. | 40 |
 | `banner.geneDropped` | GeneDropped | {gene} is gone. | {gene} ha desaparecido. | 40 |
-| `legend.*` | legend page | ? Not found yet · Lock: not available yet, the reason is shown · Ring: developing · Check: developed · Double border: combination gene, permanent | ? Aún sin descubrir · Candado: aún no disponible, se muestra el motivo · Anillo: en desarrollo · Marca: desarrollado · Doble borde: gen combinado, permanente | 80 each |
+| `legend.*` | legend page | Each text stands beside its mark and doesn't name it: Not found yet · (lock: §17.7) · Developing · Developed · Combination gene, permanent | Aún sin descubrir · (candado: §17.7) · En desarrollo · Desarrollado · Gen combinado, permanente | 80 each |
 
 ## 9. Species sheet
 
@@ -540,7 +540,7 @@ All other `region*`, `route*`, `cause*` and `fedBand*` keys: unchanged. None nam
 | `genesTimeStopped` | Time stands still while you're here. | Aquí el tiempo está parado. | 40 | new line (`caption`) under the progress bar: the game pauses in Genes (LX-01), so a bar that doesn't move needs a reason |
 | `genesPriceNote` | Each gene you have makes the next ones cost more. | Cada gen que tienes encarece los siguientes. | 60 | new line (`caption`, secondary): on top of «Your species» in the pane; in a gene's pane only when the EP are short, under its action |
 | `genesNextAffordable` | Next gene affordable in about {epochs}. | Próximo gen asequible en {epochs}, aprox. | 50 | changed in Spanish only: «en unas 1 época» was wrong |
-| `legendLock` | Lock: not available yet; tap it to see why | Candado: aún no disponible; tócalo para ver por qué | 80 | changed: the node only says «Locked» or «Slots busy» now |
+| `legendLock` | Not available yet; tap it to see why | Aún no disponible; tócalo para ver por qué | 80 | changed: the node only says «Locked» or «Slots busy» now |
 | `a11yGeneAffordable` | {cost} EP, you can develop it | {cost} PE, puedes desarrollarlo | | new; the `{status}` of `a11yGeneNode` when affordable |
 | `genesYourSpecies` | | | | removed as a link; `speciesTitle` heads the pane |
 | `blockedNeedsNode`, `blockedStageNode`, `blockedMaxedNode`, `blockedEpNode` | | | | removed |
@@ -553,7 +553,7 @@ All other `region*`, `route*`, `cause*` and `fedBand*` keys: unchanged. None nam
 | `societyLacksCohesion` | Cohesion too low for knowledge | Cohesión baja para el conocimiento | 34 | new (CR-09); on the last trait a society needs, when the species is too spread out or hungry for knowledge to grow |
 | `societyRaisesCohesion` | Raises cohesion | Sube la cohesión | 34 | new (CR-09) |
 | `societyLowersCohesion` | Lowers cohesion | Baja la cohesión | 34 | new (CR-09) |
-| `legendSociety` | Society mark: it brings the next stage closer | Marca de sociedad: acerca la siguiente etapa | 80 | new (CR-09) |
+| `legendSociety` | Brings the next stage closer | Acerca la siguiente etapa | 80 | new (CR-09) |
 | `listAnd` | {items} and {last} | {items} y {last} | | new helper; `items` are joined with commas. No region name, nor any trait that can come last, starts with an «i» sound, so Spanish «y» is always right |
 
 ### 17.8 World panel

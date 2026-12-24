@@ -318,7 +318,7 @@ final class GeneNode extends StatelessWidget {
             developed: owned,
             combination: gene.combination,
             selected: selected,
-            badge: _serves ? const _SocietyMark() : null,
+            badge: _serves ? const SocietyMark() : null,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -408,8 +408,8 @@ final class GeneNode extends StatelessWidget {
 
 /// On the corner of a gene that brings the next stage nearer: filled, unlike
 /// the marks of the gene's own state inside the node.
-final class _SocietyMark extends StatelessWidget {
-  const _SocietyMark();
+final class SocietyMark extends StatelessWidget {
+  const SocietyMark({super.key});
 
   @override
   Widget build(BuildContext context) => const DecoratedBox(

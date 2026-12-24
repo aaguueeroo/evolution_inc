@@ -33,18 +33,24 @@ final class GeneTexts {
   }
 
   /// The effects block (OI-31): trait level, each modifier signed, and last
-  /// what keeping it costs; each with the icon of what it changes.
-  List<({GameIcon icon, String text, bool upkeep})> effects(GeneDef gene) {
+  /// what keeping it costs; each with the icon of what it changes. [good] says
+  /// whether a modifier's sign is good news, when it is news at all.
+  List<({GameIcon icon, String text, bool? good, bool upkeep})> effects(GeneDef gene) {
     final f = names.formats;
     final trait = gene.trait;
     final upkeep = trait != null ? content.traitById[trait]!.upkeepPerLevel : (gene.upkeep ?? 0);
     String signed(double share) => '${share >= 0 ? '+' : '−'}${f.percent(share.abs())}';
     return [
       if (trait != null)
-        (icon: iconForId(trait.value)!, text: l10n.geneEffectTrait(names.trait(trait), '${levelGiven(gene)}'), upkeep: false),
+        (icon: iconForId(trait.value)!, text: l10n.geneEffectTrait(names.trait(trait), '${levelGiven(gene)}'), good: null, upkeep: false),
       for (final m in gene.modifiers)
-        (icon: _modifierIcon(m.key), text: l10n.geneEffectModifier(modifier(m.key), signed(m.factor - 1)), upkeep: false),
-      if (upkeep > 0) (icon: GameIcon.food, text: l10n.geneEffectUpkeep(f.percent(upkeep)), upkeep: true),
+        (
+          icon: _modifierIcon(m.key),
+          text: l10n.geneEffectModifier(modifier(m.key), signed(m.factor - 1)),
+          good: _goodWhenMore(m.key) == null ? null : _goodWhenMore(m.key) == m.factor > 1,
+          upkeep: false,
+        ),
+      if (upkeep > 0) (icon: GameIcon.food, text: l10n.geneEffectUpkeep(f.percent(upkeep)), good: null, upkeep: true),
     ];
   }
 
@@ -69,13 +75,25 @@ final class GeneTexts {
     ].take(2).toList();
   }
 
+  /// Migration is good or bad depending on where it goes.
+  static bool? _goodWhenMore(ModifierKey key) => switch (key) {
+        ModifierKey.births || ModifierKey.cohesion || ModifierKey.knowledge => true,
+        ModifierKey.starvation ||
+        ModifierKey.stressDeaths ||
+        ModifierKey.transitLoss ||
+        ModifierKey.predationLoss ||
+        ModifierKey.upkeep =>
+          false,
+        ModifierKey.migration => null,
+      };
+
   static GameIcon _modifierIcon(ModifierKey key) => switch (key) {
-        ModifierKey.births => GameIcon.genes,
-        ModifierKey.starvation || ModifierKey.upkeep => GameIcon.food,
+        ModifierKey.births => GameIcon.achComplexLife,
+        ModifierKey.starvation => GameIcon.starving,
+        ModifierKey.upkeep => GameIcon.food,
         ModifierKey.stressDeaths => GameIcon.temperature,
         ModifierKey.migration || ModifierKey.transitLoss => GameIcon.mobility,
-        ModifierKey.cohesion => GameIcon.society,
-        ModifierKey.knowledge => GameIcon.intelligence,
+        ModifierKey.cohesion || ModifierKey.knowledge => GameIcon.society,
         ModifierKey.predationLoss => GameIcon.strength,
       };
 
