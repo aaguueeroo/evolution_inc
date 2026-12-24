@@ -7,6 +7,9 @@ import '../l10n/formats.dart';
 import '../sim/sim.dart';
 import 'context_ext.dart';
 
+/// How a screen reader reads a line whose parts are set apart with «·».
+String spoken(String line) => line.replaceAll(RegExp(r'\s· '), ', ');
+
 final class Names {
   Names(BuildContext context)
       : _content = context.services.content,

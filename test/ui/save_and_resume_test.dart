@@ -5,12 +5,16 @@ import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/ui/app.dart';
 import 'package:evolution_inc/ui/screens/game_screen.dart';
 import 'package:evolution_inc/ui/widgets/buttons.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'test_app.dart';
 
 void main() {
   final perEpoch = testContent.balance.ticksPerEpoch;
+
+  /// A dot never starts a line.
+  const card = 'Saved era\u00a0· Water\u00a0· Epoch 4 of 24\u00a0· Cells';
 
   /// The app on the Title, with a Water run three epochs in in the slot.
   Future<AppServices> titleWithSave(WidgetTester tester) async {
@@ -30,7 +34,7 @@ void main() {
   testWidgets('with a save the Title shows its card and Continue, which opens the game paused', (tester) async {
     final handle = tester.ensureSemantics();
     final s = await titleWithSave(tester);
-    expect(find.text('Saved era · Water · Epoch 4 of 24 · Cells'), findsOneWidget);
+    expect(find.text(card), findsOneWidget);
     expect(find.bySemanticsLabel('Saved era, Water, Epoch 4 of 24, Cells'), findsOneWidget);
     expect(find.widgetWithText(PrimaryButton, 'Continue'), findsOneWidget);
     expect(find.widgetWithText(SecondaryButton, 'New era'), findsOneWidget);
@@ -49,7 +53,7 @@ void main() {
     await tester.tap(find.text('Save and quit'));
     await tester.pumpAndSettle();
     expect(find.byType(GameScreen), findsNothing);
-    expect(find.text('Saved era · Water · Epoch 4 of 24 · Cells'), findsOneWidget);
+    expect(find.text(card), findsOneWidget);
     handle.dispose();
   });
 
@@ -72,6 +76,17 @@ void main() {
     expect((s.saves as MemorySaveRepository).saved, isNull);
     final best = await s.bestEras.load(Difficulty.gentle);
     expect(best.single.outcome, RunOutcome.endedByPlayer);
+  });
+
+  testWidgets('New era waits until the slot is read, so it never replaces an era without asking', (tester) async {
+    await titleWithSave(tester);
+    VoidCallback? newEra() => tester.widget<ButtonStyleButton>(
+          find.ancestor(of: find.text('New era'), matching: find.bySubtype<ButtonStyleButton>()),
+        ).onPressed;
+    expect(newEra(), isNotNull);
+    // The app opened again: before the slot is read.
+    await tester.pumpWidget(EvolutionIncApp(key: UniqueKey(), services: testServices()));
+    expect(newEra(), isNull);
   });
 
   testWidgets('an unreadable save shows the error, hides Continue, and New era starts over', (tester) async {

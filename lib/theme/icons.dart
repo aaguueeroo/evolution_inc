@@ -52,6 +52,7 @@ enum GameIcon {
   stage,
   society,
   leaderboard,
+  notebook,
   settings,
   world,
   menu,
@@ -339,6 +340,10 @@ void _draw(Canvas c, GameIcon icon, Paint s, Paint f) {
       poly([3, 21, 3, 13, 9, 13, 9, 21]);
       poly([9, 21, 9, 7, 15, 7, 15, 21]);
       poly([15, 21, 15, 16, 21, 16, 21, 21]);
+    case GameIcon.notebook:
+      c.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(4, 3, 16, 18), const Radius.circular(2.5)), s);
+      line(8.5, 3, 8.5, 21);
+      poly([14.25, 8.4, 17.4, 10.2, 17.4, 13.8, 14.25, 15.6, 11.1, 13.8, 11.1, 10.2], close: true);
     case GameIcon.settings:
       for (final (y, x) in [(6.0, 15.0), (12.0, 8.0), (18.0, 13.0)]) {
         line(3, y, 21, y);

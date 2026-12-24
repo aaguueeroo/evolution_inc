@@ -20,6 +20,7 @@
   },
   "titleContinue": "Continue",
   "titleNewRun": "New era",
+  "titleNotebook": "Notebook",
   "titleLeaderboard": "Best eras",
   "titleSettings": "Settings",
   "titleSaveError": "Your saved era couldn't be loaded. You can start a new one.",
@@ -29,22 +30,58 @@
   "dialogReplaceSaveConfirm": "Start new era",
   "dialogReplaceSaveCancel": "Keep playing it",
   "originTitle": "Choose your origin",
-  "originStartsWith": "Starts with {trait} +1",
-  "@originStartsWith": {
-    "placeholders": {
-      "trait": {
-        "type": "String"
-      }
-    }
-  },
-  "originAbility": "Ability",
-  "originStartRegions": "Can start in",
   "originShines": "Shines when",
   "originStruggles": "Struggles when",
   "originChoose": "Choose {origin}",
   "@originChoose": {
     "placeholders": {
       "origin": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yOriginCard": "{origin}, {index} of {count}{selected, select, true{, selected} other{}}",
+  "@a11yOriginCard": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "index": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "selected": {
+        "type": "String"
+      }
+    }
+  },
+  "difficultyLabel": "Difficulty",
+  "difficultyGentle": "Gentle",
+  "difficultyNormal": "Normal",
+  "difficultyHarsh": "Harsh",
+  "difficultyGentleHelp": "Rivals come later; hunger, heat and cold kill less.",
+  "difficultyNormalHelp": "Stronger rivals, more events. Survival takes care.",
+  "difficultyHarshHelp": "Rivals come soon and in numbers. Hunger kills faster.",
+  "a11yDifficulty": "Difficulty, {level}",
+  "@a11yDifficulty": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yDifficultyRow": "{level}{selected, select, true{, selected} other{}}, {help}",
+  "@a11yDifficultyRow": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "selected": {
+        "type": "String"
+      },
+      "help": {
         "type": "String"
       }
     }
@@ -57,20 +94,6 @@
   "originEarthStruggles": "It needs Mobility before its home pays off.",
   "originWaterShines": "The climate turns: its thermal genes come fast.",
   "originWaterStruggles": "Rivals crowd its rich home.",
-  "a11yOriginPager": "Origin {index} of {count}, {origin}",
-  "@a11yOriginPager": {
-    "placeholders": {
-      "index": {
-        "type": "String"
-      },
-      "count": {
-        "type": "String"
-      },
-      "origin": {
-        "type": "String"
-      }
-    }
-  },
   "placementTitle": "Where does life begin?",
   "placementHint": "Tap a bright region to see it.",
   "placementNotStart": "{origin} life can't start there.",
@@ -93,8 +116,26 @@
       }
     }
   },
-  "placementPlace": "Place life in {region}",
-  "@placementPlace": {
+  "placementPlace": "Place life here",
+  "a11yRegionStart": "{region}, you can start here, {temperature}, {terrain}, food {food} of 5",
+  "@a11yRegionStart": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "temperature": {
+        "type": "String"
+      },
+      "terrain": {
+        "type": "String"
+      },
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yRegionNotStart": "{region}, you can't start here",
+  "@a11yRegionNotStart": {
     "placeholders": {
       "region": {
         "type": "String"
@@ -855,6 +896,17 @@
   "civKeepGoing": "Keep going",
   "civEndNow": "End the era now",
   "pauseTitle": "Paused",
+  "pauseEra": "{origin} · {difficulty}",
+  "@pauseEra": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "difficulty": {
+        "type": "String"
+      }
+    }
+  },
   "pauseResume": "Resume",
   "pauseHowToPlay": "How to play",
   "pauseSettings": "Settings",

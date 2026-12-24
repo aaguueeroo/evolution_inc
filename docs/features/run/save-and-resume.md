@@ -56,3 +56,4 @@ iOS, Spanish phone. The saved era after the app was killed mid-epoch, Continue o
 ## Context for agents
 
 - No offline progress (D-19): time only passes while the app is open and running.
+- `lastDifficulty` lives in the settings, not in the save: settings without it, or with a level this version doesn't know, read as Normal.

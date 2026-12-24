@@ -191,7 +191,7 @@ Each component lives in `lib/ui/widgets/` and takes its colors and sizes from th
 | `AppBanner` | New | Above the dock, `surfaceRaised`, icon + one line + optional action; warning style has a `warning` left edge |
 | `StageMoment` | New | Full-width card from the top, stage icon, name, one line, 3 s |
 | `CoachMark` | New | Small `surfaceRaised` card with a pointer, text (≤ 2 lines), `tutorial.next` and «Skip tutorial» |
-| `OriginCard` | New | Pager card: glyph 64, name, flavor, bias chip, ability, good when / bad when, start-region chips |
+| `OriginCard` | New | One of four columns with the same rows (08 §6.2): glyph 28 and name, trait, ability, shines when, struggles when |
 | `TimelineStrip` | New | 24 cells (epochs) with stage, climate and extinction markers |
 | `LeaderboardRow` | New | Rank · tier icon · score · origin glyph · details · date |
 

@@ -1,7 +1,5 @@
-// Title (05 §5.1): wordmark, tagline, the saved era with Continue, New era,
-// Best eras, Settings.
-
-import 'dart:math' as math;
+// Title (08 §6.1): over the world's map, a column with the wordmark, the
+// tagline, the saved era with Continue, New era, Best eras and Settings.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -15,168 +13,144 @@ import '../names.dart';
 import '../routes.dart';
 import '../widgets/buttons.dart';
 import '../widgets/confirm_card.dart';
+import '../widgets/first_line_icon.dart';
+import '../widgets/game_frame.dart';
+import '../widgets/scroll_fade.dart';
+import '../widgets/title_tile.dart';
 
-final class TitleScreen extends StatefulWidget {
+final class TitleScreen extends StatelessWidget {
   const TitleScreen({super.key});
 
   @override
-  State<TitleScreen> createState() => _TitleScreenState();
+  Widget build(BuildContext context) {
+    final frame = GameFrame.of(context);
+    final backdrop = context.services.backdropBuilder;
+    return Scaffold(
+      body: Stack(
+        children: [
+          if (backdrop != null) Positioned.fill(child: backdrop(context, frame.cover())),
+          Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: _shade))),
+          Positioned(
+            left: frame.inset > 0 ? frame.inset + AppSpace.s : _left,
+            top: 0,
+            bottom: 0,
+            width: frame.wide ? AppSize.titleColumnWidthWide : AppSize.titleColumnWidth,
+            child: ValueListenableBuilder<SavedRun?>(
+              valueListenable: context.services.runs.saved,
+              builder: (context, saved, _) => _Column(saved: saved),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static const _left = 20.0;
+
+  /// The canvas over the map, solid behind the column.
+  static final _shade = LinearGradient(
+    colors: [for (final a in [1.0, 0.96, 0.25, 0.15]) AppColors.canvas.withValues(alpha: a)],
+    stops: const [0, 0.38, 0.68, 1],
+  );
 }
 
-final class _TitleScreenState extends State<TitleScreen> {
-  final _stack = GlobalKey();
-  final _text = GlobalKey();
-  final _actions = GlobalKey();
+/// Centered while it fits; scrolls, wordmark first, when it doesn't.
+final class _Column extends StatelessWidget {
+  const _Column({required this.saved});
 
-  /// Where the wordmark, tagline and buttons are, so the drift keeps out
-  /// of them whatever the screen and the save card.
-  final _avoid = ValueNotifier<List<Rect>>(const []);
-
-  void _measure() {
-    if (!mounted) return;
-    final stack = _stack.currentContext?.findRenderObject() as RenderBox?;
-    if (stack == null || !stack.hasSize) return;
-    final rects = [
-      for (final key in [_text, _actions])
-        if (key.currentContext?.findRenderObject() case final RenderBox box when box.hasSize)
-          MatrixUtils.transformRect(box.getTransformTo(stack), Offset.zero & box.size),
-    ];
-    if (!listEquals(rects, _avoid.value)) _avoid.value = rects;
-  }
-
-  @override
-  void dispose() {
-    _avoid.dispose();
-    super.dispose();
-  }
+  /// Null until the slot is read, a moment after the app opens.
+  final SavedRun? saved;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    // Again whenever the screen turns or resizes.
-    MediaQuery.sizeOf(context);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
-    return Scaffold(
-      body: NotificationListener<SizeChangedLayoutNotification>(
-        onNotification: (_) {
-          WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
-          return false;
-        },
-        child: Stack(
-          key: _stack,
-          children: [
-            Positioned.fill(
-              child: _Drift(still: context.reduceMotion, avoid: _avoid),
-            ),
-            _Column(
+    final saved = this.saved;
+    final newEra = l10n.titleNewRun;
+    // It has to know whether it replaces an era.
+    final start = saved == null ? null : () => _newEra(context, saved);
+    return SafeArea(
+      left: false,
+      right: false,
+      child: ScrollFade(
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.m),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Spacer(flex: 3),
-                    Column(
-                      key: _text,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        GestureDetector(onLongPress: kDebugMode ? () => _debugPreview(context) : null, child: const Wordmark()),
-                        const SizedBox(height: AppSpace.m),
-                        Text(
-                          l10n.titleTagline,
-                          textAlign: TextAlign.center,
-                          style: AppType.body.copyWith(color: AppColors.textSecondary),
-                        ),
+                    GestureDetector(onLongPress: kDebugMode ? () => _debugPreview(context) : null, child: const Wordmark()),
+                    Text(l10n.titleTagline, style: AppType.body.copyWith(color: AppColors.textSecondary)),
+                    const SizedBox(height: AppSpace.m),
+                    ...switch (saved) {
+                      ReadySave() => [
+                          SaveCard(save: saved),
+                          const SizedBox(height: AppSpace.s),
+                          PrimaryButton(label: l10n.titleContinue, onPressed: () => _continue(context)),
+                          const SizedBox(height: AppSpace.s),
+                          SecondaryButton(label: newEra, onPressed: start),
+                        ],
+                      UnreadableSave() => [_SaveProblem(l10n.titleSaveError), PrimaryButton(label: newEra, onPressed: start)],
+                      IncompatibleSave() => [_SaveProblem(l10n.titleSaveIncompatible), PrimaryButton(label: newEra, onPressed: start)],
+                      NoSave() || null => [PrimaryButton(label: newEra, onPressed: start)],
+                    },
+                    const SizedBox(height: AppSpace.s),
+                    TitleTiles(
+                      tiles: [
+                        if (Routes.notebook case final open?)
+                          TitleTile(icon: GameIcon.notebook, label: l10n.titleNotebook, onPressed: () => open(context)),
+                        TitleTile(icon: GameIcon.leaderboard, label: l10n.titleLeaderboard, onPressed: () => Routes.leaderboard(context)),
+                        TitleTile(icon: GameIcon.settings, label: l10n.titleSettings, onPressed: () => Routes.settings(context)),
                       ],
                     ),
-                    const Spacer(flex: 4),
-                    SizeChangedLayoutNotifier(
-                      child: Column(
-                        key: _actions,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          ValueListenableBuilder<SavedRun?>(
-                            valueListenable: context.services.runs.saved,
-                            builder: (context, saved, _) => Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (saved is ReadySave) ...[
-                                  SaveCard(save: saved),
-                                  const SizedBox(height: AppSpace.m),
-                                  PrimaryButton(label: l10n.titleContinue, onPressed: () => _continue(context)),
-                                  const SizedBox(height: AppSpace.s),
-                                  SecondaryButton(label: l10n.titleNewRun, onPressed: () => _newEra(context, saved)),
-                                ] else ...[
-                                  if (saved is UnreadableSave || saved is IncompatibleSave)
-                                    Padding(
-                                      padding: const EdgeInsets.only(bottom: AppSpace.m),
-                                      child: Text(
-                                        saved is UnreadableSave ? l10n.titleSaveError : l10n.titleSaveIncompatible,
-                                        textAlign: TextAlign.center,
-                                        style: AppType.body.copyWith(color: AppColors.warning),
-                                      ),
-                                    ),
-                                  PrimaryButton(label: l10n.titleNewRun, onPressed: () => _newEra(context, saved)),
-                                ],
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: AppSpace.s),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              AppTextButton(label: l10n.titleLeaderboard, onPressed: () => Routes.leaderboard(context)),
-                              const SizedBox(width: AppSpace.l),
-                              AppTextButton(label: l10n.titleSettings, onPressed: () => Routes.settings(context)),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: AppSpace.s),
                   ],
+                ),
+              ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// The phone's column, centered, that scrolls when the screen is too low for
-/// it (until the Title gets its landscape layout, 08 §6.1).
-final class _Column extends StatelessWidget {
-  const _Column({required this.children});
+/// Why there is no era to continue, in its card's place.
+final class _SaveProblem extends StatelessWidget {
+  const _SaveProblem(this.text);
 
-  final List<Widget> children;
+  final String text;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-        child: LayoutBuilder(
-          builder: (context, box) => SingleChildScrollView(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: box.maxHeight, maxWidth: AppSize.maxContentWidth),
-                child: IntrinsicHeight(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpace.screenMargin),
-                    child: Column(children: children),
-                  ),
-                ),
-              ),
-            ),
-          ),
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: AppSpace.m),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const FirstLineIcon(GameIcon.warning, style: AppType.body, color: AppColors.warning, size: 20),
+            const SizedBox(width: AppSpace.s),
+            Expanded(child: Text(text, style: AppType.body.copyWith(color: AppColors.warning))),
+          ],
         ),
       );
 }
 
 /// Continue: the saved run, paused (UX-14).
 void _continue(BuildContext context) {
-  context.readServices.runs.resumeSaved();
+  context.readServices
+    ..map.reset() // whatever a placement left behind lit
+    ..runs.resumeSaved();
   Routes.game(context);
 }
 
 /// New era: a saved run ends and is scored first, after asking
 /// (`dialog.replaceSave`); an unreadable or incompatible save makes way.
-Future<void> _newEra(BuildContext context, SavedRun? saved) async {
+Future<void> _newEra(BuildContext context, SavedRun saved) async {
   final runs = context.readServices.runs;
   if (saved is ReadySave && !await confirmReplaceSave(context)) return;
-  if (saved != null && saved is! NoSave) await runs.replaceSaved();
+  if (saved is! NoSave) await runs.replaceSaved();
   if (context.mounted) await Routes.newRun(context);
 }
 
@@ -192,7 +166,7 @@ Future<bool> confirmReplaceSave(BuildContext context) async {
   return yes ?? false;
 }
 
-/// The saved era (05 §5.1): its origin's glyph and «Saved era · Fire ·
+/// The saved era (08 §6.1): its origin's glyph and «Saved era · Fire ·
 /// Epoch 12 of 24 · Complex life», read as one element.
 final class SaveCard extends StatelessWidget {
   const SaveCard({super.key, required this.save});
@@ -203,14 +177,16 @@ final class SaveCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final names = Names(context);
     final s = save.snapshot;
-    final text = context.l10n.titleSaveCard(
-      names.origin(save.origin),
-      '${(s.epoch + 1).clamp(1, s.epochsPerEra)}',
-      '${s.epochsPerEra}',
-      names.formats.stage(s.stage),
-    );
+    final text = context.l10n
+        .titleSaveCard(
+          names.origin(save.origin),
+          '${(s.epoch + 1).clamp(1, s.epochsPerEra)}',
+          '${s.epochsPerEra}',
+          names.formats.stage(s.stage),
+        )
+        .replaceAll(' ·', '\u00a0·'); // no line starts with the dot
     return Semantics(
-      label: text.replaceAll(' · ', ', '),
+      label: spoken(text),
       excludeSemantics: true,
       child: Container(
         width: double.infinity,
@@ -219,11 +195,11 @@ final class SaveCard extends StatelessWidget {
         child: Row(
           children: [
             if (iconForId(save.origin.value) case final icon?) ...[
-              GameIconView(icon, color: AppColors.accent, size: 32),
+              GameIconView(icon, color: AppColors.accent, size: 28),
               const SizedBox(width: AppSpace.m),
             ],
             Expanded(
-              child: Text(text, style: AppType.body.copyWith(color: AppColors.textPrimary)),
+              child: Text(text, style: AppType.label.copyWith(color: AppColors.textPrimary)),
             ),
           ],
         ),
@@ -236,7 +212,7 @@ final class SaveCard extends StatelessWidget {
 /// to look at a lived-in game without playing up to it.
 void _debugPreview(BuildContext context) {
   final s = context.readServices;
-  final c = s.controller..newRun(const OriginId('water'), Difficulty.gentle, seed: 7);
+  final c = s.controller..newRun(const OriginId('water'), s.settings.value.lastDifficulty, seed: 7);
   c.submit(const PlaceLife(RegionId('brimming_basin')));
   // Cold resistance first, so the Long Winter doesn't end the sample.
   const path = ['frost_lattice', 'ice_mantle', 'spark_nodes', 'kin_bonds', 'signal_glow', 'echo_loops', 'thought_web'];
@@ -272,108 +248,8 @@ final class Wordmark extends StatelessWidget {
             ),
           ],
         ),
-        textAlign: TextAlign.center,
         style: AppType.display.copyWith(color: AppColors.textPrimary),
       ),
     ),
   );
-}
-
-/// A slow drift of abstract regions behind the title; still with reduce
-/// motion.
-final class _Drift extends StatefulWidget {
-  const _Drift({required this.still, required this.avoid});
-
-  final bool still;
-  final ValueListenable<List<Rect>> avoid;
-
-  @override
-  State<_Drift> createState() => _DriftState();
-}
-
-final class _DriftState extends State<_Drift> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: AppMotion.titleDrift);
-
-  @override
-  void initState() {
-    super.initState();
-    if (!widget.still) _c.repeat();
-  }
-
-  @override
-  void didUpdateWidget(_Drift old) {
-    super.didUpdateWidget(old);
-    if (widget.still) {
-      _c.stop();
-    } else if (!_c.isAnimating) {
-      _c.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<GameColors>()!;
-    return ExcludeSemantics(
-      child: RepaintBoundary(
-        child: AnimatedBuilder(
-          animation: Listenable.merge([_c, widget.avoid]),
-          builder: (context, _) => CustomPaint(painter: _DriftPainter(_c.value, colors, widget.avoid.value)),
-        ),
-      ),
-    );
-  }
-}
-
-final class _DriftPainter extends CustomPainter {
-  _DriftPainter(this.t, this.colors, this.avoid);
-
-  final double t;
-  final GameColors colors;
-
-  /// The text and buttons: a shape whose whole path would touch one is left
-  /// out, so it never moves behind them.
-  final List<Rect> avoid;
-
-  /// Behind the title the regions are faint, so text stays readable.
-  static const _faint = 0.35;
-
-  // Region-like shapes: (x, y) share of the screen, temperature, phase.
-  static const _shapes = [
-    (0.12, 0.10, -2, 0.0),
-    (0.70, 0.16, -1, 0.3),
-    (0.38, 0.26, 0, 0.6),
-    (0.90, 0.58, 1, 0.1),
-    (0.08, 0.60, 0, 0.8),
-    (0.50, 0.70, 2, 0.45),
-    (0.16, 0.77, 1, 0.2),
-  ];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const w = 106.0, h = 88.0, corner = 24.0;
-    for (final (x, y, temp, phase) in _shapes) {
-      final path = Rect.fromCenter(center: Offset(x * size.width, y * size.height), width: w, height: h).inflate(AppSpace.m + AppSpace.s);
-      if (avoid.any(path.overlaps)) continue;
-      final a = 2 * math.pi * (t + phase);
-      final center = Offset(x * size.width + AppSpace.m * math.cos(a), y * size.height + AppSpace.m * math.sin(a));
-      final rect = RRect.fromRectAndRadius(Rect.fromCenter(center: center, width: w, height: h), const Radius.circular(corner));
-      canvas.drawRRect(rect, Paint()..color = colors.regionFill(temp).withValues(alpha: _faint));
-      canvas.drawRRect(
-        rect,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5
-          ..color = colors.regionStroke(temp).withValues(alpha: _faint),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DriftPainter old) => old.t != t || !listEquals(old.avoid, avoid);
 }

@@ -27,6 +27,9 @@ final class GameFrame {
   double get side => inset > 0 ? inset : AppSpace.s;
   double get bottom => padding.bottom;
 
+  /// The side margin of a full page's content (08 §6.2).
+  double get pageMargin => inset > 0 ? inset : AppSpace.m;
+
   /// Where the strip and its era line end.
   double get stripBottom => padding.top + AppSize.stripHeight + AppSize.eraLine;
 
