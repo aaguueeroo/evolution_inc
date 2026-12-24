@@ -171,6 +171,11 @@ final class EraRecord {
   final Cause? lastLoss;
   final List<EraMarker> markers;
 
+  /// Whether it can enter Best eras (RANK-1): it ended on its own, or lasted
+  /// [minEraEpochs] before the player closed it.
+  bool get counts =>
+      outcome == RunOutcome.extinct || outcome == RunOutcome.eraEnd || epochsSurvived >= minEraEpochs;
+
   Map<String, Object?> toJson() => {
         'score': score,
         'tier': tier.id,
@@ -197,6 +202,9 @@ final class BestEras {
 
   final LeaderboardRepository _repository;
 
+  /// Every level's eras, best first.
+  Future<List<EraRecord>> loadAll() async => (await _all()).read;
+
   /// The eras played at [level], best first.
   Future<List<EraRecord>> load(Difficulty level) async => [for (final e in (await _all()).read) if (e.difficulty == level) e];
 
@@ -217,8 +225,10 @@ final class BestEras {
   }
 
   /// Adds [era] and keeps the best [leaderboardSize] of its level. Returns its
-  /// rank among them (1 is best), or null when it didn't make the list.
+  /// rank among them (1 is best), or null when it didn't make the list
+  /// or doesn't count.
   Future<int?> record(EraRecord era) async {
+    if (!era.counts) return null;
     final (read: all, :unread) = await _all();
     final kept = ([for (final e in all) if (e.difficulty == era.difficulty) e, era]..sort(_byScore)).take(leaderboardSize).toList();
     await _repository.store([

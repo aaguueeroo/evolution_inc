@@ -9,6 +9,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 
 import '../sim/sim.dart';
+import 'achievements/achievement_observer.dart';
+import 'achievements/era_tally.dart';
+import 'achievements/notebook_view.dart';
 import 'best_eras.dart';
 import 'game_controller.dart';
 import 'persistence/repositories.dart';
@@ -26,10 +29,13 @@ final class NoSave extends SavedRun {
 
 /// A run that can continue.
 final class ReadySave extends SavedRun {
-  const ReadySave(this.simulation, this.origin);
+  const ReadySave(this.simulation, this.origin, this.tally);
 
   final Simulation simulation;
   final OriginId origin;
+
+  /// What the era has met so far; null when the save doesn't say.
+  final EraTally? tally;
 
   Snapshot get snapshot => simulation.snapshot;
 }
@@ -39,10 +45,13 @@ final class UnreadableSave extends SavedRun {
   const UnreadableSave();
 }
 
-/// The save was from an incompatible version: its score went to Best eras
-/// and the slot was cleared.
+/// The save was from an incompatible version and the slot was cleared. Its
+/// score went to Best eras if the era [counts] (RANK-1); if not, it was too
+/// short for them.
 final class IncompatibleSave extends SavedRun {
-  const IncompatibleSave();
+  const IncompatibleSave({required this.counts});
+
+  final bool counts;
 }
 
 final class RunStore {
@@ -50,6 +59,7 @@ final class RunStore {
     required this.controller,
     required this.saves,
     required this.eras,
+    required this.achievements,
     required this.clock,
     required this.content,
   });
@@ -57,6 +67,7 @@ final class RunStore {
   final GameController controller;
   final SaveRepository saves;
   final BestEras eras;
+  final AchievementObserver achievements;
   final Clock clock;
   final ContentCatalog content;
 
@@ -67,16 +78,26 @@ final class RunStore {
   /// make the list), for the run summary.
   final ValueNotifier<(EraRecord, int?)?> lastEra = ValueNotifier(null);
 
+  /// What [lastEra] added to the notebook, and one thing still to do. Set
+  /// before it.
+  EraNews? lastEraNews;
+
   /// Bumped each time an autosave fails, so the game can say so (08 §6.14).
   final ValueNotifier<int> failedAutosaves = ValueNotifier(0);
 
   StreamSubscription<SimEvent>? _events;
   Future<void> _writes = Future.value();
 
-  /// Starts autosaving and reads the slot.
-  Future<void> start() {
+  /// Starts autosaving, gives the notebook what Best eras proves, and reads
+  /// the slot.
+  Future<void> start() async {
     _events ??= controller.events.listen(_onEvent);
-    return check();
+    try {
+      achievements.notebook.fillFromRecords(await eras.loadAll());
+    } on Object catch (e) {
+      debugPrint('notebook not filled from Best eras: $e');
+    }
+    await check();
   }
 
   void dispose() {
@@ -97,11 +118,12 @@ final class RunStore {
       } else {
         switch (Simulation.load(content, migrateSave(json))) {
           case Resumed(:final simulation):
-            result = ReadySave(simulation, OriginId(json['origin']! as String));
+            result = ReadySave(simulation, OriginId(json['origin']! as String), _tallyOf(json));
           case Incompatible(:final score):
-            await eras.record(EraRecord.saved(score, endedAt: clock.now()));
+            final era = EraRecord.saved(score, endedAt: clock.now());
+            await eras.record(era);
             await saves.clear();
-            result = const IncompatibleSave();
+            result = IncompatibleSave(counts: era.counts);
         }
       }
     } on Object catch (e) {
@@ -110,6 +132,18 @@ final class RunStore {
       return;
     }
     saved.value = result;
+  }
+
+  /// The engine ignores it; it isn't part of the save's schema (ACH-5).
+  static const _tallyKey = 'eraTally';
+
+  /// A missing or unreadable tally is made again from the log on Continue.
+  static EraTally? _tallyOf(Map<String, Object?> save) {
+    try {
+      return EraTally.fromJson((save[_tallyKey]! as Map).cast<String, Object?>());
+    } on Object {
+      return null;
+    }
   }
 
   /// Autosave: writes the controller's run to the slot, while it is running.
@@ -122,7 +156,7 @@ final class RunStore {
   Future<bool> _write() {
     final sim = controller.simulation;
     if (sim == null || sim.snapshot.status != RunStatus.running) return _writes.then((_) => true);
-    final json = sim.toSave();
+    final json = {...sim.toSave(), _tallyKey: ?achievements.tally?.toJson()};
     final written = _writes.then((_) => saves.write(json)).then(
       (_) => true,
       onError: (Object e) {
@@ -142,7 +176,7 @@ final class RunStore {
     if (!await _write()) return false;
     controller.close();
     if (sim != null && origin != null && sim.snapshot.status == RunStatus.running) {
-      saved.value = ReadySave(sim, origin);
+      saved.value = ReadySave(sim, origin, achievements.tally);
     }
     return true;
   }
@@ -156,7 +190,9 @@ final class RunStore {
   /// Continue: the saved run, paused.
   void resumeSaved() {
     final s = saved.value;
-    if (s is ReadySave) controller.resume(s.simulation, s.origin);
+    if (s is! ReadySave) return;
+    achievements.eraResumed(s.snapshot, s.origin, s.tally);
+    controller.resume(s.simulation, s.origin);
   }
 
   /// A new era replaces the slot: a saved run ends now and is scored
@@ -196,9 +232,13 @@ final class RunStore {
     final snap = controller.snapshot.value;
     if (snap?.outcome == null) return;
     final era = EraRecord.ended(snap!, contentVersion: content.contentVersion, endedAt: clock.now());
+    lastEraNews = achievements.notebook.closeEra(achievements.tally?.startedAt);
     lastEra.value = (era, null);
     final rank = await eras.record(era);
     lastEra.value = (era, rank);
+    // Before the slot goes: a kill in between plays the last stretch again
+    // instead of losing what it earned.
+    await achievements.notebook.flush();
     await _writes;
     await saves.clear();
     saved.value = const NoSave();

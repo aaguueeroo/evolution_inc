@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'app/achievements/achievement_defs.dart';
+import 'app/achievements/achievement_observer.dart';
+import 'app/achievements/notebook_store.dart';
 import 'app/app_scope.dart';
 import 'app/content_loader.dart';
 import 'app/game_controller.dart';
@@ -24,9 +27,18 @@ Future<void> main() async {
   }
   final settingsRepository = PreferencesSettingsRepository();
   final settings = SettingsController(settingsRepository, await settingsRepository.load());
+  final achievements = AchievementObserver(
+    await NotebookStore.open(
+      achievements: await loadAchievements(rootBundle),
+      content: catalog,
+      clock: const SystemClock(),
+      repository: FileNotebookRepository(),
+    ),
+  );
   final services = AppServices(
     content: catalog,
-    controller: GameController(content: catalog, seeds: SecureSeedSource(), ticks: FrameTickSource(), settings: settings),
+    controller: GameController(content: catalog, seeds: SecureSeedSource(), ticks: FrameTickSource(), settings: settings, observer: achievements),
+    achievements: achievements,
     settings: settings,
     saves: FileSaveRepository(),
     leaderboard: FileLeaderboardRepository(),

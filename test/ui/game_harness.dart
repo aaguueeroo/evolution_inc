@@ -34,6 +34,7 @@ Future<(AppServices, ManualTicks)> pumpGame(
   final s = AppServices(
     content: base.content,
     controller: base.controller,
+    achievements: base.achievements,
     settings: base.settings,
     saves: saves ?? base.saves,
     leaderboard: base.leaderboard,

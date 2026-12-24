@@ -46,4 +46,6 @@ Names and descriptions of the achievements are in `assets/data/achievements.json
 - Nothing in `lib/sim/` changes. The observer must see every `StepResult`, also inside a frame at 4×, or results depend on the frame rate (ACH-1).
 - The era's tally is the `eraTally` key of the run's save, so run and tally always match after a kill.
 - `achievements.json` stays out of `ContentCatalog.fileNames` and the content hash.
-- Needs CR-08 (difficulty) merged.
+- **Built:** the logic, in `lib/app/achievements/`. **Not built:** the four screens' parts and their texts.
+- The screens read plain data: `AppServices.achievements.earned` (news line), `runs.lastEraNews` and `EraRecord.counts` (summary), `notebook.hasNew` (Title), `notebook.openNotebook()` → `NotebookView` (notebook). A hidden achievement and an unknown gene carry no name, so a widget can't show or read one aloud.
+- `openNotebook()` also marks everything as seen and notifies: call it once, from the tap that opens the screen.

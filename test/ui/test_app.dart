@@ -1,3 +1,9 @@
+import 'dart:io';
+
+import 'package:evolution_inc/app/achievements/achievement_defs.dart';
+import 'package:evolution_inc/app/achievements/achievement_observer.dart';
+import 'package:evolution_inc/app/achievements/notebook.dart';
+import 'package:evolution_inc/app/achievements/notebook_store.dart';
 import 'package:evolution_inc/app/app_scope.dart';
 import 'package:evolution_inc/app/game_controller.dart';
 import 'package:evolution_inc/app/persistence/repositories.dart';
@@ -44,24 +50,58 @@ final class FixedClock implements Clock {
 
 final ContentCatalog testContent = shippedContent();
 
-AppServices testServices({AppSettings settings = const AppSettings(), ManualTicks? ticks, ContentCatalog? content}) {
+final AchievementList testAchievements = AchievementList.parse(File('assets/data/$achievementsFileName').readAsStringSync());
+
+AppServices testServices({
+  AppSettings settings = const AppSettings(),
+  ManualTicks? ticks,
+  ContentCatalog? content,
+  Clock? clock,
+  SaveRepository? saves,
+  LeaderboardRepository? leaderboard,
+  NotebookStore? notebook,
+}) {
   final stored = SettingsController(MemorySettingsRepository(settings), settings);
+  final time = clock ?? FixedClock(DateTime.utc(2026, 12, 6));
+  final achievements = AchievementObserver(notebook ?? testNotebook(clock: time, content: content));
   return AppServices(
     content: content ?? testContent,
-    controller: testController(ticks: ticks, content: content, settings: stored),
+    controller: testController(ticks: ticks, content: content, settings: stored, observer: achievements),
+    achievements: achievements,
     settings: stored,
-    saves: MemorySaveRepository(),
-    leaderboard: MemoryLeaderboardRepository(),
-    clock: FixedClock(DateTime.utc(2026, 12, 6)),
+    saves: saves ?? MemorySaveRepository(),
+    leaderboard: leaderboard ?? MemoryLeaderboardRepository(),
+    clock: time,
   );
 }
 
-GameController testController({ManualTicks? ticks, ContentCatalog? content, SettingsController? settings}) => GameController(
+NotebookStore testNotebook({
+  required Clock clock,
+  ContentCatalog? content,
+  NotebookRepository? repository,
+  Notebook? book,
+  AchievementList? achievements,
+}) =>
+    NotebookStore(
+      achievements: achievements ?? testAchievements,
       content: content ?? testContent,
-      seeds: FixedSeeds(),
-      ticks: ticks ?? ManualTicks(),
-      settings: settings ?? SettingsController(MemorySettingsRepository(), const AppSettings()),
+      clock: clock,
+      repository: repository ?? MemoryNotebookRepository(),
+      book: book,
     );
+
+GameController testController({
+  ManualTicks? ticks,
+  ContentCatalog? content,
+  SettingsController? settings,
+  StepObserver? observer,
+}) => GameController(
+  content: content ?? testContent,
+  seeds: FixedSeeds(),
+  ticks: ticks ?? ManualTicks(),
+  settings: settings ?? SettingsController(MemorySettingsRepository(), const AppSettings()),
+  observer: observer,
+);
 
 /// The two phones every screen must work on (08 §2), in landscape.
 const smallPhone = Size(667, 375);

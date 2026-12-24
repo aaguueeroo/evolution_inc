@@ -1,7 +1,7 @@
 ---
 type: design
 document: D10 achievements and field notebook
-status: ready for design and build (CR-20, 2026-12-24); names and descriptions await the writer's review
+status: logic built, screens not (CR-20, 2026-12-24); names and descriptions await the writer's review
 owner: Game Systems Designer
 date: 2026-12-24
 inputs:
@@ -342,7 +342,7 @@ Needs CR-08 merged (`Difficulty` in the snapshot, the outcome and `EraRecord`).
 | `lib/l10n/` | The texts of §7 (after the writer) |
 | Docs | `02-architecture.md` §11.1 (`eraTally`), §13.2 (the hook), §14 (the new store); `summary-and-leaderboard.md` (RANK-1) |
 
-No change in `lib/sim/`.
+No change in `lib/sim/`, beyond exporting `logSize` from `sim.dart` (ACH-7).
 
 ## 11. Tests
 
