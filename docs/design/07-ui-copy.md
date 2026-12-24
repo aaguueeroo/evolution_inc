@@ -619,7 +619,7 @@ The other `pause*` and `dialog*` keys: unchanged.
 | `settingsAutoCollect` | Collect bonuses automatically | Bonificaciones automáticas | 32 | new; off by default |
 | `settingsAutoCollectHelp` | Bonuses on the map collect themselves when their time runs out. No need to tap. | Las bonificaciones del mapa se recogen solas al acabarse su tiempo. No hace falta tocarlas. | 100 | new |
 | `settingsSound` | Sounds | Sonidos | 20 | new; on by default |
-| `settingsSoundHelp` | Short sounds when something happens in the game. | Sonidos breves cuando pasa algo en el juego. | 100 | new; it promises no music |
+| `settingsSoundHelp` | Short sounds and a quiet background. Your own music keeps playing. | Sonidos breves y un fondo suave. Tu música sigue sonando. | 100 | new; effects and ambience share the switch (09 §7) |
 
 Order: Language · Pause for offers and warnings · Collect bonuses automatically · Vibration · Sounds · Reduce motion · Show the tutorial again · version. **Screen reader:** each switch is one element whose label is the name and then the help, joined by a comma; the system adds «on» or «off». No extra key needed.
 
