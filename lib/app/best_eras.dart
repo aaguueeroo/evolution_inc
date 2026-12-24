@@ -198,30 +198,33 @@ final class BestEras {
   final LeaderboardRepository _repository;
 
   /// The eras played at [level], best first.
-  Future<List<EraRecord>> load(Difficulty level) async => [for (final e in await _all()) if (e.difficulty == level) e];
+  Future<List<EraRecord>> load(Difficulty level) async => [for (final e in (await _all()).read) if (e.difficulty == level) e];
 
-  /// Every level's, best first; an entry that can't be read is skipped.
-  Future<List<EraRecord>> _all() async {
+  /// Every level's, best first, and apart the entries this version can't
+  /// read: never shown, never lost.
+  Future<({List<EraRecord> read, List<Map<String, Object?>> unread})> _all() async {
     final out = <EraRecord>[];
+    final unread = <Map<String, Object?>>[];
     for (final j in await _repository.load()) {
       try {
         out.add(EraRecord.fromJson(j));
       } on Object {
-        continue;
+        unread.add(j);
       }
     }
     out.sort(_byScore);
-    return out;
+    return (read: out, unread: unread);
   }
 
   /// Adds [era] and keeps the best [leaderboardSize] of its level. Returns its
   /// rank among them (1 is best), or null when it didn't make the list.
   Future<int?> record(EraRecord era) async {
-    final all = await _all();
+    final (read: all, :unread) = await _all();
     final kept = ([for (final e in all) if (e.difficulty == era.difficulty) e, era]..sort(_byScore)).take(leaderboardSize).toList();
     await _repository.store([
       for (final e in all) if (e.difficulty != era.difficulty) e.toJson(),
       for (final e in kept) e.toJson(),
+      ...unread,
     ]);
     final i = kept.indexOf(era);
     return i < 0 ? null : i + 1;

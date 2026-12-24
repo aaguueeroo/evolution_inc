@@ -23,10 +23,11 @@ Future<void> main() async {
     return;
   }
   final settingsRepository = PreferencesSettingsRepository();
+  final settings = SettingsController(settingsRepository, await settingsRepository.load());
   final services = AppServices(
     content: catalog,
-    controller: GameController(content: catalog, seeds: SecureSeedSource(), ticks: FrameTickSource()),
-    settings: SettingsController(settingsRepository, await settingsRepository.load()),
+    controller: GameController(content: catalog, seeds: SecureSeedSource(), ticks: FrameTickSource(), settings: settings),
+    settings: settings,
     saves: FileSaveRepository(),
     leaderboard: FileLeaderboardRepository(),
     clock: const SystemClock(),

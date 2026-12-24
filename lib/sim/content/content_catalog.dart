@@ -107,8 +107,10 @@ final class ContentCatalog {
   /// The content as [difficulty] plays it (DIFF-1): this very catalog when the
   /// level is neutral, else a copy whose constants and rivals carry the
   /// level's levers. Same version and hash: they name the files. Call it on
-  /// the catalog read from the files.
+  /// the catalog read from the files: an effective one throws, since its levers
+  /// would apply twice.
   ContentCatalog effective(Difficulty difficulty) {
+    if (!balance.level.isNeutral) throw StateError('this content already carries a level\'s levers');
     final level = balance.difficulty[difficulty]!;
     if (level.isNeutral) return this;
     final maxStrength = traitById[Traits.strength]?.maxLevel ?? 0;

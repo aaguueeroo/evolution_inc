@@ -52,6 +52,12 @@ void main() {
     expect(c.effective(Difficulty.harsh), same(c));
   });
 
+  test('levers never apply twice', () {
+    final harsh = content.effective(Difficulty.harsh);
+    expect(() => harsh.effective(Difficulty.harsh), throwsStateError);
+    expect(() => newRun(harsh), throwsStateError);
+  });
+
   test('each lever changes its own constants and nothing else', () {
     final b = content.balance;
     Map<String, Object> rivals(Object Function(RivalDef r) value, String what) =>

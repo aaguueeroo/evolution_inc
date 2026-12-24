@@ -15,7 +15,7 @@ updated: 2026-12-24
 How the era ended, and the player's best eras.
 
 - **Run summary** (`docs/design/05-ux-ui-spec.md` §5.14): outcome tier, one-line story (the cause of extinction when extinct), score with its three parts stage first, each with its detail and points, a 24-epoch timeline strip, facts (origin, seed, genes, peak), «Your best era yet» or its rank; New era, Best eras, Back to title.
-- **Best eras** (`docs/design/05-ux-ui-spec.md` §5.15): the local leaderboard (`LeaderboardRepository`, top `LEADERBOARD_SIZE`) with origin filter chips; a row opens its summary read-only; empty state with «Start an era».
+- **Best eras** (`docs/design/05-ux-ui-spec.md` §5.15): the local leaderboard (`LeaderboardRepository`, top `LEADERBOARD_SIZE` of each difficulty level) with origin filter chips; a row opens its summary read-only; empty state with «Start an era».
 - **Decided while building:** each Best eras entry now keeps what its summary needs (the epoch it ended in, the epoch of Civilization, genes owned, the cause that took the last population, the timeline's markers), so a row opens the same summary read-only. An era closed early before Civilization says «You closed the era in epoch N, with your species still alive.»; a save scored from an older version says so; extinction also names heat and a population too small to last, and any other cause generically. The score's peak part is the score minus the other two, so the three always add up. The timeline marks stages, world-wide events, rival arrivals and extinction, one marker per epoch (extinction, then stage, then event, then arrival), and reads them as one list. A row shows the epoch the era reached, a full era «Epoch 24». Rows keep their place in Best eras when filtered by origin.
 
 ## Copy

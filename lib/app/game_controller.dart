@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 
 import '../sim/sim.dart';
 import 'services.dart';
+import 'settings.dart';
 import 'tick_scheduler.dart';
 
 /// Paused, 1×, 2× or 4× (plan §1.4).
@@ -28,7 +29,7 @@ final class ClockState {
 }
 
 final class GameController {
-  GameController({required this.content, required this.seeds, required this.ticks})
+  GameController({required this.content, required this.seeds, required this.ticks, required this.settings})
       : _scheduler = TickScheduler(tickSeconds: content.balance.tickSeconds);
 
   final ContentCatalog content;
@@ -36,9 +37,8 @@ final class GameController {
   final TickSource ticks;
   final TickScheduler _scheduler;
 
-  /// Whether to collect fading pickups for the player (a setting: the app's
-  /// services wire it).
-  bool Function() collectPickups = () => false;
+  /// Read before each tick: `collectPickups`.
+  final ValueListenable<AppSettings> settings;
 
   Simulation? _sim;
 
@@ -109,7 +109,7 @@ final class GameController {
   void _runSteps(Simulation sim, int steps) {
     final events = <SimEvent>[];
     for (var i = 0; i < steps && sim.snapshot.status == RunStatus.running; i++) {
-      if (collectPickups()) events.addAll(_collectFading(sim));
+      if (settings.value.collectPickups) events.addAll(_collectFading(sim));
       events.addAll(sim.step().events);
     }
     _publish(sim.snapshot, events);
