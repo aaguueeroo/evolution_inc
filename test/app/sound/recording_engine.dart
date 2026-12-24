@@ -22,8 +22,11 @@ final class RecordingEngine implements SoundEngine {
   @override
   Future<void> prepare(SoundFile file) async => prepared.add(file.name);
 
+  /// As the real one: a file that isn't loaded yet isn't heard.
   @override
-  Future<void> play(Voice voice) async => played.add(voice.file.name);
+  Future<void> play(Voice voice) async {
+    if (prepared.contains(voice.file.name)) played.add(voice.file.name);
+  }
 
   @override
   Future<void> stop(Voice voice, Duration fade) async => stopped.add((voice.file.name, fade));

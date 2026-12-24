@@ -34,7 +34,7 @@ final class _EvolutionIncAppState extends State<EvolutionIncApp> with WidgetsBin
       ..addPostFrameCallback((_) {
         if (mounted) services.sound.start();
       });
-    didChangeAccessibilityFeatures();
+    _followReader();
   }
 
   @override
@@ -44,9 +44,11 @@ final class _EvolutionIncAppState extends State<EvolutionIncApp> with WidgetsBin
   }
 
   @override
-  void didChangeAccessibilityFeatures() {
-    services.sound.screenReader = WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.accessibleNavigation;
-  }
+  void didChangeAccessibilityFeatures() => setState(_followReader);
+
+  void _followReader() => services.sound.screenReader = _reader;
+
+  bool get _reader => WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.accessibleNavigation;
 
   @override
   void dispose() {
@@ -65,8 +67,8 @@ final class _EvolutionIncAppState extends State<EvolutionIncApp> with WidgetsBin
             debugShowCheckedModeBanner: false,
             theme: resolveReduceMotion(settings, system: MediaQueryData.fromView(View.of(context)).disableAnimations)
                 // Reduce motion: screens change in place (05 §6).
-                ? buildAppTheme().copyWith(pageTransitionsTheme: const PageTransitionsTheme(builders: _instant))
-                : buildAppTheme(),
+                ? buildAppTheme(screenReader: _reader).copyWith(pageTransitionsTheme: const PageTransitionsTheme(builders: _instant))
+                : buildAppTheme(screenReader: _reader),
             locale: switch (settings.language) {
               LanguageSetting.system => null,
               LanguageSetting.english => const Locale('en'),

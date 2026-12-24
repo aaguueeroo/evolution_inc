@@ -51,11 +51,15 @@ final class _GenesScreenState extends State<GenesScreen> {
 
   /// Null, or the gene already beside the tree: none, back to the player's
   /// species.
-  void _select(GeneId? gene) => setState(() {
-        _gene = gene == _gene && !_legend ? null : gene;
-        _legend = false;
-        if (gene != null) _tree = _content.geneById[gene]!.tree;
-      });
+  void _select(GeneId? gene) {
+    // The nodes tap; the empty part of the tree only closes what is beside it.
+    if (gene == null && (_gene != null || _legend)) context.readServices.sound.ui(SoundCue.close);
+    setState(() {
+      _gene = gene == _gene && !_legend ? null : gene;
+      _legend = false;
+      if (gene != null) _tree = _content.geneById[gene]!.tree;
+    });
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(

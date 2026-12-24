@@ -1,7 +1,7 @@
 ---
 type: design
 document: D9 sound and haptics
-status: built except some touches of the title and the start of an era; not yet heard on a phone
+status: built; not yet heard on a phone
 owner: Audio designer
 date: 2026-12-24
 inputs:
@@ -35,7 +35,7 @@ inputs:
 
 ### 2.1 The player's hand
 
-These answer a touch, so they always play, at every speed and in pause.
+These answer a touch, so they always play, at every speed and in pause. Android's own click on buttons is off: with it every touch would sound twice, and it doesn't follow our setting (§7). With a screen reader on it's back: our touch sounds are off then (§6), and it also tells TalkBack of the touch.
 
 | Id | File | When | Level | Haptic | Gap |
 |---|---|---|---|---|---|
@@ -289,6 +289,7 @@ Vibration is `lib/app/haptics.dart`: the service asks it for the kind of each cu
 4. A whole era at 4×: no pile-ups, no stutter in the map when sounds play.
 5. Tap the speed control fast ten times: ten sounds, none late.
 6. Bluetooth headphones: taps will lag; check that nothing is cut.
+7. Android with TalkBack: buttons, tabs, switches and gene nodes click once when activated, with none of our touch sounds. Without TalkBack: only ours, never both.
 
 ## 11. Only a person with a phone can judge
 

@@ -8,8 +8,11 @@ import '../../sim/sim.dart' show Difficulty;
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../sounds.dart';
 import 'game_frame.dart';
+import 'labelled_button.dart';
 import 'pointing_card.dart';
+import 'tap_ink.dart';
 
 final class DifficultyChip extends StatelessWidget {
   const DifficultyChip({super.key, required this.level, required this.onPicked});
@@ -24,21 +27,23 @@ final class DifficultyChip extends StatelessWidget {
       dismissible: true,
       builder: (_) => _LevelsCard(current: level),
     );
-    if (picked != null) onPicked(picked);
+    if (picked != null) {
+      onPicked(picked);
+    } else if (context.mounted) {
+      context.readServices.sound.ui(SoundCue.tap); // a touch beside the card closed it
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final name = Formats(l10n).difficulty(level);
-    return Semantics(
-      button: true,
+    return LabelledButton(
       label: l10n.a11yDifficulty(name),
-      excludeSemantics: true,
       onTap: () => _open(context),
-      child: GestureDetector(
+      builder: (onTap) => GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => _open(context),
+        onTap: onTap,
         // 36 high to see, 48 to touch.
         child: SizedBox(
           height: AppSize.touchTarget,
@@ -129,22 +134,19 @@ final class _LevelRow extends StatelessWidget {
       Difficulty.normal => l10n.difficultyNormalHelp,
       Difficulty.harsh => l10n.difficultyHarshHelp,
     };
-    void pick() => Navigator.of(context).pop(level);
-    return Semantics(
-      button: true,
+    return LabelledButton(
       selected: selected,
       label: l10n.a11yDifficultyRow(name, '$selected', help),
-      excludeSemantics: true,
-      onTap: pick,
-      child: Material(
+      onTap: () => Navigator.of(context).pop(level),
+      builder: (onTap) => Material(
         color: selected ? AppColors.accentFill : AppColors.none,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.chip),
           side: selected ? const BorderSide(color: AppColors.accent, width: 1.5) : BorderSide.none,
         ),
-        child: InkWell(
-          onTap: pick,
+        child: TapInk(
+          onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: AppSize.difficultyRowHeight),
             child: Padding(

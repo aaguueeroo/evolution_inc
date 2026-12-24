@@ -40,7 +40,7 @@ final class LabelledButton extends StatelessWidget {
       label: label,
       selected: selected,
       expanded: expanded,
-      onTap: tap,
+      onTap: context.readerTap(tap),
       excludeSemantics: true,
       child: builder(tap),
     );

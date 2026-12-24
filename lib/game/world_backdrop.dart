@@ -4,7 +4,6 @@
 
 import 'dart:math' as math;
 
-import 'package:flame/game.dart';
 import 'package:flutter/material.dart' hide Simulation;
 
 import '../app/app_scope.dart';
@@ -17,6 +16,7 @@ import '../theme/map_tokens.dart';
 import '../theme/tokens.dart';
 import 'map_camera.dart';
 import 'map_world.dart';
+import 'quiet_game.dart';
 import 'world_map_game.dart';
 
 final class WorldBackdrop extends StatefulWidget {
@@ -127,7 +127,7 @@ final class _WorldBackdropState extends State<WorldBackdrop> with SingleTickerPr
                   offset: Offset(_place.drift * math.sin(2 * math.pi * _drift.value), 0),
                   child: map,
                 ),
-                child: GameWidget(game: game),
+                child: QuietGame(game: game),
               ),
             ),
           ],

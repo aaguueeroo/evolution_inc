@@ -1,9 +1,12 @@
 import 'package:evolution_inc/app/app_scope.dart';
+import 'package:evolution_inc/app/settings.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
-import 'package:evolution_inc/ui/play/game_strip.dart';
+import 'package:evolution_inc/ui/app.dart';
 import 'package:evolution_inc/ui/widgets/side_panel.dart';
+import 'package:evolution_inc/ui/play/news.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../app/sound/recording_engine.dart';
@@ -16,17 +19,27 @@ void main() {
   late FixedClock clock;
   late List<String> vibrations;
 
-  Future<AppServices> open(WidgetTester tester) async {
+  /// Android's own, that Flutter gives.
+  late int clicks;
+
+  void listen(WidgetTester tester) {
     engine = RecordingEngine();
     clock = FixedClock(DateTime.utc(2026, 12, 6));
     vibrations = [];
+    clicks = 0;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method.startsWith('HapticFeedback')) vibrations.add('${call.arguments}'.split('.').last);
+      if (call.method.startsWith('HapticFeedback')) vibrations.add('${call.arguments ?? 'vibrate'}'.split('.').last);
+      if (call.method == 'SystemSound.play') clicks++;
       return null;
     });
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
-    final (s, _) = await pumpGame(tester, settings: played.copyWith(sound: true), soundEngine: engine, clock: clock);
+  }
+
+  Future<AppServices> open(WidgetTester tester, {AppSettings settings = played, bool sound = true}) async {
+    listen(tester);
+    final (s, _) = await pumpGame(tester, settings: settings.copyWith(sound: sound), soundEngine: engine, clock: clock);
     s.sound.start();
+    await settleFrames(tester); // its files load
     return s;
   }
 
@@ -35,8 +48,10 @@ void main() {
     clock.time = clock.time.add(const Duration(minutes: 1));
     engine.played.clear();
     vibrations.clear();
+    clicks = 0;
     await act();
     await settleFrames(tester);
+    if (!tester.platformDispatcher.accessibilityFeatures.accessibleNavigation) expect(clicks, 0);
     return ([...engine.played], [...vibrations]);
   }
 
@@ -87,6 +102,10 @@ void main() {
     expect(await touch(find.textContaining('Develop for')), only('gene_develop.m4a', 'lightImpact'));
     expect(await touch(find.byTooltip('What the marks mean')), only(tap));
     expect(await touch(find.byTooltip('Close')), only(closes));
+    // The empty part of the tree, which closes what is beside it.
+    const empty = Offset(330, 200);
+    expect(await heard(tester, () => tester.tapAt(empty)), only(closes));
+    expect((await heard(tester, () => tester.tapAt(empty))).$1, isEmpty, reason: 'nothing to close');
     debugStateOf(s.controller.simulation!).playerSpecies.owned.add(const GeneId('slow_burn'));
     s.controller.submit(const DropGene(Traits.communication)); // republish
     await tester.pump();
@@ -97,17 +116,67 @@ void main() {
     s.sound.dispose();
   });
 
-  testWidgets('Settings: a switch taps, and says itself whether there is sound', (tester) async {
-    await open(tester);
+  testWidgets('the start of an era: the Title, the origin, the difficulty and the first land', (tester) async {
+    listen(tester);
+    final s = testServices(settings: played.copyWith(sound: true), soundEngine: engine, clock: clock, map: true);
+    onPhone(tester);
+    await tester.pumpWidget(EvolutionIncApp(services: s));
+    await settleFrames(tester);
+    Future<void> touches(Finder f, String sound, [String? vibration]) async =>
+        expect(await heard(tester, () => tester.tap(f, warnIfMissed: false)), only(sound, vibration), reason: '$f');
+    Future<void> land(String id, String sound, [String? vibration]) async =>
+        expect(await heard(tester, () async => s.map.tap(RegionId(id))), only(sound, vibration), reason: id);
+
+    await touches(find.text('Best eras'), tap);
+    await touches(find.byTooltip('Back'), tap);
+    await touches(find.text('New era'), tap);
+    await touches(find.bySemanticsLabel(RegExp('^Fire, 2 of 4')), tap);
+    final difficulty = find.bySemanticsLabel(RegExp('^Difficulty, '));
+    await touches(difficulty, tap);
+    await touches(find.text('Harsh'), tap);
+    await touches(difficulty, tap);
+    expect(await heard(tester, () => tester.tapAt(const Offset(20, 300))), only(tap), reason: 'beside the card');
+    expect(find.text('Harsh'), findsOneWidget, reason: 'only the chip');
+    await touches(find.bySemanticsLabel(RegExp('^Air, 1 of 4')), tap);
+    await touches(find.text('Choose Air'), tap);
+
+    await land('pale_crown', 'ui_refused.wav', 'vibrate');
+    await land('brimming_basin', select);
+    await touches(find.byTooltip('Close'), closes);
+    await land('brimming_basin', select);
+    await land('glare_flats', select);
+    expect(await heard(tester, () => tester.binding.handlePopRoute()), only(closes), reason: "the phone's back");
+    await land('glare_flats', select);
+    expect(await heard(tester, () async => s.map.tapSea()), only(closes), reason: 'the sea');
+    await land('glare_flats', select);
+    await land('pale_crown', 'ui_refused.wav', 'vibrate');
+
+    // Another origin while the placement leaves: only the button is heard.
+    await land('glare_flats', select);
+    clock.time = clock.time.add(const Duration(minutes: 1));
+    engine.played.clear();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pump();
+    clock.time = clock.time.add(const Duration(minutes: 1));
+    await tester.tapAt(tester.getCenter(find.text('Choose Air')));
+    await settleFrames(tester);
+    expect(engine.played, [tap, tap]);
+    await land('brimming_basin', select);
+    await touches(find.text('Place life here'), 'region_settled.m4a');
+    s.sound.dispose();
+  });
+
+  testWidgets('Settings: turning the sounds on is heard once, the first time too; off, never', (tester) async {
+    final s = await open(tester, sound: false);
     Future<(List<String>, List<String>)> touch(Finder f) => heard(tester, () => tester.tap(f));
-    await touch(find.byTooltip('Menu'));
-    expect(await touch(find.text('Settings')), only(tap));
+    expect((await touch(find.byTooltip('Menu'))).$1, isEmpty);
+    await touch(find.text('Settings'));
+    expect(await touch(find.text('Sounds')), only(tap));
     expect(await touch(find.text('Español')), only(tap));
     expect(await touch(find.text('English')), only(tap));
+    expect(await touch(find.text('Vibration')), only(tap));
     expect((await touch(find.text('Sounds'))).$1, isEmpty);
-    expect(await touch(find.text('Sounds')), only(tap));
-    expect(await touch(find.byTooltip('Back')), only(tap));
-    AppScope.of(tester.element(find.byType(GameStrip))).sound.dispose();
+    s.sound.dispose();
   });
 
   testWidgets('cards come with the sound of what they tell, and Genes from one opens once', (tester) async {
@@ -122,6 +191,57 @@ void main() {
     expect(await heard(tester, () => tester.tap(find.text('Keep going'))), only(tap));
     // What the world tells without a card vibrates once too.
     expect(await publish(const StageReached(Stage.complexLife)), only('stage_reached.m4a', 'mediumImpact'));
+    s.sound.dispose();
+  });
+
+  testWidgets('the tip about Genes opens it, and news of the land in sight only taps', (tester) async {
+    final s = await open(tester, settings: played.copyWith(tutorialSeen: {1, 7, 3, 4, 5, 6}));
+    expect(await heard(tester, () => tester.tap(find.text('Next'))), only(opens));
+    expect(await heard(tester, () => tester.tap(find.byTooltip('Back'))), only(closes));
+
+    const land = RegionId('glare_flats');
+    Future<void> warned() => heard(tester, () async => s.controller.debugPublish([const EventWarned(90, EventId('drought'), EventTargetRef.region(land), 1)]));
+    await warned();
+    expect(await heard(tester, () => tester.tap(find.byType(NewsLine))), only(select));
+    await warned();
+    expect(await heard(tester, () => tester.tap(find.byType(NewsLine))), only(tap));
+    s.sound.dispose();
+  });
+
+  testWidgets("with a screen reader on, Android's own click answers, and tells it", (tester) async {
+    listen(tester);
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(accessibleNavigation: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final handle = tester.ensureSemantics();
+    final s = testServices(settings: played.copyWith(sound: true), soundEngine: engine, clock: clock);
+    onPhone(tester);
+    await tester.pumpWidget(EvolutionIncApp(services: s));
+    await settleFrames(tester);
+    Future<void> clicksOnce(String label) async {
+      expect((await heard(tester, () async => tester.semantics.tap(find.semantics.byLabel(label)))).$1, isEmpty, reason: label);
+      expect(clicks, 1, reason: label);
+    }
+
+    await clicksOnce('Settings'); // an ink
+    await clicksOnce('Español'); // a button in its own words
+    handle.dispose();
+    s.sound.dispose();
+  });
+
+  testWidgets('a keyboard reaches the buttons over the map', (tester) async {
+    final s = await open(tester);
+    bool onMenu() => find
+        .ancestor(of: find.byElementPredicate((e) => e == FocusManager.instance.primaryFocus?.context), matching: find.byTooltip('Menu'))
+        .evaluate()
+        .isNotEmpty;
+    for (var i = 0; i < 30 && !onMenu(); i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    expect(onMenu(), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await settleFrames(tester);
+    expect(find.text('Resume'), findsOneWidget);
     s.sound.dispose();
   });
 }
