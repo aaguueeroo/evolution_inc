@@ -20,8 +20,8 @@ import '../widgets/tap_ink.dart';
 /// settling in the region it arrives in is told by the arrival's line;
 /// own actions (buying, dropping, answering an offer) and the bookkeeping
 /// that other lines already tell (EP bonuses, routes, event-made conditions)
-/// have none.
-List<LogLine> visibleLog(List<LogLine> log) {
+/// have none, nor has the end of an event that happens at once and stays.
+List<LogLine> visibleLog(List<LogLine> log, ContentCatalog content) {
   final arrivals = {
     for (final l in log)
       if (l.event case RivalArrived(:final rival, :final region)) (l.tick, rival.value, region),
@@ -34,12 +34,12 @@ List<LogLine> visibleLog(List<LogLine> log) {
         OfferMade() ||
         EventWarned() ||
         EventStarted() ||
-        EventEnded() ||
         RivalWarned() ||
         RivalArrived() ||
         RivalEvolved() ||
         StageReached() =>
           true,
+        EventEnded(:final event) => !(content.eventById[event]?.instant ?? false),
         RegionSettled(:final region, :final species) =>
           species == SpeciesId.player || !arrivals.contains((l.tick, species.value, region)),
         GeneDeveloped(:final species) => species == SpeciesId.player,

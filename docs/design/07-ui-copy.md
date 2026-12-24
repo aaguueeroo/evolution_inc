@@ -204,6 +204,13 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 | Element | When it shows | EN | ES | Limit |
 |:--|:--|:--|:--|:--|
 | `species.title` | always | Your species | Tu especie | 20 |
+| `declineHurts` | while the species collapses, first | What hurts it | Lo que le hace daño | 24 |
+| (its line) | the main cause and its people, as in «Why?» | Hunger −30k | Hambre −30 mil | |
+| `declineNoCause` | no sure main cause | {people} fewer than an epoch ago, with no single main cause. | {people} menos que hace una época, sin una causa principal clara. | 80 |
+| `declineHelps` | under it | What can help | Lo que puede ayudar | 24 |
+| `declineShort` | under a gene's name, instead of its cost (`gene.cost`) | {n} EP short | Faltan {n} PE | 20 |
+| `declineDrop` | hunger, no gene to develop and one to spare | Dropping a gene you don't need saves food | Descartar un gen que no necesitas ahorra alimento | 60 |
+| `declineHold` | nothing else to offer | Nothing quick: hold on in the lands where it lives best | Nada rápido: aguanta en las tierras donde vive mejor | 60 |
 | `species.traits` | section | Traits | Rasgos | 20 |
 | `species.upkeep` | section | Upkeep | Mantenimiento | 20 |
 | `species.upkeepLine` | always | Each individual needs {pct} of base food. | Cada individuo necesita el {pct} del alimento base. | 60 |
@@ -233,7 +240,7 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 | `warning.rival` | rival card | A new species arrives next epoch. | Una nueva especie llega la próxima época. | 50 |
 | `banner.eventWarned` | regional warning | {event} next epoch: {region} | {event} la próxima época: {region} | 50 |
 | `banner.eventStarted` | the event with its article | {event} has begun{inRegion} | Ha empezado {event}{inRegion} | 50 |
-| `banner.eventEnded` | the event with its article | {event} is over{inRegion} | Terminó {event}{inRegion} | 50 |
+| `banner.eventEnded` | the event with its article; never for one that happens at once and stays (duration 0) | {event} is over{inRegion} | Terminó {event}{inRegion} | 50 |
 | `banner.inRegion` | regional events | in {region} | en {region} | |
 | `banner.rivalArrived` | | The {rival} have arrived in {region}. | Los {rival} han llegado a {region}. | 60 |
 | `banner.rivalEvolved` | | The {rival} gained {trait}. | Los {rival} han ganado {trait}. | 50 |
@@ -458,6 +465,9 @@ Notes: **new** · **changed** (same key, new text; new placeholders are named) �
 | `hudPaused` | Paused | En pausa | 10 | unchanged |
 | `bannerSettled` | New region: {region} | Nueva región: {region} | 60 | changed: `{ep}` goes away, because the bonus on the map gives the EP. The news line and the log line share it |
 | `bannerEventWarned`, `bannerEventStarted`, `bannerEventEnded`, `bannerRival*`, `bannerLost`, `bannerGene*` | | | | unchanged |
+| `newsDeclineCause` | Your species is shrinking, mostly from {cause} | Tu especie mengua, sobre todo por {cause} | 70 | new; news line, warning style. `cause` is `behindHunger`, `behindHeat` or `behindCold`, «the {rival}», or the event with its article |
+| `newsDecline` | Your species is shrinking | Tu especie mengua | 40 | new; without a sure main cause |
+| `behindHunger`, `behindHeat`, `behindCold` | hunger · the heat · the cold | el hambre · el calor · el frío | 12 | new; inside a sentence |
 | `saveFailed` | Your era couldn't be saved. The game will try again. | No se ha podido guardar tu era. Se intentará otra vez. | 60 | new; news line, warning style |
 
 ### 17.3 Bonuses on the map (pickups)

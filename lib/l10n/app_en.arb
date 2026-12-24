@@ -2239,5 +2239,37 @@
   "stageSpreadTip": "Life spreads on its own when it's hungry or under stress. Mobility helps.",
   "stageNeedKnowledge": "A society that fills its knowledge",
   "societyStopsKnowledge": "Stops knowledge",
-  "societyLacksCohesion": "Cohesion too low for knowledge"
+  "societyLacksCohesion": "Cohesion too low for knowledge",
+  "newsDecline": "Your species is shrinking",
+  "newsDeclineCause": "Your species is shrinking, mostly from {cause}",
+  "@newsDeclineCause": {
+    "placeholders": {
+      "cause": {
+        "type": "String"
+      }
+    }
+  },
+  "behindHeat": "the heat",
+  "behindCold": "the cold",
+  "behindHunger": "hunger",
+  "declineHurts": "What hurts it",
+  "declineNoCause": "{people} fewer than an epoch ago, with no single main cause.",
+  "@declineNoCause": {
+    "placeholders": {
+      "people": {
+        "type": "String"
+      }
+    }
+  },
+  "declineHelps": "What can help",
+  "declineShort": "{n} EP short",
+  "@declineShort": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "declineDrop": "Dropping a gene you don't need saves food",
+  "declineHold": "Nothing quick: hold on in the lands where it lives best"
 }

@@ -3065,6 +3065,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cohesion too low for knowledge'**
   String get societyLacksCohesion;
+
+  /// No description provided for @newsDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your species is shrinking'**
+  String get newsDecline;
+
+  /// No description provided for @newsDeclineCause.
+  ///
+  /// In en, this message translates to:
+  /// **'Your species is shrinking, mostly from {cause}'**
+  String newsDeclineCause(String cause);
+
+  /// No description provided for @behindHeat.
+  ///
+  /// In en, this message translates to:
+  /// **'the heat'**
+  String get behindHeat;
+
+  /// No description provided for @behindCold.
+  ///
+  /// In en, this message translates to:
+  /// **'the cold'**
+  String get behindCold;
+
+  /// No description provided for @behindHunger.
+  ///
+  /// In en, this message translates to:
+  /// **'hunger'**
+  String get behindHunger;
+
+  /// No description provided for @declineHurts.
+  ///
+  /// In en, this message translates to:
+  /// **'What hurts it'**
+  String get declineHurts;
+
+  /// No description provided for @declineNoCause.
+  ///
+  /// In en, this message translates to:
+  /// **'{people} fewer than an epoch ago, with no single main cause.'**
+  String declineNoCause(String people);
+
+  /// No description provided for @declineHelps.
+  ///
+  /// In en, this message translates to:
+  /// **'What can help'**
+  String get declineHelps;
+
+  /// No description provided for @declineShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} EP short'**
+  String declineShort(String n);
+
+  /// No description provided for @declineDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropping a gene you don\'t need saves food'**
+  String get declineDrop;
+
+  /// No description provided for @declineHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing quick: hold on in the lands where it lives best'**
+  String get declineHold;
 }
 
 class _AppLocalizationsDelegate

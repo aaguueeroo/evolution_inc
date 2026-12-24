@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../sim/sim.dart';
+import 'decline_watch.dart';
 import 'services.dart';
 import 'settings.dart';
 import 'tick_scheduler.dart';
@@ -47,6 +48,9 @@ final class GameController {
   final TickScheduler _scheduler;
   final StepObserver? observer;
 
+  /// Whether the species is collapsing, as of the epoch in play.
+  final DeclineWatch decline = DeclineWatch();
+
   /// Read before each tick: `collectPickups`.
   final ValueListenable<AppSettings> settings;
 
@@ -75,6 +79,7 @@ final class GameController {
     ticks.stop();
     this.origin = origin;
     _sim = Simulation.newRun(content, NewRunParams(origin: origin, difficulty: difficulty, seed: seed ?? seeds.nextSeed()));
+    decline.eraBegan();
     observer?.eraBegan(origin);
     clock.value = const ClockState();
     snapshot.value = _sim!.snapshot;
@@ -85,6 +90,7 @@ final class GameController {
     ticks.stop();
     this.origin = origin;
     _sim = sim;
+    decline.eraResumed(sim.snapshot);
     clock.value = const ClockState();
     snapshot.value = sim.snapshot;
   }
@@ -127,6 +133,7 @@ final class GameController {
   }
 
   StepResult _observed(StepResult r) {
+    decline.observe(r);
     observer?.observe(r);
     return r;
   }
