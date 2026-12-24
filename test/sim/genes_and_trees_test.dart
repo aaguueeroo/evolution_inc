@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' show sqrt;
 
+import 'package:evolution_inc/sim/rules/genes.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/state/run_state.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -312,6 +313,55 @@ void main() {
     expect(made.expiresAt, 160);
     expect((a[1].$2 as OfferResolved).result, OfferResult.expired);
     expect([for (final (t, e) in offers(7)) [t, e.toJson()]], [for (final (t, e) in a) [t, e.toJson()]]);
+  });
+
+  group('which gene is offered (OFFER-1)', () {
+    ContentCatalog offering(double aptChance) => ContentCatalog.fromFiles(mutated(shippedContentFiles(), 'balance.json', (j) {
+          j['kFree'] = 1.0;
+          j['offerAptChance'] = aptChance;
+          j['shiftTempChance'] = 0.0;
+          j['shiftReturnChance'] = 0.0;
+        }));
+
+    Simulation atBoundary(ContentCatalog c, int seed) {
+      final sim = newRun(c, seed: seed)..submit(const PlaceLife(RegionId('brimming_basin')));
+      sim.put(0, 'chill_drift', 40);
+      sim.run(b.ticksPerEpoch);
+      return sim;
+    }
+
+    List<GeneDef> eligible(Simulation sim) =>
+        [for (final g in content.genes) if (eligibility(g, sim.state, sim.content, first: 2, last: 5) == null) g];
+    List<GeneId> apt(Simulation sim) {
+      final previews = PreviewBase(sim.state, sim.content);
+      return [for (final g in eligible(sim)) if (isApt(previews.of(g))) g.id];
+    }
+
+    GeneId offered(Simulation sim) => sim.step().events.whereType<OfferMade>().single.gene;
+
+    test('at OFFER_APT_CHANCE 1 only a gene that does good now; at 0 any; the same seed, the same gene', () {
+      var others = 0;
+      for (var seed = 1; seed <= 12; seed++) {
+        final sim = atBoundary(offering(1), seed);
+        final good = apt(sim);
+        expect(good.length, inExclusiveRange(0, eligible(sim).length));
+        final gene = offered(sim);
+        expect(good, contains(gene), reason: 'seed $seed');
+        expect(offered(atBoundary(offering(1), seed)), gene);
+        if (!good.contains(offered(atBoundary(offering(0), seed)))) others++;
+      }
+      expect(others, greaterThan(0));
+    });
+
+    test('with no apt gene, any other', () {
+      final sim = atBoundary(offering(1), 7);
+      while (apt(sim).isNotEmpty) {
+        sim.state.playerSpecies.owned.add(apt(sim).first);
+      }
+      final left = [for (final g in eligible(sim)) g.id];
+      expect(left, isNotEmpty);
+      expect(left, contains(offered(sim)));
+    });
   });
 
   test('EP income follows EP-1, and each region gives its new-region pickup once', () {

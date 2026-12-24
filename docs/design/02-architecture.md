@@ -870,7 +870,7 @@ One slot: `<app documents>/saves/current_run.json`, written atomically (write `c
 {
   "format": "evolution-inc-run",
   "schemaVersion": 3,
-  "engineVersion": "1.2.0",
+  "engineVersion": "1.3.0",
   "contentVersion": "0.3.0",
   "contentHash": "c3f1e0a29b7d4410",
   "seed": 3141592653,

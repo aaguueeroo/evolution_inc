@@ -117,6 +117,10 @@ typedef GeneFit = ({
   SocietyEffect society,
 });
 
+/// OFFER-1: whether a gene is worth offering now: it helps some population and
+/// hurts no more than it helps, or the next stage needs it.
+bool isApt(GeneFit f) => f.society.requirement != null || (f.helped > 0 && f.hurt <= f.helped);
+
 /// PREVIEW-1's baseline: each player population's growth rate with the
 /// genome as it is. Built once per snapshot and shared by every gene.
 final class PreviewBase {

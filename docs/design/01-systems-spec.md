@@ -211,6 +211,7 @@ All live in `balance.json` unless the "File" column says otherwise. Ranges are *
 | `costFactor` (genes.json) | — | > 0 | Per-gene cost multiplier | GENE-6 | — |
 | `DROP_PERCENT` | % | 1..500 (int) | Drop time as a percentage of development time | GENE-7 | — |
 | `K_FREE` | 1/epoch | 0..1 | Chance of a free-mutation offer per epoch | OFFER-1, OFFER-4 | `k_free` |
+| `OFFER_APT_CHANCE` | 1/offer | 0..1 | Chance that an offer is drawn among the genes that would do good now | OFFER-1 | new (CR-10) |
 | `OFFER_TTL_TICKS` | tick | ≥ 1 | How long an offer waits for an answer | OFFER-2 | — |
 | `offerDrawbacks` | list | ≥ 1 entry | Drawbacks an offer can carry (OFFER-3) | OFFER-3 | — |
 | `K_EP` | EP/(tick·√pop) | ≥ 0 | EP from population | EP-1 | `k_ep` |
@@ -555,7 +556,7 @@ Modifier keys (closed): `upkeep` (DER-1), `births` (GROW-1), `starvation` (GROW-
 
 ### 5.9 OFFER — free mutations
 
-**OFFER-1 Offer** (epoch boundary `e ≥ 1`, run running, no offer pending), stream `offers`: with probability `K_FREE`, pick uniformly a gene that passes GENE-4 conditions 2–5 (ignoring revealed, slots and EP); if none, no offer. Pick a drawback from `offerDrawbacks` by weight. Emit `OfferMade(gene, drawback, expiresAt = t + OFFER_TTL_TICKS)`. The gene is revealed if it was not.
+**OFFER-1 Offer** (epoch boundary `e ≥ 1`, run running, no offer pending), stream `offers`: with probability `K_FREE`, make an offer. The candidates are the genes that pass GENE-4 conditions 2–5 (ignoring revealed, slots and EP); if none, no offer. With probability `OFFER_APT_CHANCE` (drawn whatever the candidates are), keep only the **apt** ones by PREVIEW-1: they help at least one population and hurt no more than they help, or bring the next stage nearer (CR-10); if none is apt, keep them all. Pick uniformly. Pick a drawback from `offerDrawbacks` by weight. Emit `OfferMade(gene, drawback, expiresAt = t + OFFER_TTL_TICKS)`. The gene is revealed if it was not.
 
 **OFFER-2 Answer.** `AnswerOffer(accept: true)` before expiry first **re-checks GENE-4 conditions 2–5** for the offered gene: since the offer, the player may have bought it, dropped its parent, or filled its trait. If one fails, the command is rejected with that condition's reason (`already_has`, `needs_parent`, `stage_locked`, `trait_maxed`) and the offer is withdrawn (`OfferResolved(withdrawn)`). Otherwise the gene starts developing (GENE-5 duration, no slot, no EP; it counts in `committed`) and the drawback applies. `accept: false`, or reaching `expiresAt`: nothing happens (`OfferResolved(rejected | expired)`). The snapshot says whether the pending offer can still be accepted, so the UI can disable the button.
 

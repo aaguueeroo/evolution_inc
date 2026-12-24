@@ -110,7 +110,17 @@ final class OfferSystem implements TickSystem {
         if (eligibility(g, s, ctx.content, first: 2, last: 5) == null) g,
     ];
     if (candidates.isEmpty) return;
-    final gene = candidates[rng.uniformInt(candidates.length)];
+    // The draw is made even when it can't change anything, so the stream
+    // doesn't depend on what is apt.
+    final prefersApt = rng.chance(ctx.b.offerAptChance);
+    final previews = PreviewBase(s, ctx.content);
+    final apt = [
+      if (prefersApt)
+        for (final g in candidates)
+          if (isApt(previews.of(g))) g,
+    ];
+    final pool = apt.isEmpty ? candidates : apt;
+    final gene = pool[rng.uniformInt(pool.length)];
     final drawbacks = ctx.b.offerDrawbacks;
     final drawback = drawbacks[rng.weightedPick([for (final d in drawbacks) d.weight])];
     final offer = PendingOffer(gene.id, drawback.id, ctx.tick + ctx.b.offerTtlTicks);
