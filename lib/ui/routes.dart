@@ -19,6 +19,27 @@ import 'screens/settings_screen.dart';
 import 'screens/summary_screen.dart';
 import 'widgets/touches_when_shown.dart';
 
+/// What the navigator holds: it doesn't tell.
+final class RouteStack extends NavigatorObserver {
+  final List<Route<dynamic>> _routes = [];
+
+  /// All but the first, the Title.
+  List<Route<dynamic>> get between => _routes.skip(1).toList();
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _routes.add(route);
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _routes.remove(route);
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => _routes.remove(route);
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
+      _routes[_routes.indexOf(oldRoute!)] = newRoute!;
+}
+
 abstract final class Routes {
   static Future<void> game(BuildContext context) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GameScreen()));
@@ -33,9 +54,16 @@ abstract final class Routes {
     return Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TouchesWhenShown(child: PlacementScreen())));
   }
 
-  /// The run has begun where it was placed: the origin pick below goes, so
-  /// leaving the game leads to the Title.
-  static void begun(BuildContext context) => Navigator.of(context).removeRouteBelow(ModalRoute.of(context)!);
+  /// The run has begun where it was placed: all that led there goes (the
+  /// origin pick, the last era's summary and its map), so leaving the game
+  /// leads to the Title.
+  static void begun(BuildContext context) {
+    final navigator = Navigator.of(context);
+    final game = ModalRoute.of(context);
+    for (final route in navigator.widget.observers.whereType<RouteStack>().single.between) {
+      if (route != game) navigator.removeRoute(route);
+    }
+  }
 
   /// The run summary, replacing the game, which it dims: its background
   /// follows the route's animation, and the rest comes in on its own.

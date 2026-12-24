@@ -47,8 +47,9 @@ final class _BestErasScreenState extends State<BestErasScreen> {
     final s = context.readServices;
     final eras = await s.bestEras.loadAll();
     if (!mounted) return;
-    final last = s.runs.lastEra.value?.$1 ??
-        eras.fold<EraRecord?>(null, (a, e) => a == null || e.endedAt.isAfter(a.endedAt) ? e : a);
+    // The one just ended may not be in the list; a saved one replaced after it is.
+    final last = [...eras, ?s.runs.lastEra.value?.$1]
+        .fold<EraRecord?>(null, (a, e) => a == null || e.endedAt.isAfter(a.endedAt) ? e : a);
     setState(() {
       _eras = eras;
       _level = last?.difficulty ?? s.settings.value.lastDifficulty;

@@ -285,6 +285,77 @@ void main() {
     expect(saveOf(s), last);
   });
 
+  group('a finished era that Best eras could not store', () {
+    /// Ended at epoch 6, with its last save still in the slot.
+    Future<(AppServices, CountingSaves, FullLeaderboard, EraRecord)> ended() async {
+      final best = FullLeaderboard();
+      final (s, saves) = await placed(leaderboard: best);
+      s.controller.advance(perEpoch * 5 + 3);
+      await pumpEventQueue();
+      s.controller
+        ..advance(perEpoch ~/ 2) // lived after its last save
+        ..submit(const EndRun());
+      await pumpEventQueue();
+      expect(s.runs.saved.value, isA<ReadySave>());
+      return (s, saves, best, s.runs.lastEra.value!.$1);
+    }
+
+    /// New era from the summary, which asks nothing, as far as [epochs].
+    Future<void> another(AppServices s, {int epochs = 2}) async {
+      s.controller
+        ..newRun(const OriginId('fire'), Difficulty.gentle, seed: 77)
+        ..submit(PlaceLife(s.controller.snapshot.value!.startRegions.first.region))
+        ..advance(perEpoch * (epochs - 1) + 1);
+      await pumpEventQueue();
+    }
+
+    Future<List<Map<String, Object?>>> stored(AppServices s) async =>
+        [for (final e in await s.bestEras.load(Difficulty.gentle)) e.toJson()];
+
+    test('is stored before the next era takes its slot', () async {
+      final (s, saves, best, era) = await ended();
+      best.full = false;
+      await another(s);
+      expect(await stored(s), [era.toJson()]);
+      expect(saves.saved!['origin'], 'fire');
+      expect(s.runs.failedAutosaves.value, 0);
+      expect(s.runs.lastEra.value, (era, 1));
+    });
+
+    test('keeps the slot while it still cannot be, and the autosave says it failed', () async {
+      final (s, saves, best, era) = await ended();
+      final slot = savedRun(saves);
+      await another(s);
+      expect(savedRun(saves), slot, reason: 'closed now, the ended era is still there');
+      expect(s.runs.failedAutosaves.value, greaterThan(0));
+      best.full = false;
+      s.controller.advance(perEpoch);
+      await pumpEventQueue();
+      expect(await stored(s), [era.toJson()]);
+      expect(saves.saved!['origin'], 'fire');
+    });
+
+    test('is scored as it ended when a new era replaces it from the Title', () async {
+      final (s, saves, best, era) = await ended();
+      best.full = false;
+      await s.runs.replaceSaved();
+      expect(await stored(s), [era.toJson()]);
+      expect(saves.saved, isNull);
+    });
+
+    test('is not stored if it goes on from its last save, only when it ends again', () async {
+      final (s, _, best, _) = await ended();
+      best.full = false;
+      s.runs.resumeSaved();
+      s.controller.advance(perEpoch);
+      await pumpEventQueue();
+      expect(await stored(s), isEmpty);
+      s.controller.submit(const EndRun());
+      await pumpEventQueue();
+      expect(await stored(s), [s.runs.lastEra.value!.$1.toJson()]);
+    });
+  });
+
   test('a finished era goes to Best eras with its rank, and the slot is cleared', () async {
     final (s, saves) = await placed();
     s.controller.advance(perEpoch * 3 + 1);

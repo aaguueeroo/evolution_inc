@@ -91,7 +91,8 @@ final class AchievementObserver implements StepObserver {
 
   /// One observation (ACH-3).
   void _observe(Snapshot s, List<SimEvent> events) {
-    final during = s.tick > _tick ? s.tick - 1 : s.tick;
+    final ticked = s.tick > _tick;
+    final epoch = min((ticked ? s.tick - 1 : s.tick) ~/ s.ticksPerEpoch + 1, s.epochsPerEra);
     _tick = s.tick;
     if (s.status == RunStatus.awaitingPlacement) return;
     final now = _clock.now();
@@ -109,11 +110,12 @@ final class AchievementObserver implements StepObserver {
         run: tally.startedAt,
         origin: _origin,
         difficulty: s.difficulty,
-        epoch: min(during ~/ s.ticksPerEpoch + 1, s.epochsPerEra),
+        epoch: epoch,
       );
       notebook.book.earn(a.id, earning);
     }
     if (!died) tally.follow(s);
+    tally.epochs?.follow(s, events, epoch: epoch, ticked: ticked);
     if (added || earned.isNotEmpty) notebook.changed();
     if (earned.isNotEmpty && s.status == RunStatus.running) _earned.add(earned);
   }

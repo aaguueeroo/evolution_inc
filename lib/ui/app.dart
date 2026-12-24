@@ -7,6 +7,7 @@ import '../app/app_scope.dart';
 import '../app/settings.dart';
 import '../l10n/app_localizations.dart';
 import 'launch_handover.dart';
+import 'routes.dart';
 import 'screens/title_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
@@ -22,6 +23,8 @@ final class EvolutionIncApp extends StatefulWidget {
 
 final class _EvolutionIncAppState extends State<EvolutionIncApp> with WidgetsBindingObserver {
   AppServices get services => widget.services;
+
+  final _routes = RouteStack();
 
   @override
   void initState() {
@@ -65,6 +68,7 @@ final class _EvolutionIncAppState extends State<EvolutionIncApp> with WidgetsBin
           builder: (context, settings, _) => MaterialApp(
             title: 'Evolution Inc.',
             debugShowCheckedModeBanner: false,
+            navigatorObservers: [_routes],
             theme: resolveReduceMotion(settings, system: MediaQueryData.fromView(View.of(context)).disableAnimations)
                 // Reduce motion: screens change in place (05 §6).
                 ? buildAppTheme(screenReader: _reader).copyWith(pageTransitionsTheme: const PageTransitionsTheme(builders: _instant))

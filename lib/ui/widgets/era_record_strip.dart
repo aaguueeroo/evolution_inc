@@ -35,7 +35,7 @@ final class EraRecordStrip extends StatelessWidget {
     final colors = Theme.of(context).extension<GameColors>()!;
     final epochs = content.balance.epochsPerEra;
     final end = record.endEpoch ?? record.epochsSurvived;
-    final extinct = record.tier == Tier.extinct;
+    final extinct = record.outcome == RunOutcome.extinct;
     final told = replayed * end;
 
     final shown = <int, EraMarker>{};

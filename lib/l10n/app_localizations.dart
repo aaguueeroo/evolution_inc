@@ -2887,6 +2887,47 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your saved era is from an older version and can\'t continue. You can start a new one.'**
   String get titleSaveIncompatibleShort;
+
+  /// No description provided for @summaryStoryCivExtinct.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {origin} species built a civilization in epoch {epoch}. It died out in epoch {end}: {cause}.'**
+  String summaryStoryCivExtinct(
+    String origin,
+    String epoch,
+    String end,
+    String cause,
+  );
+
+  /// No description provided for @summaryShapedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What shaped it'**
+  String get summaryShapedTitle;
+
+  /// No description provided for @summaryBestEpoch.
+  ///
+  /// In en, this message translates to:
+  /// **'Best epoch: {n}, +{pct}{regions, plural, =0{} one{ · 1 new region} other{ · {regions} new regions}}'**
+  String summaryBestEpoch(String n, String pct, int regions);
+
+  /// No description provided for @summaryHardestEpoch.
+  ///
+  /// In en, this message translates to:
+  /// **'Hardest epoch: {n}, −{pct}'**
+  String summaryHardestEpoch(String n, String pct);
+
+  /// No description provided for @summaryHardestEpochCause.
+  ///
+  /// In en, this message translates to:
+  /// **'Hardest epoch: {n}, −{pct}, mostly {cause}'**
+  String summaryHardestEpochCause(String n, String pct, String cause);
+
+  /// No description provided for @summaryHardestHunters.
+  ///
+  /// In en, this message translates to:
+  /// **'the {rival}'**
+  String summaryHardestHunters(String rival);
 }
 
 class _AppLocalizationsDelegate

@@ -455,5 +455,11 @@
   "summaryTooShort": "No entra en Mejores eras: la cerraste antes de la época {n}.",
   "summaryAgain": "Otra vez {origin}",
   "a11ySummaryAgain": "Otra vez {origin}, {difficulty}, elige dónde empieza la vida",
-  "titleSaveIncompatibleShort": "Tu era guardada es de una versión anterior y no puede continuar. Puedes empezar una nueva."
+  "titleSaveIncompatibleShort": "Tu era guardada es de una versión anterior y no puede continuar. Puedes empezar una nueva.",
+  "summaryStoryCivExtinct": "Tu especie de {origin} construyó una civilización en la época {epoch}. Se extinguió en la época {end}: {cause}.",
+  "summaryShapedTitle": "Lo que la marcó",
+  "summaryBestEpoch": "Mejor época: la {n}, +{pct}{regions, plural, =0{} one{ · 1 región nueva} other{ · {regions} regiones nuevas}}",
+  "summaryHardestEpoch": "Época más dura: la {n}, −{pct}",
+  "summaryHardestEpochCause": "Época más dura: la {n}, −{pct}, sobre todo por {cause}",
+  "summaryHardestHunters": "los {rival}"
 }

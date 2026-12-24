@@ -56,5 +56,6 @@ How the era ended, what it brought, and the player's best eras.
 
 - RANK-1 is `EraRecord.counts`, applied by `BestEras.record`: no caller can skip it. An era that doesn't count gets no rank (null, like one below the list); tell them apart with `counts`.
 - `EraRecord` also keeps what the next stage asked for (`needs`: the stage's checks at the end, with the era's highest knowledge), so the read-only summary has its «what was missing» too. Older records have none, and show no line. Seed, origin and difficulty identify a run: an era recorded twice after a kill is replaced, not added.
-- The words of an era (story, tier, what was missing) are in `lib/ui/era_words.dart`; the summary comes from `SummaryView`, live or read-only. `Routes.again` starts the same origin and level at the placement.
+- «What shaped it» comes from `EraEpochs` (`lib/app/achievements/era_epochs.dart`), part of the era's tally: `EraRecord.best` and `.hardest` (`EpochChange`). It adds up each tick's causes from the snapshots and names one only if it took more than any other, counting against it whatever the snapshots don't show. Older records, and eras continued from a save without it, have none.
+- The words of an era (story, tier, what was missing) are in `lib/ui/era_words.dart`; the summary comes from `SummaryView`, live or read-only. `Routes.again` starts the same origin and level at the placement. `Routes.begun` removes everything between the Title and the game once life is placed; it needs the app's `RouteStack` observer.
 - Rankings are local only (D-20); no account, no network.

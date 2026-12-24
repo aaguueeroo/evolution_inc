@@ -1,5 +1,6 @@
 import 'package:evolution_inc/app/achievements/notebook.dart';
 import 'package:evolution_inc/app/app_scope.dart';
+import 'package:evolution_inc/app/achievements/era_epochs.dart';
 import 'package:evolution_inc/app/best_eras.dart';
 import 'package:evolution_inc/app/settings.dart';
 import 'package:evolution_inc/l10n/app_localizations.dart';
@@ -96,6 +97,8 @@ EraRecord era({
   Cause? lastLoss,
   List<EraMarker> markers = const [],
   List<StageCheck> needs = const [],
+  EpochChange? best,
+  EpochChange? hardest,
   int day = 1,
 }) => EraRecord(
   score: score,
@@ -115,6 +118,8 @@ EraRecord era({
   lastLoss: lastLoss,
   markers: markers,
   needs: needs,
+  best: best,
+  hardest: hardest,
 );
 
 /// A notebook opened on the 10th: before that, Complex life with Water and

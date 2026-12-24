@@ -423,7 +423,8 @@ Mockup 21. Opened with ☰: pauses. Centered card 520 wide (560) over the 60% sc
 [tier                    ]   ┌ card ────────────────────────────┐
 [story · what was missing]   │ New in this era                  │
 [4,862  Score            ]   │ How the score adds up            │
-[       rank             ]   └──────────────────────────────────┘
+[       rank             ]   │                                  │
+[what shaped it          ]   └──────────────────────────────────┘
                               (nudge: one still to do          ›)      52
 [Back to title] [Best eras]            [Water again]  [New era]        64 + B
 ```
@@ -431,13 +432,13 @@ Mockup 21. Opened with ☰: pauses. Centered card 520 wide (560) over the 60% sc
 | Part | Content |
 |---|---|
 | **Era record** (`EraRecordStrip`, replaces `TimelineStrip` here) | The era line of the game, grown: 24 cells 8 high, 2 apart, 32 in all with the marks (16) above them; from y 8 (14 from 740 wide), side margin 16 (I). Lived in `accent` 75%, climate epochs in their temperature color **and** marked with the event's icon, the extinct epoch in `danger` with ✕, not lived in `surfaceRaised`. Rivals as their triangles. One mark per epoch, as built |
-| **Left column** | Tier icon 30 + name (`display`; 28/36 under 740 wide; `danger` for Extinct) · **story** (`body`, `textPrimary`) · **what was missing** (`label`, secondary; 07 §17.10; none on Civilization) · the score (`score`) with, at its right, «Score» (`caption`) over the **rank note** (`label` semibold, `accent`), or, when the era is too short to rank, why (`label`, secondary). Centered vertically |
+| **Left column** | Tier icon 30 + name (`display`; 28/36 under 740 wide; `danger` for Extinct) · **story** (`body`, `textPrimary`) · **what was missing** (`label`, secondary; 07 §17.10; none on Civilization) · the score (`score`) with, at its right, «Score» (`caption`) over the **rank note** (`label` semibold, `accent`), or, when the era is too short to rank, why (`label`, secondary) · **what shaped it** (07 §17.10): heading (`caption`, secondary) and up to two lines (`label`) with an 18 icon, ✓ in `accent` for the best epoch, the cause's (or the warning) in `warning` for the hardest. Centered vertically; when it doesn't fit it scrolls, with a 24 fade at the edge |
 | **Card** (318 wide; 420), one scrolling column | 1. **New in this era**, only if something is: a 40 mark, name (`bodyStrong`) and description (`caption`) per achievement, **newest first**; then a 44 row (48 of touch), notebook icon + «5 new entries in your notebook» + chevron → the notebook. With achievements but no other entries, the row stays and only opens the notebook. 2. **How the score adds up:** the three parts and the facts line (origin · difficulty · seed · genes). Rows of 30 (32), or 38 (40) when nothing is new and the card is all theirs. A 24 fade marks the cut edge |
 | **Nudge** (`NudgeRow`) | Right above the two play buttons, 52 high: the hollow mark 36, «Still to do: {name}.» in `textPrimary` semibold + the description, `caption`, up to three lines, progress last when it has any; chevron → that entry in the notebook. None left: the card takes the room |
 | **Bar** | «Back to title» and «Best eras» (icon + text) as quiet buttons at the left; at the right **«Water again»** (secondary, origin glyph, 156–200) and **New era** (primary, 140 · 190) |
 
 - **Playing again in one tap:** «Water again» goes straight to Placement (§6.3) with the same origin and difficulty and a new world seed. Back from there leads to Origin pick with that origin selected. New era goes to Origin pick, as always.
-- **What gives way at 667×375:** the card scrolls, so the score's parts slip under the edge when there is news; the score itself never does. Then the third line of the nudge. Tier, story, what was missing, score, rank and the bar are always whole.
+- **What gives way at 667×375:** the card scrolls, so the score's parts slip under the edge when there is news; the score itself never does. Then the third line of the nudge, and the end of what shaped it (the left column scrolls). Tier, story, what was missing, score, rank and the bar are always whole.
 
 **How it comes in.** The era replays, the score grows with it, and what it left lands last. The layout is final from the first frame: nothing moves to make room.
 

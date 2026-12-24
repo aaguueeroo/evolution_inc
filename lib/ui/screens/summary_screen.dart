@@ -24,6 +24,7 @@ import '../routes.dart';
 import '../sounds.dart';
 import '../widgets/buttons.dart';
 import '../widgets/era_record_strip.dart';
+import '../widgets/first_line_icon.dart';
 import '../widgets/game_frame.dart';
 import '../widgets/labelled_button.dart';
 import '../widgets/notebook_marks.dart';
@@ -130,7 +131,7 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
         ),
       ),
     );
-    final story = ReadingOrder(1, child: _story(context, f));
+    final story = _story(context, f);
     final card = ReadingOrder(2, child: _fadeIn(SummaryMotion.card, _card(context, f, scrolls: !large)));
     final nudgeRow = nudge == null
         ? null
@@ -149,7 +150,7 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  story,
+                  ReadingOrder(1, child: story),
                   const SizedBox(height: AppSpace.l),
                   card,
                   if (nudgeRow != null) ...[const SizedBox(height: AppSpace.s), nudgeRow],
@@ -170,11 +171,17 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, box) => SingleChildScrollView(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(minHeight: box.maxHeight),
-                          child: Center(child: story),
+                    // Round its scroll: the order counts among siblings.
+                    child: ReadingOrder(
+                      1,
+                      child: LayoutBuilder(
+                        builder: (context, box) => ScrollFade(
+                          child: SingleChildScrollView(
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(minHeight: box.maxHeight),
+                              child: Center(child: story),
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -320,6 +327,31 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
             ),
           ],
         ),
+        if (eraShapedBy(context, r) case final lines when lines.isNotEmpty)
+          _fadeIn(
+            SummaryMotion.notes,
+            Padding(
+              padding: EdgeInsets.only(top: f.wide ? AppSpace.m : AppSpace.s),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _CardHeading(l10n.summaryShapedTitle),
+                  for (final line in lines)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpace.xs),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          FirstLineIcon(line.icon, style: AppType.label, color: line.good ? AppColors.accent : AppColors.warning, size: 18),
+                          const SizedBox(width: AppSpace.s),
+                          Expanded(child: Text(line.text, semanticsLabel: spoken(line.text), style: AppType.label)),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }

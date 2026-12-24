@@ -89,6 +89,12 @@ final class RunStore {
   StreamSubscription<SimEvent>? _events;
   Future<void> _writes = Future.value();
 
+  /// Eras that ended and aren't in Best eras yet, oldest first. While there is
+  /// any, nothing is written over the slot, which holds the last save of the
+  /// first: that is what stays if the app is closed.
+  final List<EraRecord> _unrecorded = [];
+  Future<void> _recording = Future.value();
+
   /// Starts autosaving, gives the notebook what Best eras proves, and reads
   /// the slot.
   Future<void> start() async {
@@ -163,8 +169,9 @@ final class RunStore {
     if (sim == null || sim.snapshot.status != RunStatus.running) return _writes.then((_) => true);
     final json = {...sim.toSave(), _tallyKey: ?achievements.tally?.toJson()};
     // The notebook first: a save that already has a moment must never outlive
-    // the notebook that lacks it (ACH-5).
-    final written = _writes.then((_) => achievements.notebook.flush()).then((_) => saves.write(json)).then(
+    // the notebook that lacks it (ACH-5). And any era this save replaces.
+    final replaces = _unrecorded.isNotEmpty;
+    final written = _writes.then((_) => replaces ? _record() : achievements.notebook.flush()).then((_) => saves.write(json)).then(
       (_) {
         if (saved.value is UnreadableSave) saved.value = const NoSave();
         return true;
@@ -201,21 +208,26 @@ final class RunStore {
   void resumeSaved() {
     final s = saved.value;
     if (s is! ReadySave) return;
+    _unrecorded.removeWhere((e) => _isRunOf(e, s)); // it goes on
     achievements.eraResumed(s.snapshot, s.origin, s.tally);
     controller.resume(s.simulation, s.origin);
   }
 
   /// A new era replaces the saved one, which ends now and is scored
   /// (`dialog.replaceSave`). When that fails, the slot is read again: the era
-  /// that didn't end is still there to continue.
+  /// that didn't end is still there to continue. One that had ended already
+  /// is scored as it did, not as its last save.
   Future<void> replaceSaved() async {
     final s = saved.value;
     if (s is! ReadySave) return;
     saved.value = null;
     try {
-      final sim = s.simulation;
-      sim.submit(const EndRun());
-      if (sim.snapshot.outcome != null) await _record(_recordOf(sim.snapshot, s.tally));
+      if (_unrecorded.any((e) => _isRunOf(e, s))) {
+        await _record();
+      } else {
+        final sim = s.simulation..submit(const EndRun());
+        if (sim.snapshot.outcome != null) await _record(_recordOf(sim.snapshot, s.tally));
+      }
       await _writes;
       await saves.clear();
     } on Object catch (e) {
@@ -249,13 +261,33 @@ final class RunStore {
     contentVersion: content.contentVersion,
     endedAt: clock.now(),
     knowledge: tally?.knowledge,
+    epochs: tally?.epochs,
   );
 
+  static bool _isRunOf(EraRecord era, ReadySave save) =>
+      era.isRun(save.snapshot.seed, save.origin, save.snapshot.difficulty);
+
+  /// Writes [era] in Best eras, after any that couldn't be written before.
+  /// When it fails it is kept for the next time.
+  ///
   /// The notebook before anything that says the era is over: a kill in between
   /// plays the last stretch again instead of losing what it earned (ACH-5).
-  Future<int?> _record(EraRecord era) async {
-    await achievements.notebook.flush();
-    return eras.record(era);
+  Future<void> _record([EraRecord? era]) {
+    if (era != null) {
+      _unrecorded
+        ..removeWhere(era.isSameRun)
+        ..add(era);
+    }
+    final recorded = _recording.then((_) async {
+      await achievements.notebook.flush();
+      for (final e in [..._unrecorded]) {
+        final rank = await eras.record(e);
+        _unrecorded.remove(e);
+        if (lastEra.value?.$1 == e) lastEra.value = (e, rank);
+      }
+    });
+    _recording = recorded.onError((_, _) {});
+    return recorded;
   }
 
   /// The summary reads [lastEra] at once; its rank follows the write.
@@ -265,8 +297,7 @@ final class RunStore {
     final era = _recordOf(snap!, achievements.tally);
     lastEraNews = achievements.notebook.closeEra(achievements.tally?.startedAt);
     lastEra.value = (era, null);
-    final rank = await _record(era);
-    lastEra.value = (era, rank);
+    await _record(era);
     await _writes;
     // Never saved: the slot still holds what couldn't be read.
     if (saved.value is UnreadableSave) return;
