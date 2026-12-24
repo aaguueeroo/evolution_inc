@@ -112,6 +112,12 @@ abstract final class AppSize {
   static const stageMomentWidth = 400.0;
   static const stageMomentWidthWide = 440.0;
   static const coachMarkWidth = 270.0;
+  static const coachMarkMinWidth = 228.0;
+
+  /// Around the middle of the population a coach mark speaks of.
+  static const coachMarkClear = 32.0;
+  static const settingsWidth = 640.0;
+  static const settingsRowHeight = 56.0;
 
   /// From this width on, panels, cards and gaps take their wider sizes.
   static const wideScreen = 740.0;
@@ -155,12 +161,6 @@ abstract final class AppSize {
 /// selected region) share one soft shadow (0, 8, 24, black 40%).
 abstract final class AppElevation {
   static const shadow = [BoxShadow(color: AppColors.shadow, blurRadius: 24, offset: Offset(0, 8))];
-}
-
-/// The sheet grabber (05 §3).
-abstract final class AppGrabber {
-  static const width = 36.0;
-  static const height = 4.0;
 }
 
 abstract final class AppRadius {

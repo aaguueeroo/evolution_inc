@@ -1,5 +1,6 @@
 // Navigation (05 §3): Title → Origin pick → Start placement → Game → Run
-// summary; Best eras and Settings from the Title.
+// summary; Best eras and Settings from the Title;
+// How to play from Settings and the game's menu.
 
 import 'package:flutter/material.dart';
 
@@ -7,6 +8,7 @@ import '../sim/sim.dart';
 import 'screens/best_eras_screen.dart';
 import 'screens/game_screen.dart';
 import 'screens/genes_screen.dart';
+import 'screens/how_to_play_screen.dart';
 import 'screens/origin_pick_screen.dart';
 import 'screens/placement_screen.dart';
 import 'screens/settings_screen.dart';
@@ -43,5 +45,8 @@ abstract final class Routes {
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => GenesScreen(tree: tree, gene: gene)));
 
   static Future<void> settings(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CenteredPage(child: SettingsScreen())));
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
+
+  static Future<void> howToPlay(BuildContext context) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HowToPlayScreen()));
 }

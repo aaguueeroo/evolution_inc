@@ -269,11 +269,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String mapDialMoved(String dial, String now, String normal, String cause) {
-    return '$dial $now, normally $normal, because of $cause';
-  }
-
-  @override
   String a11yRegion(
     String region,
     String temperature,
@@ -995,51 +990,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get howto1 =>
-      '**Place life.** Your species starts as one population. It grows, spreads and dies on its own.';
+      '**The goal.** Turn your species into a civilization before the era ends: 24 epochs of one minute at 1×.';
 
   @override
   String get howto2 =>
-      '**Develop genes.** Spend EP on genes. Each one helps in some places and costs food everywhere.';
+      '**Your species.** It starts as one population and grows, spreads and dies on its own. You guide its genes.';
 
   @override
   String get howto3 =>
-      '**Watch the world.** Climate shifts, routes open and close, rivals arrive. Big events are warned one epoch ahead.';
+      '**The map.** Drag it and pinch to zoom. Tap a region to see who lives there and why they grow or shrink.';
 
   @override
   String get howto4 =>
-      '**Read the why.** Tap a region and «Why?» to see what moves your numbers.';
+      '**EP.** Evolution Points come on their own: a large population and harsh places give more. Tap the bonuses on the map.';
 
   @override
   String get howto5 =>
-      '**Grow a society.** Intelligence 3, Cooperation and Communication make a society. Keep it together and knowledge grows.';
+      '**Genes.** Spend EP on genes. Each one helps in some places, costs food in all, and makes the next ones cost more.';
 
   @override
   String get howto6 =>
-      '**Time.** An era has 24 epochs; an epoch is one minute at normal speed.';
+      '**The world.** The climate shifts, routes open and close, rivals arrive. Big events are warned one epoch ahead.';
+
+  @override
+  String get howto7 =>
+      '**Society.** Intelligence 3, Cooperation and Communication form a society. The World button shows what you still need.';
+
+  @override
+  String get howto8 =>
+      '**Civilization.** Knowledge grows while your society holds together. Fill its bar and you have a civilization.';
 
   @override
   String get tutorial1 =>
-      'This is your species. It grows and spreads on its own.';
+      'This is your species. It grows and spreads on its own. The goal: a civilization before the era ends.';
+
+  @override
+  String get tutorialMap =>
+      'Drag the map, and zoom with two fingers or this button. Tap a region to see what happens there.';
 
   @override
   String get tutorial2 =>
-      'You have EP for one gene. Genes help in some places and cost food everywhere.';
+      'You have EP for one gene. Choose it in Genes: it helps in some places and costs food in all.';
 
   @override
   String get tutorial3 =>
-      'Hunger and stress push life into new regions. A new region gives EP.';
+      'Hunger and stress push life into new regions. Each one leaves a bonus on the map: tap it.';
 
   @override
   String get tutorial4 =>
-      'Complex life: new genes are open. Tap here to see what a society needs.';
+      'Complex life: new genes are open. See what a society needs here or in World.';
 
   @override
   String get tutorial5 =>
-      'A gene you develop now is ready before this starts. Drop it when it\'s over.';
+      'A heat or cold gene you develop now is ready before this starts. Drop it when it\'s over.';
 
   @override
   String get tutorial6 =>
-      'Spreading costs cohesion. Knowledge only grows while your society holds together.';
+      'Fill the knowledge bar and you have a civilization. It only grows while cohesion holds.';
 
   @override
   String get tutorialNext => 'Next';
@@ -1229,12 +1236,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fedStarving => 'Starving';
 
   @override
-  String get traitShortHeat => 'Heat';
-
-  @override
-  String get traitShortCold => 'Cold';
-
-  @override
   String get cohesionTermBase => 'Base';
 
   @override
@@ -1264,25 +1265,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tierCivilization => 'Civilization';
 
   @override
-  String get extinctCauseCold => 'the cold took its last population';
-
-  @override
-  String get extinctCauseHeat => 'the heat took its last population';
-
-  @override
-  String get extinctCauseHunger => 'hunger took its last population';
-
-  @override
-  String extinctCauseRival(String rival) {
-    return 'the $rival hunted its last population';
-  }
-
-  @override
-  String extinctCauseEvent(String event) {
-    return '$event took its last population';
-  }
-
-  @override
   String get legendUnknown => '? Not found yet';
 
   @override
@@ -1300,11 +1282,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String a11yMap(String count) {
     return 'Map, $count regions';
-  }
-
-  @override
-  String a11yPopulationMark(String species, String population, String band) {
-    return '$species, $population, $band';
   }
 
   @override

@@ -79,6 +79,7 @@ final class WorldMapGame extends FlameGame {
       mainRegion: _mainRegion,
       wake: _wake,
     );
+    map.populationsAt = (region) => driver.frame == null ? null : spotsOf(atlas.byId[region]!).marks;
   }
 
   final MapWorld atlas;
