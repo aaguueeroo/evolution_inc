@@ -90,6 +90,9 @@ final class UnitValues {
   final int harshness;
 
   int get stress => sHeat + sCold;
+
+  /// Hard but survivable: what natural selection pays for (EP-1, PICK-2).
+  bool moderatelyHarsh(Balance b) => harshness > 0 && harshness <= b.harshMax;
 }
 
 UnitValues unitValues(Genome g, OriginDef? origin, EffectiveDials d, Balance b) {

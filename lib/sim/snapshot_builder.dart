@@ -63,6 +63,17 @@ final class SnapshotBuilder {
       ],
       genes: [for (final gene in c.genes) _gene(s, gene, previews)],
       offer: _offer(s, previews),
+      pickups: [
+        for (final p in s.player.pickups)
+          PickupView(
+            id: p.id,
+            region: p.region,
+            kind: p.kind,
+            value: p.value,
+            ticksLeft: p.expiresAt - s.tick,
+            ttlTicks: b.pickupTtlTicks,
+          ),
+      ],
       society: _society(s, genomes[SpeciesId.player]!),
       stageProgress: _stageProgress(s, genomes[SpeciesId.player]!),
       events: [

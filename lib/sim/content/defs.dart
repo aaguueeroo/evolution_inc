@@ -1,6 +1,6 @@
 // Immutable content definitions (architecture §3.1), parsed from
 // assets/data/*.json with the structural ranges of the schemas and spec §4.2.
-// Cross-file rules (V-01..V-19) live in content_validator.dart.
+// Cross-file rules (V-01..V-20) live in content_validator.dart.
 
 import '../ids.dart';
 import 'json_reader.dart';
@@ -881,6 +881,13 @@ final class Balance {
         kHarsh = j['kHarsh'].asDouble(min: 0),
         harshMax = j['harshMax'].asInt(min: 1, max: 6),
         epColony = j['epColony'].asDouble(min: 0),
+        pickupEveryTicks = j['pickupEveryTicks'].asInt(min: 10, max: 600),
+        pickupChance = j['pickupChance'].asDouble(min: 0, max: 1),
+        pickupTtlTicks = j['pickupTtlTicks'].asInt(min: 5, max: 600),
+        pickupMaxAlive = j['pickupMaxAlive'].asInt(min: 1, max: 7),
+        pickupHarshWeight = j['pickupHarshWeight'].asDouble(min: 1),
+        pickupIncomeTicks = j['pickupIncomeTicks'].asDouble(min: 0),
+        pickupMinEp = j['pickupMinEp'].asInt(min: 1),
         deckStartEpoch = j['deckStartEpoch'].asInt(min: 1),
         deckChance = j['deckChance'].asDouble(min: 0, max: 1),
         shiftEveryEpochs = j['shiftEveryEpochs'].asInt(min: 1),
@@ -968,6 +975,13 @@ final class Balance {
   final double kHarsh;
   final int harshMax;
   final double epColony;
+  final int pickupEveryTicks;
+  final double pickupChance;
+  final int pickupTtlTicks;
+  final int pickupMaxAlive;
+  final double pickupHarshWeight;
+  final double pickupIncomeTicks;
+  final int pickupMinEp;
   final int deckStartEpoch;
   final double deckChance;
   final int shiftEveryEpochs;

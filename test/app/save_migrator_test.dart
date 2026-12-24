@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:evolution_inc/app/persistence/save_migrator.dart';
 import 'package:evolution_inc/sim/sim.dart';
@@ -18,21 +19,25 @@ void main() {
     return (jsonDecode(jsonEncode(sim.toSave())) as Map).cast<String, Object?>();
   }
 
-  test('a save from an older schema loads through its migration steps, in order', () {
-    // A made-up schema 0 that called the seed «runSeed» and had no deck.
-    final old = currentSave()
-      ..['schemaVersion'] = 0
-      ..['runSeed'] = currentSave()['seed']
-      ..remove('seed')
-      ..remove('deck');
-    final steps = <SaveMigration>[
-      (from: 0, migrate: (s) => {...s, 'seed': s['runSeed'], 'deck': <Object>[]}..remove('runSeed')),
-    ];
-    final migrated = migrateSave(old, steps: steps);
-    expect(migrated['schemaVersion'], saveSchemaVersion);
-    final sim = Simulation.fromSave(content, migrated);
-    expect(sim.snapshot.tick, 90);
-    sim.step();
+  /// A real save written by a released version: Water, seed 7, tick 500,
+  /// every region settled.
+  Map<String, Object?> released(int schema) =>
+      (jsonDecode(File('test/fixtures/saves/schema_$schema.json').readAsStringSync()) as Map).cast<String, Object?>();
+
+  test('a schema 1 save, from before pickups, plays on to the end of its era', () {
+    final old = released(1);
+    final sim = Simulation.fromSave(content, migrateSave(old));
+    expect(sim.snapshot.tick, 500);
+    expect(sim.snapshot.pickups, isEmpty);
+    final rng = (sim.toSave()['rng']! as Map)['pickups'];
+    expect(rng, (newRun(content, seed: old['seed']! as int).toSave()['rng']! as Map)['pickups'], reason: 'seeded as at run start');
+    expect(sim.snapshot.log.map((l) => l.event).whereType<EpBonus>().where((e) => e.reason == EpBonusReason.colony), isNotEmpty);
+
+    final appeared = <PickupKind>{};
+    while (sim.snapshot.status == RunStatus.running) {
+      appeared.addAll(sim.step().events.whereType<PickupAppeared>().map((e) => e.kind));
+    }
+    expect(appeared, {PickupKind.naturalSelection}, reason: 'regions settled before were already paid');
   });
 
   test('a current save passes through; a newer one or a gap in the steps is refused', () {

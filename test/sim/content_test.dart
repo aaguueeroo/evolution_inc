@@ -59,6 +59,7 @@ void main() {
     'V-16': mutated(files, 'world.json', (j) => byId(j, 'regions', 'pale_crown')['name'] = {'en': '', 'es': 'Corona Pálida'}),
     'V-17': mutated(files, 'balance.json', (j) => byId(j, 'offerDrawbacks', 'heavy_gene')['id'] = 'Heavy Gene'),
     'V-18': mutated(files, 'balance.json', (j) => j['socInt'] = 2),
+    'V-20': mutated(files, 'balance.json', (j) => j['pickupTtlTicks'] = (j['pickupEveryTicks'] as int) + 1),
     'V-19': mutated(files, 'balance.json', (j) => j['contentVersion'] = '1.0'),
   };
 
@@ -68,6 +69,11 @@ void main() {
       expect(errors, contains(rule));
     });
   }
+
+  test('V-20: the new-region pickup must be a whole number', () {
+    final broken = mutated(files, 'balance.json', (j) => j['epColony'] = 10.5);
+    expect(_validate(broken).where((i) => i.level == IssueLevel.error).map((i) => i.rule), ['V-20']);
+  });
 
   test('CR-03: private food at or above the normal fed level is rejected', () {
     final broken = mutated(files, 'origins.json', (j) => byId(j, 'origins', 'earth')['ability']['shareOfNeed'] = 0.5);

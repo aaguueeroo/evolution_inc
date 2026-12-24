@@ -3,19 +3,21 @@ import 'systems/core_systems.dart';
 import 'systems/ecology_systems.dart';
 import 'systems/event_systems.dart';
 import 'systems/gene_systems.dart';
+import 'systems/pickup_systems.dart';
 import 'systems/rival_systems.dart';
 import 'systems/society_systems.dart';
 import 'systems/system.dart';
 import 'systems/world_systems.dart';
 import 'tick_context.dart';
 
-/// The fixed step order of spec §7.1 (architecture §6.3).
+/// The fixed step order of spec §7.1 (architecture §6.3). Several systems may
+/// share a step; they run in the order given.
 final class Pipeline {
   Pipeline(List<TickSystem> systems) : systems = List.unmodifiable(systems) {
     var last = -1;
     for (final s in systems) {
       final i = pipelineSteps.indexOf(s.step);
-      if (i <= last) throw StateError('pipeline step ${s.step} is out of order (spec §7.1)');
+      if (i < 0 || i < last) throw StateError('pipeline step ${s.step} is out of order (spec §7.1)');
       last = i;
     }
   }
@@ -43,6 +45,8 @@ final class Pipeline {
         SocietySystem(),
         StageSystem(),
         OfferExpirySystem(),
+        PickupExpirySystem(),
+        PickupSystem(),
         EndSystem(),
         ReportSystem(),
       ]);

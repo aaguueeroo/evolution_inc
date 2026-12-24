@@ -29,4 +29,6 @@ A command-line tool that plays thousands of runs headless with scripted players,
 
 ## Context for agents
 
+- Pickups are collected from a random stream of their own (`#pickups`), so `--collect` and `--collect-late` never change what a policy buys at random. An option that doesn't change the player must stay out of `Job.key`, which seeds the streams.
+- `--collect-late` plays like the accessibility setting: same EP, a few seconds later.
 - Phase 7 tunes data only with this tool; a rule change it suggests is a change request.

@@ -8,6 +8,7 @@ void main() {
       language: LanguageSetting.spanish,
       pauseForDecisions: false,
       haptics: false,
+      collectPickups: true,
       reduceMotion: ReduceMotionSetting.on,
       tutorialSeen: {1, 2},
       lastOrigin: 'fire',
@@ -15,7 +16,8 @@ void main() {
     final back = AppSettings.fromJson(s.toJson());
     expect(back.toJson(), s.toJson());
     final odd = AppSettings.fromJson({'language': 'klingon', 'reduceMotion': 7});
-    expect((odd.language, odd.reduceMotion, odd.pauseForDecisions), (LanguageSetting.system, ReduceMotionSetting.system, true));
+    expect((odd.language, odd.reduceMotion, odd.pauseForDecisions, odd.collectPickups),
+        (LanguageSetting.system, ReduceMotionSetting.system, true, false));
   });
 
   test('a change applies at once and is saved', () async {
