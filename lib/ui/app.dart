@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import '../app/app_scope.dart';
 import '../app/settings.dart';
 import '../l10n/app_localizations.dart';
+import 'launch_handover.dart';
 import 'screens/title_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
@@ -65,7 +66,7 @@ final class _EvolutionIncAppState extends State<EvolutionIncApp> {
             ],
             // Text scales up to 200%; the strip and the map cap it lower.
             builder: (context, child) => MediaQuery.withClampedTextScaling(maxScaleFactor: AppSize.maxTextScale, child: child!),
-            home: const TitleScreen(),
+            home: const LaunchHandover(child: TitleScreen()),
           ),
         ),
       );
