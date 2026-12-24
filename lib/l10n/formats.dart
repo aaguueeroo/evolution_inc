@@ -67,6 +67,12 @@ final class Formats {
         Stage.civilization => l10n.stageCivilization,
       };
 
+  String difficulty(Difficulty d) => switch (d) {
+        Difficulty.gentle => l10n.difficultyGentle,
+        Difficulty.normal => l10n.difficultyNormal,
+        Difficulty.harsh => l10n.difficultyHarsh,
+      };
+
   String fedBand(FedBand b) => switch (b) {
         FedBand.thriving => l10n.fedThriving,
         FedBand.atCapacity => l10n.fedAtCapacity,

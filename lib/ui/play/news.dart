@@ -5,13 +5,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show BoxHitTestResult, RenderProxyBox;
 
-import '../../app/map_controller.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../sounds.dart';
+import '../widgets/map_first.dart';
 import '../widgets/tap_ink.dart';
 
 @immutable
@@ -96,8 +95,8 @@ final class NewsArea extends StatelessWidget {
   static const _secondHalf = Interval(0.5, 1);
 
   @override
-  Widget build(BuildContext context) => _PickupsThrough(
-        map: context.services.map,
+  Widget build(BuildContext context) => MapFirst(
+        bonuses: true,
         child: ListenableBuilder(
           listenable: queue,
           builder: (context, _) {
@@ -126,30 +125,6 @@ final class NewsArea extends StatelessWidget {
           },
         ),
       );
-}
-
-/// Over the map, but not in the way of its bonuses: a touch on one is the
-/// map's.
-final class _PickupsThrough extends SingleChildRenderObjectWidget {
-  const _PickupsThrough({required this.map, required super.child});
-
-  final MapController map;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) => _RenderPickupsThrough(map);
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderPickupsThrough renderObject) => renderObject.map = map;
-}
-
-final class _RenderPickupsThrough extends RenderProxyBox {
-  _RenderPickupsThrough(this.map);
-
-  MapController map;
-
-  @override
-  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
-      !(map.pickupAt?.call(localToGlobal(position)) ?? false) && super.hitTest(result, position: position);
 }
 
 /// One line of news, as wide as its text.

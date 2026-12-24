@@ -122,6 +122,12 @@ abstract class AppLocalizations {
   /// **'New era'**
   String get titleNewRun;
 
+  /// No description provided for @titleNotebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Notebook'**
+  String get titleNotebook;
+
   /// No description provided for @titleLeaderboard.
   ///
   /// In en, this message translates to:
@@ -176,24 +182,6 @@ abstract class AppLocalizations {
   /// **'Choose your origin'**
   String get originTitle;
 
-  /// No description provided for @originStartsWith.
-  ///
-  /// In en, this message translates to:
-  /// **'Starts with {trait} +1'**
-  String originStartsWith(String trait);
-
-  /// No description provided for @originAbility.
-  ///
-  /// In en, this message translates to:
-  /// **'Ability'**
-  String get originAbility;
-
-  /// No description provided for @originStartRegions.
-  ///
-  /// In en, this message translates to:
-  /// **'Can start in'**
-  String get originStartRegions;
-
   /// No description provided for @originShines.
   ///
   /// In en, this message translates to:
@@ -211,6 +199,71 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose {origin}'**
   String originChoose(String origin);
+
+  /// No description provided for @a11yOriginCard.
+  ///
+  /// In en, this message translates to:
+  /// **'{origin}, {index} of {count}{selected, select, true{, selected} other{}}'**
+  String a11yOriginCard(
+    String origin,
+    String index,
+    String count,
+    String selected,
+  );
+
+  /// No description provided for @difficultyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty'**
+  String get difficultyLabel;
+
+  /// No description provided for @difficultyGentle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle'**
+  String get difficultyGentle;
+
+  /// No description provided for @difficultyNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get difficultyNormal;
+
+  /// No description provided for @difficultyHarsh.
+  ///
+  /// In en, this message translates to:
+  /// **'Harsh'**
+  String get difficultyHarsh;
+
+  /// No description provided for @difficultyGentleHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Rivals come later; hunger, heat and cold kill less.'**
+  String get difficultyGentleHelp;
+
+  /// No description provided for @difficultyNormalHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Stronger rivals, more events. Survival takes care.'**
+  String get difficultyNormalHelp;
+
+  /// No description provided for @difficultyHarshHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Rivals come soon and in numbers. Hunger kills faster.'**
+  String get difficultyHarshHelp;
+
+  /// No description provided for @a11yDifficulty.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty, {level}'**
+  String a11yDifficulty(String level);
+
+  /// No description provided for @a11yDifficultyRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{level}{selected, select, true{, selected} other{}}, {help}'**
+  String a11yDifficultyRow(String level, String selected, String help);
 
   /// No description provided for @originAirShines.
   ///
@@ -259,12 +312,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rivals crowd its rich home.'**
   String get originWaterStruggles;
-
-  /// No description provided for @a11yOriginPager.
-  ///
-  /// In en, this message translates to:
-  /// **'Origin {index} of {count}, {origin}'**
-  String a11yOriginPager(String index, String count, String origin);
 
   /// No description provided for @placementTitle.
   ///
@@ -317,8 +364,8 @@ abstract class AppLocalizations {
   /// No description provided for @placementPlace.
   ///
   /// In en, this message translates to:
-  /// **'Place life in {region}'**
-  String placementPlace(String region);
+  /// **'Place life here'**
+  String get placementPlace;
 
   /// No description provided for @a11yRegionStart.
   ///
@@ -426,12 +473,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Genes{n, plural, =0{} one{, 1 gene you can develop} other{, {n} genes you can develop}}'**
   String a11yGenesBadge(int n);
-
-  /// No description provided for @mapDialMoved.
-  ///
-  /// In en, this message translates to:
-  /// **'{dial} {now}, normally {normal}, because of {cause}'**
-  String mapDialMoved(String dial, String now, String normal, String cause);
 
   /// No description provided for @a11yRegion.
   ///
@@ -1150,6 +1191,12 @@ abstract class AppLocalizations {
   /// **'Paused'**
   String get pauseTitle;
 
+  /// No description provided for @pauseEra.
+  ///
+  /// In en, this message translates to:
+  /// **'{origin} · {difficulty}'**
+  String pauseEra(String origin, String difficulty);
+
   /// No description provided for @pauseResume.
   ///
   /// In en, this message translates to:
@@ -1435,73 +1482,91 @@ abstract class AppLocalizations {
   /// No description provided for @howto1.
   ///
   /// In en, this message translates to:
-  /// **'**Place life.** Your species starts as one population. It grows, spreads and dies on its own.'**
+  /// **'**The goal.** Turn your species into a civilization before the era ends: 24 epochs of one minute at 1×.'**
   String get howto1;
 
   /// No description provided for @howto2.
   ///
   /// In en, this message translates to:
-  /// **'**Develop genes.** Spend EP on genes. Each one helps in some places and costs food everywhere.'**
+  /// **'**Your species.** It starts as one population and grows, spreads and dies on its own. You guide its genes.'**
   String get howto2;
 
   /// No description provided for @howto3.
   ///
   /// In en, this message translates to:
-  /// **'**Watch the world.** Climate shifts, routes open and close, rivals arrive. Big events are warned one epoch ahead.'**
+  /// **'**The map.** Drag it and pinch to zoom. Tap a region to see who lives there and why they grow or shrink.'**
   String get howto3;
 
   /// No description provided for @howto4.
   ///
   /// In en, this message translates to:
-  /// **'**Read the why.** Tap a region and «Why?» to see what moves your numbers.'**
+  /// **'**EP.** Evolution Points come on their own: a large population and harsh places give more. Tap the bonuses on the map.'**
   String get howto4;
 
   /// No description provided for @howto5.
   ///
   /// In en, this message translates to:
-  /// **'**Grow a society.** Intelligence 3, Cooperation and Communication make a society. Keep it together and knowledge grows.'**
+  /// **'**Genes.** Spend EP on genes. Each one helps in some places, costs food in all, and makes the next ones cost more.'**
   String get howto5;
 
   /// No description provided for @howto6.
   ///
   /// In en, this message translates to:
-  /// **'**Time.** An era has 24 epochs; an epoch is one minute at normal speed.'**
+  /// **'**The world.** The climate shifts, routes open and close, rivals arrive. Big events are warned one epoch ahead.'**
   String get howto6;
+
+  /// No description provided for @howto7.
+  ///
+  /// In en, this message translates to:
+  /// **'**Society.** Intelligence 3, Cooperation and Communication form a society. The World button shows what you still need.'**
+  String get howto7;
+
+  /// No description provided for @howto8.
+  ///
+  /// In en, this message translates to:
+  /// **'**Civilization.** Knowledge grows while your society holds together. Fill its bar and you have a civilization.'**
+  String get howto8;
 
   /// No description provided for @tutorial1.
   ///
   /// In en, this message translates to:
-  /// **'This is your species. It grows and spreads on its own.'**
+  /// **'This is your species. It grows and spreads on its own. The goal: a civilization before the era ends.'**
   String get tutorial1;
+
+  /// No description provided for @tutorialMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the map, and zoom with two fingers or this button. Tap a region to see what happens there.'**
+  String get tutorialMap;
 
   /// No description provided for @tutorial2.
   ///
   /// In en, this message translates to:
-  /// **'You have EP for one gene. Genes help in some places and cost food everywhere.'**
+  /// **'You have EP for one gene. Choose it in Genes: it helps in some places and costs food in all.'**
   String get tutorial2;
 
   /// No description provided for @tutorial3.
   ///
   /// In en, this message translates to:
-  /// **'Hunger and stress push life into new regions. A new region gives EP.'**
+  /// **'Hunger and stress push life into new regions. Each one leaves a bonus on the map: tap it.'**
   String get tutorial3;
 
   /// No description provided for @tutorial4.
   ///
   /// In en, this message translates to:
-  /// **'Complex life: new genes are open. Tap here to see what a society needs.'**
+  /// **'Complex life. The way to a civilization is a society: see what it needs here or in World.'**
   String get tutorial4;
 
   /// No description provided for @tutorial5.
   ///
   /// In en, this message translates to:
-  /// **'A gene you develop now is ready before this starts. Drop it when it\'s over.'**
+  /// **'A heat or cold gene you develop now is ready before this starts. Drop it when it\'s over.'**
   String get tutorial5;
 
   /// No description provided for @tutorial6.
   ///
   /// In en, this message translates to:
-  /// **'Spreading costs cohesion. Knowledge only grows while your society holds together.'**
+  /// **'Fill the knowledge bar and you have a civilization. It only grows while cohesion holds.'**
   String get tutorial6;
 
   /// No description provided for @tutorialNext.
@@ -1822,18 +1887,6 @@ abstract class AppLocalizations {
   /// **'Starving'**
   String get fedStarving;
 
-  /// No description provided for @traitShortHeat.
-  ///
-  /// In en, this message translates to:
-  /// **'Heat'**
-  String get traitShortHeat;
-
-  /// No description provided for @traitShortCold.
-  ///
-  /// In en, this message translates to:
-  /// **'Cold'**
-  String get traitShortCold;
-
   /// No description provided for @cohesionTermBase.
   ///
   /// In en, this message translates to:
@@ -1888,36 +1941,6 @@ abstract class AppLocalizations {
   /// **'Civilization'**
   String get tierCivilization;
 
-  /// No description provided for @extinctCauseCold.
-  ///
-  /// In en, this message translates to:
-  /// **'the cold took its last population'**
-  String get extinctCauseCold;
-
-  /// No description provided for @extinctCauseHeat.
-  ///
-  /// In en, this message translates to:
-  /// **'the heat took its last population'**
-  String get extinctCauseHeat;
-
-  /// No description provided for @extinctCauseHunger.
-  ///
-  /// In en, this message translates to:
-  /// **'hunger took its last population'**
-  String get extinctCauseHunger;
-
-  /// No description provided for @extinctCauseRival.
-  ///
-  /// In en, this message translates to:
-  /// **'the {rival} hunted its last population'**
-  String extinctCauseRival(String rival);
-
-  /// No description provided for @extinctCauseEvent.
-  ///
-  /// In en, this message translates to:
-  /// **'{event} took its last population'**
-  String extinctCauseEvent(String event);
-
   /// No description provided for @legendUnknown.
   ///
   /// In en, this message translates to:
@@ -1953,12 +1976,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Map, {count} regions'**
   String a11yMap(String count);
-
-  /// No description provided for @a11yPopulationMark.
-  ///
-  /// In en, this message translates to:
-  /// **'{species}, {population}, {band}'**
-  String a11yPopulationMark(String species, String population, String band);
 
   /// No description provided for @a11yGeneNode.
   ///

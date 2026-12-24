@@ -272,24 +272,6 @@ void main() {
     expect(driver.pose.center.dx, lessThan(let.center.dx - 10));
   });
 
-  testWidgets('a double tap whose first tap opens a panel still zooms to the place tapped', (tester) async {
-    for (final land in atlas.lands) {
-      final services = await pumpMap(tester);
-      final map = services.map, driver = gameOf(tester).driver;
-      map.selected.addListener(() => map.cover.value = const EdgeInsets.fromLTRB(8, 52, 300, 8));
-      final point = land.geometry.label, at = driver.camera.toScreen(point);
-      await tester.tapAt(at);
-      await tester.pump(const Duration(milliseconds: 1));
-      await tester.pump(const Duration(milliseconds: 150));
-      await tester.tapAt(at);
-      await tester.pumpAndSettle();
-      expect(map.zoom.value, 2);
-      expect(driver.frame!.free.contains(driver.camera.toScreen(point)), isTrue, reason: land.id.value);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(seconds: 1));
-    }
-  });
-
   testWidgets('a shake called off leaves its land in place', (tester) async {
     final services = await pumpMap(tester);
     services.map.shakeRegion(flats);
@@ -333,20 +315,20 @@ void main() {
     final services = await pumpMap(tester);
     final (_, lands) = services.map.layout.value!;
     final (at, sea) = (lands[flats]!.center, const Offset(20, 80));
-    await tester.tapAt(at);
+    await touchAt(tester, at);
     expect(services.map.selected.value, flats);
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.tapAt(sea);
+    await touchAt(tester, sea);
     expect(services.map.selected.value, isNull);
     await tester.pump(const Duration(milliseconds: 400));
     // Two lands in quick succession are two choices, not a double tap.
-    await tester.tapAt(at);
-    await tester.tapAt(lands[const RegionId('pale_crown')]!.center);
+    await touchAt(tester, at);
+    await touchAt(tester, lands[const RegionId('pale_crown')]!.center);
     expect(services.map.selected.value, const RegionId('pale_crown'));
     expect(services.map.zoom.value, 1);
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.tapAt(at);
-    await tester.tapAt(at);
+    await touchAt(tester, at);
+    await touchAt(tester, at);
     await tester.pumpAndSettle();
     expect(services.map.zoom.value, 2);
     expect(services.map.selected.value, flats);

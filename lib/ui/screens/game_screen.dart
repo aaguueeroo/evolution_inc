@@ -9,10 +9,10 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart' show OrdinalSortKey;
 
 import '../../app/game_controller.dart';
 import '../../app/map_controller.dart';
+import '../../app/tutorial.dart';
 import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
@@ -23,7 +23,6 @@ import '../play/coach_mark.dart';
 import '../play/game_menu.dart';
 import '../play/game_strip.dart';
 import '../play/gene_texts.dart';
-import '../play/how_to_play.dart';
 import '../play/log_tab.dart';
 import '../play/map_chrome.dart';
 import '../play/news.dart';
@@ -33,10 +32,16 @@ import '../play/world_panel.dart';
 import '../routes.dart';
 import '../sounds.dart';
 import '../widgets/game_frame.dart';
+import '../widgets/map_first.dart';
+import '../widgets/reading_order.dart';
 import '../widgets/side_panel.dart';
 
 final class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  const GameScreen({super.key, this.mapKey});
+
+  /// The map of the placement that began this era: it stays the same one, so
+  /// the world doesn't jump (08 §6.3).
+  final GlobalKey? mapKey;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -56,7 +61,7 @@ final class _GameScreenState extends State<GameScreen> {
   WorldTab _worldTab = WorldTab.stage;
 
   // The stage moment, and one that waits behind a card.
-  (String, String, int)? _stageMoment;
+  (String, String, TutorialBeat)? _stageMoment;
   Timer? _stageTimer;
 
   // EP that arrived in one go, for a moment beside the EP.
@@ -75,12 +80,11 @@ final class _GameScreenState extends State<GameScreen> {
   late final MapController _map;
   late final ValueNotifier<int> _failedAutosaves;
 
-  // Tutorial (05 §7): six beats, each once, one at a time.
+  // Tutorial (08 §6.13): its beats, each once, one at a time.
   final _stageKey = GlobalKey();
-  final _genesKey = GlobalKey();
-  final List<int> _beats = [];
-  final Map<int, RegionId> _beatRegions = {};
-  int? _beat;
+  final List<TutorialBeat> _beats = [];
+  final Map<TutorialBeat, RegionId> _beatRegions = {};
+  TutorialBeat? _beat;
   bool _tutorialPaused = false;
 
   @override
@@ -91,7 +95,8 @@ final class _GameScreenState extends State<GameScreen> {
       ..selected.value = null
       ..selected.addListener(_onSelected)
       ..taps.addListener(_onMapTap)
-      ..pickup.addListener(_onPickupTap);
+      ..pickup.addListener(_onPickupTap)
+      ..playerMoves.addListener(_onMapMoved);
     _failedAutosaves = s.runs.failedAutosaves..addListener(_onSaveFailed);
     _events = s.controller.events.listen(_onEvent);
     _logMark = LogMark.of(visibleLog(s.controller.snapshot.value?.log ?? const []));
@@ -102,8 +107,9 @@ final class _GameScreenState extends State<GameScreen> {
       if (!mounted || snap == null || snap.status != RunStatus.running) return;
       _queuePending(snap);
       final home = snap.regions.where((r) => r.populations.any((p) => p.species == SpeciesId.player)).firstOrNull;
-      _queueBeat(1, region: home?.id);
-      _queueBeat(2);
+      _queueBeat(TutorialBeat.species, region: home?.id);
+      _queueBeat(TutorialBeat.map);
+      _queueBeat(TutorialBeat.genes);
     });
   }
 
@@ -182,21 +188,21 @@ final class _GameScreenState extends State<GameScreen> {
   RegionId? get _homeRegion =>
       _c.snapshot.value?.log.map((l) => l.event).whereType<LifePlaced>().firstOrNull?.region;
 
-  void _queueBeat(int beat, {RegionId? region}) {
-    if (!mounted || _seenBeats.contains(beat) || _beat == beat || _beats.contains(beat)) return;
+  void _queueBeat(TutorialBeat beat, {RegionId? region}) {
+    if (!mounted || beat.seenIn(_seenBeats) || _beat == beat || _beats.contains(beat)) return;
     _beats.add(beat);
     if (region != null) _beatRegions[beat] = region;
     _nextBeat();
   }
 
-  /// Beats 1 and 2 hold the game paused; the rest show while it runs. None
+  /// The opening beats hold the game paused; the rest show while it runs. None
   /// starts while a card or a stage moment is up, and one that was up hides
   /// until they are gone.
   void _nextBeat() {
     if (_beats.isEmpty || _beat != null || _showingCards || _stageMoment != null) return;
     final beat = _beats.removeAt(0);
     _lightBeat(beat);
-    if (beat <= 2) {
+    if (beat.opening) {
       _c.pause();
       _tutorialPaused = true;
     }
@@ -209,7 +215,7 @@ final class _GameScreenState extends State<GameScreen> {
   void _holdNews() => _news.held = _showingCards || _stageMoment != null || _beat != null || _inGenes;
 
   /// The land a beat is about, lit but not outlined: nothing threatens it.
-  void _lightBeat(int beat) {
+  void _lightBeat(TutorialBeat beat) {
     final region = _beatRegions[beat];
     if (region != null) _map.highlight.value = MapHighlight(MapHighlightKind.regions, {region}, false);
   }
@@ -219,7 +225,7 @@ final class _GameScreenState extends State<GameScreen> {
     final beat = _beat;
     if (beat == null) return;
     if (_beatRegions.remove(beat) != null) _map.highlight.value = MapHighlight.none;
-    context.readServices.settings.update((s) => s.copyWith(tutorialSeen: skip ? {1, 2, 3, 4, 5, 6} : {...s.tutorialSeen, beat}));
+    context.readServices.settings.update((s) => s.copyWith(tutorialSeen: skip ? TutorialBeat.all : {...s.tutorialSeen, beat.id}));
     if (skip) {
       _beats.clear();
       _beatRegions.clear();
@@ -227,15 +233,20 @@ final class _GameScreenState extends State<GameScreen> {
     setState(() => _beat = null);
     _holdNews();
     // The game stays paused only while another paused beat follows.
-    final pausedNext = _beats.isNotEmpty && _beats.first <= 2;
+    final pausedNext = _beats.isNotEmpty && _beats.first.opening;
     if (_tutorialPaused && !pausedNext) {
       _tutorialPaused = false;
       _c.play(1);
     }
-    // The second beat leads into the Genes screen (E1: a first gene within a
-    // minute of New era).
-    if (beat == 2 && !skip) _openGenes();
+    // Its beat leads into the Genes screen (E1: a first gene within a minute
+    // of New era).
+    if (beat == TutorialBeat.genes && !skip) _openGenes();
     _nextBeat();
+  }
+
+  /// A player who drags or zooms the map doesn't need to be told how.
+  void _onMapMoved() {
+    if (mounted && _beat == TutorialBeat.map) _beatDone();
   }
 
   /// Genes hides the whole map, so the game waits (LX-01) and then goes on
@@ -263,59 +274,115 @@ final class _GameScreenState extends State<GameScreen> {
     if (wasRunning && _c.clock.value.paused) _c.play();
   }
 
-  Widget _coachMark() {
+  Widget _coachMark(GameFrame frame) {
     final l10n = context.l10n;
     final beat = _beat!;
-    final text = switch (beat) {
-      1 => l10n.tutorial1,
-      2 => l10n.tutorial2,
-      3 => l10n.tutorial3,
-      4 => l10n.tutorial4,
-      5 => l10n.tutorial5,
-      _ => l10n.tutorial6,
-    };
-    final mark = CoachMark(
-      key: ValueKey(beat),
-      text: text,
-      onNext: _beatDone,
-      onSkip: () => _beatDone(skip: true),
-      target: switch (beat) {
-        2 => _genesKey,
-        4 || 6 => _stageKey,
-        _ => null,
-      },
-      pointUp: beat != 2,
-    );
-    final frame = GameFrame.of(context);
-    // Between the strip and the corner buttons, beside an open panel; there
-    // it takes the height it needs, and scrolls its text past that. At the
-    // right there are two buttons, one over the other: large text goes beside
-    // them, down to the bottom.
-    final region = _beatRegions[beat];
-    final layout = _map.layout.value;
-    final covered = _panelOpen ? frame.panelTotal : 0.0;
-    // A region's beat goes on the other half of the map from the region.
-    final rect = region == null ? null : layout?.$2[region];
-    final right = region != null && (rect == null || rect.center.dx < (layout!.$1.width - covered) / 2);
-    final scale = MediaQuery.textScalerOf(context).scale(1);
-    final aboveCorner = frame.cornerBottom + AppSize.cornerButtonHeight;
-    final overButtons = right && !_panelOpen;
-    final beside = overButtons && scale > 1;
-    // It widens with the text, so its two buttons still share a row; beside
-    // the corner buttons it has the height instead.
-    final card = AppSize.coachMarkWidth * (beside ? 1 : math.min(scale, 1.5));
-    final width = math.min(card + 2 * AppSpace.screenMargin, frame.size.width - covered - frame.side + 2 * AppSpace.s);
-    return Positioned(
-      top: frame.stripBottom,
-      bottom: beside ? frame.bottom : (overButtons ? aboveCorner + AppSpace.s + AppSize.touchTarget : aboveCorner),
-      left: right ? null : frame.side - AppSpace.s,
-      right: right ? (_panelOpen ? covered : frame.side + (beside ? CornerButton.widthOf(context) + AppSpace.s : 0)) - AppSpace.s : null,
-      width: width,
-      child: Align(
-        alignment: beat == 2 ? Alignment.bottomLeft : Alignment.topLeft,
-        child: mark,
+    return CoachMarkLayer(
+      place: _coachMarkPlace(frame, beat),
+      child: CoachMark(
+        key: ValueKey(beat),
+        text: switch (beat) {
+          TutorialBeat.species => l10n.tutorial1,
+          TutorialBeat.map => l10n.tutorialMap,
+          TutorialBeat.genes => l10n.tutorial2,
+          TutorialBeat.migration => l10n.tutorial3,
+          TutorialBeat.complexLife => l10n.tutorial4,
+          TutorialBeat.climate => l10n.tutorial5,
+          TutorialBeat.society => l10n.tutorial6,
+        },
+        onNext: _beatDone,
+        onSkip: () => _beatDone(skip: true),
       ),
     );
+  }
+
+  /// Beside what the beat speaks of, off the corner buttons and an open panel.
+  /// Its text scrolls when there isn't the height.
+  CoachMarkPlace _coachMarkPlace(GameFrame frame, TutorialBeat beat) {
+    const gap = AppSpace.s, near = AppSpace.xs;
+    final size = frame.size;
+    final covered = _panelOpen ? frame.panelTotal : 0.0;
+    final left = frame.side, right = size.width - covered - (_panelOpen ? gap : frame.side);
+    final top = frame.stripBottom + near;
+    final corner = CornerButton.widthOf(context);
+    final genes = Rect.fromLTWH(left, size.height - frame.cornerBottom - AppSize.cornerButtonHeight, corner, AppSize.cornerButtonHeight);
+    final mapView = Rect.fromLTWH(
+      right - AppSize.touchTarget,
+      (_panelOpen ? size.height - frame.cornerBottom : genes.top - gap) - AppSize.touchTarget,
+      AppSize.touchTarget,
+      AppSize.touchTarget,
+    );
+    // It widens with the text, so its two buttons still share a row.
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final width = math.min(AppSize.coachMarkWidth * math.min(scale, 1.5), right - left);
+
+    /// As far down as the buttons in the corners let it go.
+    Rect column(double from, double to) => Rect.fromLTRB(
+          from,
+          top,
+          to,
+          [
+            size.height - frame.cornerBottom,
+            if (from < genes.right + gap) genes.top - gap,
+            if (to > mapView.left - gap) mapView.top - gap,
+            if (!_panelOpen && to > right - corner - gap) genes.top - gap,
+          ].reduce(math.min),
+        );
+
+    switch (beat) {
+      case TutorialBeat.map when !_panelOpen:
+        // Down to the World button, which is under it.
+        final area = Rect.fromLTRB(math.max(left, mapView.left - near - CoachMarkPointer.depth - width), top, mapView.left - near, genes.top - gap);
+        return CoachMarkPlace(area, pointer: AxisDirection.right, target: mapView.center);
+      case TutorialBeat.map:
+        final area = Rect.fromLTRB(right - width, top, right, mapView.top - near);
+        return CoachMarkPlace(area, pointer: AxisDirection.down, target: mapView.center);
+      case TutorialBeat.genes:
+        final area = Rect.fromLTRB(left, top, left + width, genes.top - near);
+        return CoachMarkPlace(area, pointer: AxisDirection.down, target: genes.center);
+      case TutorialBeat.complexLife || TutorialBeat.society:
+        final chip = _stageKey.currentContext?.findRenderObject() as RenderBox?;
+        return CoachMarkPlace(
+          column(left, left + width),
+          pointer: AxisDirection.up,
+          target: chip == null || !chip.hasSize ? Offset(left, 0) : chip.localToGlobal(chip.size.center(Offset.zero)),
+        );
+      case TutorialBeat.species || TutorialBeat.migration || TutorialBeat.climate:
+        break;
+    }
+
+    // Beside the land, at the right if there is room; over its edge if there
+    // isn't, but always off its populations. Low on the map it is narrower, to
+    // stand between the corner buttons.
+    final region = _beatRegions[beat];
+    final land = _map.layout.value?.$2[region], life = region == null ? null : _map.populationsAt?.call(region);
+    if (land != null && life != null) {
+      const clear = AppSize.coachMarkClear;
+      final full = width + CoachMarkPointer.depth;
+      final least = full * AppSize.coachMarkMinWidth / AppSize.coachMarkWidth;
+      for (final (from, to, need) in [
+        (left, right, full),
+        (genes.right + gap, right - (_panelOpen ? 0 : corner + gap), least),
+        // Large text: narrower, rather than over the life it speaks of.
+        (left, right, math.min(least, AppSize.coachMarkWidth)),
+      ]) {
+        final start = math.min(math.max(land.right, life.dx + clear), to - need);
+        final end = math.max(math.min(land.left, life.dx - clear), from + need);
+        for (final (area, pointer) in [
+          if (start >= life.dx + clear) (column(start, math.min(to, start + full)), AxisDirection.left),
+          if (end <= life.dx - clear) (column(math.max(from, end - full), end), AxisDirection.right),
+        ]) {
+          if (life.dy > area.top + AppRadius.card && life.dy < area.bottom - AppRadius.card - CoachMarkPointer.breadth / 2) {
+            return CoachMarkPlace(area, pointer: pointer, target: life);
+          }
+        }
+      }
+    }
+    // No room beside it: the other half of the map, clear of the buttons at
+    // the right, which stand one over the other.
+    final farSide = land == null || land.center.dx < (left + right) / 2;
+    final from = farSide ? math.max(left, right - (_panelOpen ? 0 : corner + gap) - width) : left;
+    return CoachMarkPlace(column(from, from + width));
   }
 
   @override
@@ -331,7 +398,8 @@ final class _GameScreenState extends State<GameScreen> {
     _map
       ..selected.removeListener(_onSelected)
       ..taps.removeListener(_onMapTap)
-      ..pickup.removeListener(_onPickupTap);
+      ..pickup.removeListener(_onPickupTap)
+      ..playerMoves.removeListener(_onMapMoved);
     _failedAutosaves.removeListener(_onSaveFailed);
     _events?.cancel();
     _stageTimer?.cancel();
@@ -382,9 +450,9 @@ final class _GameScreenState extends State<GameScreen> {
         news = NewsItem(kind: 'extinct', text: l10n.bannerRivalExtinct(names.rival(RivalId(species.value))));
       case RegionSettled(:final region, :final species, firstTimeForPlayer: true) when species == SpeciesId.player:
         news = NewsItem(kind: 'settled', text: l10n.bannerSettled(names.region(region)));
-        // Beat 3 is about migrating: the placed population settling in its
+        // Its beat is about migrating: the placed population settling in its
         // own region is not it.
-        if (region != _homeRegion) _queueBeat(3, region: region);
+        if (region != _homeRegion) _queueBeat(TutorialBeat.migration, region: region);
       case RegionLost(:final region, :final species, :final causes) when species == SpeciesId.player:
         final losses = [for (final c in causes) if (c.amount < 0) c]..sort((a, b) => a.amount.compareTo(b.amount));
         news = NewsItem(
@@ -465,10 +533,9 @@ final class _GameScreenState extends State<GameScreen> {
         final regions = target.route != null
             ? {for (final r in s.content.routes) if (r.id == target.route) ...[r.a, r.b]}
             : {...?target.regions};
-        // Beat 5 is about getting ready for a climate change: not for a
-        // route opening or closing.
-        final beat5 = !_seenBeats.contains(5) && target.route == null;
-        if (beat5) s.settings.update((v) => v.copyWith(tutorialSeen: {...v.tutorialSeen, 5}));
+        // Its beat speaks of heat and cold genes: only for a change of climate.
+        final tip = !TutorialBeat.climate.seenIn(_seenBeats) && def.effects.any((e) => e is GlobalClimateEffect);
+        if (tip) s.settings.update((v) => v.copyWith(tutorialSeen: {...v.tutorialSeen, TutorialBeat.climate.id}));
         final choice = await s.sound.card(
           SoundCue.warning,
           () => _pointingAt(
@@ -477,7 +544,7 @@ final class _GameScreenState extends State<GameScreen> {
               context,
               def,
               places: [for (final r in regions) names.region(r)],
-              tip: beat5 ? context.l10n.tutorial5 : null,
+              tip: tip ? context.l10n.tutorial5 : null,
             ),
           ),
         );
@@ -547,8 +614,8 @@ final class _GameScreenState extends State<GameScreen> {
   void _showStageMoment(Stage stage) {
     final l10n = context.l10n;
     setState(() => _stageMoment = stage == Stage.complexLife
-        ? (l10n.stageComplexTitle, l10n.stageComplexUnlocks, 4)
-        : (l10n.stageSocietyTitle, l10n.stageSocietyUnlocks, 6));
+        ? (l10n.stageComplexTitle, l10n.stageComplexUnlocks, TutorialBeat.complexLife)
+        : (l10n.stageSocietyTitle, l10n.stageSocietyUnlocks, TutorialBeat.society));
     _holdNews();
     if (!_showingCards) _timeStageMoment();
   }
@@ -606,7 +673,7 @@ final class _GameScreenState extends State<GameScreen> {
       case MenuChoice.saveQuit:
         if (await _saveAndQuit()) return;
       case MenuChoice.howToPlay:
-        await showHowToPlaySheet(context);
+        await Routes.howToPlay(context);
       case MenuChoice.settings:
         await Routes.settings(context);
       case MenuChoice.resume:
@@ -735,15 +802,14 @@ final class _GameScreenState extends State<GameScreen> {
     final paused = clock.paused && snap.status == RunStatus.running && moment == null && _beat == null;
 
     // The reader's order (08 §7.3), whatever is painted over what.
-    Widget ordered(double order, Widget child) =>
-        Semantics(container: true, explicitChildNodes: true, sortKey: OrdinalSortKey(order), child: child);
+    Widget ordered(double order, Widget child) => ReadingOrder(order, child: child);
 
     return Stack(
       children: [
         Positioned.fill(
           child: ordered(
             3,
-            map == null ? const SizedBox.expand() : map(context),
+            map == null ? const SizedBox.expand() : KeyedSubtree(key: widget.mapKey, child: map(context)),
           ),
         ),
         // Extinct: the lands lose their color before the summary.
@@ -772,11 +838,10 @@ final class _GameScreenState extends State<GameScreen> {
             child: ordered(
               5,
               GenesButton(
-                key: _genesKey,
                 snapshot: snap,
                 newGenes: GenesButton.withinReach(snap).difference(_genesSeen).length,
                 // Tapping Genes during its beat is that beat's Next.
-                onTap: () => _beat == 2 ? _beatDone() : _openGenes(),
+                onTap: () => _beat == TutorialBeat.genes ? _beatDone() : _openGenes(),
               ),
             ),
           ),
@@ -786,12 +851,14 @@ final class _GameScreenState extends State<GameScreen> {
               bottom: frame.cornerBottom,
               child: ordered(
                 6,
-                CornerButton(
-                  icon: GameIcon.world,
-                  label: context.l10n.dockWorld,
-                  badge: unseen == 0 ? null : badgeCount(unseen),
-                  semantics: context.l10n.a11yWorldBadge(unseen),
-                  onTap: () => _openWorld(unseen > 0 ? WorldTab.log : _worldTab),
+                MapFirst(
+                  child: CornerButton(
+                    icon: GameIcon.world,
+                    label: context.l10n.dockWorld,
+                    badge: unseen == 0 ? null : badgeCount(unseen),
+                    semantics: context.l10n.a11yWorldBadge(unseen),
+                    onTap: () => _openWorld(unseen > 0 ? WorldTab.log : _worldTab),
+                  ),
                 ),
               ),
             ),
@@ -800,11 +867,16 @@ final class _GameScreenState extends State<GameScreen> {
             bottom: frame.cornerBottom + (panel == null ? AppSize.cornerButtonHeight + AppSpace.s : 0),
             child: ordered(
               7,
-              ValueListenableBuilder<double>(
-                valueListenable: _map.zoom,
-                builder: (context, zoom, _) => MapViewButton(
-                  zoomedIn: zoom > 1,
-                  onTap: () => _map.moveCamera(zoom > 1 ? const ShowWholeWorld() : const ZoomIn()),
+              MapFirst(
+                child: ValueListenableBuilder<double>(
+                  valueListenable: _map.zoom,
+                  builder: (context, zoom, _) => MapViewButton(
+                    zoomedIn: zoom > 1,
+                    onTap: () {
+                      _map.moveCamera(zoom > 1 ? const ShowWholeWorld() : const ZoomIn());
+                      _onMapMoved();
+                    },
+                  ),
                 ),
               ),
             ),
@@ -820,7 +892,7 @@ final class _GameScreenState extends State<GameScreen> {
           top: frame.stripBottom,
           bottom: 0,
           right: 0,
-          child: ordered(4, SidePanelSlot(panel: panel)),
+          child: ordered(4, MapFirst(child: SidePanelSlot(panel: panel))),
         ),
         if (moment != null)
           Positioned(
@@ -853,8 +925,13 @@ final class _GameScreenState extends State<GameScreen> {
               ),
             ),
           ),
-        if (_beat != null && !_showingCards && moment == null) _coachMark(),
+        // It follows the land it points at when the map moves.
+        if (_beat != null && !_showingCards && moment == null)
+          Positioned.fill(child: ListenableBuilder(listenable: _map.layout, builder: (context, _) => _coachMark(frame))),
+        // The same element whatever comes and goes before it: a coach mark looks
+        // for the stage chip in it.
         Positioned(
+          key: const ValueKey('strip'),
           top: 0,
           left: 0,
           right: 0,

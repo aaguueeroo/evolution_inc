@@ -480,7 +480,7 @@ final class _EraPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = AppColors.outline.withValues(alpha: 0.4));
+    canvas.drawRect(Offset.zero & size, Paint()..color = AppColors.eraTrack);
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width * done, size.height), Paint()..color = AppColors.accent);
     for (final t in ticks) {
       canvas.drawRect(Rect.fromCenter(center: Offset(size.width * t, size.height / 2), width: 3, height: 9), Paint()..color = AppColors.warning);

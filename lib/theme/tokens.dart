@@ -9,12 +9,23 @@ abstract final class AppColors {
   static const surface = Color(0xFF171A2E);
   static const surfaceRaised = Color(0xFF20243D);
   static const outline = Color(0xFF646C9C);
+  /// The part of the era line still to come, and the line under a page's strip:
+  /// `outline` at 40%.
+  static const eraTrack = Color(0x66646C9C);
+
   static const scrim = Color(0x99000000);
   static const textPrimary = Color(0xFFF2F3F8);
   static const textSecondary = Color(0xFFA9AEC8);
   static const textDisabled = Color(0xFF6B7090);
   static const accent = Color(0xFF3DDBB7);
   static const onAccent = Color(0xFF062A22);
+
+  /// `surface` at 80%: a tile over the Title's map.
+  static const surfaceOverMap = Color(0xCC171A2E);
+
+  /// `accent` at 10% over `surface`: a chosen card or row.
+  static const accentFill = Color(0xFF1B2D3C);
+
   static const warning = Color(0xFFFFC857);
   static const danger = Color(0xFFFF6B78);
 
@@ -101,6 +112,12 @@ abstract final class AppSize {
   static const stageMomentWidth = 400.0;
   static const stageMomentWidthWide = 440.0;
   static const coachMarkWidth = 270.0;
+  static const coachMarkMinWidth = 228.0;
+
+  /// Around the middle of the population a coach mark speaks of.
+  static const coachMarkClear = 32.0;
+  static const settingsWidth = 640.0;
+  static const settingsRowHeight = 56.0;
 
   /// From this width on, panels, cards and gaps take their wider sizes.
   static const wideScreen = 740.0;
@@ -119,6 +136,18 @@ abstract final class AppSize {
   static const buttonHeight = 48.0;
   static const textButtonHeight = 48.0;
 
+  // The way into an era (08 §6.1, §6.2).
+  static const titleColumnWidth = 292.0;
+  static const titleColumnWidthWide = 320.0;
+  static const titleTileHeight = 52.0;
+  static const chooseButtonWidth = 180.0;
+  static const chooseButtonWidthWide = 220.0;
+  static const difficultyCardWidth = 320.0;
+  static const difficultyRowHeight = 60.0;
+
+  /// What fades at the edge of a list that goes on.
+  static const scrollFade = 16.0;
+
   /// The column of the screens that don't have their landscape layout yet.
   static const maxContentWidth = 440.0;
 
@@ -132,12 +161,6 @@ abstract final class AppSize {
 /// selected region) share one soft shadow (0, 8, 24, black 40%).
 abstract final class AppElevation {
   static const shadow = [BoxShadow(color: AppColors.shadow, blurRadius: 24, offset: Offset(0, 8))];
-}
-
-/// The sheet grabber (05 §3).
-abstract final class AppGrabber {
-  static const width = 36.0;
-  static const height = 4.0;
 }
 
 abstract final class AppRadius {

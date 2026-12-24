@@ -4,6 +4,8 @@ import 'package:evolution_inc/app/persistence/repositories.dart';
 import 'package:evolution_inc/app/services.dart';
 import 'package:evolution_inc/app/settings.dart';
 import 'package:evolution_inc/app/sound/sound_engine.dart';
+import 'package:evolution_inc/game/world_backdrop.dart';
+import 'package:evolution_inc/game/world_map_view.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:flutter/widgets.dart' show Scrollable, Size;
 import 'package:flutter_test/flutter_test.dart';
@@ -45,11 +47,13 @@ final class FixedClock implements Clock {
 
 final ContentCatalog testContent = shippedContent();
 
+/// [map]: with the real world map, in the game and behind the Title.
 AppServices testServices({
   AppSettings settings = const AppSettings(),
   ManualTicks? ticks,
   ContentCatalog? content,
   Clock? clock,
+  bool map = false,
   SoundEngine soundEngine = const SilentEngine(),
 }) {
   final stored = SettingsController(MemorySettingsRepository(settings), settings);
@@ -61,6 +65,8 @@ AppServices testServices({
     leaderboard: MemoryLeaderboardRepository(),
     clock: clock ?? FixedClock(DateTime.utc(2026, 12, 6)),
     soundEngine: soundEngine,
+    mapBuilder: map ? (context) => WorldMapView(services: AppScope.of(context)) : null,
+    backdropBuilder: map ? (context, cover) => WorldBackdrop(services: AppScope.of(context), cover: cover) : null,
   );
 }
 
@@ -87,4 +93,16 @@ void onPhone(WidgetTester tester, [Size size = smallPhone]) {
   tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
+}
+
+/// The test's clock, as the time of a touch: `tapAt` and `startGesture` say
+/// zero every time, and the map tells a double tap by its touches' times.
+Duration touchTime(WidgetTester tester) => Duration(microseconds: tester.binding.clock.now().microsecondsSinceEpoch);
+
+/// A tap at the time it is, its finger down for [held].
+Future<void> touchAt(WidgetTester tester, Offset at, {Duration held = Duration.zero}) async {
+  final finger = await tester.createGesture();
+  await finger.down(at, timeStamp: touchTime(tester));
+  if (held > Duration.zero) await tester.pump(held);
+  await finger.up(timeStamp: touchTime(tester));
 }

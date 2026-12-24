@@ -72,6 +72,19 @@ abstract final class MapCameraSize {
   static const touchMargin = 8.0;
 }
 
+/// The world as scenery behind the Title (08 §6.1).
+abstract final class MapBackdrop {
+  /// Against zoom 1 in the game.
+  static const zoom = 1.15;
+
+  /// Where the world begins, as a share of the screen's width: its lands show
+  /// beside the Title's column.
+  static const start = 0.28;
+
+  /// How far it drifts to each side, in units.
+  static const drift = 40.0;
+}
+
 /// What stands on the map, in pt.
 abstract final class MapSize {
   /// The scale (pt per unit) at zoom 1 on the smallest phone, 667 × 375: what

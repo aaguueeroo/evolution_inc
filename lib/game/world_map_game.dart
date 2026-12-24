@@ -79,6 +79,7 @@ final class WorldMapGame extends FlameGame {
       mainRegion: _mainRegion,
       wake: _wake,
     );
+    map.populationsAt = (region) => driver.frame == null ? null : spotsOf(atlas.byId[region]!).marks;
   }
 
   final MapWorld atlas;
@@ -197,17 +198,22 @@ final class WorldMapGame extends FlameGame {
 
   /// The bonus a tap at [point] means: its touch area wins over its land's.
   int? pickupAt(Offset point) {
-    const reach = MapSize.pickupTouch / 2;
     int? nearest;
     var least = double.infinity;
     for (final p in snapshot.value?.pickups ?? const <PickupView>[]) {
-      final away = point - pickupSpot(p.region);
-      if (away.dx.abs() > reach || away.dy.abs() > reach || away.distance >= least) continue;
-      least = away.distance;
+      final away = (point - pickupSpot(p.region)).distance;
+      if (!_onPickup(point, p.region) || away >= least) continue;
+      least = away;
       nearest = p.id;
     }
     return nearest;
   }
+
+  /// Whether a bonus that is fading away is under [point].
+  bool pickupFadesAt(Offset point) => _pickups.justLeft(_time).any((region) => _onPickup(point, region));
+
+  bool _onPickup(Offset point, RegionId region) =>
+      Rect.fromCircle(center: pickupSpot(region), radius: MapSize.pickupTouch / 2).contains(point);
 
   /// Where the bonus of [region] stands now.
   Offset pickupSpot(RegionId region) => driver.camera.toScreen(atlas.lands.firstWhere((l) => l.id == region).geometry.pickup);
@@ -294,7 +300,9 @@ final class WorldMapGame extends FlameGame {
     final nextTick = _shownTick != null && s.tick > _shownTick!;
     final scene = MapScene.of(s, atlas, content, before: nextTick ? before : null, progress: _tickProgress.clamp(0, 1));
     _tickProgress = nextTick ? 0 : 1;
-    if (before == null && s.tick == 0 && !look.reduceMotion) _appear = 0;
+    // Placement and the era share one map: life is new when the last scene had none.
+    final hadLife = before?.lands.any((l) => l.marks.any((m) => m.species == SpeciesId.player)) ?? false;
+    if (!hadLife && s.tick == 0 && !look.reduceMotion) _appear = 0;
     _pickups.show(s.pickups, _time, arriving: nextTick);
     _shownTick = s.tick;
     _scene = scene;

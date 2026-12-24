@@ -20,6 +20,7 @@
   },
   "titleContinue": "Continue",
   "titleNewRun": "New era",
+  "titleNotebook": "Notebook",
   "titleLeaderboard": "Best eras",
   "titleSettings": "Settings",
   "titleSaveError": "Your saved era couldn't be loaded. You can start a new one.",
@@ -29,22 +30,58 @@
   "dialogReplaceSaveConfirm": "Start new era",
   "dialogReplaceSaveCancel": "Keep playing it",
   "originTitle": "Choose your origin",
-  "originStartsWith": "Starts with {trait} +1",
-  "@originStartsWith": {
-    "placeholders": {
-      "trait": {
-        "type": "String"
-      }
-    }
-  },
-  "originAbility": "Ability",
-  "originStartRegions": "Can start in",
   "originShines": "Shines when",
   "originStruggles": "Struggles when",
   "originChoose": "Choose {origin}",
   "@originChoose": {
     "placeholders": {
       "origin": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yOriginCard": "{origin}, {index} of {count}{selected, select, true{, selected} other{}}",
+  "@a11yOriginCard": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "index": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "selected": {
+        "type": "String"
+      }
+    }
+  },
+  "difficultyLabel": "Difficulty",
+  "difficultyGentle": "Gentle",
+  "difficultyNormal": "Normal",
+  "difficultyHarsh": "Harsh",
+  "difficultyGentleHelp": "Rivals come later; hunger, heat and cold kill less.",
+  "difficultyNormalHelp": "Stronger rivals, more events. Survival takes care.",
+  "difficultyHarshHelp": "Rivals come soon and in numbers. Hunger kills faster.",
+  "a11yDifficulty": "Difficulty, {level}",
+  "@a11yDifficulty": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yDifficultyRow": "{level}{selected, select, true{, selected} other{}}, {help}",
+  "@a11yDifficultyRow": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "selected": {
+        "type": "String"
+      },
+      "help": {
         "type": "String"
       }
     }
@@ -57,20 +94,6 @@
   "originEarthStruggles": "It needs Mobility before its home pays off.",
   "originWaterShines": "The climate turns: its thermal genes come fast.",
   "originWaterStruggles": "Rivals crowd its rich home.",
-  "a11yOriginPager": "Origin {index} of {count}, {origin}",
-  "@a11yOriginPager": {
-    "placeholders": {
-      "index": {
-        "type": "String"
-      },
-      "count": {
-        "type": "String"
-      },
-      "origin": {
-        "type": "String"
-      }
-    }
-  },
   "placementTitle": "Where does life begin?",
   "placementHint": "Tap a bright region to see it.",
   "placementNotStart": "{origin} life can't start there.",
@@ -93,8 +116,26 @@
       }
     }
   },
-  "placementPlace": "Place life in {region}",
-  "@placementPlace": {
+  "placementPlace": "Place life here",
+  "a11yRegionStart": "{region}, you can start here, {temperature}, {terrain}, food {food} of 5",
+  "@a11yRegionStart": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "temperature": {
+        "type": "String"
+      },
+      "terrain": {
+        "type": "String"
+      },
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yRegionNotStart": "{region}, you can't start here",
+  "@a11yRegionNotStart": {
     "placeholders": {
       "region": {
         "type": "String"
@@ -192,23 +233,6 @@
     "placeholders": {
       "n": {
         "type": "int"
-      }
-    }
-  },
-  "mapDialMoved": "{dial} {now}, normally {normal}, because of {cause}",
-  "@mapDialMoved": {
-    "placeholders": {
-      "dial": {
-        "type": "String"
-      },
-      "now": {
-        "type": "String"
-      },
-      "normal": {
-        "type": "String"
-      },
-      "cause": {
-        "type": "String"
       }
     }
   },
@@ -855,6 +879,17 @@
   "civKeepGoing": "Keep going",
   "civEndNow": "End the era now",
   "pauseTitle": "Paused",
+  "pauseEra": "{origin} · {difficulty}",
+  "@pauseEra": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "difficulty": {
+        "type": "String"
+      }
+    }
+  },
   "pauseResume": "Resume",
   "pauseHowToPlay": "How to play",
   "pauseSettings": "Settings",
@@ -1005,18 +1040,21 @@
     }
   },
   "howtoTitle": "How to play",
-  "howto1": "**Place life.** Your species starts as one population. It grows, spreads and dies on its own.",
-  "howto2": "**Develop genes.** Spend EP on genes. Each one helps in some places and costs food everywhere.",
-  "howto3": "**Watch the world.** Climate shifts, routes open and close, rivals arrive. Big events are warned one epoch ahead.",
-  "howto4": "**Read the why.** Tap a region and «Why?» to see what moves your numbers.",
-  "howto5": "**Grow a society.** Intelligence 3, Cooperation and Communication make a society. Keep it together and knowledge grows.",
-  "howto6": "**Time.** An era has 24 epochs; an epoch is one minute at normal speed.",
-  "tutorial1": "This is your species. It grows and spreads on its own.",
-  "tutorial2": "You have EP for one gene. Genes help in some places and cost food everywhere.",
-  "tutorial3": "Hunger and stress push life into new regions. A new region gives EP.",
-  "tutorial4": "Complex life: new genes are open. Tap here to see what a society needs.",
-  "tutorial5": "A gene you develop now is ready before this starts. Drop it when it's over.",
-  "tutorial6": "Spreading costs cohesion. Knowledge only grows while your society holds together.",
+  "howto1": "**The goal.** Turn your species into a civilization before the era ends: 24 epochs of one minute at 1×.",
+  "howto2": "**Your species.** It starts as one population and grows, spreads and dies on its own. You guide its genes.",
+  "howto3": "**The map.** Drag it and pinch to zoom. Tap a region to see who lives there and why they grow or shrink.",
+  "howto4": "**EP.** Evolution Points come on their own: a large population and harsh places give more. Tap the bonuses on the map.",
+  "howto5": "**Genes.** Spend EP on genes. Each one helps in some places, costs food in all, and makes the next ones cost more.",
+  "howto6": "**The world.** The climate shifts, routes open and close, rivals arrive. Big events are warned one epoch ahead.",
+  "howto7": "**Society.** Intelligence 3, Cooperation and Communication form a society. The World button shows what you still need.",
+  "howto8": "**Civilization.** Knowledge grows while your society holds together. Fill its bar and you have a civilization.",
+  "tutorial1": "This is your species. It grows and spreads on its own. The goal: a civilization before the era ends.",
+  "tutorialMap": "Drag the map, and zoom with two fingers or this button. Tap a region to see what happens there.",
+  "tutorial2": "You have EP for one gene. Choose it in Genes: it helps in some places and costs food in all.",
+  "tutorial3": "Hunger and stress push life into new regions. Each one leaves a bonus on the map: tap it.",
+  "tutorial4": "Complex life. The way to a civilization is a society: see what it needs here or in World.",
+  "tutorial5": "A heat or cold gene you develop now is ready before this starts. Drop it when it's over.",
+  "tutorial6": "Fill the knowledge bar and you have a civilization. It only grows while cohesion holds.",
   "tutorialNext": "Next",
   "tutorialSkip": "Skip tutorial",
   "geneReadyInNode": "{epochs}",
@@ -1171,8 +1209,6 @@
   "fedThriving": "Thriving",
   "fedAtCapacity": "At capacity",
   "fedStarving": "Starving",
-  "traitShortHeat": "Heat",
-  "traitShortCold": "Cold",
   "cohesionTermBase": "Base",
   "cohesionTermCooperation": "Cooperation",
   "cohesionTermCommunication": "Communication",
@@ -1189,25 +1225,6 @@
   "tierSurvivor": "Survivor",
   "tierSociety": "Society",
   "tierCivilization": "Civilization",
-  "extinctCauseCold": "the cold took its last population",
-  "extinctCauseHeat": "the heat took its last population",
-  "extinctCauseHunger": "hunger took its last population",
-  "extinctCauseRival": "the {rival} hunted its last population",
-  "@extinctCauseRival": {
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      }
-    }
-  },
-  "extinctCauseEvent": "{event} took its last population",
-  "@extinctCauseEvent": {
-    "placeholders": {
-      "event": {
-        "type": "String"
-      }
-    }
-  },
   "legendUnknown": "? Not found yet",
   "legendLock": "Lock: not available yet; tap it to see why",
   "legendRing": "Ring: developing",
@@ -1217,20 +1234,6 @@
   "@a11yMap": {
     "placeholders": {
       "count": {
-        "type": "String"
-      }
-    }
-  },
-  "a11yPopulationMark": "{species}, {population}, {band}",
-  "@a11yPopulationMark": {
-    "placeholders": {
-      "species": {
-        "type": "String"
-      },
-      "population": {
-        "type": "String"
-      },
-      "band": {
         "type": "String"
       }
     }

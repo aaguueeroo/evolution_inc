@@ -29,6 +29,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get titleNewRun => 'Nueva era';
 
   @override
+  String get titleNotebook => 'Cuaderno';
+
+  @override
   String get titleLeaderboard => 'Mejores eras';
 
   @override
@@ -59,17 +62,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get originTitle => 'Elige tu origen';
 
   @override
-  String originStartsWith(String trait) {
-    return 'Empieza con $trait +1';
-  }
-
-  @override
-  String get originAbility => 'Habilidad';
-
-  @override
-  String get originStartRegions => 'Puede empezar en';
-
-  @override
   String get originShines => 'Brilla cuando';
 
   @override
@@ -78,6 +70,58 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String originChoose(String origin) {
     return 'Elegir $origin';
+  }
+
+  @override
+  String a11yOriginCard(
+    String origin,
+    String index,
+    String count,
+    String selected,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(selected, {
+      'true': ', seleccionado',
+      'other': '',
+    });
+    return '$origin, $index de $count$_temp0';
+  }
+
+  @override
+  String get difficultyLabel => 'Dificultad';
+
+  @override
+  String get difficultyGentle => 'Apacible';
+
+  @override
+  String get difficultyNormal => 'Normal';
+
+  @override
+  String get difficultyHarsh => 'Hostil';
+
+  @override
+  String get difficultyGentleHelp =>
+      'Los rivales tardan más; hambre, calor y frío matan menos.';
+
+  @override
+  String get difficultyNormalHelp =>
+      'Rivales más fuertes, más eventos. Sobrevivir cuesta.';
+
+  @override
+  String get difficultyHarshHelp =>
+      'Los rivales llegan pronto y son muchos. El hambre mata más.';
+
+  @override
+  String a11yDifficulty(String level) {
+    return 'Dificultad, $level';
+  }
+
+  @override
+  String a11yDifficultyRow(String level, String selected, String help) {
+    String _temp0 = intl.Intl.selectLogic(selected, {
+      'true': ', seleccionada',
+      'other': '',
+    });
+    return '$level$_temp0, $help';
   }
 
   @override
@@ -112,11 +156,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get originWaterStruggles => 'Los rivales abarrotan su rico hogar.';
 
   @override
-  String a11yOriginPager(String index, String count, String origin) {
-    return 'Origen $index de $count, $origin';
-  }
-
-  @override
   String get placementTitle => '¿Dónde empieza la vida?';
 
   @override
@@ -145,9 +184,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String placementPlace(String region) {
-    return 'Poner vida en $region';
-  }
+  String get placementPlace => 'Poner vida aquí';
 
   @override
   String a11yRegionStart(
@@ -230,11 +267,6 @@ class AppLocalizationsEs extends AppLocalizations {
       zero: '',
     );
     return 'Genes$_temp0';
-  }
-
-  @override
-  String mapDialMoved(String dial, String now, String normal, String cause) {
-    return '$dial $now, normalmente $normal, por $cause';
   }
 
   @override
@@ -782,6 +814,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pauseTitle => 'En pausa';
 
   @override
+  String pauseEra(String origin, String difficulty) {
+    return '$origin · $difficulty';
+  }
+
+  @override
   String get pauseResume => 'Reanudar';
 
   @override
@@ -955,51 +992,63 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get howto1 =>
-      '**Coloca la vida.** Tu especie empieza como una población. Crece, se extiende y muere por sí sola.';
+      '**El objetivo.** Convierte tu especie en una civilización antes de que acabe la era: 24 épocas de un minuto a 1×.';
 
   @override
   String get howto2 =>
-      '**Desarrolla genes.** Gasta PE en genes. Cada uno ayuda en algunos sitios y cuesta alimento en todos.';
+      '**Tu especie.** Empieza como una población y crece, se extiende y muere por sí sola. Tú guías sus genes.';
 
   @override
   String get howto3 =>
-      '**Observa el mundo.** El clima cambia, las rutas se abren y se cierran, llegan rivales. Los grandes eventos se avisan una época antes.';
+      '**El mapa.** Arrástralo y pellizca para acercarlo. Toca una región para ver quién vive en ella y por qué crece o mengua.';
 
   @override
   String get howto4 =>
-      '**Lee el porqué.** Toca una región y «¿Por qué?» para ver qué mueve tus números.';
+      '**PE.** Los Puntos de Evolución llegan solos: una población grande y los lugares duros dan más. Toca las bonificaciones del mapa.';
 
   @override
   String get howto5 =>
-      '**Crea una sociedad.** Inteligencia 3, Cooperación y Comunicación forman una sociedad. Mantenla unida y el conocimiento crece.';
+      '**Genes.** Gasta PE en genes. Cada uno ayuda en algunos sitios, cuesta alimento en todos y encarece los siguientes.';
 
   @override
   String get howto6 =>
-      '**El tiempo.** Una era tiene 24 épocas; una época es un minuto a velocidad normal.';
+      '**El mundo.** Cambia el clima, se abren y cierran rutas, llegan rivales. Los grandes eventos se avisan una época antes.';
+
+  @override
+  String get howto7 =>
+      '**Sociedad.** Inteligencia 3, Cooperación y Comunicación forman una sociedad. El botón Mundo muestra lo que te falta.';
+
+  @override
+  String get howto8 =>
+      '**Civilización.** El conocimiento crece mientras tu sociedad se mantiene unida. Llena su barra y tendrás una civilización.';
 
   @override
   String get tutorial1 =>
-      'Esta es tu especie. Crece y se extiende por sí sola.';
+      'Esta es tu especie. Crece y se extiende sola. Tu meta: una civilización antes del fin de la era.';
+
+  @override
+  String get tutorialMap =>
+      'Arrastra el mapa y amplíalo con dos dedos o este botón. Toca una región para ver qué pasa en ella.';
 
   @override
   String get tutorial2 =>
-      'Tienes PE para un gen. Los genes ayudan en algunos sitios y cuestan alimento en todos.';
+      'Tienes PE para un gen. Elígelo en Genes: ayuda en algunos sitios y cuesta alimento en todos.';
 
   @override
   String get tutorial3 =>
-      'El hambre y el estrés empujan la vida a nuevas regiones. Cada región nueva da PE.';
+      'Hambre y estrés empujan la vida a otras regiones. Cada una da una bonificación: tócala.';
 
   @override
   String get tutorial4 =>
-      'Vida compleja: hay genes nuevos. Toca aquí para ver qué necesita una sociedad.';
+      'Vida compleja. A la civilización se llega con una sociedad: mira aquí o en Mundo qué necesita.';
 
   @override
   String get tutorial5 =>
-      'Un gen que desarrolles ahora estará listo antes de que empiece. Descártalo cuando termine.';
+      'Un gen de calor o frío que desarrolles ahora estará listo antes de que empiece. Descártalo al acabar.';
 
   @override
   String get tutorial6 =>
-      'Extenderse cuesta cohesión. El conocimiento solo crece mientras tu sociedad se mantenga unida.';
+      'Llena la barra de conocimiento y tendrás una civilización. Solo crece si hay cohesión.';
 
   @override
   String get tutorialNext => 'Siguiente';
@@ -1189,12 +1238,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fedStarving => 'Hambrienta';
 
   @override
-  String get traitShortHeat => 'Calor';
-
-  @override
-  String get traitShortCold => 'Frío';
-
-  @override
   String get cohesionTermBase => 'Base';
 
   @override
@@ -1224,25 +1267,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tierCivilization => 'Civilización';
 
   @override
-  String get extinctCauseCold => 'el frío acabó con su última población';
-
-  @override
-  String get extinctCauseHeat => 'el calor acabó con su última población';
-
-  @override
-  String get extinctCauseHunger => 'el hambre acabó con su última población';
-
-  @override
-  String extinctCauseRival(String rival) {
-    return 'los $rival cazaron su última población';
-  }
-
-  @override
-  String extinctCauseEvent(String event) {
-    return '$event acabó con su última población';
-  }
-
-  @override
   String get legendUnknown => '? Aún sin descubrir';
 
   @override
@@ -1261,11 +1285,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String a11yMap(String count) {
     return 'Mapa, $count regiones';
-  }
-
-  @override
-  String a11yPopulationMark(String species, String population, String band) {
-    return '$species, $population, $band';
   }
 
   @override

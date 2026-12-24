@@ -42,10 +42,11 @@ final class _WorldMapViewState extends State<WorldMapView> {
   Future<void>? _loading;
   late final StreamSubscription<SimEvent> _events;
 
-  /// The last bonus collected, for a screen reader to say so, and for how long
-  /// it can still be read.
-  final ValueNotifier<PickupCollected?> _collected = ValueNotifier(null);
-  Timer? _forgetCollected;
+  /// What a screen reader is told now, where the platform takes no
+  /// announcements (Android); for a moment, or it would be told again when the
+  /// map comes back from under another screen.
+  final ValueNotifier<List<String>> _said = ValueNotifier(const []);
+  Timer? _hush;
 
   static const _tipSeen = 'pickup';
 
@@ -122,14 +123,25 @@ final class _WorldMapViewState extends State<WorldMapView> {
         _game?.hail();
       case PickupCollected():
         _pickupLeft(e);
-        _collected.value = e;
-        _forgetCollected?.cancel();
-        _forgetCollected = Timer(MapMotion.pickupStill, () => _collected.value = null);
+        _say(AppLocalizations.of(context).a11yPickupCollected(e.value.round()));
+      case PickupAppeared():
+        _say(_RegionList.pickupLabel(Formats(AppLocalizations.of(context)), _nameOf, e.kind, e.region, e.value));
       case PickupExpired():
         _pickupLeft(e);
       default:
         break;
     }
+  }
+
+  /// Tells a screen reader once.
+  void _say(String text) {
+    if (MediaQuery.supportsAnnounceOf(context)) {
+      unawaited(SemanticsService.sendAnnouncement(View.of(context), text, Directionality.of(context)));
+      return;
+    }
+    _said.value = [..._said.value, text];
+    _hush?.cancel();
+    _hush = Timer(MapMotion.pickupStill, () => _said.value = const []);
   }
 
   void _pickupLeft(PickupEvent e) {
@@ -142,8 +154,8 @@ final class _WorldMapViewState extends State<WorldMapView> {
   @override
   void dispose() {
     _events.cancel();
-    _forgetCollected?.cancel();
-    _collected.dispose();
+    _hush?.cancel();
+    _said.dispose();
     s.settings.removeListener(_dress);
     if (s.map.pickupAt == _pickupAt) s.map.pickupAt = null;
     super.dispose();
@@ -193,15 +205,13 @@ final class _WorldMapViewState extends State<WorldMapView> {
                 width: 1,
                 height: 1,
                 child: ValueListenableBuilder(
-                  valueListenable: _collected,
-                  builder: (context, collected, _) => collected == null
-                      ? const SizedBox.shrink()
-                      : Semantics(
-                          key: ValueKey(collected.pickup),
-                          liveRegion: true,
-                          label: l10n.a11yPickupCollected(collected.value.round()),
-                          child: const SizedBox.expand(),
-                        ),
+                  valueListenable: _said,
+                  builder: (context, said, _) => Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      for (final text in said) Semantics(liveRegion: true, label: text, child: const SizedBox.expand()),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -227,48 +237,81 @@ final class _HandsState extends State<_Hands> {
   WorldMapGame get _game => widget.game;
 
   // A tap selects at once; a second one soon after, and near, zooms. (A
-  // double-tap recognizer would hold every tap back until it is sure.)
-  Timer? _secondTap;
-  Offset _firstTapAt = Offset.zero;
+  // double-tap recognizer would hold every tap back until it is sure.) What
+  // a tap means is settled when its finger lands.
+  _Tap? _first;
+  _Meaning _meaning = const _OnMap();
 
-  /// The place of the map under the first tap, which may move the camera; null
-  /// when it took a bonus.
-  Offset? _firstTapOn;
+  /// When the last finger left.
+  Duration _up = Duration.zero;
+
+  /// Closes the wait for a second tap in what is over the map. Whether a tap
+  /// is one, only the times of the touches say.
+  Timer? _noSecondTap;
 
   int _fingers = 0;
 
   /// Whether two fingers have been down since the first one landed. They never
-  /// leave at the same instant, so what the last one does isn't a drag.
+  /// leave at the same instant, so what the last one does isn't a drag; nor a
+  /// tap.
   bool _pinched = false;
 
   @override
   void dispose() {
-    _secondTap?.cancel();
+    _awaitSecondTap(null);
     super.dispose();
-  }
-
-  void _onTap(TapUpDetails details) {
-    final at = details.localPosition;
-    final second = (_secondTap?.isActive ?? false) && (at - _firstTapAt).distance < MapCameraSize.doubleTapReach;
-    _secondTap?.cancel();
-    if (_game.driver.frame == null) return;
-    final pickup = _game.pickupAt(at);
-    // More taps on a bonus just taken mean nothing: not its land, not a zoom.
-    final spent = second && _firstTapOn == null;
-    if (second && !spent && pickup == null) return _game.driver.doubleTap(_firstTapOn!);
-    _firstTapAt = at;
-    _firstTapOn = pickup == null && !spent ? _game.driver.camera.toWorld(at) : null;
-    _secondTap = Timer(kDoubleTapTimeout, () {});
-    if (pickup != null) return _game.map.tapPickup(pickup);
-    if (spent) return;
-    final region = _game.landAt(at);
-    region == null ? _game.map.tapSea() : _game.map.tap(region);
   }
 
   void _onDown(PointerDownEvent event) {
     _fingers++;
     _pinched = _fingers > 1;
     _game.driver.stop();
+    if (!_pinched) _meaning = _meaningOf(event);
+    _first = null;
+    _awaitSecondTap(null);
+  }
+
+  void _onUp(PointerEvent event) {
+    _fingers--;
+    _up = event.timeStamp;
+  }
+
+  _Meaning _meaningOf(PointerDownEvent event) {
+    if (_game.driver.frame == null) return const _OnNothing();
+    final at = event.localPosition;
+    final pickup = _game.pickupAt(at);
+    if (pickup != null) return _OnPickup(pickup);
+    final first = _first;
+    final second =
+        first != null && event.timeStamp - first.up <= kDoubleTapTimeout && (at - first.at).distance < MapCameraSize.doubleTapReach;
+    // More taps on a bonus just taken mean nothing: not its land, not a zoom.
+    if (_game.pickupFadesAt(at) || (second && first.on == null)) return const _OnNothing();
+    return second ? _SecondTap(first.on!) : const _OnMap();
+  }
+
+  void _onTap(TapUpDetails details) {
+    if (_pinched) return;
+    final at = details.localPosition;
+    switch (_meaning) {
+      case _SecondTap(:final on):
+        _game.driver.doubleTap(on);
+      case _OnPickup(:final id):
+        _first = _Tap(_up, at, null);
+        _game.map.tapPickup(id);
+      case _OnNothing():
+        _first = _Tap(_up, at, null);
+      case _OnMap():
+        _first = _Tap(_up, at, _game.driver.camera.toWorld(at));
+        _awaitSecondTap(details.globalPosition);
+        final region = _game.landAt(at);
+        region == null ? _game.map.tapSea() : _game.map.tap(region);
+    }
+  }
+
+  void _awaitSecondTap(Offset? at) {
+    _noSecondTap?.cancel();
+    _game.map.secondTapAt = at;
+    if (at != null) _noSecondTap = Timer(kDoubleTapTimeout, () => _game.map.secondTapAt = null);
   }
 
   void _onSignal(PointerSignalEvent event) {
@@ -282,8 +325,8 @@ final class _HandsState extends State<_Hands> {
   @override
   Widget build(BuildContext context) => Listener(
     onPointerDown: _onDown,
-    onPointerUp: (_) => _fingers--,
-    onPointerCancel: (_) => _fingers--,
+    onPointerUp: _onUp,
+    onPointerCancel: _onUp,
     onPointerSignal: _onSignal,
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -297,9 +340,50 @@ final class _HandsState extends State<_Hands> {
   );
 }
 
+/// A tap that a second one may follow: when its finger left, and where.
+final class _Tap {
+  const _Tap(this.up, this.at, this.on);
+
+  final Duration up;
+  final Offset at;
+
+  /// The place of the map under it, which may move the camera; null when it
+  /// was for a bonus.
+  final Offset? on;
+}
+
+/// What a touch is for, if it ends as a tap.
+sealed class _Meaning {
+  const _Meaning();
+}
+
+/// The land, or the sea, under it.
+final class _OnMap extends _Meaning {
+  const _OnMap();
+}
+
+/// A bonus, still there or not when the finger leaves.
+final class _OnPickup extends _Meaning {
+  const _OnPickup(this.id);
+
+  final int id;
+}
+
+/// The second of a double tap that began [on] this point of the map.
+final class _SecondTap extends _Meaning {
+  const _SecondTap(this.on);
+
+  final Offset on;
+}
+
+/// A bonus that has just gone.
+final class _OnNothing extends _Meaning {
+  const _OnNothing();
+}
+
 /// The regions as buttons for a screen reader, in content order. A land out of
 /// sight stays in the list, at the map's edge: choosing it brings it into view.
-/// Its bonus, if any, follows it, and is said once when it comes.
+/// Its bonus, if any, follows it.
 final class _RegionList extends StatelessWidget {
   const _RegionList({required this.services, required this.game, required this.formats, required this.nameOf});
 
@@ -336,9 +420,8 @@ final class _RegionList extends StatelessWidget {
             rect: _inside(box, Rect.fromCircle(center: game.pickupSpot(pickup.region), radius: MapSize.pickupTouch / 2)),
             child: Semantics(
               button: true,
-              liveRegion: true,
               sortKey: OrdinalSortKey(snapshot.regions.indexWhere((r) => r.id == pickup.region) + 0.5),
-              label: _pickupLabel(pickup),
+              label: pickupLabel(formats, nameOf, pickup.kind, pickup.region, pickup.value),
               onTap: () => services.map.tapPickup(pickup.id),
               child: const SizedBox.expand(),
             ),
@@ -359,12 +442,13 @@ final class _RegionList extends StatelessWidget {
     );
   }
 
-  String _pickupLabel(PickupView pickup) {
-    final label = switch (pickup.kind) {
-      PickupKind.naturalSelection => formats.l10n.a11yPickup,
-      PickupKind.newRegion => formats.l10n.a11yPickupSettled,
+  /// A bonus, as a screen reader says it.
+  static String pickupLabel(Formats f, String Function(RegionId) nameOf, PickupKind kind, RegionId region, double value) {
+    final label = switch (kind) {
+      PickupKind.naturalSelection => f.l10n.a11yPickup,
+      PickupKind.newRegion => f.l10n.a11yPickupSettled,
     };
-    return label(nameOf(pickup.region), pickup.value.round());
+    return label(nameOf(region), value.round());
   }
 
   String _startLabel(RegionView region, {required bool canStart}) => canStart

@@ -195,7 +195,7 @@ void main() {
         }
 
         void markInPlace(String what) {
-          inPlace(tester.getRect(find.byType(CoachMark)).deflate(AppSpace.s), what); // the card, without its margin
+          inPlace(tester.getRect(find.byType(CoachMark)), what);
           for (final button in [next, skip]) {
             final f = find.descendant(of: find.byType(CoachMark), matching: find.text(button));
             inPlace(tester.getRect(f), '$what: $button');
@@ -208,15 +208,32 @@ void main() {
           expect(tester.getSize(view).height, greaterThanOrEqualTo(math.min(text, twoLines)), reason: '$what: its text');
           for (final corner in find.byType(CornerButton).evaluate()) {
             final buttons = tester.getRect(find.byWidget(corner.widget));
-            final card = tester.getRect(find.byType(CoachMark)).deflate(8);
+            final card = tester.getRect(find.byType(CoachMark));
             expect(card.overlaps(buttons), isFalse, reason: '$what covers a corner button');
           }
         }
 
+        await frames(); // the map draws its lands
         markInPlace('beat 1');
+        expect(
+          tester.getRect(find.byType(CoachMark)).contains(s.map.populationsAt!(const RegionId('brimming_basin'))!),
+          isFalse,
+          reason: 'the first beat covers the species it speaks of',
+        );
         await tester.tap(find.text(next));
         await frames();
-        markInPlace('beat 2');
+        markInPlace('the map\'s beat');
+        final view = tester.getRect(find.byType(MapViewButton));
+        expect(tester.getRect(find.byType(CoachMark)).overlaps(view), isFalse);
+        expect(tester.getCenter(find.byType(CoachMarkPointer)).dy, closeTo(view.center.dy, 1));
+        s.map.tap(const RegionId('glare_flats'));
+        await frames();
+        markInPlace('the map\'s beat beside a panel');
+        s.map.tapSea();
+        await frames();
+        await tester.tap(find.text(next));
+        await frames();
+        markInPlace('the Genes beat');
         await tester.tap(find.text(next));
         await frames();
         await tester.binding.handlePopRoute(); // Genes, which it opens
@@ -385,7 +402,7 @@ void main() {
     await tester.tap(find.text('Next'));
     await after(Duration.zero);
     only(CoachMark);
-    expect(find.textContaining('Tap here to see what a society needs'), findsOneWidget, reason: "the stage's beat follows");
+    expect(find.textContaining('The way to a civilization is a society'), findsOneWidget, reason: "the stage's beat follows");
     await tester.tap(find.text('Next'));
     await after(Duration.zero);
     only(NewsLine);
