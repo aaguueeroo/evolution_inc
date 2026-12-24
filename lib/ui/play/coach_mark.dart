@@ -102,10 +102,11 @@ final class _Placing extends MultiChildLayoutDelegate {
 }
 
 final class CoachMark extends StatelessWidget {
-  const CoachMark({super.key, required this.text, required this.onNext, required this.onSkip});
+  const CoachMark({super.key, required this.text, required this.onNext, required this.onSkip, this.nextSound = SoundCue.tap});
 
   final String text;
   final VoidCallback onNext;
+  final SoundCue nextSound;
   final VoidCallback onSkip;
 
   /// A button's name never takes height from the text above it.
@@ -151,7 +152,7 @@ final class CoachMark extends StatelessWidget {
                   child: _oneLine(l10n.tutorialSkip),
                 ),
                 TextButton(
-                  onPressed: context.withSound(onNext),
+                  onPressed: context.withSound(onNext, nextSound),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.accent,
                     textStyle: AppType.button,

@@ -38,8 +38,8 @@ Short sounds answer the player's hand and the moments of the world, over a quiet
 - **The audio category goes first** (09 §9.3): without it iPhones would ignore the silent switch and stop the player's music. `sound_engine_test.dart` checks it against the plugin's channels, because no phone runs in the tests.
 - **A new event needs a decision:** a new kind in `sim_events.dart` doesn't compile until `cueOf` has it, and a new one in `events.json` fails a test until `eventStartCues` does.
 - **Where a touch gets its sound** (`lib/ui/sounds.dart`): the shared buttons and `LabelledButton` play a tap unless told another cue, or none when what they do sounds by itself (a command, a land selected). A new control uses them, or `context.withSound`.
-- **What has several ways in** (a land selected, a panel, the menu or Genes closed) sounds in `GameScreen`, not in the button.
+- **What has several ways in** (a land selected, a panel, the menu or Genes closed) sounds in the screen (`GameScreen`, `PlacementScreen`), not in the button.
 - **Cues bring their vibration.** `haptic()` is only for a touch whose sound has none: declining an offer.
-- **Android's own click** at each touch is off: `TapInk` instead of `InkWell`, and the theme for buttons.
+- **Android's own click** at each touch is off, but for a screen reader (`readerOn`): `TapInk` instead of `InkWell`, and the theme for buttons. A `Semantics` that hides its child gives it with `readerTap`.
 - **Automatic collection is silent** although its events look like a tap: `GameController.answeringPlayer` tells them apart.
 - Levels are tuned in `sound_cue.dart`, never in the files, which are all equally loud.

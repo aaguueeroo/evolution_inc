@@ -17,4 +17,12 @@ extension HandSounds on BuildContext {
           readServices.sound.ui(cue);
           action();
         };
+
+  /// Whether a screen reader is on. Our sounds of a touch are off then, and
+  /// Android's own click is on: with it Flutter tells TalkBack of the touch.
+  bool get readerOn => MediaQuery.accessibleNavigationOf(this);
+
+  /// The tap a reader gives to a [Semantics] that hides its child, with the
+  /// click the child would have given.
+  VoidCallback? readerTap(VoidCallback? action) => action == null || !readerOn ? action : Feedback.wrapForTap(action, this);
 }

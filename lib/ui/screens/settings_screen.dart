@@ -63,6 +63,7 @@ final class SettingsScreen extends StatelessWidget {
         title: l10n.settingsSound,
         help: l10n.settingsSoundHelp,
         value: s.sound,
+        touch: null, // turning it on taps by itself, as proof
         onChanged: (v) => set((s) => s.copyWith(sound: v)),
       ),
       _Choice<ReduceMotionSetting>(
@@ -152,10 +153,13 @@ final class _Choice<T> extends StatelessWidget {
 }
 
 final class _Toggle extends StatelessWidget {
-  const _Toggle({required this.title, required this.value, required this.onChanged, this.help});
+  const _Toggle({required this.title, required this.value, required this.onChanged, this.help, this.touch = SoundCue.tap});
 
   final String title;
   final String? help;
+
+  /// Null: what it does sounds by itself.
+  final SoundCue? touch;
   final bool value;
   final ValueChanged<bool> onChanged;
 
@@ -163,12 +167,8 @@ final class _Toggle extends StatelessWidget {
   Widget build(BuildContext context) => SwitchListTile(
         contentPadding: EdgeInsets.zero,
         value: value,
-        enableFeedback: false,
-        // After the change: sound turned on is heard, turned off isn't.
-        onChanged: (v) {
-          onChanged(v);
-          context.readServices.sound.ui(SoundCue.tap);
-        },
+        enableFeedback: context.readerOn,
+        onChanged: (v) => context.withSound(() => onChanged(v), touch)!(),
         // Read as one: the name, the help, and the system's on or off.
         title: Text(title, semanticsLabel: help == null ? null : '$title, $help', style: _name),
         subtitle: help == null

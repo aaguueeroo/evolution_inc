@@ -5,8 +5,9 @@ import 'package:flutter/material.dart';
 
 import 'tokens.dart';
 
-/// Buttons don't click as Android's own do: the game has its sounds.
-ThemeData buildAppTheme() {
+/// Buttons click as Android's own do only for a [screenReader]: otherwise the
+/// game has its sounds.
+ThemeData buildAppTheme({bool screenReader = false}) {
   const scheme = ColorScheme.dark(
     primary: AppColors.accent,
     onPrimary: AppColors.onAccent,
@@ -44,7 +45,7 @@ ThemeData buildAppTheme() {
     extensions: const [GameColors.standard],
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        enableFeedback: false,
+        enableFeedback: screenReader,
         backgroundColor: AppColors.accent,
         foregroundColor: AppColors.onAccent,
         disabledBackgroundColor: AppColors.surfaceRaised,
@@ -57,7 +58,7 @@ ThemeData buildAppTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        enableFeedback: false,
+        enableFeedback: screenReader,
         foregroundColor: AppColors.textPrimary,
         side: const BorderSide(color: AppColors.outline),
         minimumSize: const Size.fromHeight(AppSize.buttonHeight),
@@ -66,10 +67,10 @@ ThemeData buildAppTheme() {
         shape: buttonShape,
       ),
     ),
-    iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(enableFeedback: false)),
+    iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(enableFeedback: screenReader)),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        enableFeedback: false,
+        enableFeedback: screenReader,
         foregroundColor: AppColors.textPrimary,
         minimumSize: const Size(AppSize.touchTarget, AppSize.textButtonHeight),
         textStyle: AppType.label.copyWith(fontFamily: family),

@@ -12,6 +12,7 @@ import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../names.dart';
+import '../sounds.dart';
 import '../widgets/side_panel.dart';
 import '../widgets/tap_ink.dart';
 
@@ -266,7 +267,7 @@ final class LogTile extends StatelessWidget {
         button: onTap != null,
         label: item.semantics,
         // Its own words hide the line's texts, and with them its tap.
-        onTap: item.semantics == null ? null : onTap,
+        onTap: item.semantics == null ? null : context.readerTap(onTap),
         excludeSemantics: item.semantics != null,
         child: Material(
           color: AppColors.surfaceRaised,

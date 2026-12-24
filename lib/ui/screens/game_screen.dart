@@ -127,6 +127,12 @@ final class _GameScreenState extends State<GameScreen> {
 
   void _hear(SoundCue cue) => context.readServices.sound.ui(cue);
 
+  /// News of a land opens its panel, which sounds; open already, it only taps.
+  void _tapLand(RegionId region) {
+    if (_map.selected.value == region) _hear(SoundCue.tap);
+    _map.tap(region);
+  }
+
   /// A land selected: its panel takes the place of any other. None, with no
   /// other panel in its place: the player closed it.
   void _onSelected() {
@@ -291,6 +297,7 @@ final class _GameScreenState extends State<GameScreen> {
           TutorialBeat.society => l10n.tutorial6,
         },
         onNext: _beatDone,
+        nextSound: beat == TutorialBeat.genes ? SoundCue.open : SoundCue.tap,
         onSkip: () => _beatDone(skip: true),
       ),
     );
@@ -436,7 +443,7 @@ final class _GameScreenState extends State<GameScreen> {
           icon: iconForId(event.value),
           warning: true,
           text: l10n.bannerEventWarned(names.event(event), names.region(target.region!)),
-          onTap: () => context.readServices.map.tap(target.region!),
+          onTap: () => _tapLand(target.region!),
         );
       case EventStarted(:final event, :final target):
         news = NewsItem(kind: 'started:${event.value}', icon: iconForId(event.value), text: l10n.bannerEventStarted(names.event(event), inRegion(target)));
@@ -459,7 +466,7 @@ final class _GameScreenState extends State<GameScreen> {
           kind: 'lost',
           warning: true,
           text: losses.isEmpty ? l10n.regionLost(names.region(region)) : l10n.bannerLost(names.region(region), names.causeInSentence(losses.first)),
-          onTap: () => context.readServices.map.tap(region),
+          onTap: () => _tapLand(region),
         );
       case GeneDeveloped(:final species, :final target) when species == SpeciesId.player:
         news = NewsItem(kind: 'ready', icon: GameIcon.check, text: l10n.bannerGeneReady(names.gene(GeneId(target))));
