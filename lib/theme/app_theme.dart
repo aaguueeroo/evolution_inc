@@ -5,6 +5,21 @@ import 'package:flutter/material.dart';
 
 import 'tokens.dart';
 
+/// Buttons take their style as it comes, not over the text theme: without a
+/// family they would be in another letter than the rest.
+TextStyle _ofButton(TextStyle style) =>
+    style.copyWith(fontFamily: Typography.material2021(platform: defaultTargetPlatform).white.labelLarge!.fontFamily);
+
+/// A text button that is the thing to do where it stands: larger than the
+/// theme's, in the accent.
+ButtonStyle accentTextButton({required EdgeInsetsGeometry padding, OutlinedBorder? shape}) => TextButton.styleFrom(
+      foregroundColor: AppColors.accent,
+      disabledForegroundColor: AppColors.textDisabled,
+      textStyle: _ofButton(AppType.button),
+      padding: padding,
+      shape: shape,
+    );
+
 ThemeData buildAppTheme() {
   const scheme = ColorScheme.dark(
     primary: AppColors.accent,
@@ -27,10 +42,7 @@ ThemeData buildAppTheme() {
     labelMedium: AppType.label,
     bodySmall: AppType.caption,
   ).apply(bodyColor: AppColors.textPrimary, displayColor: AppColors.textPrimary);
-  // Buttons take their style as it comes, not over the text theme: without a
-  // family they would be in another letter than the rest.
-  final family = Typography.material2021(platform: defaultTargetPlatform).white.labelLarge!.fontFamily;
-  final button = AppType.button.copyWith(fontFamily: family);
+  final button = _ofButton(AppType.button);
   final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card));
   return ThemeData(
     // The same sizes when it runs on a computer, for checking.
@@ -67,7 +79,7 @@ ThemeData buildAppTheme() {
       style: TextButton.styleFrom(
         foregroundColor: AppColors.textPrimary,
         minimumSize: const Size(AppSize.touchTarget, AppSize.textButtonHeight),
-        textStyle: AppType.label.copyWith(fontFamily: family),
+        textStyle: _ofButton(AppType.label),
       ),
     ),
     dialogTheme: DialogThemeData(

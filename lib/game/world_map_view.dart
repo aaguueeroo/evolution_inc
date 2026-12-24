@@ -97,7 +97,7 @@ final class _WorldMapViewState extends State<WorldMapView> {
       pixelRatio: MediaQuery.devicePixelRatioOf(context),
       fonts: fonts,
       sizeText: formats.population,
-      nameLines: NameLines(fonts, scaler, _nameOf).of,
+      nameFit: NameFits(fonts, scaler, _nameOf).of,
       pickups: PickupLook(
         gainText: (ep) => l10n.pickupGain(formats.whole(ep)),
         tip: s.settings.value.hintsSeen.contains(_tipSeen) ? null : l10n.pickupFirstTip,

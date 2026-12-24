@@ -25,27 +25,28 @@ double nameRoom(Land land, LabelScale scale) => math.max(
   land.nameRoom * scale.fitScale * (scale.detail ? MapCameraSize.detailZoom : 1),
 );
 
-/// Measures names once: how many lines each takes in its land.
-final class NameLines {
-  NameLines(this.fonts, this.scaler, this.nameOf);
+/// Measures names once.
+final class NameFits {
+  NameFits(this.fonts, this.scaler, this.nameOf);
 
   final MapFonts fonts;
   final TextScaler scaler;
   final String Function(RegionId region) nameOf;
-  final Map<(RegionId, LabelScale), int> _lines = {};
+  final Map<(RegionId, LabelScale), NameFit> _fits = {};
 
-  int of(Land land, LabelScale scale) => _lines[(land.id, scale)] ??= _measure(land, scale);
+  /// How a name stands: its lines, and the size they take.
+  NameFit of(Land land, LabelScale scale) => _fits[(land.id, scale)] ??= _measure(land, scale);
 
-  int _measure(Land land, LabelScale scale) {
+  NameFit _measure(Land land, LabelScale scale) {
     final painter = TextPainter(
       text: TextSpan(text: nameOf(land.id), style: (scale.detail ? fonts.nameZoomed : fonts.name).text),
       textDirection: TextDirection.ltr,
       textScaler: scaler,
       maxLines: 2,
     )..layout(maxWidth: nameRoom(land, scale));
-    final lines = painter.computeLineMetrics().length;
+    final fit = (lines: painter.computeLineMetrics().length.clamp(1, 2), size: painter.size);
     painter.dispose();
-    return lines.clamp(1, 2);
+    return fit;
   }
 }
 

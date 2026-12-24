@@ -125,9 +125,10 @@ final class MapController {
   /// Bumped each time the player drags or zooms the map with their own hands.
   final ValueNotifier<int> playerMoves = ValueNotifier(0);
 
-  /// Where the map draws a region's populations right now, in the map's own
-  /// box. Installed by the map; what it answers changes with [layout].
-  Offset? Function(RegionId region)? populationsAt;
+  /// Where the map draws a region's name, its populations and its bonus (if it
+  /// has one) right now, in the map's own box. Installed by the map; what it answers changes with
+  /// [layout].
+  ({Rect name, Rect life, Rect bonus})? Function(RegionId region)? standsOn;
 
   void moveCamera(MapCameraRequest request) => camera.value = (request, (camera.value?.$2 ?? 0) + 1);
 

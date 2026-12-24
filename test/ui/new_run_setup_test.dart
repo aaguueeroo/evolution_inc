@@ -4,6 +4,7 @@ import 'package:evolution_inc/app/map_controller.dart';
 import 'package:evolution_inc/app/settings.dart';
 import 'package:evolution_inc/game/world_map_view.dart';
 import 'package:evolution_inc/sim/sim.dart';
+import 'package:evolution_inc/ui/play/coach_mark.dart';
 import 'package:evolution_inc/ui/app.dart';
 import 'package:evolution_inc/ui/screens/game_screen.dart';
 import 'package:evolution_inc/ui/widgets/side_panel.dart';
@@ -189,5 +190,19 @@ void main() {
     await tap(tester, 'Save and quit');
     expect(find.text('Continue'), findsOneWidget);
     handle.dispose();
+  });
+
+  testWidgets('a tutorial asked for again starts over with the new era, paused', (tester) async {
+    final s = await openOriginPick(tester, settings: still.copyWith(lastOrigin: 'water', tutorialSeen: {1, 2, 3, 4, 5, 6, 7}, tutorialAgain: true));
+    await tap(tester, 'Choose Water');
+    expect(s.settings.value.tutorialAgain, isTrue, reason: 'no era has begun yet');
+    await tap(tester, 'Brimming Basin');
+    await tap(tester, 'Place life here');
+    expect(find.byType(CoachMark), findsOneWidget);
+    for (final land in s.map.layout.value!.$2.values) {
+      expect(land.left >= 0 && land.right <= smallPhone.width, isTrue, reason: 'the whole world shows again, not beside the panel');
+    }
+    expect(s.controller.clock.value.paused, isTrue);
+    expect((s.settings.value.tutorialSeen, s.settings.value.tutorialAgain), (const <int>{}, false));
   });
 }

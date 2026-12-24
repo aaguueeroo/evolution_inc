@@ -21,6 +21,7 @@ import '../haptics.dart';
 import '../names.dart';
 import '../play/cards.dart';
 import '../play/coach_mark.dart';
+import '../play/coach_mark_place.dart';
 import '../play/game_menu.dart';
 import '../play/game_strip.dart';
 import '../play/gene_texts.dart';
@@ -61,7 +62,7 @@ final class _GameScreenState extends State<GameScreen> {
   WorldTab _worldTab = WorldTab.stage;
 
   // The stage moment, and one that waits behind a card.
-  (String, String, TutorialBeat)? _stageMoment;
+  (String, String, Stage)? _stageMoment;
   Timer? _stageTimer;
 
   // EP that arrived in one go, for a moment beside the EP.
@@ -110,6 +111,9 @@ final class _GameScreenState extends State<GameScreen> {
       _queueBeat(TutorialBeat.species, region: home?.id);
       _queueBeat(TutorialBeat.map);
       _queueBeat(TutorialBeat.genes);
+      // The beat of its stage, if the app closed before the player was done
+      // with it.
+      if (_beatOf(snap.stage) case final beat?) _queueBeat(beat);
     });
   }
 
@@ -205,17 +209,31 @@ final class _GameScreenState extends State<GameScreen> {
   /// marks and Genes.
   void _holdNews() => _news.held = _showingCards || _stageMoment != null || _beat != null || _inGenes;
 
-  /// The land a beat is about, lit but not outlined: nothing threatens it.
+  /// The land a beat is about, brought into view and lit, but not outlined:
+  /// nothing threatens it.
   void _lightBeat(TutorialBeat beat) {
     final region = _beatRegions[beat];
-    if (region != null) _map.highlight.value = MapHighlight(MapHighlightKind.regions, {region}, false);
+    if (region != null) _pointAt({region}, outlined: false);
+  }
+
+  /// Lights [regions], and brings them into the free part of the map until
+  /// [_pointAway].
+  void _pointAt(Set<RegionId> regions, {required bool outlined, bool framed = true}) {
+    _map.highlight.value = MapHighlight(MapHighlightKind.regions, regions, outlined);
+    if (framed) _map.moveCamera(FrameRegions(regions, minZoom: _pointingMinZoom, restore: true));
+  }
+
+  void _pointAway() {
+    _map
+      ..highlight.value = MapHighlight.none
+      ..moveCamera(const ReleaseFrame());
   }
 
   /// Next (or a tap on what the beat points at), or Skip for all of them.
   void _beatDone({bool skip = false}) {
     final beat = _beat;
     if (beat == null) return;
-    if (_beatRegions.remove(beat) != null) _map.highlight.value = MapHighlight.none;
+    if (_beatRegions.remove(beat) != null) _pointAway();
     context.readServices.settings.update((s) => s.copyWith(tutorialSeen: skip ? TutorialBeat.all : {...s.tutorialSeen, beat.id}));
     if (skip) {
       _beats.clear();
@@ -227,12 +245,19 @@ final class _GameScreenState extends State<GameScreen> {
     final pausedNext = _beats.isNotEmpty && _beats.first.opening;
     if (_tutorialPaused && !pausedNext) {
       _tutorialPaused = false;
-      _c.play(1);
+      _c.play();
     }
     // Its beat leads into the Genes screen (E1: a first gene within a minute
     // of New era).
     if (beat == TutorialBeat.genes && !skip) _openGenes();
     _nextBeat();
+  }
+
+  /// Play or a speed in the strip: during an opening beat it is its Next, and
+  /// the game goes on at that speed once no other holds it.
+  void _play([int? speed]) {
+    _c.play(speed);
+    if (_beat?.opening ?? false) _beatDone();
   }
 
   /// A player who drags or zooms the map doesn't need to be told how.
@@ -264,22 +289,26 @@ final class _GameScreenState extends State<GameScreen> {
     if (wasRunning && _c.clock.value.paused) _c.play();
   }
 
-  Widget _coachMark(GameFrame frame) {
+  String _beatText(TutorialBeat beat) {
     final l10n = context.l10n;
+    return switch (beat) {
+      TutorialBeat.species => l10n.tutorial1,
+      TutorialBeat.map => l10n.tutorialMap,
+      TutorialBeat.genes => l10n.tutorial2,
+      TutorialBeat.migration => l10n.tutorial3,
+      TutorialBeat.complexLife => l10n.tutorial4,
+      TutorialBeat.climate => l10n.tutorial5,
+      TutorialBeat.society => l10n.tutorial6,
+    };
+  }
+
+  Widget _coachMark(GameFrame frame) {
     final beat = _beat!;
     return CoachMarkLayer(
       place: _coachMarkPlace(frame, beat),
       child: CoachMark(
         key: ValueKey(beat),
-        text: switch (beat) {
-          TutorialBeat.species => l10n.tutorial1,
-          TutorialBeat.map => l10n.tutorialMap,
-          TutorialBeat.genes => l10n.tutorial2,
-          TutorialBeat.migration => l10n.tutorial3,
-          TutorialBeat.complexLife => l10n.tutorial4,
-          TutorialBeat.climate => l10n.tutorial5,
-          TutorialBeat.society => l10n.tutorial6,
-        },
+        text: _beatText(beat),
         onNext: _beatDone,
         onSkip: () => _beatDone(skip: true),
       ),
@@ -319,11 +348,24 @@ final class _GameScreenState extends State<GameScreen> {
           ].reduce(math.min),
         );
 
+    final lives = {
+      for (final r in _c.snapshot.value!.regions)
+        if (r.populations.isNotEmpty) r.id: ?_map.standsOn?.call(r.id)?.life,
+    };
+
     switch (beat) {
       case TutorialBeat.map when !_panelOpen:
         // Down to the World button, which is under it.
-        final area = Rect.fromLTRB(math.max(left, mapView.left - near - CoachMarkPointer.depth - width), top, mapView.left - near, genes.top - gap);
-        return CoachMarkPlace(area, pointer: AxisDirection.right, target: mapView.center);
+        CoachMarkPlace wide(double width) => CoachMarkPlace(
+              Rect.fromLTRB(math.max(left, mapView.left - near - CoachMarkPointer.depth - width), top, mapView.left - near, genes.top - gap),
+              pointer: AxisDirection.right,
+              target: mapView.center,
+            );
+        // Narrower, when that takes it off a population.
+        return [wide(width), wide(AppSize.coachMarkMinWidth)]
+                .where((p) => !lives.values.any(p.card(CoachMark.heightsAt(context, _beatText(beat), p.room.width).whole).overlaps))
+                .firstOrNull ??
+            wide(width);
       case TutorialBeat.map:
         final area = Rect.fromLTRB(right - width, top, right, mapView.top - near);
         return CoachMarkPlace(area, pointer: AxisDirection.down, target: mapView.center);
@@ -341,32 +383,28 @@ final class _GameScreenState extends State<GameScreen> {
         break;
     }
 
-    // Beside the land, at the right if there is room; over its edge if there
-    // isn't, but always off its populations. Low on the map it is narrower, to
-    // stand between the corner buttons.
+    // Low on the map it is narrower, to stand between the corner buttons, and
+    // so it is with large text, rather than over the life it speaks of.
     final region = _beatRegions[beat];
-    final land = _map.layout.value?.$2[region], life = region == null ? null : _map.populationsAt?.call(region);
-    if (land != null && life != null) {
-      const clear = AppSize.coachMarkClear;
-      final full = width + CoachMarkPointer.depth;
-      final least = full * AppSize.coachMarkMinWidth / AppSize.coachMarkWidth;
-      for (final (from, to, need) in [
-        (left, right, full),
-        (genes.right + gap, right - (_panelOpen ? 0 : corner + gap), least),
-        // Large text: narrower, rather than over the life it speaks of.
-        (left, right, math.min(least, AppSize.coachMarkWidth)),
-      ]) {
-        final start = math.min(math.max(land.right, life.dx + clear), to - need);
-        final end = math.max(math.min(land.left, life.dx - clear), from + need);
-        for (final (area, pointer) in [
-          if (start >= life.dx + clear) (column(start, math.min(to, start + full)), AxisDirection.left),
-          if (end <= life.dx - clear) (column(math.max(from, end - full), end), AxisDirection.right),
-        ]) {
-          if (life.dy > area.top + AppRadius.card && life.dy < area.bottom - AppRadius.card - CoachMarkPointer.breadth / 2) {
-            return CoachMarkPlace(area, pointer: pointer, target: life);
-          }
-        }
-      }
+    final land = _map.layout.value?.$2[region], stands = region == null ? null : _map.standsOn?.call(region);
+    if (land != null && stands != null) {
+      final place = coachMarkByLand(
+        land: land,
+        name: stands.name,
+        life: stands.life,
+        others: [
+          for (final MapEntry(:key, :value) in lives.entries)
+            if (key != region) value,
+          // It says to tap the bonus, which comes a moment after it.
+          if (beat == TutorialBeat.migration) stands.bonus,
+        ],
+        ranges: [(left, right), (genes.right + gap, right - (_panelOpen ? 0 : corner + gap))],
+        column: column,
+        widths: {width, width * AppSize.coachMarkMinWidth / AppSize.coachMarkWidth, math.min(width, AppSize.coachMarkWidth)},
+        mayScroll: context.largeText,
+        heights: (width) => CoachMark.heightsAt(context, _beatText(beat), width),
+      );
+      if (place != null) return place;
     }
     // No room beside it: the other half of the map, clear of the buttons at
     // the right, which stand one over the other.
@@ -576,14 +614,12 @@ final class _GameScreenState extends State<GameScreen> {
       _map.cover.value = _cover();
     }
     if (regions.isNotEmpty) {
-      _map.highlight.value = MapHighlight(MapHighlightKind.regions, regions, outlined);
-      if (docked) _map.moveCamera(FrameRegions(regions, minZoom: _cardMinZoom, restore: true));
+      _pointAt(regions, outlined: outlined, framed: docked);
     }
     final choice = await show();
     if (!mounted) return choice;
     if (regions.isNotEmpty) {
-      _map.highlight.value = MapHighlight.none;
-      if (docked) _map.moveCamera(const ReleaseFrame());
+      _pointAway();
     }
     if (docked) {
       setState(() => _docked = false);
@@ -592,14 +628,21 @@ final class _GameScreenState extends State<GameScreen> {
     return choice;
   }
 
-  /// How far the camera may zoom out for the lands a card points at (08 §6.8).
-  static const _cardMinZoom = 0.8;
+  /// How far the camera may zoom out for the lands a card or a coach mark
+  /// points at (08 §6.8).
+  static const _pointingMinZoom = 0.8;
+
+  static TutorialBeat? _beatOf(Stage stage) => switch (stage) {
+        Stage.complexLife => TutorialBeat.complexLife,
+        Stage.society => TutorialBeat.society,
+        Stage.cells || Stage.civilization => null,
+      };
 
   void _showStageMoment(Stage stage) {
     final l10n = context.l10n;
     setState(() => _stageMoment = stage == Stage.complexLife
-        ? (l10n.stageComplexTitle, l10n.stageComplexUnlocks, TutorialBeat.complexLife)
-        : (l10n.stageSocietyTitle, l10n.stageSocietyUnlocks, TutorialBeat.society));
+        ? (l10n.stageComplexTitle, l10n.stageComplexUnlocks, stage)
+        : (l10n.stageSocietyTitle, l10n.stageSocietyUnlocks, stage));
     _holdNews();
     if (!_showingCards) _timeStageMoment();
   }
@@ -615,7 +658,7 @@ final class _GameScreenState extends State<GameScreen> {
     final moment = _stageMoment;
     if (!mounted || moment == null) return;
     setState(() => _stageMoment = null);
-    _queueBeat(moment.$3);
+    if (_beatOf(moment.$3) case final beat?) _queueBeat(beat);
     _nextBeat();
     _holdNews();
   }
@@ -637,7 +680,8 @@ final class _GameScreenState extends State<GameScreen> {
   }
 
   /// The menu pauses; however it closes, the game goes back to how it was,
-  /// and only Resume plays a game the player had paused (LX-02).
+  /// and only Resume plays a game the player had paused (LX-02), unless a beat
+  /// of the tutorial holds it.
   Future<void> _openMenu() async {
     final c = _c;
     final snap = c.snapshot.value;
@@ -659,7 +703,7 @@ final class _GameScreenState extends State<GameScreen> {
       case MenuChoice.settings:
         await Routes.settings(context);
       case MenuChoice.resume:
-        c.play();
+        if (!_tutorialPaused) c.play(); // else back to the beat that holds it
       case null:
         break;
     }
@@ -928,8 +972,8 @@ final class _GameScreenState extends State<GameScreen> {
                   onStage: () => _openWorld(snap.society == null ? WorldTab.stage : WorldTab.society),
                   onSpecies: _openSpecies,
                   onPause: _c.pause,
-                  onPlay: _c.play,
-                  onSpeed: _c.play,
+                  onPlay: _play,
+                  onSpeed: _play,
                   onMenu: _openMenu,
                 ),
                 EraBar(snapshot: snap),

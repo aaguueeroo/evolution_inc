@@ -43,6 +43,9 @@ final class LandSpots {
   final Offset name, chip, marks, food, start, badge;
 }
 
+/// The lines a land's name takes, and their size.
+typedef NameFit = ({int lines, Size size});
+
 /// The radius of a population of [units] at [zoom].
 double markRadius(double units, double zoom) =>
     math.min(MapSize.maxMarkRadius, 4 + 3.7 * math.log(1 + units) / math.ln10) * zoom.clamp(1.0, MapSize.markZoomed);
@@ -66,6 +69,16 @@ List<double> markCenters(double center, List<double> halves, {double gap = MapSi
     left += 2 * h + gap;
   }
   return centers;
+}
+
+/// The room [count] populations take around [center] at [zoom], however large
+/// they are: with the player's ring and, zoomed in, their sizes under them.
+Rect marksRoom(Offset center, int count, double zoom, {double textScale = 1}) {
+  const ring = MapSize.ringGap + MapSize.ringWidth;
+  final scale = crowdScale(List.filled(count, 1)), radius = markRadius(double.maxFinite, zoom) * scale;
+  final width = math.max(1, count) * 2 * radius + math.max(0, count - 1) * MapSize.markGap;
+  final under = showsDetail(zoom) ? MapSize.markToSize + MapSize.chipHeight * textScale / 2 : ring;
+  return Rect.fromLTRB(center.dx - width / 2 - ring, center.dy - radius - ring, center.dx + width / 2 + ring, center.dy + radius + under);
 }
 
 /// The sideways offset of a refused land, [seconds] into its shake.

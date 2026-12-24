@@ -215,7 +215,7 @@ void main() {
         await frames(); // the map draws its lands
         markInPlace('beat 1');
         expect(
-          tester.getRect(find.byType(CoachMark)).contains(s.map.populationsAt!(const RegionId('brimming_basin'))!),
+          tester.getRect(find.byType(CoachMark)).contains(s.map.standsOn!(const RegionId('brimming_basin'))!.life.center),
           isFalse,
           reason: 'the first beat covers the species it speaks of',
         );

@@ -121,14 +121,15 @@ void main() {
     expect(calls, hasLength(1));
   });
 
-  testWidgets('«Show the tutorial again» clears the beats seen, then rests', (tester) async {
+  testWidgets('«Show the tutorial again» asks for it, leaving the beats seen, then rests', (tester) async {
     final h = await openSettings(tester, settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 3}));
     final button = find.widgetWithText(TextButton, 'Show the tutorial again');
     await scrollTo(tester, button);
     expect(tester.widget<TextButton>(button).onPressed, isNotNull);
     await tester.tap(button);
     await tester.pumpAndSettle();
-    expect(h.settings.value.tutorialSeen, isEmpty);
+    expect(h.settings.value.tutorialAgain, isTrue);
+    expect(h.settings.value.tutorialSeen, {1, 2, 3}, reason: 'the era being played goes on as it was');
     expect(tester.widget<TextButton>(button).onPressed, isNull);
   });
 

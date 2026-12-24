@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 
@@ -21,6 +22,30 @@ final class CoachMarkPlace {
   /// [area], as near the target as it can. Null: at the top, pointing nowhere.
   final AxisDirection? pointer;
   final Offset? target;
+
+  /// What [area] leaves the card: the pointer takes its strip.
+  Rect get room {
+    const depth = CoachMarkPointer.depth;
+    return switch (pointer) {
+      null => area,
+      AxisDirection.up => Rect.fromLTRB(area.left, area.top + depth, area.right, area.bottom),
+      AxisDirection.down => Rect.fromLTRB(area.left, area.top, area.right, area.bottom - depth),
+      AxisDirection.left => Rect.fromLTRB(area.left + depth, area.top, area.right, area.bottom),
+      AxisDirection.right => Rect.fromLTRB(area.left, area.top, area.right - depth, area.bottom),
+    };
+  }
+
+  /// Where a card stands that asks for [height].
+  Rect card(double height) {
+    final room = this.room;
+    final double given = math.min(height, math.max(0.0, room.height));
+    final double top = switch (pointer) {
+      null || AxisDirection.up => room.top,
+      AxisDirection.down => room.bottom - given,
+      _ => (target!.dy - given / 2).clamp(room.top, math.max(room.top, room.bottom - given)),
+    };
+    return Rect.fromLTWH(room.left, top, room.width, given);
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -59,24 +84,11 @@ final class _Placing extends MultiChildLayoutDelegate {
   void performLayout(Size size) {
     const depth = CoachMarkPointer.depth, breadth = CoachMarkPointer.breadth;
     final CoachMarkPlace(:pointer, :target) = place;
-    // The pointer takes its strip of the area.
-    final area = switch (pointer) {
-      null => place.area,
-      AxisDirection.up => Rect.fromLTRB(place.area.left, place.area.top + depth, place.area.right, place.area.bottom),
-      AxisDirection.down => Rect.fromLTRB(place.area.left, place.area.top, place.area.right, place.area.bottom - depth),
-      AxisDirection.left => Rect.fromLTRB(place.area.left + depth, place.area.top, place.area.right, place.area.bottom),
-      AxisDirection.right => Rect.fromLTRB(place.area.left, place.area.top, place.area.right - depth, place.area.bottom),
-    };
-    final height = layoutChild(
+    final room = place.room;
+    final card = place.card(layoutChild(
       _Part.card,
-      BoxConstraints(minWidth: area.width, maxWidth: area.width, maxHeight: math.max(0, area.height)),
-    ).height;
-    final top = switch (pointer) {
-      null || AxisDirection.up => area.top,
-      AxisDirection.down => area.bottom - height,
-      _ => (target!.dy - height / 2).clamp(area.top, math.max(area.top, area.bottom - height)).toDouble(),
-    };
-    final card = Rect.fromLTWH(area.left, top, area.width, height);
+      BoxConstraints(minWidth: room.width, maxWidth: room.width, maxHeight: math.max(0, room.height)),
+    ).height);
     positionChild(_Part.card, card.topLeft);
     if (pointer == null || target == null) return;
     layoutChild(_Part.pointer, BoxConstraints.loose(size));
@@ -84,7 +96,7 @@ final class _Placing extends MultiChildLayoutDelegate {
     double along(double at, double from, double to) =>
         (at - breadth / 2).clamp(from + AppRadius.card, math.max(from + AppRadius.card, to - AppRadius.card - breadth));
     // It overlaps the card's border by its width, so they are one shape.
-    const border = 1.0;
+    const border = CoachMark._border;
     positionChild(
       _Part.pointer,
       switch (pointer) {
@@ -107,6 +119,38 @@ final class CoachMark extends StatelessWidget {
   final VoidCallback onNext;
   final VoidCallback onSkip;
 
+  static const _padding = EdgeInsets.fromLTRB(AppSpace.m, AppSpace.m, AppSpace.s, AppSpace.xs);
+  static const _textPadding = EdgeInsets.only(right: AppSpace.s);
+  static const _skipPadding = EdgeInsets.only(right: AppSpace.m);
+  static const _nextPadding = EdgeInsets.only(left: AppSpace.m, right: AppSpace.s);
+  static const _border = 1.0;
+
+  /// How tall a card so wide is with two lines of its [text] in sight, and
+  /// with all of it. Of the same measures as [build].
+  static ({double least, double whole}) heightsAt(BuildContext context, String text, double width) {
+    final l10n = context.l10n, theme = Theme.of(context), scaler = MediaQuery.textScalerOf(context);
+    Size sizeOf(String text, TextStyle? style, [double room = double.infinity]) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: theme.textTheme.bodyMedium!.merge(style)),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+      )..layout(maxWidth: room);
+      final size = painter.size;
+      painter.dispose();
+      return size;
+    }
+
+    final inside = width - 2 * _border - _padding.horizontal;
+    final body = sizeOf(text, AppType.body, inside - _textPadding.horizontal).height;
+    final skip = sizeOf(l10n.tutorialSkip, AppType.label), next = sizeOf(l10n.tutorialNext, AppType.button);
+    final inRow = skip.width + _skipPadding.horizontal + next.width + _nextPadding.horizontal <= inside;
+    double button(Size name) => math.max(AppSize.touchTarget, name.height);
+    final buttons = inRow ? math.max(button(skip), button(next)) : button(skip) + button(next);
+    final frame = 2 * _border + _padding.vertical + buttons;
+    final twoLines = 2 * scaler.scale(AppType.body.fontSize!) * AppType.body.height!;
+    return (least: frame + math.min(body, twoLines), whole: frame + body);
+  }
+
   /// A button's name never takes height from the text above it.
   static Widget _oneLine(String name) => FittedBox(fit: BoxFit.scaleDown, child: Text(name, maxLines: 1));
 
@@ -117,11 +161,11 @@ final class CoachMark extends StatelessWidget {
       liveRegion: true,
       container: true,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.m, AppSpace.s, AppSpace.xs),
+        padding: _padding,
         decoration: BoxDecoration(
           color: AppColors.surfaceRaised,
           borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(color: AppColors.accent),
+          border: Border.all(color: AppColors.accent, width: _border),
           boxShadow: AppElevation.shadow,
         ),
         child: Column(
@@ -131,7 +175,7 @@ final class CoachMark extends StatelessWidget {
             // The text scrolls when large; its buttons are always in reach.
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.only(right: AppSpace.s),
+                padding: _textPadding,
                 child: Text(text, style: AppType.body.copyWith(color: AppColors.textPrimary)),
               ),
             ),
@@ -144,18 +188,13 @@ final class CoachMark extends StatelessWidget {
                   // In line with the text above it.
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.textSecondary,
-                    textStyle: AppType.label,
-                    padding: const EdgeInsets.only(right: AppSpace.m),
+                    padding: _skipPadding,
                   ),
                   child: _oneLine(l10n.tutorialSkip),
                 ),
                 TextButton(
                   onPressed: onNext,
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.accent,
-                    textStyle: AppType.button,
-                    padding: const EdgeInsets.only(left: AppSpace.m, right: AppSpace.s),
-                  ),
+                  style: accentTextButton(padding: _nextPadding),
                   child: _oneLine(l10n.tutorialNext),
                 ),
               ],

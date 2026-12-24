@@ -99,7 +99,7 @@ final class _PlacementScreenState extends State<PlacementScreen> {
       ..moveCamera(const ShowWholeWorld());
     s.controller.submit(PlaceLife(region));
     // A first run opens paused for the tutorial's first beats (05 §5.3, §7).
-    if (s.settings.value.tutorialSeen.containsAll(const {1, 2})) s.controller.play(1);
+    if (!s.settings.beginEra()) s.controller.play(1);
     setState(() => _placed = true);
     Routes.begun(context);
   }

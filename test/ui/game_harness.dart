@@ -19,7 +19,7 @@ import 'test_app.dart';
 /// A player who has seen the tutorial.
 const played = AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 3, 4, 5, 6});
 
-/// A placed Water run on the game screen, on the small phone, in English,
+/// A placed run (Water, in Brimming Basin) on the game screen, on the small phone, in English,
 /// reduce motion on, with the real map.
 Future<(AppServices, ManualTicks)> pumpGame(
   WidgetTester tester, {
@@ -30,6 +30,8 @@ Future<(AppServices, ManualTicks)> pumpGame(
   double textScale = 1,
   EdgeInsets insets = EdgeInsets.zero,
   SaveRepository? saves,
+  OriginId origin = const OriginId('water'),
+  RegionId home = const RegionId('brimming_basin'),
   void Function(GameController)? beforeOpening,
 }) async {
   final ticks = ManualTicks();
@@ -46,8 +48,8 @@ Future<(AppServices, ManualTicks)> pumpGame(
   // As the app does: autosave and Best eras follow the run.
   await s.runs.start();
   s.controller
-    ..newRun(const OriginId('water'), Difficulty.gentle)
-    ..submit(const PlaceLife(RegionId('brimming_basin')));
+    ..newRun(origin, Difficulty.gentle)
+    ..submit(PlaceLife(home));
   beforeOpening?.call(s.controller);
   onPhone(tester, size);
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
