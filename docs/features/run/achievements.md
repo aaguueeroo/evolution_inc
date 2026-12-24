@@ -25,7 +25,47 @@ Reasons to come back: 24 achievements, each a different way to play, and a noteb
 
 ## Copy
 
-Names and descriptions of the achievements are in `assets/data/achievements.json` (EN, ES). Screen texts are proposed in `docs/design/10-achievements.md` §7. Both await the writer.
+Names and descriptions of the achievements are in `assets/data/achievements.json` (EN, ES). Screen texts: `docs/design/07-ui-copy.md` §18 (notebook, news, summary, Title); the places and limits come from `docs/design/08-landscape-ux.md` §10.
+
+## Design
+
+Full layout, sizes and states: `docs/design/08-landscape-ux.md` §6.15 (notebook), §6.16 (news), §6.10 (summary), §6.1 (Title). Mockups: `docs/design/ux/landscape/` 17–20 and 29–48. Icons: `docs/design/ux/notebook/icons/`.
+
+**The idea.** A page of the chart the world is drawn on, that fills in as you play: what you have met is lit, what is missing waits as an outline in its place. Never a trophy shelf, never paper.
+
+### Notebook
+
+*Leaf through what my species has met, and find something I haven't tried.*
+
+```
+[‹  Notebook        [Achievements 9/24 • | Genes 11/26 • | World 10/16]]
+[ page of entries                      ]│[ pane: mark, name, status, text,  ]
+[                                      ]│[ label with date, origin, epoch   ]
+```
+
+- **Achievements:** all 24 at once, 6 × 4. Filled hexagon: earned. Hollow: not yet. Dashed with «?»: hidden. Six rays: hard. Dot: new since the last visit.
+- **Genes:** Survival, Body and Mind, each with its count, in the places of the Genes tree. Developed, seen (hollow, no advice), unknown («?» and what it grows from); a hidden gene leaves no trace.
+- **World:** origins (circles) with the farthest stage per difficulty, rivals (triangles), events (discs). Unmet ones are «?» with their kind.
+- **Reading:** a tap shows the entry in the pane; the page stays. It opens on what is newest, or on the one last suggested.
+- **First launch:** the page of outlines, and in the pane what the notebook is. **Unreadable file:** one line on top of the page, once.
+
+### While playing
+
+One news line with the filled hexagon, last in the queue. No sound, haptic, pause or tap.
+
+### Summary
+
+The era line becomes a record of the era across the top. Left: tier, story, what was missing, score and rank (or why it doesn't rank). Right: new in this era, then how the score adds up. Above the buttons, one still to do. «Water again» plays the same origin and difficulty in one tap; New era stays the main action. On arrival the era replays while the score grows, then the new marks light up; the buttons work from the first moment and a tap skips it.
+
+### Title
+
+Three tiles: Notebook (with a dot when something is new), Best eras, Settings.
+
+### Changes to existing screens
+
+- **Title:** the row Best eras · Settings becomes three tiles.
+- **Summary:** the timeline moves out of the card to the top; the card scrolls; Best eras is a quiet button; «again» is new ([[summary-and-leaderboard]]).
+- **Best eras:** the difficulty is a switch, not a column.
 
 ## How to test
 
@@ -38,6 +78,7 @@ Names and descriptions of the achievements are in `assets/data/achievements.json
 7. **Older data:** with a `leaderboard.json` from before this feature, holding a Civilization era, the first start grants its achievements without news and marks the notebook as new.
 8. **Damaged file:** truncate `notebook.json`: the backup loads. Truncate both: the notebook says so once, Best eras fills what it can, and play is normal.
 9. **Offline and local:** nothing leaves the device.
+10. **Design checks:** `docs/design/08-landscape-ux.md` §12, 12–14, at 667×375 and 932×430, both languages, text at 100%, 130% and 200%, reduce motion, VoiceOver and TalkBack.
 
 ---
 
@@ -49,3 +90,6 @@ Names and descriptions of the achievements are in `assets/data/achievements.json
 - **Built:** the logic, in `lib/app/achievements/`. **Not built:** the four screens' parts and their texts.
 - The screens read plain data: `AppServices.achievements.earned` (news line), `runs.lastEraNews` and `EraRecord.counts` (summary), `notebook.hasNew` (Title), `notebook.openNotebook()` → `NotebookView` (notebook). A hidden achievement and an unknown gene carry no name, so a widget can't show or read one aloud.
 - `openNotebook()` also marks everything as seen and notifies: call it once, from the tap that opens the screen.
+- **The news queue replaces a waiting item of the same `kind`** (`NewsQueue.add`): give each «Noted» line its own kind, or a second one swallows the first. It also needs an order, since these go last.
+- **The summary needs more than `EraRecord` holds today:** the highest knowledge as a share, the trait levels at the end (for `summaryMissing*`). Store them in the record, so the read-only summary has them too; older records simply have no line.
+- The mark of a hard achievement comes from `tier`, never from a list of ids.

@@ -1,7 +1,7 @@
 ---
 type: design
 document: D10 achievements and field notebook
-status: logic built, screens not (CR-20, 2026-12-24); names and descriptions await the writer's review
+status: logic built, screens not (CR-20, 2026-12-24); names and descriptions reviewed by the writer, screen texts in 07 §18 (2026-12-24)
 owner: Game Systems Designer
 date: 2026-12-24
 inputs:
@@ -92,30 +92,30 @@ In content order, which is the curve and the order on screen: **6 first** (1–6
 
 | # | Id | Name EN / ES | Description EN / ES | Exact condition | What it teaches or celebrates |
 |---|---|---|---|---|---|
-| 1 | `complex_life` | More Than Cells / Más que células | Reach Complex life. / Llega a Vida compleja. | on reaching complex_life | Two regions and enough population: the first goal |
-| 2 | `after_the_winter` | After the Winter / Tras el invierno | Still be alive when the Long Winter ends. / Sigue con vida cuando acabe el Largo Invierno. | when `long_winter` ends | A warned climate event can be ridden out |
-| 3 | `grown_together` | Grown Together / Dos en uno | Develop a combination gene, one that grows from two others. / Desarrolla un gen combinado, de los que nacen de otros dos. | any time · combination genes ≥ 1 | Genes combine |
-| 4 | `first_society` | Held Together / Vida en común | Reach Society. / Llega a Sociedad. | on reaching society | Thinking and living together have a price and a point |
-| 5 | `whole_era` | A Whole Era / Una era entera | Reach the end of the era with your species alive. / Llega al final de la era con tu especie viva. | **era end** | An era has an end worth reaching |
-| 6 | `lighter_again` | Lighter Again / Menos peso | When the Long Winter is over, drop a Cold resistance gene you had for it. / Cuando acabe el Largo Invierno, descarta un gen de Resistencia al frío que tuvieras. | any time · trait developed `cold_resistance` → event ended `long_winter` → trait dropped `cold_resistance` | Upkeep: a gene that helped becomes a burden; dropping it is a move, not a loss |
-| 7 | `first_civilization` | A Shared Memory / Memoria compartida | Reach Civilization. / Llega a Civilización. | on reaching civilization | The full arc |
-| 8 | `carried_by_wind` | Carried by Wind / A merced del viento | As Air, live in six regions at once before the Long Winter starts. / Como Aire, vive en seis regiones a la vez antes de que empiece el Largo Invierno. | any time · origin air · regions ≥ 6 · no event started `long_winter` yet | Air's Windseed: spread before the world changes |
-| 9 | `embers_in_the_snow` | Embers in the Snow / Brasas en la nieve | As Fire, live in Cinder Terraces and Furnace Spires when the Long Winter ends. / Como Fuego, vive en Terrazas de Ceniza y Agujas del Horno al acabar el Largo Invierno. | when `long_winter` ends · origin fire · regions include `cinder_terraces`, `furnace_spires` | The winter switches Fire's Heat Feeding off: holding on needs other genes |
-| 10 | `set_in_stone` | Set in Stone / Firme como la roca | As Earth, reach Civilization with Strength 3. / Como Tierra, llega a Civilización con Fuerza 3. | on reaching civilization · origin earth · strength ≥ 3 | Earth's build: Strength is heavy, and it answers rivals and the predator |
-| 11 | `two_seasons` | Two Seasons / Dos estaciones | As Water, use a gene for the Long Winter and one for the Warm Pulse; drop each after. / Como Agua, usa un gen en el Largo Invierno y otro en el Pulso Cálido; luego descártalos. | any time · origin water · trait developed `cold_resistance` → event ended `long_winter` → trait dropped `cold_resistance` · trait developed `heat_resistance` → event ended `warm_pulse` → trait dropped `heat_resistance` | Water's Fluid Shape: change genes with the climate |
-| 12 | `four_beginnings` | Four Beginnings / Cuatro comienzos | Reach Society with each of the four origins, one era at a time. / Llega a Sociedad con cada uno de los cuatro orígenes, era a era. | any time · notebook: every origin at society | Every origin can carry a society |
+| 1 | `complex_life` | More Than Cells / Más que células | Reach Complex life: a large population across two regions or more. / Llega a la Vida compleja: una población grande en dos regiones o más. | on reaching complex_life | Two regions and enough population: the first goal |
+| 2 | `after_the_winter` | After the Winter / Tras el invierno | Keep your species alive until the Long Winter ends. / Mantén viva tu especie hasta que acabe el Largo Invierno. | when `long_winter` ends | A warned climate event can be ridden out |
+| 3 | `grown_together` | Grown Together / Raíces unidas | Develop a combination gene, one that grows from two others. / Desarrolla un gen combinado, de los que nacen de otros dos. | any time · combination genes ≥ 1 | Genes combine |
+| 4 | `first_society` | Life in Common / Vida en común | Form a society: Intelligence 3, Cooperation and Communication. / Forma una sociedad: Inteligencia 3, Cooperación y Comunicación. | on reaching society | Thinking and living together have a price and a point |
+| 5 | `whole_era` | A Whole Era / Una era entera | Keep your species alive until the last epoch of the era ends. / Mantén viva tu especie hasta que acabe la última época de la era. | **era end** | An era has an end worth reaching |
+| 6 | `lighter_again` | Lighter Again / Soltar lastre | Get through the Long Winter with a Cold resistance gene, then drop it. / Pasa el Largo Invierno con un gen de Resistencia al frío y luego descártalo. | any time · trait developed `cold_resistance` → event ended `long_winter` → trait dropped `cold_resistance` | Upkeep: a gene that helped becomes a burden; dropping it is a move, not a loss |
+| 7 | `first_civilization` | A Shared Memory / Memoria de todos | Reach Civilization: hold your society together until its knowledge is full. / Llega a la Civilización: mantén unida tu sociedad hasta llenar su conocimiento. | on reaching civilization | The full arc |
+| 8 | `carried_by_wind` | Carried by the Wind / A merced del viento | With Air, live in six regions at once before the Long Winter starts. / Con Aire, vive en seis regiones a la vez antes de que empiece el Largo Invierno. | any time · origin air · regions ≥ 6 · no event started `long_winter` yet | Air's Windseed: spread before the world changes |
+| 9 | `embers_in_the_snow` | Embers in the Snow / Brasas en la nieve | With Fire, live in the Cinder Terraces and the Furnace Spires when the Long Winter ends. / Con Fuego, vive en Terrazas de Ceniza y Agujas del Horno al acabar el Largo Invierno. | when `long_winter` ends · origin fire · regions include `cinder_terraces`, `furnace_spires` | The winter switches Fire's Heat Feeding off: holding on needs other genes |
+| 10 | `set_in_stone` | Set in Stone / Firme como una roca | With Earth and Strength 3, reach Civilization. / Con Tierra y Fuerza 3, llega a la Civilización. | on reaching civilization · origin earth · strength ≥ 3 | Earth's build: Strength is heavy, and it answers rivals and the predator |
+| 11 | `two_seasons` | Two Seasons / Dos estaciones | With Water, resist the Long Winter and the Warm Pulse with genes you drop afterwards. / Con Agua, resiste el Largo Invierno y el Pulso Cálido con genes que luego descartes. | any time · origin water · trait developed `cold_resistance` → event ended `long_winter` → trait dropped `cold_resistance` · trait developed `heat_resistance` → event ended `warm_pulse` → trait dropped `heat_resistance` | Water's Fluid Shape: change genes with the climate |
+| 12 | `four_beginnings` | Four Beginnings / Cuatro comienzos | Form a society with all four origins, in different eras. / Forma una sociedad con los cuatro orígenes, en eras distintas. | any time · notebook: every origin at society | Every origin can carry a society |
 | 13 | `every_region` | Nowhere Empty / Ningún lugar vacío | Live in all seven regions at once. / Vive en las siete regiones a la vez. | any time · regions ≥ 7 | The widest species, usually without a society |
-| 14 | `white_night` | White Night / Noche blanca | Live in the Pale Crown when the Long Winter ends. / Vive en la Corona Pálida cuando acabe el Largo Invierno. | when `long_winter` ends · regions include `pale_crown` | One climate mastered: the coldest place at its coldest |
-| 15 | `still_here` | Still Here / Aquí seguimos | Outlive a rival: it dies out and your species lives on. / Sobrevive a un rival: se extingue y tu especie sigue viva. | any time · rival extinct (any) | Rivals can be outcompeted, not only endured |
-| 16 | `back_from_little` · **hidden** | Back From Little / De casi nada | Lose half your population, then grow past its old peak. / Pierde la mitad de tu población y supera después su antiguo máximo. | any time · population ≤ 0.5 of its peak, then above that peak | A crash is not the end. Hidden, so nobody shrinks on purpose |
-| 17 | `quiet_corner` | A Quiet Corner / Un rincón tranquilo | Reach Civilization living in no more than two regions. / Llega a Civilización viviendo en dos regiones como mucho. | on reaching civilization · regions ≤ 2 | Civilization, tall: compact, little cohesion lost to spread |
-| 18 | `far_voices` | Far Voices / Voces lejanas | Reach Civilization living in five regions or more. / Llega a Civilización viviendo en cinco regiones o más. | on reaching civilization · regions ≥ 5 | Civilization, wide: cohesion genes pay for the spread |
-| 19 | `few_and_enough` | Few and Enough / Con lo justo | Reach Civilization with ten genes or fewer. / Llega a Civilización con diez genes o menos. | on reaching civilization · genes ≤ 10 | Civilization, lean: upkeep avoided or dropped in time |
-| 20 | `before_the_heat` | Before the Heat / Antes del calor | Reach Civilization before the Warm Pulse starts. / Llega a Civilización antes de que empiece el Pulso Cálido. | on reaching civilization · no event started `warm_pulse` yet | Civilization, direct: knowledge first, defenses later |
-| 21 | `full_notebook` | The Full Notebook / El cuaderno entero | Develop every gene, over as many eras as you like. / Desarrolla todos los genes, en las eras que quieras. | any time · notebook: all genes | Curiosity across eras: every gene has its moment |
-| 22 | `stubborn_life` | Stubborn Life / Vida tenaz | On Harsh, reach the end of the era with your species alive. / En Hostil, llega al final de la era con tu especie viva. | **era end** · harsh | Surviving is a goal of its own on Harsh |
-| 23 | `in_spite_of_it_all` | In Spite of It All / A pesar de todo | On Harsh, reach Civilization. / En Hostil, llega a Civilización. | on reaching civilization · harsh | The full arc under pressure |
-| 24 | `twice_over` | Twice Over / Dos veces hostil | On Harsh, reach Civilization with two different origins. / En Hostil, llega a Civilización con dos orígenes distintos. | any time · notebook: 2 origins at civilization on harsh | The same with a different origin: no single recipe |
+| 14 | `white_night` | White Night / Noche blanca | Live in the Pale Crown when the Long Winter ends. / Vive en Corona Pálida al acabar el Largo Invierno. | when `long_winter` ends · regions include `pale_crown` | One climate mastered: the coldest place at its coldest |
+| 15 | `still_here` | Still Here / Todavía aquí | Outlive a rival: it dies out and your species lives on. / Sobrevive a un rival: se extingue y tu especie sigue viva. | any time · rival extinct (any) | Rivals can be outcompeted, not only endured |
+| 16 | `back_from_little` · **hidden** | The Long Way Back / El largo regreso | Lose half your population or more, then grow past its old peak. / Pierde la mitad de tu población o más y supera después su antiguo máximo. | any time · population ≤ 0.5 of its peak, then above that peak | A crash is not the end. Hidden, so nobody shrinks on purpose |
+| 17 | `quiet_corner` | A Quiet Corner / Un rincón tranquilo | Reach Civilization living in no more than two regions. / Llega a la Civilización viviendo en dos regiones como mucho. | on reaching civilization · regions ≤ 2 | Civilization, tall: compact, little cohesion lost to spread |
+| 18 | `far_voices` | Far Voices / Voces lejanas | Reach Civilization living in five regions or more. / Llega a la Civilización viviendo en cinco regiones o más. | on reaching civilization · regions ≥ 5 | Civilization, wide: cohesion genes pay for the spread |
+| 19 | `few_and_enough` | Just Enough / Con lo justo | Reach Civilization with ten genes or fewer. Dropped ones don't count. / Llega a la Civilización con diez genes o menos. Los descartados no cuentan. | on reaching civilization · genes ≤ 10 | Civilization, lean: upkeep avoided or dropped in time |
+| 20 | `before_the_heat` | Before the Heat / Antes del calor | Reach Civilization before the Warm Pulse starts. / Llega a la Civilización antes de que empiece el Pulso Cálido. | on reaching civilization · no event started `warm_pulse` yet | Civilization, direct: knowledge first, defenses later |
+| 21 | `full_notebook` | A Full Page / Una página llena | Develop every gene at least once, over as many eras as you like. / Desarrolla cada gen al menos una vez, en todas las eras que quieras. | any time · notebook: all genes | Curiosity across eras: every gene has its moment |
+| 22 | `stubborn_life` | Stubborn Life / Vida tenaz | On Harsh, keep your species alive until the last epoch of the era ends. / En Hostil, mantén viva tu especie hasta que acabe la última época de la era. | **era end** · harsh | Surviving is a goal of its own on Harsh |
+| 23 | `in_spite_of_it_all` | In Spite of It All / A pesar de todo | On Harsh, reach Civilization. / En Hostil, llega a la Civilización. | on reaching civilization · harsh | The full arc under pressure |
+| 24 | `twice_over` | The Second Summit / La segunda cumbre | On Harsh, reach Civilization with two different origins. / En Hostil, llega a la Civilización con dos orígenes distintos. | any time · notebook: 2 origins at civilization on harsh | The same with a different origin: no single recipe |
 
 Left out on purpose: collecting bonuses on the map (tapping is not a way to play, and the accessibility setting collects them alone), playing N eras or buying N genes (grind), free mutations (a chance offer), going extinct (a worse play for its own sake), scores (Best eras does that).
 
@@ -201,7 +201,7 @@ One broken entry is skipped, not the whole file. A failed write is logged and tr
 
 ## 7. Where the player meets it
 
-What each place must show; the designer decides how. Texts are proposals for the writer.
+What each place must show; how: `08-landscape-ux.md` §6.1, §6.10, §6.15, §6.16. The final texts are in `07-ui-copy.md` §18 and win over the ones quoted here.
 
 ### 7.1 During the era: one line of news
 
@@ -212,7 +212,7 @@ What each place must show; the designer decides how. Texts are proposals for the
 
 ### 7.2 Summary
 
-- **New in this era:** name and description of each achievement with this era's `run`, in the order earned; and «{n} new entries in your notebook» when there are any (genes developed, origins, rivals and events first written since `startedAt`). Nothing new: no empty section.
+- **New in this era:** name and description of each achievement with this era's `run`, newest first (LX-24); and «{n} new entries in your notebook» when there are any (genes developed, origins, rivals and events first written since `startedAt`). Nothing new: no empty section.
 - **The nudge**, one: «Still to do: {name}. {description}», with progress when it is a `notebook` one («3 of 4 origins»). It sits near New era. Chosen by NUDGE-1.
 - **An era that doesn't count** (RANK-1), in place of the rank: «Too short for Best eras: an era counts from epoch 4.» / «Demasiado corta para Mejores eras: una era cuenta desde la época 4.» The number comes from `MIN_ERA_EPOCHS + 1`.
 - Read-only summaries, opened from Best eras, show none of the three.
