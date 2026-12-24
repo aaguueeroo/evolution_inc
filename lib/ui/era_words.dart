@@ -9,12 +9,12 @@ import '../theme/icons.dart';
 import 'context_ext.dart';
 import 'names.dart';
 
-/// A tier's icon: extinct ✕, survivor ✓, society, civilization's stage.
+/// A tier's icon: extinct ✕, survivor ✓, society, civilization its own.
 GameIcon tierIcon(Tier t) => switch (t) {
   Tier.extinct => GameIcon.close,
   Tier.survivor => GameIcon.check,
   Tier.society => GameIcon.society,
-  Tier.civilization => GameIcon.stage,
+  Tier.civilization => GameIcon.achFirstCivilization,
 };
 
 String tierName(BuildContext context, Tier t) {

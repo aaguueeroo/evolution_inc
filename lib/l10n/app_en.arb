@@ -783,6 +783,14 @@
       }
     }
   },
+  "stageSheetThen": "Then: {stage}",
+  "@stageSheetThen": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
   "stageCheckPopulation": "{population} across {regions} regions · you have {current} in {currentRegions}",
   "@stageCheckPopulation": {
     "placeholders": {

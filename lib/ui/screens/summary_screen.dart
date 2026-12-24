@@ -332,23 +332,30 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
             SummaryMotion.notes,
             Padding(
               padding: EdgeInsets.only(top: f.wide ? AppSpace.m : AppSpace.s),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _CardHeading(l10n.summaryShapedTitle),
-                  for (final line in lines)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpace.xs),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          FirstLineIcon(line.icon, style: AppType.label, color: line.good ? AppColors.accent : AppColors.warning, size: 18),
-                          const SizedBox(width: AppSpace.s),
-                          Expanded(child: Text(line.text, semanticsLabel: spoken(line.text), style: AppType.label)),
-                        ],
+              // Narrow, the heading's room goes to the lines; it is still read.
+              child: Semantics(
+                container: true,
+                explicitChildNodes: true,
+                header: !f.wide,
+                label: f.wide ? null : l10n.summaryShapedTitle,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (f.wide) _CardHeading(l10n.summaryShapedTitle),
+                    for (final line in lines)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpace.xs),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            FirstLineIcon(line.icon, style: AppType.label, color: line.good ? AppColors.accent : AppColors.warning, size: 18),
+                            const SizedBox(width: AppSpace.s),
+                            Expanded(child: Text(line.text, semanticsLabel: spoken(line.text), style: AppType.label)),
+                          ],
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

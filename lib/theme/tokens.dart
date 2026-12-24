@@ -106,6 +106,7 @@ abstract final class AppSize {
   static const cornerButtonHeight = 56.0;
   static const speedSegmentHeight = 40.0;
   static const chipHeight = 28.0;
+  static const traitChipHeight = 32.0;
   static const stageChipHeight = 36.0;
   static const newsHeight = 36.0;
   static const newsMaxWidth = 420.0;

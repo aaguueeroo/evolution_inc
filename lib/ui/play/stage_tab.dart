@@ -122,13 +122,12 @@ final class _LaterStage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final names = Names(context);
-    final style = AppType.label.copyWith(color: AppColors.textSecondary);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PanelHeading(names.formats.stage(stage)),
+        PanelHeading(l10n.stageSheetThen(names.formats.stage(stage))),
         Wrap(
-          spacing: AppSpace.m,
+          spacing: AppSpace.s,
           children: [
             for (final c in checks.where((c) => c.kind == StageCheckKind.trait))
               () {
@@ -142,16 +141,29 @@ final class _LaterStage extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadius.chip),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: AppSize.touchTarget),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (c.met) ...[
-                            const GameIconView(GameIcon.check, color: AppColors.accent, size: 14),
-                            const SizedBox(width: AppSpace.xs),
-                          ],
-                          Flexible(child: Text(need, style: style)),
-                          const GameIconView(GameIcon.chevron, color: AppColors.textSecondary, size: 14),
-                        ],
+                      child: Align(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        // Under the touch's own ink.
+                        child: Ink(
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s),
+                          decoration: BoxDecoration(color: AppColors.surfaceRaised, borderRadius: BorderRadius.circular(AppRadius.chip)),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: AppSize.traitChipHeight),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                GameIconView(
+                                  c.met ? GameIcon.check : iconForId(c.trait!.value)!,
+                                  color: c.met ? AppColors.accent : AppColors.textSecondary,
+                                  size: 16,
+                                ),
+                                const SizedBox(width: AppSpace.xs),
+                                Flexible(child: Text(need, style: AppType.label.copyWith(color: AppColors.textPrimary))),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -159,7 +171,8 @@ final class _LaterStage extends StatelessWidget {
               }(),
           ],
         ),
-        if (checks.any((c) => c.kind == StageCheckKind.knowledge)) Text(l10n.stageNeedKnowledge, style: style),
+        if (checks.any((c) => c.kind == StageCheckKind.knowledge)) 
+          Text(l10n.stageNeedKnowledge, style: AppType.label.copyWith(color: AppColors.textSecondary)),
       ],
     );
   }

@@ -1078,6 +1078,12 @@ abstract class AppLocalizations {
   /// **'Next: {stage}'**
   String stageSheetNext(String stage);
 
+  /// No description provided for @stageSheetThen.
+  ///
+  /// In en, this message translates to:
+  /// **'Then: {stage}'**
+  String stageSheetThen(String stage);
+
   /// No description provided for @stageCheckPopulation.
   ///
   /// In en, this message translates to:

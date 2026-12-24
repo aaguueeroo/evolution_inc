@@ -85,27 +85,25 @@ void main() {
       await tester.pumpAndSettle();
       final shown = [
         for (final t in tester.widgetList<Text>(find.byType(Text)))
-          if (RegExp('shaped|marcó|recovery|Hardest|recuperación|dura:').hasMatch(t.data ?? '')) t.data!.replaceAll('\u00a0', ' '),
+          if (RegExp('recovery|Hardest|recuperación|dura:').hasMatch(t.data ?? '')) t.data!.replaceAll('\u00a0', ' '),
       ];
       expect(shown, lines);
     }
 
     const hunger = EpochChange(12, -90.04, cause: Cause(CauseKind.hunger, -90));
-    await expectLines(recovery, hunger, 'en', ['What shaped it', 'Best recovery: epoch 7, +182k · 2 new regions', 'Hardest: epoch 12, −90k, mostly hunger']);
+    await expectLines(recovery, hunger, 'en', ['Best recovery: epoch 7, +182k · 2 new regions', 'Hardest: epoch 12, −90k, mostly hunger']);
     await expectLines(recovery, hunger, 'es', [
-      'Lo que la marcó',
       'Mejor recuperación: época 7, +182 mil · 2 regiones nuevas',
       'Época más dura: la 12, −90 mil, sobre todo por hambre',
     ], readOnly: true);
     final hunted = EpochChange(12, -1234, cause: Cause(CauseKind.predation, -90, rival.id.value));
-    await expectLines(null, hunted, 'en', ['What shaped it', 'Hardest: epoch 12, −1.23M, mostly the $rivalName']);
+    await expectLines(null, hunted, 'en', ['Hardest: epoch 12, −1.23M, mostly the $rivalName']);
     const hail = EpochChange(12, -9.84, cause: Cause(CauseKind.event, -90, 'burning_hail'));
     await expectLines(const EpochChange(3, 150, regions: 1), hail, 'en', [
-      'What shaped it',
       'Best recovery: epoch 3, +150k · 1 new region',
       'Hardest: epoch 12, −9.84k, mostly the Burning Hail',
     ]);
-    await expectLines(const EpochChange(3, 150), const EpochChange(12, -9.84), 'en', ['What shaped it', 'Best recovery: epoch 3, +150k', 'Hardest: epoch 12, −9.84k']);
+    await expectLines(const EpochChange(3, 150), const EpochChange(12, -9.84), 'en', ['Best recovery: epoch 3, +150k', 'Hardest: epoch 12, −9.84k']);
     await expectLines(null, null, 'en', []);
   });
 

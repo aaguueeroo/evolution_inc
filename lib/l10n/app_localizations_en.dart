@@ -739,6 +739,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String stageSheetThen(String stage) {
+    return 'Then: $stage';
+  }
+
+  @override
   String stageCheckPopulation(
     String population,
     String regions,

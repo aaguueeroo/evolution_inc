@@ -159,6 +159,7 @@
   "stageSocietyTitle": "Sociedad",
   "stageSocietyUnlocks": "Se abren los últimos genes. Mantenla unida y el conocimiento crecerá.",
   "stageSheetNext": "Siguiente: {stage}",
+  "stageSheetThen": "Después: {stage}",
   "stageCheckPopulation": "{population} en {regions} regiones · tienes {current} en {currentRegions}",
   "stageCheckTrait": "{trait} {level} · tienes {current}",
   "stageCheckKnowledge": "Conocimiento {required} · tienes {current}",
