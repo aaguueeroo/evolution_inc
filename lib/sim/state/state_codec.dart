@@ -169,7 +169,10 @@ RunState decodeRun(Map<String, Object?> j, ContentCatalog c) {
     gene(offer.gene.value);
     known(c.balance.offerDrawbacks.where((d) => d.id == offer.drawback).firstOrNull, 'drawback ${offer.drawback.value}');
   }
-  final playerState = PlayerState(ep: dbl(player['ep']))..offer = offer;
+  final playerSpecies = species(SpeciesState.player(origin));
+  // Before engine 1.3 an offer outlived buying its gene (OFFER-2).
+  final stands = offer != null && !playerSpecies.hasOrDevelops(offer.gene);
+  final playerState = PlayerState(ep: dbl(player['ep']))..offer = stands ? offer : null;
   playerState.revealed.addAll([for (final g in player['revealed']! as List) gene(g)]);
   playerState.regionsEverSettled.addAll([for (final r in player['regionsEverSettled']! as List) region(r).id]);
   playerState.nextPickup = player['nextPickup']! as int;
@@ -190,7 +193,7 @@ RunState decodeRun(Map<String, Object?> j, ContentCatalog c) {
     difficulty: decodeDifficulty(j),
     regions: regions,
     routes: routes,
-    species: [species(SpeciesState.player(origin)), for (final r in c.rivals) species(SpeciesState.rival(r))],
+    species: [playerSpecies, for (final r in c.rivals) species(SpeciesState.rival(r))],
     player: playerState,
     rivals: [
       for (final r in c.rivals)

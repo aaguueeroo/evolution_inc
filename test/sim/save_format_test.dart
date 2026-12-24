@@ -217,6 +217,19 @@ void main() {
       sim.run(t); // and it plays on
     });
 
+    test('an old save with an offer for a gene the species has, or is developing, loads without it', () {
+      for (final (gene, stays) in [('spark_nodes', false), ('ember_skin', false), ('slow_burn', true)]) {
+        final sim = started();
+        sim.state.player.ep = 1000;
+        sim.state.playerSpecies.owned.add(const GeneId('spark_nodes'));
+        sim.submit(const BuyGene(GeneId('ember_skin')));
+        sim.state.player.offer = PendingOffer(GeneId(gene), const DrawbackId('heavy_gene'), t);
+        final loaded = Simulation.fromSave(content, roundTrip(sim));
+        expect(loaded.snapshot.offer?.gene, stays ? GeneId(gene) : null, reason: gene);
+        loaded.step();
+      }
+    });
+
     test('a save resumed after a patch shortened the era still ends (END-3 ≥)', () {
       final sim = started();
       playScript(sim, 15 * t + 5);

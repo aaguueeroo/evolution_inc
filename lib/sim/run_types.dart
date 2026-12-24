@@ -72,7 +72,12 @@ enum OfferResult {
   accepted('accepted'),
   rejected('rejected'),
   expired('expired'),
-  withdrawn('withdrawn');
+
+  /// It could no longer be taken when the player accepted it.
+  withdrawn('withdrawn'),
+
+  /// The player started developing its gene instead.
+  bought('bought');
 
   const OfferResult(this.id);
 

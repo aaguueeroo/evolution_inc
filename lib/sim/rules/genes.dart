@@ -30,7 +30,6 @@ int dropTicksFor(GeneDef gene, OriginDef? origin, Balance b) {
   return t < 1 ? 1 : t;
 }
 
-bool _developing(SpeciesState sp, GeneId gene) => sp.progress.any((p) => p.gene == gene && !p.drop);
 bool _dropping(SpeciesState sp, GeneId gene) => sp.progress.any((p) => p.gene == gene && p.drop);
 
 /// GENE-6 `committed`: genes owned (including dropping) plus developing.
@@ -53,7 +52,7 @@ RejectionReason? eligibility(
   final b = c.balance;
   bool check(int n) => n >= first && n <= last;
   if (check(1) && !s.player.revealed.contains(gene.id)) return RejectionReason.notRevealed;
-  if (check(2) && (sp.owned.contains(gene.id) || _developing(sp, gene.id))) return RejectionReason.alreadyHas;
+  if (check(2) && sp.hasOrDevelops(gene.id)) return RejectionReason.alreadyHas;
   if (check(3) && gene.requires.any((p) => !sp.owned.contains(p) || _dropping(sp, p))) return RejectionReason.needsParent;
   if (check(4) && s.stage < gene.stage) return RejectionReason.stageLocked;
   final t = gene.trait;
@@ -73,7 +72,7 @@ RejectionReason? eligibility(
 /// The first gene the player has, or is developing, that needs [gene].
 GeneId? holderOf(GeneId gene, SpeciesState sp, ContentCatalog c) {
   for (final g in c.genes) {
-    if (g.requires.contains(gene) && (sp.owned.contains(g.id) || _developing(sp, g.id))) return g.id;
+    if (g.requires.contains(gene) && sp.hasOrDevelops(g.id)) return g.id;
   }
   return null;
 }

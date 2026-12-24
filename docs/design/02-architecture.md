@@ -675,7 +675,7 @@ enum RejectionReason {
 ```
 
 - Serialized as `{"type": "buy_gene", "gene": "thick_hide"}`; logged as `{"tick": 412, "command": {...}}`, where `tick` is the tick about to run when it was submitted.
-- `AnswerOffer(accept: true)` re-checks GENE-4 conditions 2–5 and can be rejected with `alreadyHas`, `needsParent`, `stageLocked` or `traitMaxed`; the offer is then withdrawn (spec OFFER-2).
+- `AnswerOffer(accept: true)` re-checks GENE-4 conditions 2–5 and can be rejected with `needsParent`, `stageLocked` or `traitMaxed`; the offer is then withdrawn (spec OFFER-2). `BuyGene` of the offered gene ends the offer.
 - `CollectPickup` is `{"type": "collect_pickup", "pickup": 12}`. The app also submits it for the player when the setting «collect pickups automatically» is on (§13.2).
 - **Not commands:** starting a run (`Simulation.newRun`: its parameters, origin, seed and difficulty, are the log header), pause, resume and speed (app scheduler, §13). Plan §6.3 listed them; spec §5.17 and OI-07 give the reason.
 
@@ -706,7 +706,7 @@ final class Cause { final CauseKind kind; final double amount; final String? ref
 | `GeneDropStarted` | gene, ticks | GENE-7 |
 | `GeneDropped` | gene | GENE-7 |
 | `OfferMade` | gene, drawback, expiresAt | OFFER-1 |
-| `OfferResolved` | gene, result (`accepted`, `rejected`, `expired`, `withdrawn`) | OFFER-2 |
+| `OfferResolved` | gene, result (`accepted`, `rejected`, `expired`, `withdrawn`, `bought`) | OFFER-2 |
 | `EpBonus` | amount, reason (`stage`; `colony` only in logs of schema 1 saves), ref | EP-2 |
 | `PickupAppeared` | pickup, region, kind, value, expiresAt | PICK-1, PICK-2 |
 | `PickupCollected` | pickup, region, kind, value, auto (it collected itself) | PICK-3, PICK-4 |
@@ -857,7 +857,7 @@ One slot: `<app documents>/saves/current_run.json`, written atomically (write `c
 {
   "format": "evolution-inc-run",
   "schemaVersion": 3,
-  "engineVersion": "1.2.0",
+  "engineVersion": "1.3.0",
   "contentVersion": "0.3.0",
   "contentHash": "c3f1e0a29b7d4410",
   "seed": 3141592653,
@@ -893,7 +893,7 @@ One slot: `<app documents>/saves/current_run.json`, written atomically (write `c
 
 Example values are illustrative, not content: tick 734 with 60 ticks per epoch is epoch 12, so the ice age warned at the boundary of epoch 12 starts at 13. `ticksPerEpoch` is stored only to detect a time-constant change on load (§11.3). `deck` holds every deck event's draw count and the epoch its cooldown ends (spec EVT-2). Each population also keeps its last tick's results (`last`: fed ratio, food by source, causes) and `player.epIncome` the last tick's EP by source: no rule reads them, but a resumed run then shows the same sheets before its first tick. There is no pending-command field: commands are applied when submitted (§6.1). The state is small (well under 50 KB).
 
-The app adds one more key when it writes the file, `eraTally` (`RunStore`, 10-achievements.md §6): what the achievements remember of the era. The engine ignores it, it isn't part of this schema, and a save without it still loads.
+The app adds two more keys when it writes the file (`RunStore`): `eraTally` (10-achievements.md §6), what the achievements remember of the era, and `genesSeen`, the genes within reach the player has already seen in Genes (its badge counts the others). The engine ignores them, they aren't part of this schema, and a save without them still loads.
 
 ### 11.2 Schema versions
 
