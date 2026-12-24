@@ -35,15 +35,19 @@ String eraStory(BuildContext context, EraRecord r) {
   final outcome = r.outcome;
   if (outcome == null) return l10n.summaryStorySaved;
   final end = '${r.endEpoch ?? r.epochsSurvived}';
-  final lived = outcome == RunOutcome.eraEnd;
-  return switch (r.tier) {
-    Tier.extinct => l10n.summaryStoryExtinct(origin, end, _lastCause(context, r.lastLoss)),
-    Tier.civilization =>
-      lived
-          ? l10n.summaryStoryCiv(origin, '${r.civilizationEpoch ?? end}')
-          : l10n.summaryStoryCivEnded(origin, '${r.civilizationEpoch ?? end}', end),
-    Tier.society => lived ? l10n.summaryStorySociety(origin) : l10n.summaryStoryClosed(end, origin),
-    Tier.survivor => lived ? l10n.summaryStorySurvivor(origin) : l10n.summaryStoryClosed(end, origin),
+  final civ = r.tier == Tier.civilization ? '${r.civilizationEpoch ?? end}' : null;
+  return switch (outcome) {
+    RunOutcome.extinct =>
+      civ == null
+          ? l10n.summaryStoryExtinct(origin, end, _lastCause(context, r.lastLoss))
+          : l10n.summaryStoryCivExtinct(origin, civ, end, _lastCause(context, r.lastLoss)),
+    RunOutcome.endedByPlayer =>
+      civ == null ? l10n.summaryStoryClosed(end, origin) : l10n.summaryStoryCivEnded(origin, civ, end),
+    RunOutcome.eraEnd => switch (r.tier) {
+      Tier.civilization => l10n.summaryStoryCiv(origin, civ!),
+      Tier.society => l10n.summaryStorySociety(origin),
+      Tier.survivor || Tier.extinct => l10n.summaryStorySurvivor(origin),
+    },
   };
 }
 
@@ -92,10 +96,46 @@ String? eraMissing(BuildContext context, EraRecord r) {
     case Stage.society:
       final knowledge = need(StageCheckKind.knowledge);
       if (knowledge == null) return null;
-      // Down: 99.7% isn't there yet. The tolerance is for 0.82 × 100.
-      final hundredths = (knowledge.current / knowledge.required * 100 + 1e-9).floor();
-      return l10n.summaryMissingCivilization(f.percent(hundredths / 100));
+      return l10n.summaryMissingCivilization(_percentDown(context, knowledge.current / knowledge.required));
     case Stage.civilization:
       return null;
   }
+}
+
+/// Down: 99.7% isn't all of it. The tolerance is for 0.82 × 100.
+String _percentDown(BuildContext context, double ratio) =>
+    Names(context).formats.percent((ratio * 100 + 1e-9).floor() / 100);
+
+/// What shaped the era, a line each with its icon (07 §17.10): its best epoch
+/// and its hardest, when they were and are known.
+List<({GameIcon icon, String text, bool good})> eraShapedBy(BuildContext context, EraRecord r) {
+  final l10n = context.l10n;
+  final cause = r.hardest?.cause;
+  return [
+    if (r.best case final best?)
+      (
+        icon: GameIcon.check,
+        text: l10n.summaryBestEpoch('${best.epoch}', _percentDown(context, best.change), best.regions),
+        good: true,
+      ),
+    if (r.hardest case final hardest?)
+      (
+        icon: switch (cause?.kind) {
+          CauseKind.hunger => GameIcon.food,
+          CauseKind.heat || CauseKind.cold => GameIcon.temperature,
+          CauseKind.event => iconForId(cause!.ref!) ?? GameIcon.warning,
+          _ => GameIcon.warning,
+        },
+        text: cause == null
+            ? l10n.summaryHardestEpoch('${hardest.epoch}', _percentDown(context, -hardest.change))
+            : l10n.summaryHardestEpochCause(
+                '${hardest.epoch}',
+                _percentDown(context, -hardest.change),
+                cause.kind == CauseKind.predation
+                    ? l10n.summaryHardestHunters(Names(context).rival(RivalId(cause.ref!)))
+                    : Names(context).causeInSentence(cause),
+              ),
+        good: false,
+      ),
+  ];
 }

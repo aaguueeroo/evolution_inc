@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:evolution_inc/app/achievements/achievement_defs.dart';
 import 'package:evolution_inc/app/achievements/notebook_view.dart';
+import 'package:evolution_inc/app/achievements/era_epochs.dart';
 import 'package:evolution_inc/app/best_eras.dart';
 import 'package:evolution_inc/app/map_controller.dart';
 import 'package:evolution_inc/app/settings.dart';
@@ -24,37 +25,88 @@ void main() {
   final rival = testContent.rivals.first;
   final rivalName = rival.name.inLanguage('en');
 
-  testWidgets('each tier tells its story; the extinct story names what took the last population', (tester) async {
-    final cases = <(EraRecord, String)>[
-      (
-        era(tier: Tier.civilization, maxStage: Stage.civilization, civ: 19),
-        'Your Water species built a civilization in epoch 19 and lasted to the end of the era.',
-      ),
-      (
-        era(tier: Tier.civilization, maxStage: Stage.civilization, outcome: RunOutcome.endedByPlayer, civ: 15, epochs: 16, end: 17),
-        'Your Water species built a civilization in epoch 15. You closed the era in epoch 17.',
-      ),
-      (era(tier: Tier.society, maxStage: Stage.society), 'Your Water species formed a society and lived to the end of the era.'),
-      (era(), 'Your Water species lived to the end of the era.'),
-      (
-        era(outcome: RunOutcome.endedByPlayer, epochs: 8, end: 9),
-        'You closed the era in epoch 9, with your Water species still alive.',
-      ),
-      (
-        era(tier: Tier.extinct, outcome: RunOutcome.extinct, epochs: 13, end: 14, lastLoss: const Cause(CauseKind.cold, -5)),
-        'Your Water species died out in epoch 14: the cold took its last population.',
-      ),
-      (
-        era(tier: Tier.extinct, outcome: RunOutcome.extinct, epochs: 5, end: 6, lastLoss: Cause(CauseKind.predation, -5, rival.id.value)),
-        'Your Water species died out in epoch 6: the $rivalName hunted its last population.',
-      ),
-      (era(outcome: null), 'This era was saved by an older version and scored as it stood.'),
-    ];
-    for (final (record, story) in cases) {
-      await pumpScreen(tester, SummaryView(record: record));
-      await tester.pumpAndSettle();
-      expect(find.text(story), findsOneWidget, reason: record.tier.id);
+  testWidgets('every way an era can end, from every stage, has its true story', (tester) async {
+    const built = 'Your Water species built a civilization in epoch 15';
+    const alive = 'You closed the era in epoch 17, with your Water species still alive.';
+    const lived = 'Your Water species lived to the end of the era.';
+    const died = 'Your Water species died out in epoch 17: the cold took its last population.';
+    final stories = {
+      (RunOutcome.eraEnd, Stage.cells): lived,
+      (RunOutcome.eraEnd, Stage.complexLife): lived,
+      (RunOutcome.eraEnd, Stage.society): 'Your Water species formed a society and lived to the end of the era.',
+      (RunOutcome.eraEnd, Stage.civilization): '$built and lasted to the end of the era.',
+      (RunOutcome.endedByPlayer, Stage.cells): alive,
+      (RunOutcome.endedByPlayer, Stage.complexLife): alive,
+      (RunOutcome.endedByPlayer, Stage.society): alive,
+      (RunOutcome.endedByPlayer, Stage.civilization): '$built. You closed the era in epoch 17.',
+      (RunOutcome.extinct, Stage.cells): died,
+      (RunOutcome.extinct, Stage.complexLife): died,
+      (RunOutcome.extinct, Stage.society): died,
+      (RunOutcome.extinct, Stage.civilization): '$built. It died out in epoch 17: the cold took its last population.',
+    };
+    for (final outcome in RunOutcome.values) {
+      for (final stage in Stage.values) {
+        final record = era(
+          // As the engine gives it (SCORE-3).
+          tier: switch (stage) {
+            Stage.civilization => Tier.civilization,
+            _ when outcome == RunOutcome.extinct => Tier.extinct,
+            Stage.society => Tier.society,
+            _ => Tier.survivor,
+          },
+          outcome: outcome,
+          maxStage: stage,
+          civ: stage == Stage.civilization ? 15 : null,
+          epochs: 16,
+          end: 17,
+          lastLoss: outcome == RunOutcome.extinct ? const Cause(CauseKind.cold, -5) : null,
+        );
+        await pumpScreen(tester, SummaryView(record: record));
+        await tester.pumpAndSettle();
+        expect(find.text(stories[(outcome, stage)]!), findsOneWidget, reason: '$outcome, $stage');
+      }
     }
+    await pumpScreen(
+      tester,
+      SummaryView(record: era(tier: Tier.extinct, outcome: RunOutcome.extinct, end: 6, lastLoss: Cause(CauseKind.predation, -5, rival.id.value))),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Your Water species died out in epoch 6: the $rivalName hunted its last population.'), findsOneWidget);
+    await pumpScreen(tester, SummaryView(record: era(outcome: null)));
+    await tester.pumpAndSettle();
+    expect(find.text('This era was saved by an older version and scored as it stood.'), findsOneWidget);
+  });
+
+  testWidgets('the summary tells what shaped the era, live and from Best eras, in both languages', (tester) async {
+    const best = EpochChange(7, 0.456, regions: 2);
+    Future<void> expectLines(EpochChange? best, EpochChange? hardest, String language, List<String> lines, {bool readOnly = false}) async {
+      final phone = (size: smallPhone, insets: EdgeInsets.zero, language: language, textScale: 1.0);
+      await pumpScreen(tester, SummaryView(record: era(best: best, hardest: hardest), readOnly: readOnly), phone: phone);
+      await tester.pumpAndSettle();
+      final shown = [
+        for (final t in tester.widgetList<Text>(find.byType(Text)))
+          if (RegExp('shaped|marcó|epoch:|[Éé]poca( más dura)?:').hasMatch(t.data ?? '')) t.data!.replaceAll('\u00a0', ' '),
+      ];
+      expect(shown, lines);
+    }
+
+    const hunger = EpochChange(12, -0.997, cause: Cause(CauseKind.hunger, -90));
+    await expectLines(best, hunger, 'en', ['What shaped it', 'Best epoch: 7, +45% · 2 new regions', 'Hardest epoch: 12, −99%, mostly hunger']);
+    await expectLines(best, hunger, 'es', [
+      'Lo que la marcó',
+      'Mejor época: la 7, +45 % · 2 regiones nuevas',
+      'Época más dura: la 12, −99 %, sobre todo por hambre',
+    ], readOnly: true);
+    final hunted = EpochChange(12, -1, cause: Cause(CauseKind.predation, -90, rival.id.value));
+    await expectLines(null, hunted, 'en', ['What shaped it', 'Hardest epoch: 12, −100%, mostly the $rivalName']);
+    const hail = EpochChange(12, -0.2, cause: Cause(CauseKind.event, -90, 'burning_hail'));
+    await expectLines(const EpochChange(3, 1.5, regions: 1), hail, 'en', [
+      'What shaped it',
+      'Best epoch: 3, +150% · 1 new region',
+      'Hardest epoch: 12, −20%, mostly Burning Hail',
+    ]);
+    await expectLines(const EpochChange(3, 1.5), const EpochChange(12, -0.2), 'en', ['What shaped it', 'Best epoch: 3, +150%', 'Hardest epoch: 12, −20%']);
+    await expectLines(null, null, 'en', []);
   });
 
   testWidgets('the score shows its three parts, stage first, adding up to the score', (tester) async {
@@ -198,7 +250,7 @@ void main() {
 
   testWidgets('a screen reader hears how the era ended, its score, its record, then what to do next', (tester) async {
     final handle = tester.ensureSemantics();
-    final record = era(score: 4862, markers: const [EraMarker(3, EraMarkerKind.stage, 'complex_life')]);
+    final record = era(score: 4862, best: const EpochChange(7, 0.4), markers: const [EraMarker(3, EraMarkerKind.stage, 'complex_life')]);
     for (final size in [smallPhone, largePhone]) {
       for (final scale in [1.0, 2.0]) {
         for (final readOnly in [false, true]) {
@@ -209,6 +261,8 @@ void main() {
           final told = [
             'Your Water species lived to the end of the era.',
             'Score',
+            'What shaped it',
+            'Best epoch: 7',
             'Timeline: Complex life, epoch 3',
             if (!readOnly) ...['To try: Four Beginnings', 'New era'],
           ];
@@ -356,6 +410,8 @@ void main() {
           StageCheck(kind: StageCheckKind.trait, required: 3, current: 2, trait: TraitId('intelligence')),
           StageCheck(kind: StageCheckKind.trait, required: 1, current: 0, trait: TraitId('communication')),
         ],
+        best: const EpochChange(2, 1.42, regions: 2),
+        hardest: EpochChange(11, -1, cause: Cause(CauseKind.predation, -90, rival.id.value)),
       );
       final s = testServices(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on));
       Future<void> check(Widget screen, String what) async {

@@ -1998,4 +1998,44 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get titleSaveIncompatibleShort =>
       'Tu era guardada es de una versión anterior y no puede continuar. Puedes empezar una nueva.';
+
+  @override
+  String summaryStoryCivExtinct(
+    String origin,
+    String epoch,
+    String end,
+    String cause,
+  ) {
+    return 'Tu especie de $origin construyó una civilización en la época $epoch. Se extinguió en la época $end: $cause.';
+  }
+
+  @override
+  String get summaryShapedTitle => 'Lo que la marcó';
+
+  @override
+  String summaryBestEpoch(String n, String pct, int regions) {
+    String _temp0 = intl.Intl.pluralLogic(
+      regions,
+      locale: localeName,
+      other: ' · $regions regiones nuevas',
+      one: ' · 1 región nueva',
+      zero: '',
+    );
+    return 'Mejor época: la $n, +$pct$_temp0';
+  }
+
+  @override
+  String summaryHardestEpoch(String n, String pct) {
+    return 'Época más dura: la $n, −$pct';
+  }
+
+  @override
+  String summaryHardestEpochCause(String n, String pct, String cause) {
+    return 'Época más dura: la $n, −$pct, sobre todo por $cause';
+  }
+
+  @override
+  String summaryHardestHunters(String rival) {
+    return 'los $rival';
+  }
 }

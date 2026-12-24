@@ -5,6 +5,7 @@ import 'dart:math' show max;
 
 import '../../sim/sim.dart';
 import 'achievement_defs.dart';
+import 'era_epochs.dart';
 
 final class EraTally {
   EraTally({required this.startedAt});
@@ -13,6 +14,7 @@ final class EraTally {
   factory EraTally.rebuilt(Snapshot s, ContentCatalog content, {required DateTime startedAt}) {
     final tally = EraTally(startedAt: startedAt)
       ..rebuilt = true
+      ..epochs = null
       // A full log has dropped its oldest lines.
       ..complete = s.log.length < logSize
       ..peak = s.playerTotal
@@ -30,7 +32,8 @@ final class EraTally {
       ..rebuilt = j['rebuilt']! as bool
       ..peak = (j['peak']! as num).toDouble()
       ..low = (j['low'] as num?)?.toDouble()
-      ..knowledge = (j['knowledge'] as num?)?.toDouble();
+      ..knowledge = (j['knowledge'] as num?)?.toDouble()
+      ..epochs = j['epochs'] == null ? null : EraEpochs.fromJson((j['epochs']! as Map).cast<String, Object?>());
     for (final m in j['moments']! as List) {
       final [what as String, ref as String] = m as List;
       tally.moments.add(Happening(HappeningKind.values.firstWhere((k) => k.id == what), ref));
@@ -58,6 +61,10 @@ final class EraTally {
 
   /// The most knowledge so far, for the summary; null when a save doesn't say.
   double? knowledge = 0;
+
+  /// How it went epoch by epoch, for the summary; null when a save doesn't
+  /// say it from the start.
+  EraEpochs? epochs = EraEpochs();
 
   /// Remembers [event] if a condition can ask about it.
   void add(SimEvent event, ContentCatalog content) {
@@ -104,5 +111,6 @@ final class EraTally {
     'peak': peak,
     'low': low,
     if (knowledge != null) 'knowledge': knowledge,
+    if (epochs != null) 'epochs': epochs!.toJson(),
   };
 }

@@ -4,6 +4,7 @@
 import 'dart:math' show min;
 
 import '../sim/sim.dart';
+import 'achievements/era_epochs.dart';
 import 'app_limits.dart';
 import 'persistence/repositories.dart';
 
@@ -58,11 +59,19 @@ final class EraRecord {
     this.lastLoss,
     this.markers = const [],
     this.needs = const [],
+    this.best,
+    this.hardest,
   });
 
   /// A run that just ended, from its last snapshot and log. [knowledge] is
-  /// the most the era had; null when it isn't known.
-  factory EraRecord.ended(Snapshot s, {required String contentVersion, required DateTime endedAt, double? knowledge}) {
+  /// the most the era had; it and [epochs] are null when they aren't known.
+  factory EraRecord.ended(
+    Snapshot s, {
+    required String contentVersion,
+    required DateTime endedAt,
+    double? knowledge,
+    EraEpochs? epochs,
+  }) {
     final o = s.outcome!;
     int epochOf(int tick) => min(tick ~/ s.ticksPerEpoch + 1, s.epochsPerEra);
     var endTick = s.tick;
@@ -117,6 +126,8 @@ final class EraRecord {
             StageCheckKind.cohesion => const <StageCheck>[],
           },
       ],
+      best: epochs?.best,
+      hardest: epochs?.hardest,
     );
   }
 
@@ -156,6 +167,8 @@ final class EraRecord {
           for (final m in (j['markers'] as List?) ?? const []) EraMarker.fromJson((m as Map).cast<String, Object?>()),
         ],
         needs: [for (final n in (j['needs'] as List?) ?? const []) _needFromJson((n as Map).cast<String, Object?>())],
+        best: EpochChange.maybe(j['best']),
+        hardest: EpochChange.maybe(j['hardest']),
       );
 
   final int score;
@@ -188,6 +201,11 @@ final class EraRecord {
   /// its regions and trait levels at the end. Empty in Civilization, and in
   /// eras from before it was kept.
   final List<StageCheck> needs;
+
+  /// The epochs it grew and lost the most in; null when none changed it
+  /// enough, and in eras from before they were kept.
+  final EpochChange? best;
+  final EpochChange? hardest;
 
   /// The run it is, whatever its score: seeds are drawn from 32 random bits.
   bool isSameRun(EraRecord other) => isRun(other.seed, other.origin, other.difficulty);
@@ -222,6 +240,8 @@ final class EraRecord {
         if (lastLoss != null) 'lastLoss': lastLoss!.toJson(),
         if (markers.isNotEmpty) 'markers': [for (final m in markers) m.toJson()],
         if (needs.isNotEmpty) 'needs': [for (final n in needs) _needToJson(n)],
+        if (best != null) 'best': best!.toJson(),
+        if (hardest != null) 'hardest': hardest!.toJson(),
       };
 }
 

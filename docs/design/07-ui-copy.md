@@ -616,6 +616,29 @@ The other `pause*` and `dialog*` keys: unchanged.
 - The line depends on the stage reached, so an Extinct era has it too, after the story that says what ended it.
 - An era recorded without these values (older versions) has no line.
 
+**A civilization that died out.** `summaryStoryCivEnded` is only for an era the player closes. New:
+
+| Key | When it shows | EN | ES | Limit |
+|:--|:--|:--|:--|:--|
+| `summaryStoryCivExtinct` | Civilization, extinct | Your {origin} species built a civilization in epoch {epoch}. It died out in epoch {end}: {cause}. | Tu especie de {origin} construyó una civilización en la época {epoch}. Se extinguió en la época {end}: {cause}. | 150 |
+
+- `{cause}`: the extinction causes of §13.
+
+**What shaped it.** Under the score, a heading and at most two lines:
+
+| Key | When it shows | EN | ES | Limit |
+|:--|:--|:--|:--|:--|
+| `summaryShapedTitle` | heading, with at least one line | What shaped it | Lo que la marcó | 24 |
+| `summaryBestEpoch` | the epoch it grew the most in; the regions, only if it settled any | Best epoch: {n}, +{pct} · {regions} new regions | Mejor época: la {n}, +{pct} · {regions} regiones nuevas | 56 |
+| `summaryHardestEpoch` | the epoch it lost the most in, with no sure cause | Hardest epoch: {n}, −{pct} | Época más dura: la {n}, −{pct} | 36 |
+| `summaryHardestEpochCause` | the same, with its cause | Hardest epoch: {n}, −{pct}, mostly {cause} | Época más dura: la {n}, −{pct}, sobre todo por {cause} | 72 |
+| `summaryHardestHunters` | `{cause}`, hunted | the {rival} | los {rival} | |
+
+- One region: «1 new region» / «1 región nueva».
+- `{cause}`: hunger, heat and cold as in the cause rows, in lower case; an event by its name; predators with `summaryHardestHunters`. Any other main cause (old age, too few to last, lost on the way), or one the game can't be sure of, is left out.
+- `{pct}` is rounded **down**: −99.7% reads −99%, never −100%.
+- Never the first epoch, and never a change under 10%. An era recorded without them (older versions) has no section.
+
 ### 17.11 Best eras
 
 > **CR-20 replaces no text here.** One note changes: an origin filter shows its name only when it is chosen, from 740 wide (08 LX-29), so `a11yLeaderboardFilter` is the label of all of them at every width. §18.8 adds the Title's message for a save too short to rank.

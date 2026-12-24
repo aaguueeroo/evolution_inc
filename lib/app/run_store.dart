@@ -261,6 +261,7 @@ final class RunStore {
     contentVersion: content.contentVersion,
     endedAt: clock.now(),
     knowledge: tally?.knowledge,
+    epochs: tally?.epochs,
   );
 
   static bool _isRunOf(EraRecord era, ReadySave save) =>

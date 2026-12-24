@@ -2060,5 +2060,70 @@
       }
     }
   },
-  "titleSaveIncompatibleShort": "Your saved era is from an older version and can't continue. You can start a new one."
+  "titleSaveIncompatibleShort": "Your saved era is from an older version and can't continue. You can start a new one.",
+  "summaryStoryCivExtinct": "Your {origin} species built a civilization in epoch {epoch}. It died out in epoch {end}: {cause}.",
+  "@summaryStoryCivExtinct": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "epoch": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "cause": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryShapedTitle": "What shaped it",
+  "summaryBestEpoch": "Best epoch: {n}, +{pct}{regions, plural, =0{} one{ · 1 new region} other{ · {regions} new regions}}",
+  "@summaryBestEpoch": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      },
+      "regions": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryHardestEpoch": "Hardest epoch: {n}, −{pct}",
+  "@summaryHardestEpoch": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryHardestEpochCause": "Hardest epoch: {n}, −{pct}, mostly {cause}",
+  "@summaryHardestEpochCause": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      },
+      "cause": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryHardestHunters": "the {rival}",
+  "@summaryHardestHunters": {
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  }
 }
