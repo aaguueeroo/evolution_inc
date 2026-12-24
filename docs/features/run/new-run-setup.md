@@ -15,7 +15,7 @@ updated: 2026-12-24
 Starting an era: choose an origin and a difficulty, then tap where life begins on the world map.
 
 - **Origin pick:** the four origins side by side, each with its trait, its ability, when it shines and when it struggles. A tap chooses one; the bar below says its ability in full. The last origin played comes chosen.
-- **Difficulty:** Gentle, Normal or Harsh, each with a line on what changes. Normal by default; it remembers the last choice. The score's formula is the same; Best eras keeps one list per level.
+- **Difficulty:** Gentle, Normal or Harsh, each with a line on what changes. A first era comes on Gentle; once an era has ended, however short, the picker comes on Normal. A level the player picks, before or after, is the one that stays. The score's formula is the same; Best eras keeps one list per level.
 - **Placement:** only the lands where that origin can start are lit, with «Start here». A tap opens the land's panel: its conditions, how that life fits there, and «Place life here». A land it can't use shakes, and the strip says why. With a single start land, its panel is already open.
 - Placing life turns the same map into the game, without a jump: paused on a first run (the tutorial), at 1× otherwise.
 - **Back:** the strip's arrow leaves the step; the phone's back closes the panel first. Nothing is saved until the era has begun.
@@ -57,6 +57,6 @@ Starting an era: choose an origin and a difficulty, then tap where life begins o
 - **The map is made ready before the route is pushed** (`Routes.placement` → `showStartRegions`), never in `initState`: a placement that is still sliding away listens to it.
 - `TouchesWhenShown` keeps a double tap from acting on the page it opens. `Routes` wraps the origin pick and the placement in it.
 - `MapController.selected` is the only record of the chosen land; the panel, the hint and the outline are derived from it.
-- The difficulty chip has no state of its own: it reads and writes `AppSettings.lastDifficulty`, which `newRun` takes.
+- The difficulty chip has no state of its own: it reads and writes `AppSettings.lastDifficulty`, which `newRun` takes. The setting stays null until the player picks a level or an era ends: null reads as Gentle, and `BestEras.onEraEnded` → `SettingsController.eraEnded` then stores Normal. A stored value is always kept, so there is no separate «has finished an era» (OI-63).
 - The origins' cards are buttons behind one table with their texts, so a row starts at the same height in the four. In a test, a tap on a card's text needs `warnIfMissed: false`.
 - Above 130% text: two columns of cards, and the ability's text after them instead of in the bar.

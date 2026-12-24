@@ -59,17 +59,17 @@ void main() {
     expect(find.text('Choose Water'), findsOneWidget);
   });
 
-  testWidgets('an era is Normal until another difficulty is picked, which the run gets and the next era keeps', (tester) async {
+  testWidgets('a first era is Gentle until another difficulty is picked, which the run gets and the next era keeps', (tester) async {
     final handle = tester.ensureSemantics();
     final s = await openOriginPick(tester);
     await tap(tester, 'Choose Air');
-    expect(s.controller.snapshot.value!.difficulty, Difficulty.normal);
+    expect(s.controller.snapshot.value!.difficulty, Difficulty.gentle);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.bySemanticsLabel('Difficulty, Normal'));
+    await tester.tap(find.bySemanticsLabel('Difficulty, Gentle'));
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel(RegExp('^Normal, selected, ')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Gentle, selected, ')), findsOneWidget);
     await tap(tester, 'Harsh');
     expect(find.bySemanticsLabel('Difficulty, Harsh'), findsOneWidget);
     expect(find.text('Gentle'), findsNothing); // the card closed

@@ -246,7 +246,7 @@ Flavor (EN): Spark Nodes "Tiny charged knots that remember where the food was." 
 |---|---|---|---|---|---|
 | Long Winter / Largo Invierno | world | 4 epochs | Global climate −1 | yes | "The Long Winter starts next epoch: every region one step colder for four epochs." |
 | Warm Pulse / Pulso Cálido | world | 3 epochs | Global climate +1 | yes | "The Warm Pulse starts next epoch: every region one step hotter for three epochs." |
-| Land Bridge / Puente de Tierra | `drift_basin` | instant | Route opens for good | yes | "Next epoch the channel closes and the Land Bridge joins Chill Drift to Brimming Basin." |
+| Land Bridge / Puente de Tierra | `drift_basin` | instant | Route opens for good | yes | "Next epoch the channel silts up: the Land Bridge will join Chill Drift and Brimming Basin." |
 | Great Flood / Gran Crecida | `basin_flats` | 4 epochs | Route closed | yes | "Next epoch the Great Flood closes the route between Brimming Basin and Glare Flats for four epochs." |
 
 ### 6.2 Deck (drawn with 50% chance per epoch from epoch 3; weight = base × stage × era band)

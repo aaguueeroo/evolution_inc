@@ -13,11 +13,11 @@
       "name": { "en": "Long Winter", "es": "Largo Invierno" },
       "description": {
         "en": "The whole world cools by one step for four epochs. Mild regions turn Cold; the Pale Crown goes past Frozen.",
-        "es": "El mundo entero se enfría un grado durante cuatro épocas: lo templado se vuelve frío y lo helado, aún más."
+        "es": "El mundo entero se enfría un nivel durante cuatro épocas: lo templado se vuelve frío y lo helado, aún más."
       },
       "warningText": {
         "en": "The Long Winter starts next epoch: every region one step colder for four epochs.",
-        "es": "El Largo Invierno empieza la próxima época: cada región, un grado más fría durante cuatro épocas."
+        "es": "El Largo Invierno empieza la próxima época: cada región, un nivel más fría durante cuatro épocas."
       }
     },
     {
@@ -31,11 +31,11 @@
       "name": { "en": "Warm Pulse", "es": "Pulso Cálido" },
       "description": {
         "en": "The whole world warms by one step for three epochs. Mild regions turn Hot; the Furnace Spires go past Scorching.",
-        "es": "El mundo entero se calienta un grado durante tres épocas: lo templado se vuelve cálido y lo abrasador, aún más."
+        "es": "El mundo entero se calienta un nivel durante tres épocas: lo templado se vuelve cálido y lo abrasador, aún más."
       },
       "warningText": {
         "en": "The Warm Pulse starts next epoch: every region one step hotter for three epochs.",
-        "es": "El Pulso Cálido empieza la próxima época: cada región, un grado más cálida durante tres épocas."
+        "es": "El Pulso Cálido empieza la próxima época: cada región, un nivel más cálida durante tres épocas."
       }
     },
     {
@@ -52,8 +52,8 @@
         "es": "El canal de deshielo se cierra para siempre: la Estepa Escarchada y la Cuenca Rebosante quedan unidas."
       },
       "warningText": {
-        "en": "Next epoch the channel closes and the Land Bridge joins Chill Drift to Brimming Basin.",
-        "es": "La próxima época el canal se cierra y el Puente de Tierra une la Estepa Escarchada con la Cuenca Rebosante."
+        "en": "Next epoch the channel silts up: the Land Bridge will join Chill Drift and Brimming Basin.",
+        "es": "La próxima época el canal se seca: el Puente de Tierra unirá la Estepa Escarchada y la Cuenca Rebosante."
       }
     },
     {

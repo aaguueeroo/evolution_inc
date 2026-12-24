@@ -21,7 +21,7 @@ final class AppSettings {
     this.tutorialSeen = const {},
     this.tutorialAgain = false,
     this.lastOrigin,
-    this.lastDifficulty = Difficulty.normal,
+    this._lastDifficulty,
     this.hintsSeen = const {},
   });
 
@@ -50,8 +50,13 @@ final class AppSettings {
   /// The origin of the last run, already chosen in the origin pick (08 §6.2).
   final String? lastOrigin;
 
-  /// The last difficulty chosen: the next era's until another is picked.
-  final Difficulty lastDifficulty;
+  /// Null until the player picks one, or finishes a first era
+  /// ([SettingsController.eraEnded]).
+  final Difficulty? _lastDifficulty;
+
+  /// The next era's difficulty until another is picked: the last one chosen,
+  /// and Gentle for a first era ever (OI-63).
+  Difficulty get lastDifficulty => _lastDifficulty ?? Difficulty.gentle;
 
   AppSettings copyWith({
     LanguageSetting? language,
@@ -76,7 +81,7 @@ final class AppSettings {
         tutorialSeen: tutorialSeen ?? this.tutorialSeen,
         tutorialAgain: tutorialAgain ?? this.tutorialAgain,
         lastOrigin: lastOrigin ?? this.lastOrigin,
-        lastDifficulty: lastDifficulty ?? this.lastDifficulty,
+        lastDifficulty: lastDifficulty ?? _lastDifficulty,
         hintsSeen: hintsSeen ?? this.hintsSeen,
       );
 
@@ -90,7 +95,7 @@ final class AppSettings {
         'tutorialSeen': (tutorialSeen.toList()..sort()),
         'tutorialAgain': tutorialAgain,
         'lastOrigin': lastOrigin,
-        'lastDifficulty': lastDifficulty.id,
+        'lastDifficulty': _lastDifficulty?.id,
         'hintsSeen': (hintsSeen.toList()..sort()),
       };
 
@@ -107,7 +112,10 @@ final class AppSettings {
       tutorialSeen: {for (final b in (j['tutorialSeen'] as List?) ?? const []) b as int},
       tutorialAgain: j['tutorialAgain'] as bool? ?? false,
       lastOrigin: j['lastOrigin'] as String?,
-      lastDifficulty: Difficulty.tryFromId('${j['lastDifficulty']}') ?? Difficulty.normal,
+      lastDifficulty: switch (j['lastDifficulty']) {
+        null => null,
+        final id => Difficulty.tryFromId('$id') ?? Difficulty.normal,
+      },
       hintsSeen: {for (final h in (j['hintsSeen'] as List?) ?? const []) h as String},
     );
   }
@@ -135,6 +143,12 @@ final class SettingsController extends ValueNotifier<AppSettings> {
   Future<void> update(AppSettings Function(AppSettings) change) {
     value = change(value);
     return _repository.save(value);
+  }
+
+  /// The player has finished an era, now or before: without a difficulty of
+  /// their own, the next ones start at Normal (OI-63).
+  void eraEnded() {
+    if (value._lastDifficulty == null) update((s) => s.copyWith(lastDifficulty: Difficulty.normal));
   }
 
   /// Life was placed: a tutorial asked for again starts over with this era.

@@ -195,7 +195,7 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 | `dialog.drop.body` | | Its upkeep stops when it's gone, in {epochs}. You get no EP back. | Su mantenimiento se acaba cuando desaparezca, en {epochs}. No recuperas PE. | 90 |
 | `dialog.drop.confirm` | | Drop gene | Descartar gen | 20 |
 | `dialog.drop.cancel` | | Keep it | Conservarlo | 20 |
-| `banner.geneReady` | GeneDeveloped | {gene} is ready. | {gene} está listo. | 40 |
+| `banner.geneReady` | GeneDeveloped | {gene} is ready. | Gen listo: {gene}. | 40 |
 | `banner.geneDropped` | GeneDropped | {gene} is gone. | {gene} ha desaparecido. | 40 |
 | `legend.*` | legend page | ? Not found yet · Lock: not available yet, the reason is shown · Ring: developing · Check: developed · Double border: combination gene, permanent | ? Aún sin descubrir · Candado: aún no disponible, se muestra el motivo · Anillo: en desarrollo · Marca: desarrollado · Doble borde: gen combinado, permanente | 80 each |
 
@@ -233,7 +233,7 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 | `warning.rival` | rival card | A new species arrives next epoch. | Una nueva especie llega la próxima época. | 50 |
 | `banner.eventWarned` | regional warning | {event} next epoch: {region} | {event} la próxima época: {region} | 50 |
 | `banner.eventStarted` | | {event} has begun{inRegion} | Ha empezado {event}{inRegion} | 50 |
-| `banner.eventEnded` | | {event} is over{inRegion} | Ha terminado {event}{inRegion} | 50 |
+| `banner.eventEnded` | | {event} is over{inRegion} | Terminó {event}{inRegion} | 50 |
 | `banner.inRegion` | regional events | in {region} | en {region} | |
 | `banner.rivalArrived` | | The {rival} have arrived in {region}. | Los {rival} han llegado a {region}. | 60 |
 | `banner.rivalEvolved` | | The {rival} gained {trait}. | Los {rival} han ganado {trait}. | 50 |
@@ -345,7 +345,7 @@ Rival names are plural in both languages (the Pale Drifters / los Errantes Páli
 | `a11y.summary.timeline` | timeline | Timeline: {items} | Cronología: {items} | |
 | `a11y.leaderboard.row` | row | Number {rank}: {tier}, {score} points, {origin}, {details}, {date} | Puesto {rank}: {tier}, {score} puntos, {origin}, {details}, {date} | |
 
-Extinction causes for `{cause}` use the region's last `RegionLost` cause: «the cold took its last population» / «el frío acabó con su última población»; «hunger took its last population» / «el hambre acabó con su última población»; «the {rival} hunted its last population» / «los {rival} cazaron su última población»; «{event} took its last population» / «{event} acabó con su última población»; «the heat took its last population» / «el calor acabó con su última población»; «its last population grew too small to last» / «su última población quedó demasiado pequeña para durar»; any other cause: «it lost its last population» / «perdió su última población» (`summary.cause.*`).
+Extinction causes for `{cause}` use the region's last `RegionLost` cause: «the cold took its last population» / «el frío acabó con su última población»; «hunger took its last population» / «el hambre acabó con su última población»; «the {rival} hunted its last population» / «los {rival} cazaron su última población»; «{event} took its last population» / «{event} acabó con su última población»; «the heat took its last population» / «el calor acabó con su última población»; «too few were left to carry on» / «quedaron muy pocos para seguir adelante»; any other cause: «it lost its last population» / «perdió su última población» (`summary.cause.*`).
 
 ## 14. Settings, how to play and tutorial
 

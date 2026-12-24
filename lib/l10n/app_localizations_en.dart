@@ -1448,8 +1448,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get summaryCauseDwindled =>
-      'its last population grew too small to last';
+  String get summaryCauseDwindled => 'too few were left to carry on';
 
   @override
   String get summaryCauseOther => 'it lost its last population';

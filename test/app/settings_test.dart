@@ -25,11 +25,22 @@ void main() {
         (LanguageSetting.system, ReduceMotionSetting.system, true, false, true, false));
   });
 
-  test('the difficulty starts at Normal, also with settings from before it or with a level this version has not', () {
-    expect(const AppSettings().lastDifficulty, Difficulty.normal);
-    final older = const AppSettings(lastOrigin: 'fire').toJson()..remove('lastDifficulty');
-    expect(AppSettings.fromJson(older).lastDifficulty, Difficulty.normal);
-    expect(AppSettings.fromJson({...older, 'lastDifficulty': 'impossible'}).lastDifficulty, Difficulty.normal);
+  test('a first era is Gentle, and the next ones Normal, unless the player picks a level', () {
+    Difficulty reopened(SettingsController c) => AppSettings.fromJson(c.value.toJson()).lastDifficulty;
+    SettingsController open([Map<String, Object?> saved = const {}]) =>
+        SettingsController(MemorySettingsRepository(), AppSettings.fromJson(saved));
+
+    final first = open()..update((s) => s.copyWith(haptics: false));
+    expect(reopened(first), Difficulty.gentle, reason: 'saving another setting chooses nothing');
+    first.eraEnded();
+    expect(reopened(first), Difficulty.normal);
+
+    final picked = open()..update((s) => s.copyWith(lastDifficulty: Difficulty.gentle));
+    expect(reopened(picked..eraEnded()), Difficulty.gentle);
+
+    // What earlier versions stored; a level this version doesn't have is still a choice.
+    expect(open({'lastDifficulty': 'normal'}).value.lastDifficulty, Difficulty.normal);
+    expect(open({'lastDifficulty': 'impossible'}).value.lastDifficulty, Difficulty.normal);
   });
 
   test('a change applies at once and is saved', () async {

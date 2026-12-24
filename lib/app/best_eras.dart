@@ -260,12 +260,20 @@ Map<String, Object?> _needToJson(StageCheck c) => {
     };
 
 final class BestEras {
-  BestEras(this._repository);
+  BestEras(this._repository, {this.onEraEnded});
 
   final LeaderboardRepository _repository;
 
+  /// Called whenever this learns that an era has ended: every one comes to
+  /// [record], also those that don't count, and the stored ones to [loadAll].
+  final void Function()? onEraEnded;
+
   /// Every level's eras, best first.
-  Future<List<EraRecord>> loadAll() async => (await _all()).read;
+  Future<List<EraRecord>> loadAll() async {
+    final (:read, :unread) = await _all();
+    if (read.isNotEmpty || unread.isNotEmpty) onEraEnded?.call();
+    return read;
+  }
 
   /// The eras played at [level], best first.
   Future<List<EraRecord>> load(Difficulty level) async => [for (final e in (await _all()).read) if (e.difficulty == level) e];
@@ -291,6 +299,7 @@ final class BestEras {
   /// or doesn't count. The same run recorded before gives way: the app was
   /// killed before its save was cleared, and the player ended it again.
   Future<int?> record(EraRecord era) async {
+    onEraEnded?.call();
     if (!era.counts) return null;
     final (:read, :unread) = await _all();
     final all = read.where((e) => !e.isSameRun(era)).toList();
