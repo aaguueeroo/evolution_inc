@@ -27,6 +27,9 @@ abstract final class AppColors {
   /// `accent` at 10% over `surface`: a chosen card or row.
   static const accentFill = Color(0xFF1B2D3C);
 
+  /// `outline` at 80%: what is left of a bar on a surface.
+  static const barTrack = Color(0xCC646C9C);
+
   static const warning = Color(0xFFFFC857);
   static const danger = Color(0xFFFF6B78);
 

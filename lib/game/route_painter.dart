@@ -89,7 +89,8 @@ final class RoutePainter {
     }
   }
 
-  /// The disc at the middle of a route that is closed or about to change; over
+  /// The disc at the middle of a route that is closed (a cross) or about to
+  /// change (a clock, whichever way: a cross would say it closes); over
   /// whoever travels it, so a short route still says its state.
   void paintDisc(Canvas canvas, MapCamera camera, RouteScene route, RouteLook look, {double pulse = 1}) {
     final warned = route.change != RouteChange.none;
@@ -98,13 +99,14 @@ final class RoutePainter {
     final sign = (warned ? AppColors.warning : AppColors.danger).faded(look.opacity * (warned ? pulse : 1));
     if (look.pointedAt) {
       canvas
+        ..drawCircle(center, MapSize.routePointer, fill(AppColors.canvas))
         ..drawCircle(center, MapSize.routePointer, stroke(AppColors.canvas, MapSize.selectionCasing))
         ..drawCircle(center, MapSize.routePointer, stroke(AppColors.warning, MapSize.warnedOutline));
     }
     canvas
       ..drawCircle(center, MapSize.routeDisc, fill(AppColors.canvas.faded(look.opacity)))
       ..drawCircle(center, MapSize.routeDisc, stroke(sign, 1.5));
-    if (route.change == RouteChange.closes) {
+    if (warned) {
       paintGameIcon(canvas, GameIcon.timer, Rect.fromCircle(center: center, radius: 6), sign);
       return;
     }

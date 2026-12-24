@@ -27,7 +27,7 @@ final class PanelFoodBar extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: share.clamp(0, 1),
                 minHeight: 6,
-                backgroundColor: AppColors.canvas,
+                backgroundColor: AppColors.barTrack,
                 color: AppColors.textPrimary,
               ),
             ),

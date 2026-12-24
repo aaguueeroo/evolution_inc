@@ -34,6 +34,7 @@ The tokens and components every screen uses. Flutter reads them from one place: 
 | `surface` | #171A2E | Sheets, cards, dock, HUD |
 | `surfaceRaised` | #20243D | Chips, gene nodes, rows inside sheets |
 | `outline` | #646C9C | Borders of interactive elements, dividers, routes |
+| `barTrack` | `outline` at 80% | The empty part of a bar on `surface` or `surfaceRaised` |
 | `scrim` | #000000 at 60% | Behind modal cards |
 | `textPrimary` | #F2F3F8 | Titles, body, numbers |
 | `textSecondary` | #A9AEC8 | Supporting text, labels (never on the map) |
@@ -52,6 +53,8 @@ The tokens and components every screen uses. Flutter reads them from one place: 
 | `rivalStalkers` | #FF7A9A | Triangle pointing down |
 
 Every population shape has a 2 pt **halo** in `canvas` around it, so it stands out on any region fill (≥ 7.6:1 against the halo).
+
+Triangles mean rivals: the terrain's peaks never stand in or beside the row of populations (rule M-08 of the map, `schemas/README.md`).
 
 ### 2.3 Temperature (map)
 
@@ -177,7 +180,7 @@ Each component lives in `lib/ui/widgets/` and takes its colors and sizes from th
 | `EraBar` | New | 2 pt line across the HUD top: elapsed epochs in `accent`, the rest in `outline`; scheduled climate events marked as small ticks once warned |
 | `RegionShape` (Flame) | New | §2.3 fill, stroke and texture; name label; `DialChipRow`; `FoodBar`; selection outline 3 pt `accent` + elevation 2 |
 | `PopulationMark` (Flame) | New | Circle or triangle, area by log₁₀ (05 §4), 2 pt `canvas` halo, fed-band ring for the player |
-| `RouteLine` (Flame) | New | 3 pt `outline`; closed: dashed 6/6 + ✕; warned: pulse |
+| `RouteLine` (Flame) | New | 3 pt `outline`; closed: dashed 6/6 + ✕; warned: clock, pulse |
 | `DialChip` | New | `surfaceRaised` pill, 18 high, icon + band name (temperature) or number (terrain); moved dial: `warning` outline + ▲/▼. On the map only temperature and terrain; the region sheet adds food |
 | `FoodBar` | New | On the map, zoomed in: the food icon and a 5 pt bar on a plate (08 §4.3); the track's length is the Food dial and its fill is stock ÷ capacity. In sheets: 6 pt bar at full width with «Food {pct}» |
 | `FedBandChip` | New | Ring icon + band name; thriving `accent`, at capacity `textSecondary`, starving `danger` |

@@ -6,6 +6,7 @@ import 'package:evolution_inc/game/land_spots.dart';
 import 'package:evolution_inc/game/map_camera.dart';
 import 'package:evolution_inc/game/map_scene.dart';
 import 'package:evolution_inc/game/map_world.dart';
+import 'package:evolution_inc/game/route_painter.dart';
 import 'package:evolution_inc/game/world_map_game.dart';
 import 'package:evolution_inc/game/world_map_view.dart';
 import 'package:evolution_inc/l10n/app_localizations.dart';
@@ -15,6 +16,7 @@ import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:evolution_inc/sim/state/run_state.dart';
 import 'package:evolution_inc/theme/app_theme.dart';
 import 'package:evolution_inc/theme/map_tokens.dart';
+import 'package:evolution_inc/theme/tokens.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' hide Simulation;
@@ -91,6 +93,24 @@ void main() {
       final s = scene();
       expect((route(s, 'basin_flats').open, route(s, 'basin_flats').change), (true, RouteChange.closes));
       expect((route(s, 'drift_basin').open, route(s, 'drift_basin').change), (false, RouteChange.opens));
+    });
+
+    test('a route about to change shows a clock, one that is closed a cross; a card\'s disc hides what is under it', () {
+      add(1, 'land_bridge', const EventTargetRef.route(RouteId('drift_basin')), EventPhase.warned);
+      final opens = route(scene(), 'drift_basin');
+      final camera = MapCamera(0.65, Offset.zero), center = camera.toScreen(opens.path.middle);
+      void Function(Canvas) disc(RouteScene r, {bool pointedAt = false}) => (canvas) => RoutePainter()
+          .paintDisc(canvas, camera, r, RouteLook(touchesSelected: false, pointedAt: pointedAt, opacity: 1));
+      final cross = paints
+        ..line(p1: center + const Offset(-3, -3), p2: center + const Offset(3, 3))
+        ..line(p1: center + const Offset(3, -3), p2: center + const Offset(-3, 3));
+      expect(disc(opens), isNot(cross));
+      expect(disc(opens), paints..circle(radius: MapSize.routeDisc)..circle()..circle(x: 12, y: 13, radius: 8));
+      expect(disc(RouteScene(opens.path, open: false, change: RouteChange.none)), cross);
+      expect(
+        disc(opens, pointedAt: true),
+        paints..circle(x: center.dx, y: center.dy, radius: MapSize.routePointer, color: AppColors.canvas, style: PaintingStyle.fill),
+      );
     });
 
     test('populations ease from the size shown, one that is gone fades out, and migration follows its route', () {

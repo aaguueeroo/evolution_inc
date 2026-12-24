@@ -444,7 +444,7 @@ Notes: **new** · **changed** (same key, new text; new placeholders are named) �
 | `dockWorld` | World | Mundo | 9 | new |
 | `dockGenes` | Genes | Genes | 9 | unchanged |
 | `dockLog` | | | | removed: Log is a tab of World |
-| `a11yWorldBadge` | World{n, plural, =0{} one{, 1 new log entry} other{, {n} new log entries}} | Mundo{n, plural, =0{} one{, 1 entrada nueva en el registro} other{, {n} entradas nuevas en el registro}} | | new; `n` int, the real count even when the badge says «9+» |
+| `a11yWorldBadge` | World{n, plural, =0{} one{, 1 new log entry} other{, {n} new log entries}} | Mundo{n, plural, =0{} one{, 1 entrada nueva en el registro} other{, {n} entradas nuevas en el registro}} | | new; `n` int, the real count: the button shows only a dot |
 | `a11yLogBadge` | | | | removed |
 | `a11yGenesBadge` | Genes{n, plural, =0{} one{, 1 gene you can develop} other{, {n} genes you can develop}} | Genes{n, plural, =0{} one{, 1 gen que puedes desarrollar} other{, {n} genes que puedes desarrollar}} | | changed: at 0 it no longer ends in a loose comma; `n` int |
 | `a11yGenesSlots` | {used, plural, =0{nothing developing} other{developing {used} of {total}, {progress}}} | {used, plural, =0{nada en desarrollo} other{desarrollando {used} de {total}, {progress}}} | | new; read after `a11yGenesBadge`, joined by a comma. `used` int; `progress` is «60%», or both genes joined with `listAnd`: «60% and 20%» |

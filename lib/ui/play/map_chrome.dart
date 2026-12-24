@@ -175,7 +175,7 @@ final class GenesButton extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: i < running.length ? running[i].progress : 0,
                     color: AppColors.accent,
-                    backgroundColor: AppColors.canvas,
+                    backgroundColor: AppColors.barTrack,
                   ),
                 ),
               ),

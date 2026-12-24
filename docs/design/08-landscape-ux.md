@@ -78,8 +78,8 @@ Left group, in this order, 10 apart (18 from 740 wide): **epoch** (`number`, «/
 
 `CornerButton`: 116×56, radius 16, `surface`, 1.5 `outline` border, elevation 1, icon 26 + `label` semibold.
 
-- **Genes:** icon in `accent`. Under the label, two **slot bars** 22×4, one per development slot: empty track = free, filled = progress. Badge (22 high, `accent`): how many genes became affordable since Genes was last opened, when a slot is free; no slot free → a dot without a number.
-- **World:** globe icon. Badge: unseen Log entries, cap «9+».
+- **Genes:** icon in `accent`. Under the label, two **slot bars** 22×4, one per development slot: empty track (`barTrack`, as in the stage chip's meter) = free, filled = progress. Badge (22 high, `accent`): how many genes became affordable since Genes was last opened, when a slot is free; no slot free → a dot without a number.
+- **World:** globe icon. A dot while the Log has unseen entries; how many, only the screen reader says. Only Genes shows a number: it is the one that asks to act.
 - Pressed: `surfaceRaised`, 120 ms. At 130% text the button grows to 132 wide.
 
 ### 2.3 News line
@@ -124,7 +124,7 @@ Order from bottom to top: sea → chart grid → shallows → islets → land br
 ### 4.2 Lands
 
 - **Fill, coast and texture:** the temperature tokens and textures of 06 §2.3, unchanged: fill 40%, coast 1.5 pt at 85%, texture clipped to the land. The texture keeps its size in pt when zooming.
-- **Relief:** at each `relief` anchor, as many peaks as the Terrain dial says (0 to 3): 12×9 pt, 1.5 pt line, `textPrimary` at 50%, up to 1.5× when zoomed. Uplift adds a peak. Decoration that tells the truth: the number is in the panel and, zoomed in, in the chip.
+- **Relief:** at each `relief` anchor, as many peaks as the Terrain dial says (0 to 3): 12×9 pt, 1.5 pt line, `textPrimary` at 50%, up to 1.5× when zoomed. Uplift adds a peak. They keep clear of the row of populations (M-08), where they would read as rivals. Decoration that tells the truth: the number is in the panel and, zoomed in, in the chip.
 - **Borders:** neighbors on the same continent run side by side with a gap of about 5 units: an ink line, like countries on a map.
 
 ### 4.3 What a land shows, by zoom
@@ -157,7 +157,7 @@ A route is a line with a **port** (ring, 3.5 radius) at each end, inside the two
 | Open | Solid 2.5 pt line, `routeOpen` (#C3C8E4), on a 6 pt `canvas` casing |
 | Open, touching the selected land | 3 pt, `textPrimary` |
 | Closed | Dashed 3/5 in `outline`, and a ✕ in a 16 pt `canvas` disc with a `danger` ring at the middle |
-| Closes or opens next epoch | Line and ring in `warning`; the disc shows ✕ if it opens, a clock if it closes; pulses (static with reduce motion) |
+| Closes or opens next epoch | Line and ring in `warning`; the disc shows a clock either way (✕ only means closed now); pulses (static with reduce motion). While its card is open, a 16 pt radius disc filled with `canvas`, with a `warning` ring, hides the line under it |
 
 | Kind (`map.json`) | What the player sees |
 |---|---|
@@ -252,6 +252,7 @@ Display only; no rule reads it. `world.json` stays the source for names, dials, 
 
 - **Smooth shapes:** a uniform Catmull–Rom spline through the points, as cubic Béziers. For points p₀ p₁ p₂ p₃, the piece p₁→p₂ has controls `p₁ + (p₂ − p₀) / 6` and `p₂ − (p₃ − p₁) / 6`. Outlines, bridges and islets wrap round; paths and seams repeat their end points.
 - **The loader checks** (and a content test keeps): ids and order equal `world.json`; no outline crosses itself; no two lands overlap (gap ≥ 3 units); each path starts inside `a` and ends inside `b`; every anchor is inside its land; every `border` has a `seam`. The shipped file passes all of them, sampled at 12 points per curve.
+- **Peaks:** no `relief` anchor within 88 units of `marks` sideways, 35 above or 47 below.
 - **Reserved corners:** no land enters x < 205 or x > 800 below y 385, where the corner buttons are at 667×375. Names, chips and marks keep above y 410, clear of the news line; bonuses above y 363, clear of two lines of news at 130% text.
 
 ## 6. Screens
