@@ -15,6 +15,7 @@ updated: 2026-12-24
 How the era ended, what it brought, and the player's best eras.
 
 - **Summary:** the outcome and its story (why the species died out, when it did), what was missing for the next stage, the score and its rank in that difficulty. The era's record runs across the top: 24 epochs with their stages, world-wide events, rivals and extinction.
+- **What shaped it:** the epoch the species gained the most people in, with the regions it settled, and the one it lost the most in, with the main cause when one stands out. Small changes don't appear, nor do eras from older versions.
 - **What the era brought:** the achievements and notebook entries new in it, how the score adds up, and one achievement still to do ([[achievements]]).
 - On arrival the era replays while the score grows. The buttons work from the first moment and a tap skips it.
 - **Playing on:** New era, or «Water again»: the same origin and difficulty, straight to choosing the land.
@@ -43,12 +44,13 @@ How the era ended, what it brought, and the player's best eras.
 ## How to test
 
 1. Each outcome shows its story; extinction names the last cause, and «what was missing» matches the Stage panel at the end.
-2. End an era just before and just after epoch 4 begins: only the second is in Best eras.
-3. A new best says so and is first in its level's list; the other levels don't change.
-4. Tap during the replay: it jumps to the end, and nothing else is pressed.
-5. «Water again» twice in a row: a clean era each time, the same origin and difficulty.
-6. Close the app during the summary: the era is in Best eras once.
-7. 667×375 and 932×430, English and Spanish, text up to 200%, notch on each side, reduce motion, VoiceOver and TalkBack.
+2. A species that dies out after Civilization is told so, never that the player closed the era. «What shaped it» names epochs that match the Log.
+3. End an era just before and just after epoch 4 begins: only the second is in Best eras.
+4. A new best says so and is first in its level's list; the other levels don't change.
+5. Tap during the replay: it jumps to the end, and nothing else is pressed.
+6. «Water again» twice in a row: a clean era each time, the same origin and difficulty.
+7. Close the app during the summary: the era is in Best eras once.
+8. 667×375 and 932×430, English and Spanish, text up to 200%, notch on each side, reduce motion, VoiceOver and TalkBack.
 
 ---
 
