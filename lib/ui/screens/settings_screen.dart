@@ -1,6 +1,6 @@
 // Settings (05 §5.16): language, pause for offers and warnings, automatic
-// bonuses, vibration,
-// reduce motion, the tutorial again, and the versions. Every change applies
+// bonuses, vibration, sounds, reduce motion, the tutorial again, and the
+// versions. Every change applies
 // at once; there is no Save button.
 
 import 'package:flutter/material.dart';
@@ -63,6 +63,12 @@ final class SettingsScreen extends StatelessWidget {
                     title: l10n.settingsHaptics,
                     value: s.haptics,
                     onChanged: (v) => set((s) => s.copyWith(haptics: v)),
+                  ),
+                  _Toggle(
+                    title: l10n.settingsSound,
+                    help: l10n.settingsSoundHelp,
+                    value: s.sound,
+                    onChanged: (v) => set((s) => s.copyWith(sound: v)),
                   ),
                   const SizedBox(height: AppSpace.l),
                   _Label(l10n.settingsReduceMotion),

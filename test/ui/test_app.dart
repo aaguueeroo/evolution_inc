@@ -3,6 +3,7 @@ import 'package:evolution_inc/app/game_controller.dart';
 import 'package:evolution_inc/app/persistence/repositories.dart';
 import 'package:evolution_inc/app/services.dart';
 import 'package:evolution_inc/app/settings.dart';
+import 'package:evolution_inc/app/sound/sound_engine.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:flutter/widgets.dart' show Scrollable, Size;
 import 'package:flutter_test/flutter_test.dart';
@@ -44,7 +45,13 @@ final class FixedClock implements Clock {
 
 final ContentCatalog testContent = shippedContent();
 
-AppServices testServices({AppSettings settings = const AppSettings(), ManualTicks? ticks, ContentCatalog? content}) {
+AppServices testServices({
+  AppSettings settings = const AppSettings(),
+  ManualTicks? ticks,
+  ContentCatalog? content,
+  Clock? clock,
+  SoundEngine soundEngine = const SilentEngine(),
+}) {
   final stored = SettingsController(MemorySettingsRepository(settings), settings);
   return AppServices(
     content: content ?? testContent,
@@ -52,7 +59,8 @@ AppServices testServices({AppSettings settings = const AppSettings(), ManualTick
     settings: stored,
     saves: MemorySaveRepository(),
     leaderboard: MemoryLeaderboardRepository(),
-    clock: FixedClock(DateTime.utc(2026, 12, 6)),
+    clock: clock ?? FixedClock(DateTime.utc(2026, 12, 6)),
+    soundEngine: soundEngine,
   );
 }
 

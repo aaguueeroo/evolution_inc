@@ -1,7 +1,7 @@
 ---
 type: design
 document: D9 sound and haptics
-status: ready to build (sounds made and measured; not yet heard on a phone)
+status: built except the call sites in the widgets; not yet heard on a phone
 owner: Audio designer
 date: 2026-12-24
 inputs:
@@ -179,9 +179,9 @@ There is no need for a limiter: the sum never comes near full scale.
 | Silent switch (iPhone) | Everything is silent: ambient audio category |
 | Silent mode (Android) | Games follow the media volume, not the ringer. We do as the phone does |
 | Their music or podcast | Keeps playing, never lowered. No ambience; effects on top |
-| A call, an alarm, Siri | The system takes the sound; ambience starts again when the app is back in front |
+| A call, an alarm, Siri | The system takes the sound; ambience starts again when it ends or the app is back in front, asking first about other audio |
 | App in the background, screen locked | Everything stops at once (ambience pauses, effects are cut). Nothing plays in the background |
-| Headphones pulled out | Nothing special: the levels are low |
+| Headphones pulled out | The iPhone pauses the ambience; it fades in again from the speaker, like after a call. Android: nothing special, the levels are low |
 | Screen reader on | `tap`, `select`, `open` and `close` are off (the reader makes its own), and so is ambience: speech needs the room. World sounds stay |
 | Reduce motion | No change |
 
@@ -219,7 +219,7 @@ The four kinds of 06 §6 stay; nothing needs a fifth. A vibration means one of t
 | **`audioplayers` ^6.8.1** | **Use this.** Flutter ≥ 3.44. Native players on both systems, AAC and WAV, one place to set the audio category |
 | `flame_audio` 2.12.2 | A thin layer over `audioplayers`. It would tie `lib/app/` to Flame, and its `Bgm` uses the `playback` category, which ignores the silent switch |
 | `flutter_soloud` 5.6.1 | Built for games: less latency, gapless loops, and it reads these files too. But it brings its own native engine and codecs into the app for 25 small sounds. Keep it for the day a phone test says taps lag |
-| **`audio_session` ^0.2.4** | **Use only to ask** whether other audio is playing. Never call `configure`: `audioplayers` owns the category |
+| **`audio_session` ^0.2.4** | **Use only to ask** whether other audio is playing, and to hear when an interruption ends. Never call `configure`: `audioplayers` owns the category |
 
 Checked on 2026-12-24 in a copy of this project: both resolve with Flame 1.38.2, `flutter analyze` is clean and the Linux build works. Neither adds an Android permission. **Not built for iOS or Android here.**
 
@@ -233,8 +233,11 @@ In `lib/app/sound/`, no Flame, no `BuildContext`:
 |---|---|
 | `sound_cue.dart` | `enum SoundCue` with files, volume, group (hand, world), priority, gap: §2 as data, in one place |
 | `sound_mixer.dart` | Pure Dart. `Decision offer(List<SoundCue>, now, speed)`: the rules of §4. No player, no timers; time comes from `Clock` |
-| `sound_engine.dart` | `abstract interface class SoundEngine`: `prepare`, `play(file, volume)`, `stop`, `ambience(file?, volume, fade)`, `otherAudioPlaying`, `dispose`. `AudioplayersEngine` for phones, `SilentEngine` (records calls) for tests, Linux and web |
-| `sound_service.dart` | Listens to `GameController.events` and `clock`, the settings and the app's lifecycle; maps events to cues; owns ambience. `ui(SoundCue)` for the widgets |
+| `sound_engine.dart` | `abstract interface class SoundEngine`: `prepare`, `play(file, volume)`, `stop`, `ambience(file?, volume, fade)`, `otherAudioPlaying`, `dispose`. `AudioplayersEngine` for phones, `SilentEngine` for tests, Linux and web. The one that records calls is in the tests (`recording_engine.dart`) |
+| `sound_ambience.dart` | When ambience plays and which one: the question about other audio, the wait before tense, the levels and fades of §5 |
+| `sound_service.dart` | Listens to `GameController.events` and `clock`, the settings and the app's lifecycle; maps events to cues; owns ambience. For the widgets: `ui(SoundCue)`, and `card(SoundCue, show)`, which also keeps the ambience low while the card is open. Their comments list the call sites still to add |
+
+Vibration is `lib/app/haptics.dart`: the service asks it for the kind of each cue, and widgets reach it with `haptic()` only for a touch that has no cue of its own (declining an offer).
 
 - The service joins the other services in `AppScope`; `main.dart` chooses the engine. Tests get `SilentEngine` by default, so no existing test touches a plugin.
 - **Who plays what:** the service, from sim events: `geneReady`, `settled`, `bonusAppears`, `rivalLands`, `shift`, `lost`, `warningNear`, `impact`, `cold`, `heat`, `stage`, `extinction`, `eraEnd`, `refused`, `develop`, `drop`, `collect` (only `auto: false`, and not when automatic collection sent the command). The UI, when it shows the card: `warning`, `rival`, `offer`, `civilization`. The UI, on touch: `tap`, `select`, `open`, `close`.
@@ -265,7 +268,10 @@ In `lib/app/sound/`, no Flame, no `BuildContext`:
 5. **Load** the five WAV files at launch and the rest when the first era opens, one after another, after the first frame. Decoded, the effects take under 4 MB.
 6. **Asking about other audio:** iOS `AVAudioSession().secondaryAudioShouldBeSilencedHint`; Android `AndroidAudioManager().isMusicActive()`, which also counts **our own** sound: ask before starting ambience, half a second after our last sound ended (the first circle has just sounded; nobody notices that ambience comes in a little later).
 
-`pubspec.yaml`: the two packages and `- assets/audio/` under `assets`. `AudioCache` already looks in `assets/`, so the source is `AssetSource('audio/ui_tap.wav')`.
+7. **Take the position updater away** (`player.positionUpdater = null`): by default a playing player asks the phone for its position on every frame, and a low-latency player on Android never stops «playing».
+8. **Give `AudioCache` a fixed `cacheId`:** the plugin plays copies in the temporary folder, under a random name at each launch, so 1.4 MB would pile up every time the game opens.
+
+`pubspec.yaml`: the two packages and `- assets/audio/` under `assets`. `AudioCache` looks in `assets/audio/`, so the source is `AssetSource('ui_tap.wav')`.
 
 ## 10. How to test
 
@@ -279,7 +285,7 @@ In `lib/app/sound/`, no Flame, no `BuildContext`:
 **On a phone (QA), iOS and Android**
 1. Start music in another app, open the game, play a minute: the music never stops, dips or restarts. No ambience, effects audible.
 2. iPhone silent switch: all silent. Back: sound returns.
-3. A call, an alarm and Siri in the middle of an era; lock the screen; switch apps. Nothing plays behind, and ambience returns.
+3. A call and an alarm (in a banner and full screen), Siri, and headphones pulled out in the middle of an era; lock the screen; switch apps. Nothing plays behind, and ambience returns.
 4. A whole era at 4×: no pile-ups, no stutter in the map when sounds play.
 5. Tap the speed control fast ten times: ten sounds, none late.
 6. Bluetooth headphones: taps will lag; check that nothing is cut.

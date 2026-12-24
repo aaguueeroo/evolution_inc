@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
 
 import '../../app/game_controller.dart';
+import '../../app/tick_scheduler.dart' show gameSpeeds;
 import '../../l10n/formats.dart';
 import '../../sim/sim.dart';
 import '../../theme/icons.dart';
@@ -440,7 +441,7 @@ final class SpeedControl extends StatelessWidget {
             onTap: clock.paused ? onPlay : onPause,
             child: GameIconView(clock.paused ? GameIcon.play : GameIcon.pause, color: on(clock.paused), size: 20),
           ),
-          for (final speed in [1, 2, 4])
+          for (final speed in gameSpeeds)
             segment(
               selected: !clock.paused && clock.speed == speed,
               label: l10n.a11ySpeed('$speed×', (!clock.paused && clock.speed == speed).toString()),

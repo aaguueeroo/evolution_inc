@@ -986,6 +986,8 @@
   "settingsAutoCollect": "Collect bonuses automatically",
   "settingsAutoCollectHelp": "Bonuses on the map collect themselves when their time runs out. No need to tap.",
   "settingsHaptics": "Vibration",
+  "settingsSound": "Sounds",
+  "settingsSoundHelp": "Short sounds and a quiet background. Your own music keeps playing.",
   "settingsReduceMotion": "Reduce motion",
   "settingsReduceMotionSystem": "Same as the phone",
   "settingsReduceMotionOn": "On",

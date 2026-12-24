@@ -209,6 +209,8 @@
   "settingsAutoCollect": "Bonificaciones automáticas",
   "settingsAutoCollectHelp": "Las bonificaciones del mapa se recogen solas al acabarse su tiempo. No hace falta tocarlas.",
   "settingsHaptics": "Vibración",
+  "settingsSound": "Sonidos",
+  "settingsSoundHelp": "Sonidos breves y un fondo suave. Tu música sigue sonando.",
   "settingsReduceMotion": "Reducir movimiento",
   "settingsReduceMotionSystem": "Igual que el teléfono",
   "settingsReduceMotionOn": "Activado",

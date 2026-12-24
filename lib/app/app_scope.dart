@@ -6,11 +6,14 @@ import 'package:flutter/widgets.dart';
 import '../sim/sim.dart';
 import 'best_eras.dart';
 import 'game_controller.dart';
+import 'haptics.dart';
 import 'map_controller.dart';
 import 'persistence/repositories.dart';
 import 'run_store.dart';
 import 'services.dart';
 import 'settings.dart';
+import 'sound/sound_engine.dart';
+import 'sound/sound_service.dart';
 
 final class AppServices {
   AppServices({
@@ -20,6 +23,7 @@ final class AppServices {
     required this.saves,
     required this.leaderboard,
     required this.clock,
+    this.soundEngine = const SilentEngine(),
     this.mapBuilder,
   });
 
@@ -36,6 +40,15 @@ final class AppServices {
 
   /// Autosave and Continue; the app calls [RunStore.start].
   late final RunStore runs = RunStore(controller: controller, saves: saves, eras: bestEras, clock: clock, content: content);
+
+  final SoundEngine soundEngine;
+
+  late final HapticsService haptics = HapticsService(settings: settings, clock: clock);
+
+  /// Sounds and the vibrations of the world; the app calls
+  /// [SoundService.start].
+  late final SoundService sound =
+      SoundService(engine: soundEngine, controller: controller, settings: settings, clock: clock, haptics: haptics);
 
   /// Builds the world map (lib/game), injected by main.dart so lib/ui never
   /// imports lib/game.

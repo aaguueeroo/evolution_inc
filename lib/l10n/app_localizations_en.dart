@@ -922,6 +922,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsHaptics => 'Vibration';
 
   @override
+  String get settingsSound => 'Sounds';
+
+  @override
+  String get settingsSoundHelp =>
+      'Short sounds and a quiet background. Your own music keeps playing.';
+
+  @override
   String get settingsReduceMotion => 'Reduce motion';
 
   @override
