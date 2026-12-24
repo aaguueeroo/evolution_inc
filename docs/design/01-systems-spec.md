@@ -931,7 +931,7 @@ Knowledge and EP levers set how hard Civilization is; Strength, arrival and the 
 | `lib/sim/simulation.dart` | `NewRunParams.difficulty` (default `gentle`, so existing engine tests keep their meaning); `newRun`, `load`, `replay` build the effective catalog; `SavedRunScore.difficulty` |
 | `lib/sim/state/`, `snapshot*.dart` | `RunState.difficulty`, saved; `Snapshot.difficulty`, `OutcomeView.difficulty`; `saveSchemaVersion` 3 |
 | `lib/app/` | `newRun(origin, difficulty, seed?)` with no default; migration 2 → 3; `EraRecord.difficulty` (missing reads as `gentle`); `BestEras` keeps and ranks per level |
-| `lib/ui/` | Level choice at setup (default Normal, then the last one chosen: design LX-06); the label on the summary and Best eras, which shows one level at a time (OI-45). `services.content` is the neutral catalog: a widget that shows a levered value must take it from the snapshot (none reads one today) |
+| `lib/ui/` | Level choice at setup (the last one chosen; until then Gentle for a first era, Normal once an era has ended: design LX-06, OI-63); the label on the summary and Best eras, which shows one level at a time (OI-45). `services.content` is the neutral catalog: a widget that shows a levered value must take it from the snapshot (none reads one today) |
 | `tool/simulate.dart` | `--difficulty gentle\|normal\|harsh`, default `gentle`; the level in the report's header, the CSV and the job key **only when it isn't Gentle**, so Gentle's policy streams don't change |
 
 Tests to add:
