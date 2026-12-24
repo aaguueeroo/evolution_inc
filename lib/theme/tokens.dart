@@ -212,6 +212,11 @@ abstract final class AppMotion {
   /// News above 130% text, and news that must not be missed (08 §2.3, §6.14).
   static const bannerLong = Duration(seconds: 8);
 
+  /// A card that opens takes no touches for this long (08 §6.8): a double tap
+  /// on the one before it must not answer it. Longer than a double tap
+  /// (`kDoubleTapTimeout`), whatever the motion setting.
+  static const cardHold = Duration(milliseconds: 350);
+
   /// The «+5» beside the EP (08 §2.1).
   static const epGain = Duration(milliseconds: 1600);
   static const stageMoment = Duration(seconds: 3);

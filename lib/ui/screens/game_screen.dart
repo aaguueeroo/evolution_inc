@@ -72,7 +72,9 @@ final class _GameScreenState extends State<GameScreen> {
   // Cards (05 §5.10): one at a time, offers last.
   final List<_Card> _cards = [];
   bool _showingCards = false;
-  bool _inGenes = false;
+
+  /// Genes or the menu, with what opens over it, hides the game.
+  bool _behind = false;
 
   /// A card docked at the right: it covers that part of the map.
   bool _docked = false;
@@ -215,7 +217,7 @@ final class _GameScreenState extends State<GameScreen> {
   /// starts while a card or a stage moment is up, and one that was up hides
   /// until they are gone.
   void _nextBeat() {
-    if (_beats.isEmpty || _beat != null || _showingCards || _stageMoment != null) return;
+    if (_beats.isEmpty || _beat != null || _showingCards || _stageMoment != null || _ending) return;
     final beat = _beats.removeAt(0);
     if (beat.opening) {
       _c.pause();
@@ -225,13 +227,27 @@ final class _GameScreenState extends State<GameScreen> {
     _followBeat();
   }
 
-  /// Whether the beat is on screen: cards and the stage moment hide it, and an
-  /// open panel one that speaks of the map.
-  bool get _beatShown => _beat != null && !_showingCards && _stageMoment == null && !(_beat!.onMap && _panelOpen);
+  /// Whether the beat is on screen: cards, the stage moment and the end of the
+  /// era hide it, and an open panel one that speaks of the map.
+  bool get _beatShown =>
+      _beat != null && !_ending && !_showingCards && _stageMoment == null && !(_beat!.onMap && _panelOpen);
 
   /// One thing at a time: news waits behind cards, the stage moment, coach
-  /// marks and Genes.
-  void _holdNews() => _news.held = _showingCards || _stageMoment != null || _beatShown || _inGenes;
+  /// marks, Genes and the menu.
+  void _holdNews() => _news.held = _showingCards || _stageMoment != null || _beatShown || _behind;
+
+  /// While [open] hides the game, the news and the stage moment wait: nothing
+  /// is lost by it.
+  Future<void> _whileBehind(Future<void> Function() open) async {
+    _behind = true;
+    _holdNews();
+    _stageTimer?.cancel(); // a stage moment starts over after it
+    await open();
+    if (!mounted) return;
+    _behind = false;
+    _holdNews();
+    if (_stageMoment != null && !_showingCards) _timeStageMoment();
+  }
 
   /// After anything that shows or hides the beat. While it is on screen, and
   /// only then, the land it is about is in view and lit, but not outlined:
@@ -239,12 +255,22 @@ final class _GameScreenState extends State<GameScreen> {
   void _followBeat() {
     final region = _beatShown ? _beatRegions[_beat] : null;
     if (region != _litByBeat) {
+      if (region != null && !_livesIn(region)) {
+        // Lost while it waited. Not seen: the next land settled brings it.
+        _beatRegions.remove(_beat);
+        setState(() => _beat = null);
+        _nextBeat();
+        return _followBeat();
+      }
       if (_litByBeat != null) _pointAway();
       _litByBeat = region;
       if (region != null) _pointAt({region}, outlined: false);
     }
     _holdNews();
   }
+
+  bool _livesIn(RegionId region) =>
+      _c.snapshot.value?.regions.any((r) => r.id == region && r.populations.any((p) => p.species == SpeciesId.player)) ?? false;
 
   /// Lights [regions], and brings them into the free part of the map until
   /// [_pointAway].
@@ -306,23 +332,17 @@ final class _GameScreenState extends State<GameScreen> {
   /// as it was. [forTrait] or [tree] opens it on the first gene that helps.
   Future<void> _openGenes({TraitId? forTrait, TreeId? tree}) async {
     final snap = _c.snapshot.value;
-    if (snap == null || _inGenes || _ending) return;
+    if (snap == null || _behind || _ending) return;
     final content = context.readServices.content;
     final wasRunning = !_c.clock.value.paused;
     _c.pause();
-    _inGenes = true;
-    _holdNews();
-    _stageTimer?.cancel(); // a stage moment starts over after it
-    await Routes.genes(
-      context,
-      tree: forTrait == null ? tree : content.genes.where((g) => g.trait == forTrait).firstOrNull?.tree,
-      gene: forTrait == null && tree == null ? null : firstUsefulGene(content, snap, trait: forTrait, tree: tree),
-    );
+    await _whileBehind(() => Routes.genes(
+          context,
+          tree: forTrait == null ? tree : content.genes.where((g) => g.trait == forTrait).firstOrNull?.tree,
+          gene: forTrait == null && tree == null ? null : firstUsefulGene(content, snap, trait: forTrait, tree: tree),
+        ));
     if (!mounted) return;
     _hear(SoundCue.close);
-    _inGenes = false;
-    _holdNews();
-    if (_stageMoment != null && !_showingCards) _timeStageMoment();
     setState(() => context.readServices.runs.genesSeen = GenesButton.withinReach(_c.snapshot.value!));
     if (wasRunning && _c.clock.value.paused) _c.play();
   }
@@ -702,7 +722,7 @@ final class _GameScreenState extends State<GameScreen> {
         ? (l10n.stageComplexTitle, l10n.stageComplexUnlocks, stage)
         : (l10n.stageSocietyTitle, l10n.stageSocietyUnlocks, stage));
     _followBeat();
-    if (!_showingCards) _timeStageMoment();
+    if (!_showingCards && !_behind) _timeStageMoment();
   }
 
   void _timeStageMoment() {
@@ -726,6 +746,7 @@ final class _GameScreenState extends State<GameScreen> {
   void _endRun(RunOutcome outcome) {
     if (_ending) return;
     setState(() => _ending = true);
+    _followBeat();
     final wait = outcome == RunOutcome.endedByPlayer ? Duration.zero : AppMotion.runEndPause;
     Timer(wait, () {
       if (!mounted) return;
@@ -742,9 +763,13 @@ final class _GameScreenState extends State<GameScreen> {
   /// and only Resume plays a game the player had paused (LX-02), unless a beat
   /// of the tutorial holds it.
   Future<void> _openMenu() async {
+    final snap = _c.snapshot.value;
+    if (snap == null || _behind || _ending) return;
+    await _whileBehind(() => _inMenu(snap));
+  }
+
+  Future<void> _inMenu(Snapshot snap) async {
     final c = _c;
-    final snap = c.snapshot.value;
-    if (snap == null || _ending) return;
     final wasRunning = !c.clock.value.paused;
     c.pause();
     _hear(SoundCue.open);

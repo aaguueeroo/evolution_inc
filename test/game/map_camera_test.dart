@@ -86,6 +86,39 @@ void main() {
       }
     });
 
+    test('no jump near an edge either, dragging or zooming, on tablets and beside a panel', () {
+      const chrome = EdgeInsets.fromLTRB(16, 52, 16, 16), step = 10.0;
+      for (final (box, cover) in [
+        (const Size(1366, 1024), chrome),
+        (const Size(1024, 768), chrome),
+        (const Size(1180, 820), chrome),
+        (_box, _chrome),
+        (_box, _withPanel),
+        (const Size(844, 390), const EdgeInsets.fromLTRB(47, 52, 339, 29)),
+        (const Size(932, 430), const EdgeInsets.fromLTRB(59, 52, 379, 29)),
+      ]) {
+        final frame = MapFrame(box: box, cover: cover, world: atlas.size, heartland: atlas.heartland);
+        for (var a = 0; a < 24; a++) {
+          final way = Offset.fromDirection(a * math.pi / 12);
+          Offset? last;
+          for (var i = 0; i <= 200; i++) {
+            final zoom = 1 + i * 0.002, reason = '$box, zoom $zoom, way ${a * 15}°';
+            // The same far point, zooming.
+            final edge = frame.camera(frame.clamp(MapPose(zoom, frame.home.center + way * 2000))).offset;
+            if (last != null) expect((edge - last).distance, lessThan(12), reason: reason);
+            last = edge;
+            if (i % 10 != 0) continue;
+            var pose = frame.clamp(MapPose(zoom, frame.home.center));
+            for (var j = 0; j < 100; j++) {
+              final next = frame.pulled(frame.panBy(pose, way * step));
+              expect((frame.camera(next).offset - frame.camera(pose).offset).distance, lessThan(step + 1e-6), reason: reason);
+              pose = next;
+            }
+          }
+        }
+      }
+    });
+
     test('zooming round a point keeps it under the fingers, all the way there', () {
       final frame = MapFrame(box: _box, cover: _chrome, world: atlas.size);
       const focus = Offset(500, 120);

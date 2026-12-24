@@ -99,21 +99,27 @@ List<Offset> convexHull(Iterable<Offset> points) {
 }
 
 /// The part of the convex [polygon] inside [rect]; empty when they don't meet.
+/// A [rect] without width or height leaves a line: a point where a side is cut
+/// lies on that limit exactly, or rounding would drop it at the opposite one.
 List<Offset> clipConvex(List<Offset> polygon, Rect rect) {
   var kept = polygon;
-  for (final (inwards, limit) in [
-    (const Offset(1, 0), rect.left),
-    (const Offset(-1, 0), -rect.right),
-    (const Offset(0, 1), rect.top),
-    (const Offset(0, -1), -rect.bottom),
+  for (final (alongX, inwards, limit) in [
+    (true, 1, rect.left),
+    (true, -1, rect.right),
+    (false, 1, rect.top),
+    (false, -1, rect.bottom),
   ]) {
-    double depth(Offset p) => p.dx * inwards.dx + p.dy * inwards.dy - limit;
+    double depth(Offset p) => inwards * ((alongX ? p.dx : p.dy) - limit);
+    Offset cut(Offset a, Offset b) {
+      final at = Offset.lerp(a, b, depth(a) / (depth(a) - depth(b)))!;
+      return alongX ? Offset(limit, at.dy) : Offset(at.dx, limit);
+    }
+
     final from = kept;
     kept = [
       for (final (i, a) in from.indexed) ...[
         if (depth(a) >= 0) a,
-        if (depth(a) * depth(from[(i + 1) % from.length]) < 0)
-          Offset.lerp(a, from[(i + 1) % from.length], depth(a) / (depth(a) - depth(from[(i + 1) % from.length])))!,
+        if (depth(a) * depth(from[(i + 1) % from.length]) < 0) cut(a, from[(i + 1) % from.length]),
       ],
     ];
   }

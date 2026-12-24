@@ -61,7 +61,7 @@ iOS, Spanish phone, epoch 16 of a Water run (debug preview). The running shot pr
 
 - The five-number rule is a constraint (plan §1.4): new information goes into a sheet.
 - `lib/ui/widgets/game_frame.dart` holds the frame's geometry: the side inset used on both sides, the strip, the panel and card widths, and what covers the map (`MapController.cover`). Nothing else computes it.
-- The game screen decides what may show: one thing at a time: cards first (`_drainCards`), then the stage moment, then the coach mark, then news (`_holdNews`); news and the stage moment also wait while Genes is open. An interrupted coach mark comes back; an interrupted news line starts over.
+- The game screen decides what may show: one thing at a time: cards first (`_drainCards`), then the stage moment, then the coach mark, then news (`_holdNews`); news and the stage moment also wait while Genes or the menu, with what opens over it, hides the game (`_whileBehind`: open any other full cover through it). An interrupted coach mark comes back; an interrupted news line starts over.
 - The menu gives back the clock it found; only Resume plays. Pause never opens the menu.
 - The epoch stays in the strip while paused; «Paused» is a chip on the map, hidden while a coach mark shows: `NewsArea` shows it while there is no news.
 - A failed autosave is counted by `RunStore.failedAutosaves` and shown as news; `saveAndClose` keeps the run open when it fails, `closeUnsaved` leaves with the last good save.

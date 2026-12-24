@@ -127,6 +127,7 @@ Every population shape has a 2 pt **halo** in `canvas` around it, so it stands o
 |---|---|---|---|
 | `motionFast` | 120 ms | easeOut | Taps, chip and toggle changes |
 | `motionMedium` | 220 ms | easeOutCubic | Sheets, cards, banners |
+| `cardHold` | 350 ms | — | A card that opens takes no touches (08 §6.8) |
 | `motionSlow` | 400 ms | easeInOut | Stage moment, region lift, era close |
 | Population size | one tick | linear interpolation | Circles and triangles grow or shrink between ticks (architecture §9) |
 | Pulse | 1.6 s loop | sine | Warned-event badges and warned routes |

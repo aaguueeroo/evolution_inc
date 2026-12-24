@@ -13,7 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'game_harness.dart';
-import 'test_app.dart' show testAchievements;
+import 'test_app.dart' show settleCard, testAchievements;
 
 void main() {
   testWidgets('the strip shows epoch, stage and society, also while paused', (tester) async {
@@ -74,6 +74,41 @@ void main() {
     expect(find.text('New region: Pale Crown'), findsOneWidget);
   });
 
+  testWidgets('the stage moment and the news wait behind the menu and the screens over it', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played);
+    final moment = find.byType(StageMoment, skipOffstage: false), news = find.text('New region: Pale Crown', skipOffstage: false);
+    Future<void> lookAtTheMenu() async {
+      await tester.tap(find.byTooltip('Menu'));
+      await settleFrames(tester);
+      await tester.tap(find.text('Settings'));
+      await settleFrames(tester);
+      await tester.pump(AppMotion.bannerLong);
+      await tester.binding.handlePopRoute();
+      await settleFrames(tester);
+      await tester.binding.handlePopRoute();
+      await settleFrames(tester);
+      expect(find.text('Resume'), findsNothing);
+    }
+
+    s.controller.debugPublish(const [
+      RegionSettled(RegionId('pale_crown'), SpeciesId.player, firstTimeForPlayer: true),
+      StageReached(Stage.complexLife),
+    ]);
+    await settleFrames(tester);
+    expect(moment, findsOneWidget);
+    await lookAtTheMenu();
+    expect(moment, findsOneWidget);
+    await tester.pump(AppMotion.stageMoment);
+    await settleFrames(tester);
+    expect(moment, findsNothing);
+    expect(news, findsOneWidget);
+    await lookAtTheMenu();
+    expect(news, findsOneWidget);
+    await tester.pump(AppMotion.banner);
+    await settleFrames(tester);
+    expect(news, findsNothing);
+  });
+
   testWidgets('speeds change the clock; pause only pauses, and Play goes on at the last speed', (tester) async {
     final (s, ticks) = await pumpGame(tester, settings: played);
     final c = s.controller;
@@ -130,21 +165,21 @@ void main() {
     final (s, _) = await pumpGame(tester, settings: played);
     final c = s.controller;
     await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
+    await settleCard(tester);
     expect(find.text('End this era'), findsOneWidget);
     await tester.tap(find.text('End this era'));
-    await tester.pumpAndSettle();
+    await settleCard(tester);
     expect(find.text('End this era?'), findsOneWidget);
     await tester.tap(find.text('Keep playing'));
-    await tester.pumpAndSettle();
+    await settleCard(tester);
     expect(c.snapshot.value!.status, RunStatus.running);
 
     await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
+    await settleCard(tester);
     await tester.tap(find.text('End this era'));
-    await tester.pumpAndSettle();
+    await settleCard(tester);
     await tester.tap(find.text('End era'));
-    await tester.pumpAndSettle();
+    await settleCard(tester);
     expect(c.snapshot.value!.status, RunStatus.ended);
     expect(find.byType(SummaryView), findsOneWidget);
   });

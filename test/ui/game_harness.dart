@@ -115,6 +115,19 @@ Future<void> leaveBonus(
   await tester.pump(const Duration(milliseconds: 16));
 }
 
+/// The player's species settles in [region] for the first time.
+void settleIn(AppServices s, RegionId region) {
+  final c = s.controller, species = debugStateOf(c.simulation!).playerSpecies;
+  if (!species.populations.any((p) => p.region.id == region)) {
+    species.addPopulation(s.content.regions.firstWhere((r) => r.id == region), 50)
+      ..reportedSize = 50
+      ..settled = true;
+  }
+  c
+    ..submit(const DropGene(Traits.communication)) // a rejected command republishes the snapshot
+    ..debugPublish([RegionSettled(region, SpeciesId.player, firstTimeForPlayer: true)]);
+}
+
 /// Where the bonus of [region] stands.
 Offset bonusAt(WidgetTester tester, RegionId region) => gameOf(tester).pickupSpot(region);
 

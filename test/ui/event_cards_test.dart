@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../sim/helpers/content_files.dart';
 import 'game_harness.dart';
+import 'test_app.dart';
 
 void main() {
   void schedule(AppServices s, String event, EventTargetRef target) {
@@ -71,6 +72,8 @@ void main() {
     expect(s.map.camera.value!.$1, isA<ReleaseFrame>());
   });
 
+  final perEpoch = shippedContent().balance.ticksPerEpoch;
+
   ContentCatalog alwaysOffers() =>
       ContentCatalog.fromFiles(mutated(shippedContentFiles(), 'balance.json', (j) => j['kFree'] = 1.0));
 
@@ -90,6 +93,75 @@ void main() {
     expect(c.snapshot.value!.offer, isNull);
     expect(c.clock.value.paused, isFalse);
     c.pause();
+  });
+
+  group('a card takes no touch meant for the one before it:', () {
+    for (final reduce in [true, false]) {
+      for (final byItself in [false, true]) {
+        for (final offer in [true, false]) {
+          for (final late in [40, 120, 200]) {
+            testWidgets('${offer ? 'an offer' : 'a warning'} behind a warning that ${byItself ? 'closes by itself' : 'is tapped'}, '
+                '$late ms later${reduce ? ', reduce motion' : ''}', (tester) async {
+              final (s, _) = await pumpGame(
+                tester,
+                settings: AppSettings(
+                  reduceMotion: reduce ? ReduceMotionSetting.on : ReduceMotionSetting.off,
+                  tutorialSeen: const {1, 2, 3, 4, 5, 6},
+                  pauseForDecisions: !byItself,
+                ),
+                content: offer ? alwaysOffers() : null,
+              );
+              final c = s.controller;
+              // The offer is made at the start of the second epoch.
+              final behind = find.text(offer ? 'A free mutation' : 'Burning Hail'), answer = find.text(offer ? 'Accept' : 'Got it');
+              void second() => offer
+                  ? c.advance(2)
+                  : c.debugPublish([const EventWarned(91, EventId('burning_hail'), EventTargetRef.allRegions(), 9)]);
+              if (offer) c.advance(perEpoch - 1);
+              await settleFrames(tester);
+              expect(find.byType(PointingCard), findsNothing);
+              // Without the pauses, a warning's card closes when its epoch comes.
+              c.debugPublish([EventWarned(90, const EventId('long_winter'), const EventTargetRef.world(), byItself ? 1 : 9)]);
+              await settleFrames(tester);
+              expect(find.text('Long Winter'), findsWidgets);
+              if (byItself) {
+                second();
+                if (!offer) c.advance(perEpoch);
+              } else {
+                second();
+                await tester.pump();
+                expect(find.text('Long Winter'), findsWidgets);
+                await tester.tap(find.text('Got it'));
+              }
+              await tester.pump();
+              await tester.pump(Duration(milliseconds: late));
+              expect(behind, findsWidgets);
+              await touchAt(tester, tester.getCenter(answer.last));
+              await settleFrames(tester);
+              expect(behind, findsWidgets);
+              if (offer) expect(c.snapshot.value!.offer, isNotNull);
+              await touchAt(tester, tester.getCenter(answer));
+              await settleFrames(tester);
+              expect(find.byType(PointingCard), findsNothing);
+              if (offer) expect(c.snapshot.value!.offer, isNull);
+              c.pause();
+            });
+          }
+        }
+      }
+    }
+
+    testWidgets('a screen reader\'s action isn\'t held', (tester) async {
+      final handle = tester.ensureSemantics();
+      final (s, _) = await pumpGame(tester, settings: played);
+      s.controller.debugPublish([RivalWarned(s.content.rivals.first.id, 9)]);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+      tester.semantics.tap(find.semantics.byLabel('Got it'));
+      await settleFrames(tester);
+      expect(find.byType(PointingCard), findsNothing);
+      handle.dispose();
+    });
   });
 
   testWidgets('with the setting off the offer shows without pausing, and closes with a banner when it expires', (tester) async {
@@ -144,7 +216,6 @@ void main() {
 
   group('with the pauses off, a warning lasts until what it warns of starts;', () {
     const noPauses = AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 3, 4, 5, 6}, pauseForDecisions: false);
-    final perEpoch = shippedContent().balance.ticksPerEpoch;
 
     Future<GameController> playing(WidgetTester tester, void Function(AppServices) prepare) async {
       final (s, _) = await pumpGame(tester, settings: noPauses);

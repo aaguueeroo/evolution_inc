@@ -10,6 +10,7 @@ import 'package:evolution_inc/ui/play/game_strip.dart';
 import 'package:evolution_inc/ui/play/map_chrome.dart';
 import 'package:evolution_inc/ui/play/region_panel.dart';
 import 'package:evolution_inc/ui/screens/how_to_play_screen.dart';
+import 'package:evolution_inc/ui/screens/summary_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -150,7 +151,7 @@ void main() {
     expect(s.settings.value.tutorialSeen, TutorialBeat.all);
     expect(s.controller.clock.value, const ClockState(paused: false, speed: 1));
     s.controller.pause();
-    s.controller.debugPublish([const RegionSettled(RegionId('glare_flats'), SpeciesId.player, firstTimeForPlayer: true)]);
+    settleIn(s, const RegionId('glare_flats'));
     await settle(tester);
     expect(find.byType(CoachMark), findsNothing);
   });
@@ -166,7 +167,7 @@ void main() {
     await settle(tester);
     expect(find.byType(CoachMark), findsNothing);
 
-    s.controller.debugPublish([const RegionSettled(RegionId('glare_flats'), SpeciesId.player, firstTimeForPlayer: true)]);
+    settleIn(s, const RegionId('glare_flats'));
     await settle(tester);
     expect(find.text('Hunger and stress push life into new regions. Each one leaves a bonus on the map: tap it.'), findsOneWidget);
     expect(s.map.highlight.value, const MapHighlight(MapHighlightKind.regions, {RegionId('glare_flats')}, false));
@@ -202,7 +203,7 @@ void main() {
     final lands = s.map.layout.value!.$2.entries.where((e) => e.key != const RegionId('brimming_basin')).toList();
     for (final land in lands) {
       await s.settings.update((v) => v.copyWith(tutorialSeen: {1, 2, 5}));
-      s.controller.debugPublish([RegionSettled(land.key, SpeciesId.player, firstTimeForPlayer: true)]);
+      settleIn(s, land.key);
       await settle(tester);
       final mark = tester.getRect(find.byType(CoachMark)), pointer = tester.getRect(find.byType(CoachMarkPointer));
       final life = s.map.standsOn!(land.key)!.life.center;
@@ -231,7 +232,7 @@ void main() {
     final before = land();
     expect(screen.contains(before.center), isFalse, reason: 'off the screen');
 
-    s.controller.debugPublish([const RegionSettled(RegionId('glare_flats'), SpeciesId.player, firstTimeForPlayer: true)]);
+    settleIn(s, const RegionId('glare_flats'));
     await settle(tester);
     expect(screen.contains(land().topLeft) && screen.contains(land().bottomRight), isTrue);
     expect(find.byType(CoachMarkPointer), findsOneWidget);
@@ -252,7 +253,7 @@ void main() {
     final lit = s.map.highlight;
     s.map.tap(const RegionId('folded_ridges'));
     await settle(tester);
-    s.controller.debugPublish([const RegionSettled(flats, SpeciesId.player, firstTimeForPlayer: true)]);
+    settleIn(s, flats);
     await settle(tester);
     expect(find.byType(CoachMark), findsNothing);
     expect(lit.value, MapHighlight.none);
@@ -277,6 +278,57 @@ void main() {
     s.controller.debugPublish([const StageReached(Stage.complexLife)]);
     await settle(tester);
     expect(lit.value, MapHighlight.none);
+  });
+
+  testWidgets('a land lost while its tip waited is not spoken of; the next one settled is', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 5}));
+    await settle(tester);
+    const flats = RegionId('glare_flats'), ridges = RegionId('folded_ridges');
+    await tester.tap(find.text('World'));
+    await settle(tester);
+    settleIn(s, flats);
+    await settle(tester);
+    debugStateOf(s.controller.simulation!).playerSpecies.populations.removeWhere((p) => p.region.id == flats);
+    s.controller.submit(const DropGene(Traits.communication)); // republishes the snapshot
+    await tester.tap(find.byTooltip('Close'));
+    await settle(tester);
+    expect(find.byType(CoachMark), findsNothing);
+    expect(s.map.highlight.value, MapHighlight.none);
+    expect(s.settings.value.tutorialSeen, isNot(contains(TutorialBeat.migration.id)));
+    settleIn(s, ridges);
+    await settle(tester);
+    expect(find.byType(CoachMark), findsOneWidget);
+    expect(s.map.highlight.value.regions, {ridges});
+  });
+
+  testWidgets('the end of the era puts out the tip and its light, also under a card', (tester) async {
+    for (final card in [false, true]) {
+      final (s, _) = await pumpGame(
+        tester,
+        settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 5}, pauseForDecisions: false),
+      );
+      await settle(tester);
+      settleIn(s, const RegionId('glare_flats'));
+      await settle(tester);
+      expect(find.byType(CoachMark), findsOneWidget);
+      if (card) {
+        s.controller.debugPublish([RivalWarned(s.content.rivals.first.id, 2)]);
+        await settle(tester);
+        expect(find.text('Got it'), findsOneWidget);
+      }
+      debugStateOf(s.controller.simulation!).playerSpecies.populations.clear();
+      s.controller.advance(1);
+      await settle(tester);
+      expect(s.controller.snapshot.value!.status, RunStatus.ended);
+      expect(find.byType(CoachMark), findsNothing);
+      expect(s.map.highlight.value, MapHighlight.none);
+      await tester.pump(AppMotion.runEndPause);
+      await settle(tester);
+      expect(find.byType(SummaryScreen), findsOneWidget);
+      expect(s.map.highlight.value, MapHighlight.none);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('Resume and Play bring back from under a panel the beat that holds the game', (tester) async {

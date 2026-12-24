@@ -59,5 +59,6 @@ iOS, Spanish phone: the Great Flood warned at epoch 16, the game paused, both en
 - Warning texts come from `events.json` (`warningText`); regional banners name the region (OI-33).
 - A card points through `MapController`: `highlight` and `moveCamera(FrameRegions)`, then `ReleaseFrame`. World-wide events highlight nothing: every land stays bright.
 - On entering the game, the offer and the warnings still pending in the snapshot get their cards again. Which warnings were already read isn't saved, so after Continue a read one shows once more.
+- Every card opens through `showGameCard`, which holds touches for `AppMotion.cardHold` with a layer over it, not an `AbsorbPointer`, which would also hold a screen reader. In widget tests wait with `settleCard` before tapping: `pumpAndSettle` alone ends earlier.
 - The time an offer has left is in `PointingCard.header`, which never scrolls. `PointingCard` fades its text while there is more below (`ScrollFade`).
 - What a card tells stops being true at some point: `_Card.stands` (`game_screen.dart`) says when, for the queue and, through `_WhileItStands` (`cards.dart`), for the card on screen.

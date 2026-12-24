@@ -13,6 +13,7 @@ import 'package:evolution_inc/app/sound/sound_engine.dart';
 import 'package:evolution_inc/game/world_backdrop.dart';
 import 'package:evolution_inc/game/world_map_view.dart';
 import 'package:evolution_inc/sim/sim.dart';
+import 'package:evolution_inc/theme/tokens.dart';
 import 'package:flutter/widgets.dart' show Scrollable, Size;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -133,6 +134,12 @@ void onPhone(WidgetTester tester, [Size size = smallPhone]) {
 /// The test's clock, as the time of a touch: `tapAt` and `startGesture` say
 /// zero every time, and the map tells a double tap by its touches' times.
 Duration touchTime(WidgetTester tester) => Duration(microseconds: tester.binding.clock.now().microsecondsSinceEpoch);
+
+/// Settles, and waits until a card that has just opened takes touches.
+Future<void> settleCard(WidgetTester tester) async {
+  await tester.pumpAndSettle();
+  await tester.pump(AppMotion.cardHold);
+}
 
 /// A tap at the time it is, its finger down for [held].
 Future<void> touchAt(WidgetTester tester, Offset at, {Duration held = Duration.zero}) async {
