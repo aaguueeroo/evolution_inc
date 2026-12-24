@@ -87,8 +87,8 @@ void main() {
     expect(snap.status, RunStatus.running);
     expect(snap.species.first.total, greaterThan(0));
     expect(s.controller.clock.value.paused, isTrue); // first run: paused for the tutorial
-    // The tutorial's first beat outlines the population just placed.
-    expect(s.map.highlight.value, const MapHighlight(MapHighlightKind.regions, {RegionId('cinder_terraces')}));
+    // The tutorial's first beat lights the population just placed.
+    expect(s.map.highlight.value, const MapHighlight(MapHighlightKind.regions, {RegionId('cinder_terraces')}, false));
     expect(find.text('This is your species. It grows and spreads on its own.'), findsOneWidget);
   });
 

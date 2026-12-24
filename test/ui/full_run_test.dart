@@ -36,7 +36,7 @@ void main() {
 
   for (final (name, open) in [
     ('nothing open', false),
-    ('the Genes sheet open', true),
+    ('Genes open', true),
   ]) {
     testWidgets('a whole era from the Title to the summary and Best eras, ending with $name', (tester) async {
       final base = testServices(

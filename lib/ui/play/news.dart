@@ -86,13 +86,18 @@ final class NewsArea extends StatelessWidget {
 
   final NewsQueue queue;
 
+  static const _secondHalf = Interval(0.5, 1);
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: queue,
         builder: (context, _) {
           final item = queue.current;
           return AnimatedSwitcher(
-            duration: context.reduceMotion ? AppMotion.fast : AppMotion.medium,
+            // Two halves: the old line goes before the new one comes.
+            duration: (context.reduceMotion ? AppMotion.fast : AppMotion.medium) * 2,
+            switchInCurve: _secondHalf,
+            switchOutCurve: _secondHalf,
             child: item == null
                 ? const SizedBox.shrink()
                 : Dismissible(

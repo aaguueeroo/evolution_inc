@@ -603,12 +603,6 @@ abstract class AppLocalizations {
   /// **'Developing: {used} of {total}'**
   String genesSlots(String used, String total);
 
-  /// No description provided for @genesYourSpecies.
-  ///
-  /// In en, this message translates to:
-  /// **'Your species'**
-  String get genesYourSpecies;
-
   /// No description provided for @genesNextAffordable.
   ///
   /// In en, this message translates to:
@@ -666,20 +660,19 @@ abstract class AppLocalizations {
   /// No description provided for @geneEffectUpkeep.
   ///
   /// In en, this message translates to:
-  /// **'Food need +{pct}'**
+  /// **'This gene\'s upkeep: +{pct} food need'**
   String geneEffectUpkeep(String pct);
-
-  /// No description provided for @genePreview.
-  ///
-  /// In en, this message translates to:
-  /// **'Helps {helped} · No change {unchanged} · Hurts {hurt}'**
-  String genePreview(String helped, String unchanged, String hurt);
 
   /// No description provided for @a11yGenePreview.
   ///
   /// In en, this message translates to:
-  /// **'Helps {helped, plural, one{1 of your populations} other{{helped} of your populations}}, hurts {hurt}'**
-  String a11yGenePreview(int helped, String hurt);
+  /// **'Effect now on {total, plural, one{your population} other{your {total} populations}}: helps {helped}, no change {unchanged}, hurts {hurt}'**
+  String a11yGenePreview(
+    int total,
+    String helped,
+    String unchanged,
+    String hurt,
+  );
 
   /// No description provided for @geneEventBefore.
   ///
@@ -716,12 +709,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Permanent. It keeps {parentA} and {parentB}.'**
   String genePermanentOwned(String parentA, String parentB);
-
-  /// No description provided for @geneDevelopsIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Develops in {epochs}'**
-  String geneDevelopsIn(String epochs);
 
   /// No description provided for @geneDevelop.
   ///
@@ -1482,23 +1469,11 @@ abstract class AppLocalizations {
   /// **'Drops in {epochs}'**
   String geneDropsIn(String epochs);
 
-  /// No description provided for @blockedNeedsNode.
-  ///
-  /// In en, this message translates to:
-  /// **'Needs {gene}'**
-  String blockedNeedsNode(String gene);
-
   /// No description provided for @blockedNeeds.
   ///
   /// In en, this message translates to:
   /// **'Needs {gene}'**
   String blockedNeeds(String gene);
-
-  /// No description provided for @blockedStageNode.
-  ///
-  /// In en, this message translates to:
-  /// **'Opens at {stage}'**
-  String blockedStageNode(String stage);
 
   /// No description provided for @blockedStage.
   ///
@@ -1506,35 +1481,17 @@ abstract class AppLocalizations {
   /// **'Opens at {stage}'**
   String blockedStage(String stage);
 
-  /// No description provided for @blockedMaxedNode.
-  ///
-  /// In en, this message translates to:
-  /// **'At its highest'**
-  String get blockedMaxedNode;
-
   /// No description provided for @blockedMaxed.
   ///
   /// In en, this message translates to:
   /// **'{trait} is at its highest'**
   String blockedMaxed(String trait);
 
-  /// No description provided for @blockedSlotsNode.
-  ///
-  /// In en, this message translates to:
-  /// **'Slots busy'**
-  String get blockedSlotsNode;
-
   /// No description provided for @blockedSlots.
   ///
   /// In en, this message translates to:
   /// **'Both slots are busy'**
   String get blockedSlots;
-
-  /// No description provided for @blockedEpNode.
-  ///
-  /// In en, this message translates to:
-  /// **'{n} EP short'**
-  String blockedEpNode(String n);
 
   /// No description provided for @blockedEp.
   ///
@@ -1899,7 +1856,7 @@ abstract class AppLocalizations {
   /// No description provided for @legendLock.
   ///
   /// In en, this message translates to:
-  /// **'Lock: not available yet, the reason is shown'**
+  /// **'Lock: not available yet; tap it to see why'**
   String get legendLock;
 
   /// No description provided for @legendRing.
@@ -2363,6 +2320,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{items} and {last}'**
   String listAnd(String items, String last);
+
+  /// No description provided for @geneLockedNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get geneLockedNode;
+
+  /// No description provided for @geneUnknownHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Develop the genes that lead to it and it will show itself.'**
+  String get geneUnknownHelp;
+
+  /// No description provided for @genePreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Effect now on your population} other{Effect now on your {n} populations}}'**
+  String genePreviewTitle(int n);
+
+  /// No description provided for @geneHelpsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Helps in: {regions}'**
+  String geneHelpsIn(String regions);
+
+  /// No description provided for @geneHurtsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Hurts in: {regions}'**
+  String geneHurtsIn(String regions);
+
+  /// No description provided for @geneReadyInTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready in {epochs} ({seconds} s at 1×)'**
+  String geneReadyInTime(String epochs, String seconds);
+
+  /// No description provided for @a11yGeneReadyInTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready in {epochs}, {seconds, plural, one{1 second} other{{seconds} seconds}} at normal speed'**
+  String a11yGeneReadyInTime(String epochs, int seconds);
+
+  /// No description provided for @genesTimeStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Time stands still while you\'re here.'**
+  String get genesTimeStopped;
+
+  /// No description provided for @genesPriceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Each gene you have makes the next ones cost more.'**
+  String get genesPriceNote;
+
+  /// No description provided for @a11yGeneAffordable.
+  ///
+  /// In en, this message translates to:
+  /// **'{cost} EP, you can develop it'**
+  String a11yGeneAffordable(String cost);
 }
 
 class _AppLocalizationsDelegate

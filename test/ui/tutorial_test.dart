@@ -22,7 +22,7 @@ void main() {
     }
   }
 
-  testWidgets('a first run: your species, then Genes, paused; Next opens Genes at 1×, and a first gene is ready within E1',
+  testWidgets('a first run: your species, then Genes, paused; Next opens Genes, the game runs at 1× after it, and a first gene is ready within E1',
       (tester) async {
     final (s, _) = await pumpGame(tester, settings: firstRun);
     await settle(tester);
@@ -46,7 +46,10 @@ void main() {
     await tester.tap(find.text('Next'));
     await settle(tester);
     expect(find.byType(CoachMark), findsNothing);
-    expect(find.text('Genes'), findsWidgets, reason: 'the Genes sheet is open');
+    expect(find.text('Genes'), findsWidgets, reason: 'the Genes screen is open');
+    expect(s.controller.clock.value.paused, isTrue, reason: 'time stops in Genes (LX-01)');
+    await tester.tap(find.byTooltip('Back'));
+    await settle(tester);
     expect(s.controller.clock.value, const ClockState(paused: false, speed: 1));
     expect(s.settings.value.tutorialSeen, {1, 2});
 
@@ -66,6 +69,8 @@ void main() {
     expect(find.text('You have EP for one gene. Genes help in some places and cost food everywhere.'), findsOneWidget);
     expect(s.controller.clock.value.paused, isTrue);
     await tester.tap(find.text('Next'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Back')); // Genes, which it opens
     await settle(tester);
     expect(s.controller.clock.value, const ClockState(paused: false, speed: 1));
     s.controller.pause();
@@ -111,7 +116,7 @@ void main() {
     s.controller.debugPublish([const RegionSettled(RegionId('glare_flats'), SpeciesId.player, firstTimeForPlayer: true)]);
     await settle(tester);
     expect(find.text('Hunger and stress push life into new regions. A new region gives EP.'), findsOneWidget);
-    expect(s.map.highlight.value, const MapHighlight(MapHighlightKind.regions, {RegionId('glare_flats')}));
+    expect(s.map.highlight.value, const MapHighlight(MapHighlightKind.regions, {RegionId('glare_flats')}, false));
     expect(s.controller.clock.value.paused, isTrue, reason: 'beat 3 does not change the clock');
     await tester.tap(find.text('Next'));
     await settle(tester);

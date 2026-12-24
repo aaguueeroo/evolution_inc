@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 // The landscape frame (08): what surrounds the map, on the two phones, in
 // both languages and with large text; one thing at a time; what waits after
 // Continue; and saves that fail.
@@ -165,7 +167,11 @@ void main() {
     }
   }
 
-  for (final (size, insets) in [(smallPhone, EdgeInsets.zero), (largePhone, const EdgeInsets.only(left: 59, bottom: 21))]) {
+  for (final (size, insets) in [
+    (smallPhone, EdgeInsets.zero),
+    (const Size(844, 390), const EdgeInsets.only(left: 47, bottom: 21)),
+    (largePhone, const EdgeInsets.only(left: 59, bottom: 21)),
+  ]) {
     for (final language in ['en', 'es']) {
       testWidgets('coach marks and the stage moment fit ${size.width.round()}×${size.height.round()}, $language at 200%, off an open panel',
           (tester) async {
@@ -194,6 +200,11 @@ void main() {
             inPlace(tester.getRect(f), '$what: $button');
             expect(f.hitTestable(), findsOneWidget, reason: '$what: $button');
           }
+          // At least two lines of its text to read, or all of it.
+          final view = find.descendant(of: find.byType(CoachMark), matching: find.byType(SingleChildScrollView));
+          final text = tester.getSize(find.descendant(of: view, matching: find.byType(Text))).height;
+          final twoLines = 2 * 2 * AppType.body.fontSize! * AppType.body.height!;
+          expect(tester.getSize(view).height, greaterThanOrEqualTo(math.min(text, twoLines)), reason: '$what: its text');
           for (final corner in find.byType(CornerButton).evaluate()) {
             final buttons = tester.getRect(find.byWidget(corner.widget));
             final card = tester.getRect(find.byType(CoachMark)).deflate(8);
@@ -274,12 +285,13 @@ void main() {
     await pumpGame(tester, settings: played);
     await tester.tap(find.text('World'));
     await tester.pumpAndSettle();
-    for (final stillFirst in [true, false]) {
-      final still = await tester.startGesture(const Offset(150, 200), pointer: stillFirst ? 11 : 12);
-      final moving = await tester.startGesture(const Offset(220, 200), pointer: stillFirst ? 12 : 11);
+    // The still finger goes down last: alone it would be a tap.
+    for (final stillLiftsLast in [true, false]) {
+      final moving = await tester.startGesture(const Offset(220, 200), pointer: stillLiftsLast ? 11 : 21);
+      final still = await tester.startGesture(const Offset(150, 200), pointer: stillLiftsLast ? 12 : 22);
       await moving.moveBy(const Offset(60, 0));
-      await (stillFirst ? moving : still).up();
-      await (stillFirst ? still : moving).up();
+      await (stillLiftsLast ? moving : still).up();
+      await (stillLiftsLast ? still : moving).up();
       await tester.pumpAndSettle();
       expect(find.byType(WorldPanel), findsOneWidget);
     }
@@ -377,6 +389,30 @@ void main() {
     await after(Duration.zero);
     only(NewsLine);
     expect(find.text('New region: Glare Flats'), findsOneWidget, reason: 'the news waited, in order');
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('news waits for the stage moment', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played);
+    Future<void> after(Duration d) async {
+      await tester.pump(d);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    s.controller.debugPublish([const RegionSettled(RegionId('glare_flats'), SpeciesId.player, firstTimeForPlayer: true)]);
+    await after(Duration.zero);
+    expect(find.byType(NewsLine), findsOneWidget);
+    s.controller.debugPublish([
+      const StageReached(Stage.complexLife),
+      const EventStarted(91, EventId('drought'), EventTargetRef.region(RegionId('glare_flats'))),
+    ]);
+    await after(Duration.zero);
+    expect(find.byType(StageMoment), findsOneWidget);
+    expect(find.byType(NewsLine), findsNothing);
+    await after(AppMotion.stageMoment);
+    expect(find.byType(StageMoment), findsNothing);
+    expect(find.byType(NewsLine), findsOneWidget);
     await tester.pumpAndSettle();
   });
 

@@ -37,6 +37,9 @@ final class GameFrame {
   /// A panel paints through the inset.
   double get panelTotal => panelWidth + inset;
 
+  /// The pane beside the gene trees; it paints through the inset too.
+  double get genePaneTotal => (wide ? AppSize.genePaneWidthWide : AppSize.genePaneWidth) + inset;
+
   double get cardWidth => wide ? AppSize.cardWidthWide : AppSize.cardWidth;
   double get cardMargin => inset > 0 ? inset + AppSpace.l : AppSpace.m;
 

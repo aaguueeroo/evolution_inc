@@ -377,9 +377,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get genesYourSpecies => 'Your species';
-
-  @override
   String genesNextAffordable(String epochs) {
     return 'Next gene affordable in about $epochs.';
   }
@@ -419,23 +416,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String geneEffectUpkeep(String pct) {
-    return 'Food need +$pct';
+    return 'This gene\'s upkeep: +$pct food need';
   }
 
   @override
-  String genePreview(String helped, String unchanged, String hurt) {
-    return 'Helps $helped · No change $unchanged · Hurts $hurt';
-  }
-
-  @override
-  String a11yGenePreview(int helped, String hurt) {
+  String a11yGenePreview(
+    int total,
+    String helped,
+    String unchanged,
+    String hurt,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
-      helped,
+      total,
       locale: localeName,
-      other: '$helped of your populations',
-      one: '1 of your populations',
+      other: 'your $total populations',
+      one: 'your population',
     );
-    return 'Helps $_temp0, hurts $hurt';
+    return 'Effect now on $_temp0: helps $helped, no change $unchanged, hurts $hurt';
   }
 
   @override
@@ -462,11 +459,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String genePermanentOwned(String parentA, String parentB) {
     return 'Permanent. It keeps $parentA and $parentB.';
-  }
-
-  @override
-  String geneDevelopsIn(String epochs) {
-    return 'Develops in $epochs';
   }
 
   @override
@@ -964,18 +956,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String blockedNeedsNode(String gene) {
-    return 'Needs $gene';
-  }
-
-  @override
   String blockedNeeds(String gene) {
     return 'Needs $gene';
-  }
-
-  @override
-  String blockedStageNode(String stage) {
-    return 'Opens at $stage';
   }
 
   @override
@@ -984,23 +966,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get blockedMaxedNode => 'At its highest';
-
-  @override
   String blockedMaxed(String trait) {
     return '$trait is at its highest';
   }
 
   @override
-  String get blockedSlotsNode => 'Slots busy';
-
-  @override
   String get blockedSlots => 'Both slots are busy';
-
-  @override
-  String blockedEpNode(String n) {
-    return '$n EP short';
-  }
 
   @override
   String blockedEp(String n) {
@@ -1203,7 +1174,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legendUnknown => '? Not found yet';
 
   @override
-  String get legendLock => 'Lock: not available yet, the reason is shown';
+  String get legendLock => 'Lock: not available yet; tap it to see why';
 
   @override
   String get legendRing => 'Ring: developing';
@@ -1536,5 +1507,61 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String listAnd(String items, String last) {
     return '$items and $last';
+  }
+
+  @override
+  String get geneLockedNode => 'Locked';
+
+  @override
+  String get geneUnknownHelp =>
+      'Develop the genes that lead to it and it will show itself.';
+
+  @override
+  String genePreviewTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Effect now on your $n populations',
+      one: 'Effect now on your population',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String geneHelpsIn(String regions) {
+    return 'Helps in: $regions';
+  }
+
+  @override
+  String geneHurtsIn(String regions) {
+    return 'Hurts in: $regions';
+  }
+
+  @override
+  String geneReadyInTime(String epochs, String seconds) {
+    return 'Ready in $epochs ($seconds s at 1×)';
+  }
+
+  @override
+  String a11yGeneReadyInTime(String epochs, int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds seconds',
+      one: '1 second',
+    );
+    return 'Ready in $epochs, $_temp0 at normal speed';
+  }
+
+  @override
+  String get genesTimeStopped => 'Time stands still while you\'re here.';
+
+  @override
+  String get genesPriceNote =>
+      'Each gene you have makes the next ones cost more.';
+
+  @override
+  String a11yGeneAffordable(String cost) {
+    return '$cost EP, you can develop it';
   }
 }
