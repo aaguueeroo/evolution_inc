@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../sounds.dart';
 
 /// Where a coach mark goes on the screen.
 @immutable
@@ -140,7 +141,7 @@ final class CoachMark extends StatelessWidget {
               overflowAlignment: OverflowBarAlignment.end,
               children: [
                 TextButton(
-                  onPressed: onSkip,
+                  onPressed: context.withSound(onSkip),
                   // In line with the text above it.
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.textSecondary,
@@ -150,7 +151,7 @@ final class CoachMark extends StatelessWidget {
                   child: _oneLine(l10n.tutorialSkip),
                 ),
                 TextButton(
-                  onPressed: onNext,
+                  onPressed: context.withSound(onNext),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.accent,
                     textStyle: AppType.button,

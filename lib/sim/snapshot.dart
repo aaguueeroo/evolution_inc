@@ -275,7 +275,7 @@ final class GeneView {
   /// Owned and `DropGene(its trait)` would drop it now (GENE-7).
   final bool canDrop;
 
-  /// Owned, the top of its trait, and pinned by this held gene (GENE-7).
+  /// Owned, and pinned by this gene, owned or developing (GENE-7).
   final GeneId? requiredBy;
 
   /// Drop time if dropped now, with origin speed-ups (owned trait genes).

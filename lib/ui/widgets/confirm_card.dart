@@ -4,16 +4,19 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/tokens.dart';
+import '../sounds.dart';
 import 'buttons.dart';
 import 'pointing_card.dart';
 
-/// True: [confirm]; false: [keep]; null: closed with back.
+/// True: [confirm]; false: [keep]; null: closed with back. No [confirmSound]
+/// when what it confirms sounds by itself.
 Future<bool?> showConfirmCard(
   BuildContext context, {
   required String title,
   required String body,
   required String keep,
   required String confirm,
+  SoundCue? confirmSound = SoundCue.tap,
 }) =>
     showGameCard<bool>(
     context,
@@ -31,7 +34,7 @@ Future<bool?> showConfirmCard(
       ),
       actions: ButtonPair(
         left: SecondaryButton(label: keep, onPressed: () => Navigator.of(context).pop(false)),
-        right: DestructiveButton(label: confirm, onPressed: () => Navigator.of(context).pop(true)),
+        right: DestructiveButton(label: confirm, sound: confirmSound, onPressed: () => Navigator.of(context).pop(true)),
       ),
     ),
   );

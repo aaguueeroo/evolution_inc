@@ -7,6 +7,8 @@ import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../widgets/labelled_button.dart';
+import '../widgets/tap_ink.dart';
 import 'gene_texts.dart';
 
 /// The effects of a gene, each with its icon; what it costs to keep comes
@@ -68,14 +70,13 @@ final class _FitPreviewState extends State<FitPreview> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
+        LabelledButton(
           label: l10n.a11yGenePreview(total, '${p.helped}', '${p.unchanged}', '${p.hurt}'),
-          button: opens,
           expanded: opens ? _open : null,
-          excludeSemantics: true,
-          child: InkWell(
+          onTap: opens ? () => setState(() => _open = !_open) : null,
+          builder: (onTap) => TapInk(
             borderRadius: BorderRadius.circular(AppRadius.chip),
-            onTap: opens ? () => setState(() => _open = !_open) : null,
+            onTap: onTap,
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: opens ? AppSize.touchTarget : 0),
               child: Column(

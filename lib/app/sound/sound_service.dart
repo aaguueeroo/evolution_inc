@@ -159,25 +159,6 @@ final class SoundService {
   /// A sound of the player's own hand that only the widget knows about; the
   /// rest (develop, drop, collect, a rejected command) come from the
   /// simulation, so a button that submits a command stays silent here.
-  ///
-  /// Call sites still to add (09 §2.1):
-  /// - [SoundCue.tap]: any button, chip, tab, switch or speed segment with no
-  ///   sound of its own; a gene node; declining an offer. Best inside the
-  ///   shared components (`widgets/buttons.dart`, the settings' chips and
-  ///   switches, the speed control), never screen by screen.
-  /// - [SoundCue.select]: a land is selected, instead of [SoundCue.open] for
-  ///   its panel.
-  /// - [SoundCue.open]: Genes, World, Species or the menu opens.
-  /// - [SoundCue.close]: any panel, Genes or the menu closes by the player's
-  ///   hand; not when the game closes it.
-  /// - [SoundCue.refused]: a land that can't be the start is tapped (where the
-  ///   map shakes); its vibration comes with it.
-  ///
-  /// `haptic()` calls to remove then: the simulation's own sounds vibrate too,
-  /// so today these come twice.
-  /// - `game_screen.dart`: under `GeneDeveloped`, `CommandRejected` and
-  ///   `StageReached`.
-  /// - `gene_sheet.dart`: after developing and after dropping a gene.
   void ui(SoundCue cue) {
     assert(cue.isHand, '$cue belongs to the world');
     _feel(cue);
@@ -186,12 +167,6 @@ final class SoundService {
 
   /// Shows a card with its sound and its vibration, and keeps the ambience low
   /// until [show] completes.
-  ///
-  /// Call sites still to add, around the call that shows each card when its
-  /// turn in the queue comes (09 §6): [SoundCue.warning] (events without a
-  /// region), [SoundCue.rival], [SoundCue.offer], [SoundCue.civilization].
-  /// They replace the `haptic()` calls next to them; the calls that [ui] lists
-  /// are to be removed too.
   Future<T> card<T>(SoundCue cue, Future<T> Function() show) async {
     assert(!cue.isHand, '$cue belongs to the hand');
     _feel(cue);

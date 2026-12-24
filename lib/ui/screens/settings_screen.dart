@@ -10,6 +10,7 @@ import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../routes.dart';
+import '../sounds.dart';
 import '../widgets/game_frame.dart';
 import '../widgets/page_strip.dart';
 import '../widgets/segment_tabs.dart';
@@ -162,7 +163,12 @@ final class _Toggle extends StatelessWidget {
   Widget build(BuildContext context) => SwitchListTile(
         contentPadding: EdgeInsets.zero,
         value: value,
-        onChanged: onChanged,
+        enableFeedback: false,
+        // After the change: sound turned on is heard, turned off isn't.
+        onChanged: (v) {
+          onChanged(v);
+          context.readServices.sound.ui(SoundCue.tap);
+        },
         // Read as one: the name, the help, and the system's on or off.
         title: Text(title, semanticsLabel: help == null ? null : '$title, $help', style: _name),
         subtitle: help == null
@@ -181,7 +187,7 @@ final class _Action extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TextButton(
-        onPressed: onTap,
+        onPressed: context.withSound(onTap),
         style: TextButton.styleFrom(
           foregroundColor: AppColors.accent,
           disabledForegroundColor: AppColors.textDisabled,

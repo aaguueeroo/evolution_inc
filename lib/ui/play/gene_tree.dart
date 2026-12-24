@@ -11,7 +11,10 @@ import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../sounds.dart';
 import '../widgets/game_frame.dart';
+import '../widgets/labelled_button.dart';
+import '../widgets/text_width.dart';
 import 'gene_texts.dart';
 
 /// The row of each gene; its column is its tier. A row of 1.5 is centered
@@ -218,17 +221,25 @@ final class _GeneTreeState extends State<GeneTree> {
                 snapshot: widget.snapshot,
                 texts: texts,
                 selected: g.id == widget.selected,
-                onTap: () => widget.onSelect(g.id == widget.selected ? null : g.id),
+                onTap: () => widget.onSelect(g.id),
               ),
             ),
           ),
         for (final g in shown)
-          for (final p in g.requires)
+          for (final p in texts.foundParents(g, widget.snapshot))
             if (!cells.containsKey(p))
               Positioned(
-                left: grid.of(cells[g.id]!).left,
+                left: 0,
+                right: 0,
                 top: grid.of(cells[g.id]!).top - _CrossParent.above,
-                child: _CrossParent(name: texts.names.gene(p), onTap: () => widget.onSelect(p)),
+                child: Row(
+                  children: [
+                    // It starts with its node, or before when it would go past
+                    // the tree's edge.
+                    Flexible(child: SizedBox(width: grid.of(cells[g.id]!).left)),
+                    _CrossParent(name: texts.names.gene(p), onTap: () => widget.onSelect(p)),
+                  ],
+                ),
               ),
       ],
     );
@@ -267,7 +278,7 @@ final class _CrossParent extends StatelessWidget {
         child: ExcludeSemantics(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: onTap,
+            onTap: context.withSound(onTap),
             child: Padding(
               padding: const EdgeInsets.all(AppSpace.s),
               child: Container(
@@ -405,12 +416,11 @@ final class GeneNode extends StatelessWidget {
     final trait = gene.trait;
     final level = texts.levelGiven(gene);
     final border = owned ? AppColors.accent : AppColors.outline;
-    return Semantics(
-      button: true,
+    return LabelledButton(
       selected: selected,
       label: _label(context, status),
-      excludeSemantics: true,
-      child: GestureDetector(
+      onTap: onTap,
+      builder: (onTap) => GestureDetector(
         onTap: onTap,
         child: MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: _scaler(context)),
@@ -437,11 +447,9 @@ final class GeneNode extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: Text(
+                              child: _Name(
                                 context.tr(gene.name),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppType.nodeName.copyWith(color: blocked ? AppColors.textSecondary : AppColors.textPrimary),
+                                color: blocked ? AppColors.textSecondary : AppColors.textPrimary,
                               ),
                             ),
                             SizedBox(
@@ -503,22 +511,45 @@ final class GeneNode extends StatelessWidget {
   }
 
   /// «Thrift Cells, Efficiency level 2, 92 EP, you can develop it, needs Slow
-  /// Burn»; a gene that can't be developed says why.
+  /// Burn»; a gene that can't be developed says why. Only the parents already
+  /// found are named.
   String _label(BuildContext context, String status) {
     final l10n = context.l10n;
     final trait = gene.trait;
     final reason = view.display == GeneDisplay.revealed ? texts.blocked(gene, view, snapshot) : null;
-    final needs = l10n.geneNeeds(texts.names.formats.list([for (final p in gene.requires) texts.names.gene(p)]));
-    if (view.display == GeneDisplay.unknown) {
-      return [l10n.geneUnknown, if (gene.requires.isNotEmpty) needs].join(', ');
-    }
+    final parents = [for (final p in texts.foundParents(gene, snapshot)) texts.names.gene(p)];
+    final needs = [if (parents.isNotEmpty) l10n.geneNeeds(texts.names.formats.list(parents))];
+    if (view.display == GeneDisplay.unknown) return [l10n.geneUnknown, ...needs].join(', ');
     final state = [
       if (view.affordable) l10n.a11yGeneAffordable(texts.names.formats.whole(view.cost ?? 0)) else reason ?? status,
-      if (gene.requires.isNotEmpty && view.blockedBy != RejectionReason.needsParent) needs,
+      if (view.blockedBy != RejectionReason.needsParent) ...needs,
     ].join(', ');
     final name = context.tr(gene.name);
     return trait == null ? '$name, $state' : l10n.a11yGeneNode(name, texts.names.trait(trait), '${texts.levelGiven(gene)}', state);
   }
+}
+
+/// A gene's name, on two lines; it shrinks rather than break a word that is
+/// wider than its node.
+final class _Name extends StatelessWidget {
+  const _Name(this.text, {required this.color});
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) {
+          // Text doesn't shrink quite evenly: a point to spare.
+          final fits = math.min(1.0, (box.maxWidth - 1) / longestWordWidth(context, text, AppType.nodeName));
+          return Text(
+            text,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppType.nodeName.copyWith(color: color, fontSize: AppType.nodeName.fontSize! * fits),
+          );
+        },
+      );
 }
 
 /// A node's status. In a narrow node its mark gives way to the word, and the
@@ -535,13 +566,7 @@ final class _Status extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, box) {
-          final painter = TextPainter(
-            text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
-            textScaler: MediaQuery.textScalerOf(context),
-            textDirection: TextDirection.ltr,
-          )..layout();
-          final room = painter.width + _mark + AppSpace.xs <= box.maxWidth;
-          painter.dispose();
+          final room = textWidth(context, text, style) + _mark + AppSpace.xs <= box.maxWidth;
           return FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,

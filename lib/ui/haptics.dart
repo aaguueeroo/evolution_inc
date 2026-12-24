@@ -1,7 +1,5 @@
-// The vibrations a widget gives for the player's hand (09 §8). Those that
-// answer the world come from the sound cues. Until the calls listed at
-// `SoundService.ui` and `SoundService.card` are removed, some widgets still
-// vibrate for the world too.
+// The vibration of a touch whose sound has none (09 §8): declining an offer.
+// The rest come with the sound cues.
 
 import 'package:flutter/widgets.dart';
 

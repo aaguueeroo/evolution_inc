@@ -15,8 +15,12 @@ import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../sounds.dart';
 import '../widgets/game_frame.dart';
+import '../widgets/labelled_button.dart';
 import '../widgets/species_bits.dart';
+import '../widgets/tap_ink.dart';
+import '../widgets/text_width.dart';
 
 /// The whole species' direction over the last tick.
 Trend populationTrend(Snapshot s) {
@@ -116,7 +120,7 @@ const _wideGap = 18.0;
 const _tightGap = 6.0;
 
 /// The left group. When it doesn't fit, the stage chip drops its name, then
-/// the gaps tighten; numbers are never cut (08 §2.1).
+/// the gaps tighten; numbers are never cut nor covered (08 §2.1).
 final class _Readings extends StatelessWidget {
   const _Readings({required this.strip, required this.room, required this.normalGap});
 
@@ -137,14 +141,19 @@ final class _Readings extends StatelessWidget {
     final ep = f.whole(s.ep);
     final unit = l10n.hudEp('').trim();
     final rate = s.epIncome.perTick / context.services.content.balance.tickSeconds;
-
+    final epWidth = textWidth(context, ep, AppType.number) + AppSpace.xs;
+    final gain = strip.epGain == null ? null : '+${f.whole(strip.epGain!)}';
+    final unitWidth = textWidth(context, unit, AppType.label);
+    final gainWidth = gain == null ? 0.0 : textWidth(context, gain, AppType.numberSmall) + 2 * _GainTag.padding;
     final numbers = [
-      _width(context, epoch, AppType.number) + _width(context, '/${s.epochsPerEra}', AppType.numberSmall),
-      math.max(AppSize.touchTarget, _width(context, population, AppType.number) + AppSpace.xs + TrendArrow.size),
-      math.max(AppSize.touchTarget, _width(context, ep, AppType.number) + AppSpace.xs + _width(context, unit, AppType.label)),
+      textWidth(context, epoch, AppType.number) + textWidth(context, '/${s.epochsPerEra}', AppType.numberSmall),
+      math.max(AppSize.touchTarget, textWidth(context, population, AppType.number) + AppSpace.xs + TrendArrow.size),
+      math.max(AppSize.touchTarget, epWidth + unitWidth),
+      // Points just arrived take the unit's place at least.
+      math.max(0.0, gainWidth - unitWidth),
     ].fold(0.0, (a, w) => a + w);
     final icon = StageChip.widthFor(null, society != null);
-    final named = StageChip.widthFor(_width(context, stage, AppType.label), society != null);
+    final named = StageChip.widthFor(textWidth(context, stage, AppType.label), society != null);
     final showName = numbers + named + 3 * normalGap <= room;
     final gap = showName || numbers + icon + 3 * normalGap <= room ? normalGap : _tightGap;
     final used = numbers + (showName ? named : icon) + 3 * gap;
@@ -173,33 +182,33 @@ final class _Readings extends StatelessWidget {
           SizedBox(width: gap),
           Semantics(
             sortKey: const OrdinalSortKey(2),
-            button: true,
-            label: society == null
-                ? l10n.a11yStage(stage)
-                : l10n.a11yStageSociety(
-                    stage,
-                    society.cohesion >= society.cohesionNeeded ? l10n.a11yCohesionOk : l10n.a11yCohesionLow,
-                    f.percent(society.knowledge / society.knowledgeMax),
-                  ),
-            excludeSemantics: true,
-            child: StageChip(
-              key: strip.stageKey,
-              name: showName ? stage : null,
-              society: society,
+            child: LabelledButton(
+              label: society == null
+                  ? l10n.a11yStage(stage)
+                  : l10n.a11yStageSociety(
+                      stage,
+                      society.cohesion >= society.cohesionNeeded ? l10n.a11yCohesionOk : l10n.a11yCohesionLow,
+                      f.percent(society.knowledge / society.knowledgeMax),
+                    ),
+              sound: SoundCue.open,
               onTap: strip.onStage,
+              builder: (onTap) => StageChip(
+                key: strip.stageKey,
+                name: showName ? stage : null,
+                society: society,
+                onTap: onTap!,
+              ),
             ),
           ),
           SizedBox(width: gap),
           Semantics(
             sortKey: const OrdinalSortKey(3),
-            button: true,
-            label: l10n.a11yHudPopulation(population, switch (trend) {
-              Trend.up => l10n.a11yTrendUp,
-              Trend.down => l10n.a11yTrendDown,
-              Trend.flat => l10n.a11yTrendFlat,
-            }),
-            excludeSemantics: true,
             child: _Tappable(
+              label: l10n.a11yHudPopulation(population, switch (trend) {
+                Trend.up => l10n.a11yTrendUp,
+                Trend.down => l10n.a11yTrendDown,
+                Trend.flat => l10n.a11yTrendFlat,
+              }),
               onTap: strip.onSpecies,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -214,10 +223,8 @@ final class _Readings extends StatelessWidget {
           SizedBox(width: gap),
           Semantics(
             sortKey: const OrdinalSortKey(4),
-            button: true,
-            label: l10n.a11yHudEp(ep, f.oneDecimal(rate)),
-            excludeSemantics: true,
             child: _Tappable(
+              label: l10n.a11yHudEp(ep, f.oneDecimal(rate)),
               onTap: strip.onSpecies,
               child: Stack(
                 clipBehavior: Clip.none,
@@ -233,8 +240,10 @@ final class _Readings extends StatelessWidget {
                       Text(unit, style: AppType.label.copyWith(color: AppColors.textSecondary), maxLines: 1),
                     ],
                   ),
-                  if (strip.epGain case final gain?)
-                    _gainTag('+${f.whole(gain)}', room: room - used, context: context),
+                  // Right of «EP», over empty space, so nothing moves; over
+                  // «EP» itself when there is no room beside it.
+                  if (gain != null)
+                    Positioned(left: epWidth + (room - used >= unitWidth + AppSpace.xs ? unitWidth + AppSpace.xs : 0), child: _GainTag(text: gain)),
                 ],
               ),
             ),
@@ -243,27 +252,6 @@ final class _Readings extends StatelessWidget {
       ),
     );
   }
-
-  /// Right of «EP», over empty space, so nothing moves; over «EP» itself
-  /// when there is no room beside it.
-  Widget _gainTag(String text, {required double room, required BuildContext context}) {
-    final width = _width(context, text, AppType.numberSmall) + 2 * _GainTag.padding;
-    return room >= width + AppSpace.xs
-        ? Positioned(right: -width - AppSpace.xs, child: _GainTag(text: text))
-        : Positioned(right: 0, child: _GainTag(text: text));
-  }
-}
-
-double _width(BuildContext context, String text, TextStyle style) {
-  final painter = TextPainter(
-    text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
-    textDirection: TextDirection.ltr,
-    textScaler: MediaQuery.textScalerOf(context),
-    maxLines: 1,
-  )..layout();
-  final width = painter.width;
-  painter.dispose();
-  return width;
 }
 
 final class _GainTag extends StatelessWidget {
@@ -282,20 +270,26 @@ final class _GainTag extends StatelessWidget {
 }
 
 final class _Tappable extends StatelessWidget {
-  const _Tappable({required this.onTap, required this.child});
+  const _Tappable({required this.label, required this.onTap, required this.child});
 
+  final String label;
   final VoidCallback onTap;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => Material(
         type: MaterialType.transparency,
-        child: InkWell(
+        child: LabelledButton(
+          label: label,
+          sound: SoundCue.open,
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.chip),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AppSize.touchTarget, minWidth: AppSize.touchTarget),
-            child: Align(alignment: Alignment.centerLeft, widthFactor: 1, child: child),
+          builder: (onTap) => TapInk(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppRadius.chip),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: AppSize.touchTarget, minWidth: AppSize.touchTarget),
+              child: Align(alignment: Alignment.centerLeft, widthFactor: 1, child: child),
+            ),
           ),
         ),
       );
@@ -340,7 +334,7 @@ final class StageChip extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.chip),
                 side: const BorderSide(color: AppColors.outline),
               ),
-              child: InkWell(
+              child: TapInk(
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(AppRadius.chip),
                 child: Container(
@@ -389,12 +383,11 @@ final class SpeedControl extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     Widget segment({required bool selected, required String label, required VoidCallback onTap, required Widget child}) =>
-        Semantics(
-          button: true,
+        LabelledButton(
           selected: selected,
           label: label,
-          excludeSemantics: true,
-          child: InkWell(
+          onTap: onTap,
+          builder: (onTap) => TapInk(
             onTap: onTap,
             borderRadius: BorderRadius.circular(AppRadius.chip),
             child: SizedBox.square(

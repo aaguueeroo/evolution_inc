@@ -380,7 +380,8 @@ void main() {
     refresh(sim);
     expect(gene(sim, 'ice_mantle').canDrop, isTrue); // the top of Cold
     expect(gene(sim, 'ice_mantle').dropTicks, 12);
-    expect(gene(sim, 'frost_lattice').canDrop, isFalse); // not the top
+    expect(gene(sim, 'frost_lattice').canDrop, isFalse); // the next in its chain needs it
+    expect(gene(sim, 'frost_lattice').requiredBy, const GeneId('ice_mantle'));
     expect(gene(sim, 'ember_skin').canDrop, isFalse);
     expect(gene(sim, 'ember_skin').requiredBy, const GeneId('tempered_hide'));
     expect(gene(sim, 'tempered_hide').canDrop, isFalse); // a combination never drops

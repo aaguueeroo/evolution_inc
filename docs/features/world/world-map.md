@@ -67,7 +67,7 @@ Epoch 15 of a Water run during the Long Winter (debug preview).
 - **What a camera request asks wins over a finger on the map:** it ends the drag.
 - **Only a one-finger drag carries on by itself.** Two fingers never leave at the same instant, so the end of a pinch looks like a fast drag.
 - **A double tap goes to the map point of its first tap,** not to the place on the screen: the first tap can open a panel and move the camera.
-- **The second tap of a double tap is the map's,** also where the first one has just opened a panel or moved a button. Whatever opens or moves over the map after a tap on it goes inside `MapFirst` (`lib/ui/widgets/map_first.dart`), which leaves that one touch, there, to the map; the rest of the panel works at once.
+- **The second tap of a double tap is the map's,** also where the first one has just opened a panel or moved a button. Whatever opens or moves over the map after a tap on it goes inside `MapFirst` (`lib/ui/widgets/map_first.dart`), which leaves that one touch, there, to the map; the rest of the panel works at once. The news line passes over the map by itself, so its `MapFirst` (`bonuses: true`) also leaves a touch on a bonus to it.
 - **What a tap means is settled when its finger lands,** and a double tap is told by the touches' own times (first up to second down), never by a timer: on a busy phone timers run late. In tests, `tapAt` says time zero every time: use `touchAt` (`test/ui/test_app.dart`) on the map.
 - **A touch that had two fingers is never a tap,** whichever lifts last.
 - **A double tap is two near taps** (40 pt). Flutter's own reach (100 pt) takes two quick choices of neighboring lands as one double tap.

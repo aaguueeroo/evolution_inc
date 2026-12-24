@@ -1,11 +1,13 @@
-// Buttons (06 §8): Material widgets themed by the tokens.
+// Buttons (06 §8): Material widgets themed by the tokens. Each sounds at a tap;
+// give it no [sound] when what it does sounds by itself.
 
 import 'package:flutter/material.dart';
 
 import '../../theme/tokens.dart';
+import '../sounds.dart';
 
 final class PrimaryButton extends StatelessWidget {
-  const PrimaryButton({super.key, required this.label, required this.onPressed, this.detail});
+  const PrimaryButton({super.key, required this.label, required this.onPressed, this.detail, this.sound = SoundCue.tap});
 
   final String label;
 
@@ -14,10 +16,11 @@ final class PrimaryButton extends StatelessWidget {
 
   /// Null disables it; then [label] should be the reason (05 §5.7).
   final VoidCallback? onPressed;
+  final SoundCue? sound;
 
   @override
   Widget build(BuildContext context) => FilledButton(
-        onPressed: onPressed,
+        onPressed: context.withSound(onPressed, sound),
         child: detail == null
             ? Text(label, textAlign: TextAlign.center)
             : Column(
@@ -31,25 +34,28 @@ final class PrimaryButton extends StatelessWidget {
 }
 
 final class SecondaryButton extends StatelessWidget {
-  const SecondaryButton({super.key, required this.label, required this.onPressed});
+  const SecondaryButton({super.key, required this.label, required this.onPressed, this.sound = SoundCue.tap});
 
   final String label;
   final VoidCallback? onPressed;
+  final SoundCue? sound;
 
   @override
-  Widget build(BuildContext context) => OutlinedButton(onPressed: onPressed, child: Text(label, textAlign: TextAlign.center));
+  Widget build(BuildContext context) =>
+      OutlinedButton(onPressed: context.withSound(onPressed, sound), child: Text(label, textAlign: TextAlign.center));
 }
 
 /// Ends or loses something for good.
 final class DestructiveButton extends StatelessWidget {
-  const DestructiveButton({super.key, required this.label, required this.onPressed});
+  const DestructiveButton({super.key, required this.label, required this.onPressed, this.sound = SoundCue.tap});
 
   final String label;
   final VoidCallback? onPressed;
+  final SoundCue? sound;
 
   @override
   Widget build(BuildContext context) => OutlinedButton(
-        onPressed: onPressed,
+        onPressed: context.withSound(onPressed, sound),
         style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, side: const BorderSide(color: AppColors.danger)),
         child: Text(label, textAlign: TextAlign.center),
       );
@@ -77,15 +83,16 @@ final class ButtonPair extends StatelessWidget {
 }
 
 final class AppTextButton extends StatelessWidget {
-  const AppTextButton({super.key, required this.label, required this.onPressed, this.destructive = false});
+  const AppTextButton({super.key, required this.label, required this.onPressed, this.destructive = false, this.sound = SoundCue.tap});
 
   final String label;
   final VoidCallback? onPressed;
+  final SoundCue? sound;
   final bool destructive;
 
   @override
   Widget build(BuildContext context) => TextButton(
-        onPressed: onPressed,
+        onPressed: context.withSound(onPressed, sound),
         style: destructive ? TextButton.styleFrom(foregroundColor: AppColors.danger) : null,
         child: Text(label),
       );

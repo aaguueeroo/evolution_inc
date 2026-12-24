@@ -95,6 +95,10 @@ final class MapController {
   /// (`CollectPickup`). With a counter, so each tap is told.
   final ValueNotifier<(int, int)?> pickup = ValueNotifier(null);
 
+  /// Whether a touch at a point of the screen is on a bonus. Installed by the
+  /// map, for what passes over it to let those touches through (`MapFirst`).
+  bool Function(Offset point)? pickupAt;
+
   /// A region to shake (a tap the screen refuses), with a counter so the same
   /// region can shake again.
   final ValueNotifier<(RegionId, int)?> shake = ValueNotifier(null);
