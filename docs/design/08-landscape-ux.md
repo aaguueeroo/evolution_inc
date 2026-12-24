@@ -143,7 +143,7 @@ Order from bottom to top: sea → chart grid → shallows → islets → land br
 
 ### 4.4 Populations
 
-Circle = the player, with the origin glyph; triangle up = Pale Drifters; triangle down = Cinder Stalkers (06 §2.2). Radius `min(13, 4 + 3.7 · log₁₀(1 + units))` pt, 3 pt `canvas` halo. Marks stand in a row centered on the `marks` anchor, 9 pt apart, player first.
+Circle = the player, with the origin glyph; triangle up = Pale Drifters; triangle down = Cinder Stalkers (06 §2.2). Radius `min(13, 4 + 3.7 · log₁₀(1 + units))` pt, 3 pt `canvas` halo. Marks stand in a row centered on the `marks` anchor, 9 pt apart, player first. With three species in one land, marks and gaps are 80%, so the badge and the pickup fit too.
 
 **Fed ring** (player): 2 pt, 3.5 pt outside the circle, on a `canvas` track. Full = thriving, ¾ = at capacity, ¼ in `danger` = starving. The length carries the meaning; the ring is `textPrimary`, not teal, so it stands off the circle.
 

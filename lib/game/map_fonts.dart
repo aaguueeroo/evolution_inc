@@ -23,6 +23,7 @@ final class MapFonts {
       chip: of(MapType.chip),
       startHere: of(MapType.startHere),
       badgeCount: of(MapType.badgeCount),
+      pickupTip: of(MapType.pickupTip),
     );
   }
 
@@ -33,13 +34,22 @@ final class MapFonts {
     required this.chip,
     required this.startHere,
     required this.badgeCount,
+    required this.pickupTip,
   });
 
   final HaloStyle name, nameZoomed;
 
   /// Under a population when zoomed in.
   final HaloStyle size;
-  final TextStyle chip, startHere, badgeCount;
+  final TextStyle chip, startHere, badgeCount, pickupTip;
+
+  /// «+5 EP»: the strip's «+5» in the map.
+  static final TextStyle pickupGain = AppType.numberSmall.copyWith(
+    inherit: false,
+    letterSpacing: 0,
+    textBaseline: TextBaseline.alphabetic,
+    color: AppColors.canvas,
+  );
 }
 
 /// A style and its halo: the outline of the letters in the canvas color, so

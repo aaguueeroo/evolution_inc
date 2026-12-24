@@ -959,7 +959,7 @@ Two steps, because the two changes ship in different phases; if they ship togeth
 
 ### 13.4 Flame and Flutter
 
-- `lib/game/` (Flame) renders regions, routes, population circles and effects from the latest snapshot each frame, interpolating with `alpha = time since last tick / tick interval`. Taps on a region set `MapController.selected`; the map never submits commands.
+- `lib/game/` (Flame) renders regions, routes, population circles and effects from the latest snapshot each frame, interpolating with `alpha = time since last tick / tick interval`. Taps on a region set `MapController.selected`; a tap on a pickup is reported in `MapController.pickup`, and the game screen submits its command: the map never does.
 - `lib/ui/` (Flutter overlays and screens) reads snapshots through `SnapshotSelector`, shows sheets, cards and trees, and calls `GameController.submit`. Text comes from ARB (chrome) and `LocalizedText` (content).
 
 ## 14. Persistence: saves, leaderboard, settings

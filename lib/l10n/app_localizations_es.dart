@@ -150,6 +150,21 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String a11yRegionStart(
+    String region,
+    String temperature,
+    String terrain,
+    String food,
+  ) {
+    return '$region, puedes empezar aquí, $temperature, $terrain, alimento $food de 5';
+  }
+
+  @override
+  String a11yRegionNotStart(String region) {
+    return '$region, aquí no puedes empezar';
+  }
+
+  @override
   String hudEp(String ep) {
     return '$ep PE';
   }
@@ -627,6 +642,47 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String pickupGain(String ep) {
+    return '+$ep PE';
+  }
+
+  @override
+  String get pickupFirstTip => 'Toca para recoger';
+
+  @override
+  String a11yPickup(String region, int ep) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ep,
+      locale: localeName,
+      other: '$ep Puntos de Evolución',
+      one: '1 Punto de Evolución',
+    );
+    return 'Bonificación en $region, $_temp0';
+  }
+
+  @override
+  String a11yPickupSettled(String region, int ep) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ep,
+      locale: localeName,
+      other: '$ep Puntos de Evolución',
+      one: '1 Punto de Evolución',
+    );
+    return 'Bonificación por región nueva en $region, $_temp0';
+  }
+
+  @override
+  String a11yPickupCollected(int ep) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ep,
+      locale: localeName,
+      other: '$ep Puntos de Evolución recogidos',
+      one: '1 Punto de Evolución recogido',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String bannerLost(String region, String cause) {
     return 'Has dejado $region: $cause.';
   }
@@ -864,6 +920,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsPauseForDecisionsHelp =>
       'El juego se detiene cuando una mutación gratuita o un aviso importante necesitan tu respuesta.';
+
+  @override
+  String get settingsAutoCollect => 'Bonificaciones automáticas';
+
+  @override
+  String get settingsAutoCollectHelp =>
+      'Las bonificaciones del mapa se recogen solas al acabarse su tiempo. No hace falta tocarlas.';
 
   @override
   String get settingsHaptics => 'Vibración';

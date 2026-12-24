@@ -7,7 +7,6 @@
 
 import 'dart:async';
 
-import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
 
@@ -56,11 +55,6 @@ final class _GameScreenState extends State<GameScreen> {
   _Panel? _panel;
   WorldTab _worldTab = WorldTab.stage;
 
-  /// Where each finger on the map began, and whether two were ever down
-  /// together: then it was a pinch, not a tap.
-  final Map<int, Offset> _fingers = {};
-  bool _pinched = false;
-
   // The stage moment, and one that waits behind a card.
   (String, String, int)? _stageMoment;
   Timer? _stageTimer;
@@ -94,7 +88,9 @@ final class _GameScreenState extends State<GameScreen> {
     final s = context.readServices;
     _map = s.map
       ..selected.value = null
-      ..selected.addListener(_onSelected);
+      ..selected.addListener(_onSelected)
+      ..taps.addListener(_onMapTap)
+      ..pickup.addListener(_onPickupTap);
     _failedAutosaves = s.runs.failedAutosaves..addListener(_onSaveFailed);
     _events = s.controller.events.listen(_onEvent);
     _logMark = LogMark.of(visibleLog(s.controller.snapshot.value?.log ?? const []));
@@ -298,7 +294,10 @@ final class _GameScreenState extends State<GameScreen> {
 
   @override
   void dispose() {
-    _map.selected.removeListener(_onSelected);
+    _map
+      ..selected.removeListener(_onSelected)
+      ..taps.removeListener(_onMapTap)
+      ..pickup.removeListener(_onPickupTap);
     _failedAutosaves.removeListener(_onSaveFailed);
     _events?.cancel();
     _stageTimer?.cancel();
@@ -372,7 +371,7 @@ final class _GameScreenState extends State<GameScreen> {
       case StageReached(:final stage) when stage == Stage.complexLife || stage == Stage.society:
         haptic(context, Haptic.medium);
         _showStageMoment(stage);
-      case EpBonus(:final amount):
+      case EpBonus(:final amount) || PickupCollected(value: final amount):
         setState(() => _epGain = (_epGain ?? 0) + amount);
         _epTimer?.cancel();
         _epTimer = Timer(AppMotion.epGain, () => setState(() => _epGain = null));
@@ -610,18 +609,19 @@ final class _GameScreenState extends State<GameScreen> {
   }
 
   /// A tap on the map with World or Species open closes it: the sea shows
-  /// the whole map again, a land brings its own panel. Dragging the map
-  /// leaves the panel.
-  void _onMapUp(PointerUpEvent e) {
-    final down = _fingers.remove(e.pointer);
-    if (_panel == null || _pinched || down == null) return;
-    if ((e.position - down).distance < kTouchSlop) setState(() => _setPanel(null));
+  /// the whole map again, a land brings its own panel. Dragging the map or
+  /// taking a bonus leaves the panel.
+  void _onMapTap() {
+    if (mounted && _panel != null) setState(() => _setPanel(null));
   }
 
-  void _onMapDown(PointerDownEvent e) {
-    if (_fingers.isEmpty) _pinched = false;
-    _fingers[e.pointer] = e.position;
-    if (_fingers.length > 1) _pinched = true;
+  /// A bonus tapped on the map, paused or not.
+  void _onPickupTap() {
+    final id = _map.pickup.value?.$1;
+    // It may be gone since the map drew it: nothing to refuse aloud.
+    if (!mounted || !(_c.snapshot.value?.pickups.any((p) => p.id == id) ?? false)) return;
+    _c.submit(CollectPickup(id!));
+    haptic(context, Haptic.light);
   }
 
   Widget? _panelView(Snapshot snap) {
@@ -697,12 +697,7 @@ final class _GameScreenState extends State<GameScreen> {
         Positioned.fill(
           child: ordered(
             3,
-            Listener(
-              onPointerDown: _onMapDown,
-              onPointerUp: _onMapUp,
-              onPointerCancel: (e) => _fingers.remove(e.pointer),
-              child: map == null ? const SizedBox.expand() : map(context),
-            ),
+            map == null ? const SizedBox.expand() : map(context),
           ),
         ),
         // Extinct: the lands lose their color before the summary.

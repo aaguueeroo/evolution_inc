@@ -1,5 +1,5 @@
-// The layer above the names and chips (08 §4): populations, badges and the
-// hail, painted by the game on every frame it runs.
+// The layer above the names and chips (08 §4): populations, badges,
+// bonuses and the hail, painted by the game on every frame it runs.
 
 import 'package:flutter/widgets.dart';
 

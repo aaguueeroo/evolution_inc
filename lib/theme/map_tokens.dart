@@ -15,6 +15,9 @@ abstract final class MapColors {
   /// Open routes and their ports.
   static const routeOpen = Color(0xFFC3C8E4);
 
+  /// The bonuses on the lands and the tags they turn into.
+  static const pickup = AppColors.textPrimary;
+
   /// Drought takes the color out of a land.
   static const drought = Color(0xFF3A3A48);
 
@@ -32,6 +35,7 @@ abstract final class MapType {
   static const nameZoomed = TextStyle(fontSize: 14, height: 17 / 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
   static const chip = TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
   static const startHere = TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w600, color: AppColors.onAccent);
+  static const pickupTip = TextStyle(fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w600, color: AppColors.canvas);
   static const badgeCount = TextStyle(fontSize: 9, height: 1.2, fontWeight: FontWeight.w700, color: AppColors.onAccent);
 }
 
@@ -109,6 +113,9 @@ abstract final class MapSize {
   static const maxMarkRadius = 13.0;
   static const markZoomed = 1.25;
   static const markGap = 9.0;
+
+  /// The size of three marks in one land.
+  static const crowdedMarks = 0.8;
   static const markHalo = 3.0;
   static const ringGap = 3.5;
   static const ringWidth = 2.0;
@@ -132,6 +139,25 @@ abstract final class MapSize {
 
   static const badge = 13.0;
   static const badgeIcon = 16.0;
+
+  /// A bonus: the ring of the time left (its radius), and the diamond in it, a
+  /// rounded square on its corner.
+  static const pickupRing = 17.0;
+  static const pickupRingWidth = 2.0;
+  static const pickupDiamond = 20.0;
+  static const pickupSign = 5.0;
+  static const pickupSettledSign = 4.5;
+
+  /// How far the soft ring spreads when one appears or is collected.
+  static const pickupSpread = 28.0;
+
+  /// Its touch area, over its land's own.
+  static const pickupTouch = AppSize.touchTarget;
+
+  /// «+5 EP», and how far it rises.
+  static const pickupTagPadding = (8.0, 2.0);
+  static const pickupTagRise = 24.0;
+  static const pickupTipGap = 5.0;
 }
 
 abstract final class MapMotion {
@@ -142,6 +168,10 @@ abstract final class MapMotion {
   static const shake = Duration(milliseconds: 350);
   static const shakeBy = 6.0;
 
+  /// The tag of a collected bonus; still, with reduce motion, for longer.
+  static const pickup = Duration(milliseconds: 900);
+  static const pickupStill = Duration(milliseconds: 1200);
+
   /// Burning Hail falls over the whole map; with reduce motion, badges on
   /// every land say it instead.
   static const hail = Duration(milliseconds: 1200);
@@ -151,6 +181,10 @@ abstract final class MapMotion {
 /// A land's texture over its fill: `GameColors.texture` at this opacity, as
 /// quiet as in the approved mockups, so names read over the densest hatching.
 const double mapTexture = 0.65;
+
+/// A bonus in the last quarter of its time: smaller and fainter (§4.8).
+const double pickupLateSize = 0.85;
+const double pickupLateOpacity = 0.55;
 
 /// Opacity of what a card or placement leaves in the background (§4.6).
 const double mapDimmed = 0.4;
