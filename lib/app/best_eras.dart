@@ -171,6 +171,9 @@ final class EraRecord {
   final Cause? lastLoss;
   final List<EraMarker> markers;
 
+  /// The run it is, whatever its score: seeds are drawn from 32 random bits.
+  bool isSameRun(EraRecord other) => seed == other.seed && origin == other.origin && difficulty == other.difficulty;
+
   Map<String, Object?> toJson() => {
         'score': score,
         'tier': tier.id,
@@ -217,9 +220,12 @@ final class BestEras {
   }
 
   /// Adds [era] and keeps the best [leaderboardSize] of its level. Returns its
-  /// rank among them (1 is best), or null when it didn't make the list.
+  /// rank among them (1 is best), or null when it didn't make the list. The
+  /// same run recorded before gives way: its save couldn't be cleared then, and
+  /// the player ended it again.
   Future<int?> record(EraRecord era) async {
-    final (read: all, :unread) = await _all();
+    final (:read, :unread) = await _all();
+    final all = read.where((e) => !e.isSameRun(era)).toList();
     final kept = ([for (final e in all) if (e.difficulty == era.difficulty) e, era]..sort(_byScore)).take(leaderboardSize).toList();
     await _repository.store([
       for (final e in all) if (e.difficulty != era.difficulty) e.toJson(),

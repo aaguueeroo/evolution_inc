@@ -62,8 +62,9 @@ final class _SidePanelSlotState extends State<SidePanelSlot> with SingleTickerPr
   Widget build(BuildContext context) {
     final shown = _shown;
     if (shown == null) return const SizedBox.shrink();
-    final panel = IgnorePointer(
-      ignoring: widget.panel == null,
+    // While it leaves, a second tap on it doesn't reach what it uncovers.
+    final panel = AbsorbPointer(
+      absorbing: widget.panel == null,
       child: SizedBox(
         width: GameFrame.of(context).panelTotal,
         child: DecoratedBox(

@@ -5,6 +5,8 @@ import 'package:evolution_inc/app/settings.dart';
 import 'package:evolution_inc/game/world_map_view.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/ui/app.dart';
+import 'package:evolution_inc/ui/play/map_chrome.dart';
+import 'package:evolution_inc/ui/play/world_panel.dart';
 import 'package:evolution_inc/ui/screens/game_screen.dart';
 import 'package:evolution_inc/ui/widgets/side_panel.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -189,5 +191,96 @@ void main() {
     await tap(tester, 'Save and quit');
     expect(find.text('Continue'), findsOneWidget);
     handle.dispose();
+  });
+
+  testWidgets('double taps do each thing once, and never reach the next screen', (tester) async {
+    final s = await openOriginPick(tester);
+    final titleOnTop = find.text('New era').hitTestable();
+    Future<void> back() async {
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+    }
+
+    /// Both taps in one frame, or the second while the next screen comes in.
+    Future<void> doubleTap(String text, {bool slow = false}) async {
+      final at = tester.getCenter(find.text(text).last);
+      await tester.tapAt(at);
+      if (slow) {
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 80));
+      }
+      await tester.tapAt(at);
+      await tester.pumpAndSettle();
+    }
+
+    await back();
+    await s.settings.update((v) => v.copyWith(lastOrigin: 'fire'));
+    await doubleTap('New era', slow: true); // Air's card comes under the finger
+    expect(find.text('Choose Fire'), findsOneWidget);
+    await back();
+    await doubleTap('New era');
+    await back();
+    expect(titleOnTop, findsOneWidget);
+
+    await tap(tester, 'New era');
+    await doubleTap('Choose Fire');
+    await back();
+    expect(find.text('Choose Fire').hitTestable(), findsOneWidget);
+    await tap(tester, 'Choose Fire');
+    await tap(tester, 'Cinder Terraces');
+    await doubleTap('Place life here');
+    expect(find.byType(GameScreen), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Menu'));
+    await tester.pumpAndSettle();
+    await tap(tester, 'Save and quit');
+    expect(titleOnTop, findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
+  });
+
+  testWidgets('a second tap on «Place life here» does not open what the panel uncovers', (tester) async {
+    await openOriginPick(tester, settings: still.copyWith(tutorialSeen: {1, 2, 3, 4, 5, 6}));
+    await tap(tester, 'Choose Air');
+    await tap(tester, 'Glare Flats');
+    final at = tester.getCenter(find.text('Place life here')) + const Offset(60, 0);
+    await tester.tapAt(at);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    final world = tester.getRect(find.byType(CornerButton).last);
+    expect(world.contains(at), isTrue, reason: 'World is right under the button');
+    await tester.tapAt(at);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(WorldPanel), findsNothing);
+    AppScope.read(tester.element(find.byType(GameScreen))).controller.pause();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('back from placement with a panel open, another origin can be chosen while the page leaves', (tester) async {
+    final s = await openOriginPick(tester);
+    await tap(tester, 'Choose Air');
+    await tap(tester, 'Glare Flats');
+    // With motion the map never settles, so from here time passes in steps.
+    await s.settings.update((v) => v.copyWith(reduceMotion: ReduceMotionSetting.off));
+    Future<void> after(int ms) async {
+      await tester.pump();
+      await tester.pump(Duration(milliseconds: ms));
+    }
+
+    await after(1000);
+    await tester.tap(find.byTooltip('Back'));
+    await after(50);
+    expect(find.text('Place life here'), findsOneWidget, reason: 'the page is still leaving');
+    await tester.tapAt(tester.getCenter(find.text('Choose Air')));
+    await after(50);
+    expect(tester.takeException(), isNull);
+    await after(1000);
+    expect(find.text('Tap a bright region to see it.'), findsOneWidget);
+    expect(s.map.highlight.value.kind, MapHighlightKind.startRegions);
+    await tester.tap(find.text('Glare Flats'), warnIfMissed: false);
+    await after(1000);
+    expect(find.text('Place life here'), findsOneWidget);
+    await s.settings.update((v) => v.copyWith(reduceMotion: ReduceMotionSetting.on));
+    await tester.pumpAndSettle();
   });
 }

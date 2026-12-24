@@ -53,6 +53,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your saved era ends now and gets its score.';
 
   @override
+  String get dialogReplaceSaveFailed =>
+      'Your saved era couldn\'t be ended and is still here. Freeing space on your phone may help.';
+
+  @override
   String get dialogReplaceSaveConfirm => 'Start new era';
 
   @override

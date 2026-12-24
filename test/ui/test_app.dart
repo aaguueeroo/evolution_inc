@@ -54,6 +54,7 @@ AppServices testServices({
   ContentCatalog? content,
   Clock? clock,
   bool map = false,
+  SaveRepository? saves,
   SoundEngine soundEngine = const SilentEngine(),
 }) {
   final stored = SettingsController(MemorySettingsRepository(settings), settings);
@@ -61,7 +62,7 @@ AppServices testServices({
     content: content ?? testContent,
     controller: testController(ticks: ticks, content: content, settings: stored),
     settings: stored,
-    saves: MemorySaveRepository(),
+    saves: saves ?? MemorySaveRepository(),
     leaderboard: MemoryLeaderboardRepository(),
     clock: clock ?? FixedClock(DateTime.utc(2026, 12, 6)),
     soundEngine: soundEngine,

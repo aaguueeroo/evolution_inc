@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 
 import '../sim/sim.dart';
+import 'context_ext.dart';
 import 'screens/best_eras_screen.dart';
 import 'screens/game_screen.dart';
 import 'screens/genes_screen.dart';
@@ -14,16 +15,19 @@ import 'screens/placement_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/summary_screen.dart';
 import 'widgets/centered_page.dart';
+import 'widgets/touches_when_shown.dart';
 
 abstract final class Routes {
   static Future<void> game(BuildContext context) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GameScreen()));
 
   static Future<void> newRun(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OriginPickScreen()));
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TouchesWhenShown(child: OriginPickScreen())));
 
-  static Future<void> placement(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PlacementScreen()));
+  static Future<void> placement(BuildContext context) {
+    showStartRegions(context.readServices);
+    return Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TouchesWhenShown(child: PlacementScreen())));
+  }
 
   /// The run has begun where it was placed: the origin pick below goes, so
   /// leaving the game leads to the Title.
