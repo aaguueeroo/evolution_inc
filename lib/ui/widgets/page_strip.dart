@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../sounds.dart';
 import 'game_frame.dart';
 
 final class PageStrip extends StatelessWidget {
@@ -35,7 +36,7 @@ final class PageStrip extends StatelessWidget {
               children: [
                 IconButton(
                   tooltip: context.l10n.a11yBack,
-                  onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+                  onPressed: context.withSound(onBack ?? () => Navigator.of(context).maybePop()),
                   constraints: const BoxConstraints.tightFor(width: AppSize.touchTarget, height: AppSize.touchTarget),
                   icon: const GameIconView(GameIcon.back, color: AppColors.textPrimary),
                 ),

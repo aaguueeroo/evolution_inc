@@ -1,7 +1,7 @@
 ---
 type: design
 document: D9 sound and haptics
-status: built except some touches of the setup, tutorial and settings screens; not yet heard on a phone
+status: built except some touches of the title and the start of an era; not yet heard on a phone
 owner: Audio designer
 date: 2026-12-24
 inputs:

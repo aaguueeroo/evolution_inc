@@ -1,6 +1,7 @@
 import 'package:evolution_inc/app/app_scope.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
+import 'package:evolution_inc/ui/play/game_strip.dart';
 import 'package:evolution_inc/ui/widgets/side_panel.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -94,6 +95,19 @@ void main() {
     expect(await touch(find.text('Drop gene').last), only('gene_drop.m4a', 'lightImpact'));
     expect(await touch(find.byTooltip('Back')), only(closes));
     s.sound.dispose();
+  });
+
+  testWidgets('Settings: a switch taps, and says itself whether there is sound', (tester) async {
+    await open(tester);
+    Future<(List<String>, List<String>)> touch(Finder f) => heard(tester, () => tester.tap(f));
+    await touch(find.byTooltip('Menu'));
+    expect(await touch(find.text('Settings')), only(tap));
+    expect(await touch(find.text('Español')), only(tap));
+    expect(await touch(find.text('English')), only(tap));
+    expect((await touch(find.text('Sounds'))).$1, isEmpty);
+    expect(await touch(find.text('Sounds')), only(tap));
+    expect(await touch(find.byTooltip('Back')), only(tap));
+    AppScope.of(tester.element(find.byType(GameStrip))).sound.dispose();
   });
 
   testWidgets('cards come with the sound of what they tell, and Genes from one opens once', (tester) async {
