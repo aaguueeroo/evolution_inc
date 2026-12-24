@@ -61,7 +61,7 @@ final class WorldPanel extends StatelessWidget {
             child: switch (tab) {
               WorldTab.stage => StageTab(snapshot: snapshot, onTrait: onTrait),
               WorldTab.society => SocietyTab(snapshot: snapshot, onSeeStage: () => onTab(WorldTab.stage)),
-              WorldTab.log => LogTab(log: visibleLog(snapshot.log), onRegion: onRegion),
+              WorldTab.log => LogTab(log: visibleLog(snapshot.log, context.services.content), onRegion: onRegion),
             },
           ),
         ),

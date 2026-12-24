@@ -63,6 +63,17 @@ final class Names {
     return s.isEmpty ? s : s[0].toLowerCase() + s.substring(1);
   }
 
+  /// What a loss is blamed on, with its article: «the cold», «the Cinder
+  /// Stalkers».
+  String causeBehind(Cause c) => switch (c.kind) {
+        CauseKind.heat => l10n.behindHeat,
+        CauseKind.cold => l10n.behindCold,
+        CauseKind.hunger => l10n.behindHunger,
+        CauseKind.predation => l10n.summaryHardestHunters(rival(RivalId(c.ref ?? ''))),
+        CauseKind.event => eventInSentence(EventId(c.ref ?? '')),
+        _ => causeInSentence(c),
+      };
+
   String _eventCause(String ref) => _capital(l10n.causeEvent(eventInSentence(EventId(ref))));
 
   static String _capital(String s) => s[0].toUpperCase() + s.substring(1);

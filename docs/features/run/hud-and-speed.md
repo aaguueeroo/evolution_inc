@@ -5,7 +5,7 @@ tags: [feature, project/evolution-inc]
 status: shipped
 milestone: M2
 depends: ["[[world-map]]"]
-updated: 2026-12-06
+updated: 2026-12-24
 ---
 
 # HUD, dock, speed and pause menu
@@ -19,6 +19,7 @@ The frame around the world map during play, in landscape.
 - **Corner buttons:** **Genes** at the bottom left (how many genes became affordable, and how the ones developing are going) and **World** at the bottom right (stage, society and log, with a dot while there are unseen entries). Above World, the map view button zooms in and back.
 - **World panel:** three tabs, Stage, Society ([[society-panel]]) and Log ([[event-log]]). Stage says what this stage opened, what the next one needs and, in short, what the later ones will ask for. It opens on the Log when there is something unseen.
 - **Species panel** from the population or the EP.
+- **A collapse is news.** At the start of an epoch, if the species lost people over the last one and has under 75% of what it had an epoch before, or under 60% of three epochs before: «Your species is shrinking, mostly from hunger», with the loss that surely took the most (never old age), or without a cause. Never in epochs 1 and 2; at most every third epoch, or at once when the cause is another. Its tap opens the Species panel, which starts with what hurts it and what can help for as long as the fall lasts: [[gene-trees-ui]].
 - **One panel at a time,** always at the right, beside the map. Back, ✕ or a tap on the map closes it.
 - **Menu** (☰, or back with nothing open): Resume, How to play, Settings, Save and quit, End this era (asks first). It pauses; closing it returns to the state before it, so a paused game stays paused.
 - **News:** one line at a time between the corner buttons; a chip names a world-wide climate event while it lasts; a new stage has its own short moment.
@@ -52,8 +53,9 @@ iOS, Spanish phone, epoch 16 of a Water run (debug preview). The running shot pr
 5. At most five live numbers at every stage; numbers are never cut or shrunk, at 130% with a large population.
 6. Stage tab on Cells, Complex life and Society: what it opened is true now, what it needs is the next stage's.
 7. Card, stage moment, coach mark and news arriving together: one after the other, none over an open panel.
-8. Make a save fail: the news, then the Save and quit dialog.
-9. Design checks: 667×375 and 932×430, both landscape directions; text at 130% (strip and map) and 200% (panels and cards); reduce motion; color-blind simulation; English and Spanish; VoiceOver and TalkBack order (08 §7, §12).
+8. Let a species starve: the news, a tap, and a gene of the panel opens in Genes.
+9. Make a save fail: the news, then the Save and quit dialog.
+10. Design checks: 667×375 and 932×430, both landscape directions; text at 130% (strip and map) and 200% (panels and cards); reduce motion; color-blind simulation; English and Spanish; VoiceOver and TalkBack order (08 §7, §12).
 
 ---
 
@@ -64,4 +66,5 @@ iOS, Spanish phone, epoch 16 of a Water run (debug preview). The running shot pr
 - The game screen decides what may show: one thing at a time: cards first (`_drainCards`), then the stage moment, then the coach mark, then news (`_holdNews`); news and the stage moment also wait while Genes or the menu, with what opens over it, hides the game (`_whileBehind`: open any other full cover through it). An interrupted coach mark comes back; an interrupted news line starts over.
 - The menu gives back the clock it found; only Resume plays. Pause never opens the menu.
 - The epoch stays in the strip while paused; «Paused» is a chip on the map, hidden while a coach mark shows: `NewsArea` shows it while there is no news.
+- `DeclineWatch` (`lib/app/decline_watch.dart`, owned by `GameController`) sees every tick and judges at each `EpochStarted`. Nothing of it is saved: after Continue it speaks again once a whole epoch has gone by.
 - A failed autosave is counted by `RunStore.failedAutosaves` and shown as news; `saveAndClose` keeps the run open when it fails, `closeUnsaved` leaves with the last good save.

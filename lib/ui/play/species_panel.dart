@@ -1,19 +1,33 @@
-// Species panel (05 §5.8, 08 §6.7): origin and ability, traits, upkeep, income and
-// what is developing.
+// Species panel (05 §5.8, 08 §6.7): what hurts the species while it collapses
+// and what can help, origin and ability, traits, upkeep, income and what is
+// developing.
 
 import 'package:flutter/material.dart';
 
+import '../../app/decline_advice.dart';
+import '../../app/decline_watch.dart';
 import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../names.dart';
+import '../sounds.dart';
+import '../widgets/labelled_button.dart';
 import '../widgets/side_panel.dart';
+import '../widgets/species_bits.dart';
+import '../widgets/tap_ink.dart';
 import 'gene_texts.dart';
 
 final class SpeciesPanel extends StatelessWidget {
-  const SpeciesPanel({super.key, required this.snapshot, required this.onClose});
+  const SpeciesPanel({super.key, required this.snapshot, this.decline, required this.onGene, required this.onClose});
 
   final Snapshot snapshot;
+
+  /// While the species collapses.
+  final Decline? decline;
+
+  /// A gene that can help was tapped.
+  final ValueChanged<GeneId> onGene;
   final VoidCallback onClose;
 
   @override
@@ -22,7 +36,130 @@ final class SpeciesPanel extends StatelessWidget {
         onClose: onClose,
         child: SingleChildScrollView(
           padding: SidePanel.contentPadding(context),
-          child: SpeciesDetails(snapshot: snapshot),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (decline case final decline?) ...[
+                DeclineHelp(decline: decline, snapshot: snapshot, onGene: onGene),
+                const Divider(height: AppSpace.xl),
+              ],
+              SpeciesDetails(snapshot: snapshot),
+            ],
+          ),
+        ),
+      );
+}
+
+/// Why the species shrinks, and what can be done now: up to two genes, else
+/// one to drop, else to hold on.
+final class DeclineHelp extends StatelessWidget {
+  const DeclineHelp({super.key, required this.decline, required this.snapshot, required this.onGene});
+
+  final Decline decline;
+  final Snapshot snapshot;
+  final ValueChanged<GeneId> onGene;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final content = context.services.content;
+    final cause = decline.cause;
+    final genes = genesAgainst(cause, snapshot, content);
+    final spare = genes.isEmpty && cause?.kind == CauseKind.hunger ? spareGene(snapshot, content) : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PanelHeading(l10n.declineHurts, first: true),
+        if (cause == null)
+          Text(l10n.declineNoCause(Names(context).formats.population(decline.lost)), style: AppType.body)
+        else
+          CauseList(causes: [cause]),
+        PanelHeading(l10n.declineHelps),
+        for (final g in genes) _GeneRow(gene: g, snapshot: snapshot, onTap: () => onGene(g.id)),
+        if (spare != null)
+          _HelpRow(icon: GameIcon.food, text: l10n.declineDrop, onTap: () => onGene(spare))
+        else if (genes.isEmpty)
+          Text(l10n.declineHold, style: AppType.body),
+      ],
+    );
+  }
+}
+
+/// A gene that answers the loss: what it costs, what is missing for it, or
+/// when it will be ready.
+final class _GeneRow extends StatelessWidget {
+  const _GeneRow({required this.gene, required this.snapshot, required this.onTap});
+
+  final GeneView gene;
+  final Snapshot snapshot;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final texts = GeneTexts(context);
+    final whole = texts.names.formats.whole;
+    final cost = gene.cost ?? 0, short = (cost - snapshot.ep).ceil();
+    return _HelpRow(
+      icon: iconForId(texts.content.geneById[gene.id]!.trait!.value)!,
+      text: texts.names.gene(gene.id),
+      note: switch (gene.ticksLeft) {
+        final left? => l10n.geneReadyIn(texts.epochs(left, snapshot)),
+        null => short > 0 ? l10n.declineShort(whole(short)) : l10n.geneCost(whole(cost)),
+      },
+      noteColor: gene.ticksLeft == null && short > 0 ? AppColors.textSecondary : AppColors.accent,
+      onTap: onTap,
+    );
+  }
+}
+
+final class _HelpRow extends StatelessWidget {
+  const _HelpRow({required this.icon, required this.text, this.note, this.noteColor, required this.onTap});
+
+  final GameIcon icon;
+  final String text;
+  final String? note;
+  final Color? noteColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: AppSpace.s),
+        child: LabelledButton(
+          label: note == null ? text : '$text, $note',
+          sound: SoundCue.open,
+          onTap: onTap,
+          builder: (onTap) => Material(
+            color: AppColors.surfaceRaised,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            child: TapInk(
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              onTap: onTap,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: AppSize.touchTarget),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.xs),
+                  child: Row(
+                    children: [
+                      GameIconView(icon, color: AppColors.accent, size: 20),
+                      const SizedBox(width: AppSpace.m),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(text, style: note == null ? AppType.body : AppType.bodyStrong),
+                            if (note != null) Text(note!, style: AppType.caption.copyWith(color: noteColor)),
+                          ],
+                        ),
+                      ),
+                      const GameIconView(GameIcon.chevron, color: AppColors.textSecondary, size: 16),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       );
 }

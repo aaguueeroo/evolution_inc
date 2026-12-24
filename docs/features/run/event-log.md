@@ -5,7 +5,7 @@ tags: [feature, project/evolution-inc]
 status: shipped
 milestone: M2
 depends: ["[[hud-and-speed]]"]
-updated: 2026-12-06
+updated: 2026-12-24
 ---
 
 # Event log
@@ -17,7 +17,7 @@ What happened, and where, for players who look away.
 - **Log tab** of the World panel, beside the map: the run's significant SimEvents (`RunState.log`, bounded by `LOG_SIZE`, saved with the run), newest first, grouped by epoch, each line in the banner wording with the region named (OI-33) and an icon; population changes carry their main causes.
 - Tapping a line about a region selects it on the map and opens its panel.
 - The World button has a dot while there are entries not seen since the Log was last opened; a screen reader says how many.
-- **What has a line:** life placed; your population changes (one line per region and epoch, from the first size to the latest, with its two largest causes in the direction of the change: losses for a fall, gains for a rise); regions settled and left, yours and rivals' (a rival's arrival is one line); genes ready and dropped; free mutations offered, expired or withdrawn; warnings, events starting and ending; climate shifts (warmer, colder, more or less food); rivals warned, arriving, evolving and dying out; stages; society holding together, forming or falling apart. Your own actions (buying, dropping, answering an offer) and bookkeeping that another line already tells (EP bonuses, routes, conditions an event changed, Civilization's second line) have none.
+- **What has a line:** life placed; your population changes (one line per region and epoch, from the first size to the latest, with its two largest causes in the direction of the change: losses for a fall, gains for a rise); regions settled and left, yours and rivals' (a rival's arrival is one line); genes ready and dropped; free mutations offered, expired or withdrawn; warnings, events starting and ending; climate shifts (warmer, colder, more or less food); rivals warned, arriving, evolving and dying out; stages; society holding together, forming or falling apart. An event that happens at once and stays (a duration of 0: the Land Bridge, the Uplift, the Burning Hail) has its start only, never «is over». Your own actions (buying, dropping, answering an offer) and bookkeeping that another line already tells (EP bonuses, routes, conditions an event changed, Civilization's second line) have none.
 - **Places:** a warning or event on a route names the route («Brimming Basin–Glare Flats»), in the Log and in its banner. A cause inside a sentence («You've left Pale Crown: too few to last.») starts in lower case unless it is an event's name; this fixes the banner too.
 - **The engine's log** (decided while building): only your species' population reports go in `RunState.log`, folded per region and epoch, so the log holds a whole era (`LOG_SIZE` 300) instead of a few epochs of reports. The event stream keeps every report (E8).
 

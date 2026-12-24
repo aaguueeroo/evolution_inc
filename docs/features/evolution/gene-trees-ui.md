@@ -19,6 +19,7 @@ Choosing genes, the player's main action.
 - **The tree** at the left: tiers from left to right. Each gene shows its name, its trait and level, and its price or state. A gene not found yet is a «?» and says how genes are revealed when tapped.
 - **The gene** at the right, one tap away: its effects and its upkeep, apart; whether it helps or hurts the player's populations now, and where; good when and bad when; the coming event it answers. Its action is always in reach: develop, with price and time; the reason it can't be developed; the progress; or drop, which asks first.
 - **Your species** shows there when no gene is chosen: origin and ability, traits, upkeep, where EP come from. The strip's population and EP open the same in a panel beside the map.
+- **While the species collapses** ([[hud-and-speed]]), that panel starts with what hurts it and what can help: at most two genes of the trait that answers the cause (heat, cold, hunger: Efficiency, a hunter: Strength). First one already on its way, then those that can be developed now or once there is EP or a free slot, by how many populations their preview helps, never one that hurts more than it helps. With hunger and no such gene, a resistance no land it lives in needs, now or in the climate that is coming, to drop. Else, to hold on.
 - A warning's «See genes» opens the gene that answers it.
 - The button's badge counts the genes that became affordable since Genes was last opened.
 
@@ -59,6 +60,7 @@ Choosing genes, the player's main action.
 - `FitPreview` shows today's counts and, from `GenePreview.during`, those of the event that is coming.
 - What a gene does for the society comes from `GeneView.society`: `GeneTexts.societyFacts` chooses and words it, once, for the pane, the drop question, the offer card and the node's label. The node's mark is `requirement != null`.
 - Whether a modifier is good news is `GeneTexts._goodWhenMore`; the ▲ or ▼ before a text is `directionMark`, which a screen reader skips.
+- The advice is `genesAgainst` and `spareGene` (`lib/app/decline_advice.dart`). Checked by playing 20 seeds of each origin on Gentle and Normal with and without following it (2026-12-24): three epochs later a competent player had more people in 37 eras and fewer in 16, five later in 39 and 3; one who otherwise buys nothing, in 150 and 5. Final scores barely move for the competent one. Check it again if genes or balance change.
 - `EffectList`, `FitPreview` and `SocietyLine` (`gene_bits.dart`) are shared with the free mutation card; `SpeciesDetails` with the Species panel; `SegmentTabs` with the World panel.
 - What the badge has already counted is `RunStore.genesSeen`, saved with the run, so Continue doesn't count it again.
 - «See genes» on a warning: `traitFor` reads the event's effects, `firstUsefulGene` picks the gene. No gene or event ids in the code.

@@ -84,7 +84,7 @@ Left group, in this order, 10 apart (18 from 740 wide): **epoch** (`number`, «/
 
 ### 2.3 News line
 
-`AppBanner` in a new place: one line of news at a time between the corner buttons, 4 s (8 s above 130% text), icon 20 + `label`, up to two lines (then 48 high); warnings have the 4 pt `warning` left edge. Tap (touch height 48) → the place it names; swipe down → dismiss. A touch on a bonus under it takes the bonus. It is transient: nothing on the map depends on what's under it, and at zoom 1 no bonus lies there, not even with two lines at 130%. With a panel open it centers in the space left of the map view button; under 200 pt of room it takes two lines.
+`AppBanner` in a new place: one line of news at a time between the corner buttons, 4 s (8 s above 130% text), icon 20 + `label`, up to two lines (then 48 high); warnings have the 4 pt `warning` left edge. Tap (touch height 48) → the place it names; swipe down → dismiss. A touch on a bonus under it takes the bonus. It is transient: nothing on the map depends on what's under it, and at zoom 1 no bonus lies there, not even with two lines at 130%. An event that happens at once and stays has a line when it starts and none when it «ends». The species collapsing is a warning line whose tap opens the Species panel (§6.7). With a panel open it centers in the space left of the map view button; under 200 pt of room it takes two lines.
 
 ### 2.4 World condition chip
 
@@ -391,7 +391,7 @@ Same slot and width as the region panel; one panel at a time.
 - **Society:** status (icon + `headline`); cohesion line, bar with the needed mark, signed terms; knowledge bar and rate; the tip. **Before stage 3:** what a society needs, with a link to the Stage tab.
 - **Log:** as today: groups by epoch, `LogTile` cards. A line about a region selects it and swaps to its panel. Empty: `logEmpty`.
 
-**Species** (from population or EP): origin and ability, traits, upkeep, income, developing now (05 §5.8), as one scrolling column.
+**Species** (from population or EP, or the news that it shrinks): while the species collapses, first «What hurts it» (the main cause and its people over the last epoch, as a row of «Why?»; without a sure one, a sentence) and «What can help»: up to 2 rows, `surfaceRaised`, radius 12, 48 high, the trait's icon 20 in `accent`, the gene in `bodyStrong` over its cost in `accent` (or what is missing, in `textSecondary`; or when it will be ready), chevron → Genes on it; or one row to drop a gene; or a sentence. A divider, then origin and ability, traits, upkeep, income, developing now (05 §5.8), as one scrolling column.
 
 ### 6.8 Cards that point at the map
 

@@ -2137,4 +2137,44 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get societyLacksCohesion => 'Cohesión baja para el conocimiento';
+
+  @override
+  String get newsDecline => 'Tu especie mengua';
+
+  @override
+  String newsDeclineCause(String cause) {
+    return 'Tu especie mengua, sobre todo por $cause';
+  }
+
+  @override
+  String get behindHeat => 'el calor';
+
+  @override
+  String get behindCold => 'el frío';
+
+  @override
+  String get behindHunger => 'el hambre';
+
+  @override
+  String get declineHurts => 'Lo que le hace daño';
+
+  @override
+  String declineNoCause(String people) {
+    return '$people menos que hace una época, sin una causa principal clara.';
+  }
+
+  @override
+  String get declineHelps => 'Lo que puede ayudar';
+
+  @override
+  String declineShort(String n) {
+    return 'Faltan $n PE';
+  }
+
+  @override
+  String get declineDrop => 'Descartar un gen que no necesitas ahorra alimento';
+
+  @override
+  String get declineHold =>
+      'Nada rápido: aguanta en las tierras donde vive mejor';
 }

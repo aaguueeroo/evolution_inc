@@ -11,6 +11,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../app/achievements/achievement_defs.dart' show AchievementDef;
+import '../../app/decline_watch.dart';
 import '../../app/game_controller.dart';
 import '../../app/map_controller.dart';
 import '../../app/tutorial.dart';
@@ -106,7 +107,7 @@ final class _GameScreenState extends State<GameScreen> {
     _failedAutosaves = s.runs.failedAutosaves..addListener(_onSaveFailed);
     _events = s.controller.events.listen(_onEvent);
     _earned = s.achievements.earned.listen(_onEarned);
-    _logMark = LogMark.of(visibleLog(s.controller.snapshot.value?.log ?? const []));
+    _logMark = LogMark.of(visibleLog(s.controller.snapshot.value?.log ?? const [], s.content));
     // Beat 1 on a first run: the population just placed (the game waits,
     // paused, from placement).
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -178,7 +179,7 @@ final class _GameScreenState extends State<GameScreen> {
 
   bool get _logOpen => _panel == _Panel.world && _worldTab == WorldTab.log;
 
-  void _markLogRead() => _logMark = LogMark.of(visibleLog(_c.snapshot.value?.log ?? const []));
+  void _markLogRead() => _logMark = LogMark.of(visibleLog(_c.snapshot.value?.log ?? const [], context.readServices.content));
 
   void _openWorld(WorldTab tab) {
     setState(() {
@@ -329,8 +330,9 @@ final class _GameScreenState extends State<GameScreen> {
   }
 
   /// Genes hides the whole map, so the game waits (LX-01) and then goes on
-  /// as it was. [forTrait] or [tree] opens it on the first gene that helps.
-  Future<void> _openGenes({TraitId? forTrait, TreeId? tree}) async {
+  /// as it was. It opens on [gene]; [forTrait] or [tree], on the first gene
+  /// that helps.
+  Future<void> _openGenes({TraitId? forTrait, TreeId? tree, GeneId? gene}) async {
     final snap = _c.snapshot.value;
     if (snap == null || _behind || _ending) return;
     final content = context.readServices.content;
@@ -339,7 +341,7 @@ final class _GameScreenState extends State<GameScreen> {
     await _whileBehind(() => Routes.genes(
           context,
           tree: forTrait == null ? tree : content.genes.where((g) => g.trait == forTrait).firstOrNull?.tree,
-          gene: forTrait == null && tree == null ? null : firstUsefulGene(content, snap, trait: forTrait, tree: tree),
+          gene: gene ?? (forTrait == null && tree == null ? null : firstUsefulGene(content, snap, trait: forTrait, tree: tree)),
         ));
     if (!mounted) return;
     _hear(SoundCue.close);
@@ -515,6 +517,19 @@ final class _GameScreenState extends State<GameScreen> {
     String inRegion(EventTargetRef t) => names.place(t) == null ? '' : ' ${l10n.bannerInRegion(names.place(t)!)}';
     NewsItem? news;
     switch (e) {
+      case EpochStarted():
+        if (_c.decline.current case Decline(news: true, :final cause)) {
+          news = NewsItem(
+            kind: 'decline',
+            icon: GameIcon.warning,
+            warning: true,
+            text: cause == null ? l10n.newsDecline : l10n.newsDeclineCause(names.causeBehind(cause)),
+            onTap: () {
+              _hear(SoundCue.open);
+              _openSpecies();
+            },
+          );
+        }
       case EventWarned(:final event, :final target, :final startsAtEpoch) when target.region == null:
         _queueCard(_Card.warning(event, target, comes: startsAtEpoch));
       case RivalWarned(:final rival, :final arrivesAtEpoch):
@@ -539,7 +554,7 @@ final class _GameScreenState extends State<GameScreen> {
         );
       case EventStarted(:final event, :final target):
         news = NewsItem(kind: 'started:${event.value}', icon: iconForId(event.value), text: names.eventStarted(event, inRegion(target)));
-      case EventEnded(:final event, :final target):
+      case EventEnded(:final event, :final target) when !context.readServices.content.eventById[event]!.instant:
         news = NewsItem(kind: 'ended:${event.value}', icon: iconForId(event.value), text: names.eventEnded(event, inRegion(target)));
       case RivalArrived(:final rival, :final region):
         news = NewsItem(kind: 'arrived', text: l10n.bannerRivalArrived(names.rival(rival), names.region(region)));
@@ -857,7 +872,13 @@ final class _GameScreenState extends State<GameScreen> {
           onRegion: _map.tap,
           onClose: _closePanel,
         ),
-      _Panel.species => SpeciesPanel(key: const ValueKey(_Panel.species), snapshot: snap, onClose: _closePanel),
+      _Panel.species => SpeciesPanel(
+          key: const ValueKey(_Panel.species),
+          snapshot: snap,
+          decline: _c.decline.current,
+          onGene: (gene) => _openGenes(gene: gene),
+          onClose: _closePanel,
+        ),
       null when region != null => RegionPanel(
           key: ValueKey(region),
           snapshot: snap,
@@ -869,7 +890,7 @@ final class _GameScreenState extends State<GameScreen> {
     };
   }
 
-  int _logUnseen(Snapshot snap) => _logOpen ? 0 : _logMark.unseen(visibleLog(snap.log));
+  int _logUnseen(Snapshot snap) => _logOpen ? 0 : _logMark.unseen(visibleLog(snap.log, context.readServices.content));
 
   @override
   Widget build(BuildContext context) {

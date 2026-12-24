@@ -4,6 +4,7 @@ import 'package:evolution_inc/app/app_scope.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:evolution_inc/sim/state/run_state.dart';
+import 'package:evolution_inc/theme/tokens.dart';
 import 'package:evolution_inc/ui/names.dart';
 import 'package:evolution_inc/ui/play/log_tab.dart';
 import 'package:evolution_inc/ui/play/map_chrome.dart';
@@ -128,7 +129,7 @@ void main() {
       while (sim.snapshot.status == RunStatus.running) {
         sim.step();
       }
-      final visible = visibleLog(sim.snapshot.log);
+      final visible = visibleLog(sim.snapshot.log, content);
       expect(visible.length, greaterThan(20));
       for (final l in visible) {
         final region = regionOf(l.event);
@@ -138,6 +139,25 @@ void main() {
         expect(item.text, contains(names.region(region)), reason: '${origin.id.value} ${l.event.type}');
         expect(item.region, region);
       }
+    }
+  });
+
+  testWidgets('an event that happens at once and stays is not told to be over', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played);
+    final names = Names(tester.element(find.byType(GameScreen)));
+    const all = EventTargetRef.world();
+    for (final event in s.content.events) {
+      final began = EventStarted(1, event.id, all), over = EventEnded(1, event.id, all);
+      final lasts = event.durationEpochs > 0;
+      expect(
+        [for (final l in visibleLog([LogLine(9, began), LogLine(9, over)], s.content)) l.event],
+        [began, if (lasts) over],
+        reason: event.id.value,
+      );
+      s.controller.debugPublish([over]);
+      await tester.pump();
+      expect(find.text(names.eventEnded(event.id, '')), lasts ? findsOneWidget : findsNothing);
+      await tester.pumpAndSettle(AppMotion.banner);
     }
   });
 
@@ -153,7 +173,7 @@ void main() {
     final save = jsonDecode(jsonEncode(sim.toSave())) as Map<String, Object?>;
     final resumed = Simulation.fromSave(content, save);
     List<(int, String)> entries(Simulation x) => [for (final l in x.snapshot.log) (l.tick, jsonEncode(l.event.toJson()))];
-    List<String> texts(Simulation x) => [for (final l in visibleLog(x.snapshot.log)) logItem(context, l.event).text];
+    List<String> texts(Simulation x) => [for (final l in visibleLog(x.snapshot.log, content)) logItem(context, l.event).text];
     expect(entries(resumed), entries(sim));
     expect(texts(resumed), texts(sim));
     expect(texts(sim), isNotEmpty);
@@ -170,8 +190,8 @@ void main() {
     }
 
     await addLines(tester, s, [for (var i = 0; i < 3; i++) EventStarted(i, const EventId('drought'), EventTargetRef.region(r))]);
-    final mark = LogMark.of(visibleLog(const []));
-    final expected = mark.unseen(visibleLog(s.controller.snapshot.value!.log)) - 1; // LifePlaced was there on opening
+    final mark = LogMark.of(visibleLog(const [], s.content));
+    final expected = mark.unseen(visibleLog(s.controller.snapshot.value!.log, s.content)) - 1; // LifePlaced was there on opening
     expect(expected, greaterThanOrEqualTo(3));
     has(dot: true);
     expect(find.bySemanticsLabel(RegExp('^World, $expected new log entries')), findsOneWidget);

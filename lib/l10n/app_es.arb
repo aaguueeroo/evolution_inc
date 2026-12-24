@@ -483,5 +483,16 @@
   "stageSpreadTip": "La vida se extiende sola cuando tiene hambre o estrés. La movilidad ayuda.",
   "stageNeedKnowledge": "Una sociedad que llene su conocimiento",
   "societyStopsKnowledge": "Detiene el conocimiento",
-  "societyLacksCohesion": "Cohesión baja para el conocimiento"
+  "societyLacksCohesion": "Cohesión baja para el conocimiento",
+  "newsDecline": "Tu especie mengua",
+  "newsDeclineCause": "Tu especie mengua, sobre todo por {cause}",
+  "behindHeat": "el calor",
+  "behindCold": "el frío",
+  "behindHunger": "el hambre",
+  "declineHurts": "Lo que le hace daño",
+  "declineNoCause": "{people} menos que hace una época, sin una causa principal clara.",
+  "declineHelps": "Lo que puede ayudar",
+  "declineShort": "Faltan {n} PE",
+  "declineDrop": "Descartar un gen que no necesitas ahorra alimento",
+  "declineHold": "Nada rápido: aguanta en las tierras donde vive mejor"
 }

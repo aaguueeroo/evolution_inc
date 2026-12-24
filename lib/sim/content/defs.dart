@@ -683,6 +683,9 @@ final class EventDef {
 
   /// 0 = instant: starts and ends at the same boundary (EVT-5).
   final int durationEpochs;
+
+  /// It happens at once, and what it changed stays: it has no end to tell.
+  bool get instant => durationEpochs == 0;
   final TargetDef target;
   final List<EventEffect> effects;
 
