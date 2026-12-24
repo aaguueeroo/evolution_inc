@@ -14,9 +14,9 @@ updated: 2026-12-06
 
 What happened, and where, for players who look away.
 
-- **Log sheet** (full height) from the dock: the run's significant SimEvents (`RunState.log`, bounded by `LOG_SIZE`, saved with the run), newest first, grouped by epoch, each line in the banner wording with the region named (OI-33) and an icon; population changes carry their main causes.
-- Tapping a line about a region selects it and opens its Region sheet.
-- Log badge: entries not seen since the Log was last opened («9+» cap).
+- **Log tab** of the World panel, beside the map: the run's significant SimEvents (`RunState.log`, bounded by `LOG_SIZE`, saved with the run), newest first, grouped by epoch, each line in the banner wording with the region named (OI-33) and an icon; population changes carry their main causes.
+- Tapping a line about a region selects it on the map and opens its panel.
+- The World button's badge counts the entries not seen since the Log was last opened («9+» cap).
 - **What has a line:** life placed; your population changes (one line per region and epoch, from the first size to the latest, with its two largest causes in the direction of the change: losses for a fall, gains for a rise); regions settled and left, yours and rivals' (a rival's arrival is one line); genes ready and dropped; free mutations offered, expired or withdrawn; warnings, events starting and ending; climate shifts (warmer, colder, more or less food); rivals warned, arriving, evolving and dying out; stages; society holding together, forming or falling apart. Your own actions (buying, dropping, answering an offer) and bookkeeping that another line already tells (EP bonuses, routes, conditions an event changed, Civilization's second line) have none.
 - **Places:** a warning or event on a route names the route («Brimming Basin–Glare Flats»), in the Log and in its banner. A cause inside a sentence («You've left Pale Crown: too few to last.») starts in lower case unless it is an event's name; this fixes the banner too.
 - **The engine's log** (decided while building): only your species' population reports go in `RunState.log`, folded per region and epoch, so the log holds a whole era (`LOG_SIZE` 300) instead of a few epochs of reports. The event stream keeps every report (E8).
@@ -49,7 +49,7 @@ iOS, Spanish phone, a Water run in Society at epoch 16 (debug preview).
 1. After a resume, the log shows the same entries as before quitting.
 2. Every regional line names its region, and tapping it opens that region.
 3. The badge counts new lines up to «9+» and clears when the Log opens; with no lines the Log says «Nothing has happened yet.»
-4. Design checks: 375 pt and 440 pt phones; 200% system text (sheets and lists) and 130% cap (HUD, map); reduce motion; color-blind simulation; Spanish; VoiceOver and TalkBack labels (UX/UI spec §8, §10).
+4. Design checks: 667×375 and 932×430, both landscape directions; text at 130% (strip and map) and 200% (panels and cards); reduce motion; color-blind simulation; English and Spanish; VoiceOver and TalkBack order (08 §7, §12).
 
 ---
 
