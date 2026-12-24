@@ -253,10 +253,10 @@ Flavor (EN): Spark Nodes "Tiny charged knots that remember where the food was." 
 
 | Event (EN / ES) | In a sentence | Category | Target | Duration | Effect | Warned | Base | By stage (C, CL, S, Civ) | By band (early, mid, late) | Min epoch | Max | Cooldown |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Drought / Sequía | the Drought / la Sequía | food | a region with Food ≥ 3, inhabited | 2 | Food −2 (temporary; extra stock spoils) | yes | 3 | 0.5, 1, 1, 1 | 0.8, 1, 1.2 | 3 | 3 | 3 |
-| Mineral Bloom / Floración Mineral | the Mineral Bloom / la Floración Mineral | food | a region with Food ≤ 4 | 2 | Food +2 (temporary) | no | 2.5 | 1, 1, 1, 1 | 1.2, 1, 0.7 | 3 | 3 | 2 |
-| Eruption / Erupción | the Eruption / la Erupción | disaster | an inhabited region with T ≥ 0 and Terrain ≥ 1 | 1 | 25% of every population there at once; stock ×0.3; Temperature +1 for the epoch | yes | 2 | 0.3, 1, 1, 1 | 0.6, 1, 1.4 | 5 | 2 | 4 |
-| Blight / Plaga | the Blight / la Plaga | disease | an inhabited region | 1 | 0.4% per tick × crowding (about 30% over the epoch at capacity) | yes | 2 | 0, 1, 1.3, 1.3 | 0.5, 1, 1.3 | 6 | 2 | 5 |
+| Drought / Sequía | the Drought / la Sequía | food | a region with Food ≥ 3, inhabited | 2 | Food −2 (temporary; extra stock spoils) | yes | 3 | 0.5, 1, 1, 1 | 0.8, 1, 1.2 | 3 | 5 | 3 |
+| Mineral Bloom / Floración Mineral | the Mineral Bloom / la Floración Mineral | food | a region with Food ≤ 4 | 2 | Food +2 (temporary) | no | 2.5 | 1, 1, 1, 1 | 1.2, 1, 0.7 | 3 | 4 | 2 |
+| Eruption / Erupción | the Eruption / la Erupción | disaster | an inhabited region with T ≥ 0 and Terrain ≥ 1 | 1 | 25% of every population there at once; stock ×0.3; Temperature +1 for the epoch | yes | 2 | 0.3, 1, 1, 1 | 0.6, 1, 1.4 | 5 | 3 | 4 |
+| Blight / Plaga | the Blight / la Plaga | disease | an inhabited region | 1 | 0.4% per tick × crowding (about 30% over the epoch at capacity) | yes | 2 | 0, 1, 1.3, 1.3 | 0.5, 1, 1.3 | 6 | 4 | 5 |
 | Uplift / Levantamiento | the Uplift / el Levantamiento | disaster | a region with Terrain ≤ 2 | instant | Terrain +1 for good | yes | 1 | 1, 1, 1, 1 | 0.8, 1, 1 | 4 | 2 | 6 |
 | Burning Hail / Granizo Ardiente | the Burning Hail / el Granizo Ardiente | cosmic | every region | instant | 20% of every population; stock ×0.5 | yes | 1.5 | 0, 0.5, 1, 1 | 0, 0, 1 | 17 | 1 | 0 |
 
