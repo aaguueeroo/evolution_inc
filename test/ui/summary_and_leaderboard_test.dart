@@ -34,6 +34,7 @@ EraRecord era({
       epochsSurvived: epochs,
       peakPopulation: 812,
       origin: OriginId(origin),
+      difficulty: Difficulty.gentle,
       seed: 42,
       contentVersion: testContent.contentVersion,
       endedAt: DateTime.utc(2026, 12, day),

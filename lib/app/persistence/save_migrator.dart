@@ -9,7 +9,20 @@ import '../../sim/sim.dart';
 typedef SaveMigration = ({int from, Map<String, Object?> Function(Map<String, Object?> save) migrate});
 
 /// The released steps, oldest first. Schema 1 is the first released shape.
-const List<SaveMigration> saveMigrations = [];
+const List<SaveMigration> saveMigrations = [
+  (from: 1, migrate: _addPickups),
+  (from: 2, migrate: _addDifficulty),
+];
+
+/// CR-07: no pickups on the map; regions settled before were already paid.
+/// The engine seeds the missing random stream.
+Map<String, Object?> _addPickups(Map<String, Object?> save) => {
+      ...save,
+      'player': {...(save['player']! as Map).cast<String, Object?>(), 'pickups': <Object?>[], 'nextPickup': 1},
+    };
+
+/// CR-08: runs from before levels were played at the neutral values (DIFF-5).
+Map<String, Object?> _addDifficulty(Map<String, Object?> save) => {...save, 'difficulty': Difficulty.gentle.id};
 
 /// Brings [save] up to [saveSchemaVersion] through [steps]. Throws
 /// [FormatException] for a save from a newer app or with a missing step.

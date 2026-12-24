@@ -1,6 +1,7 @@
 import 'dart:math' show max, min, sqrt;
 
 import '../ids.dart';
+import '../run_types.dart' show Difficulty;
 import 'content_catalog.dart';
 import 'defs.dart';
 
@@ -18,7 +19,7 @@ final class ContentIssue {
   String toString() => '${level.name.toUpperCase()} $rule: $message';
 }
 
-/// The cross-file content rules V-01..V-19 (docs/design/schemas/README.md).
+/// The cross-file content rules V-01..V-21 (docs/design/schemas/README.md).
 /// Shapes and structural ranges are checked while parsing (ContentCatalog).
 final class ContentValidator {
   ContentValidator(this.c);
@@ -57,6 +58,8 @@ final class ContentValidator {
     _v17();
     _v18();
     _v19();
+    _v20();
+    _v21();
   }
 
   // ---- world ----------------------------------------------------------------
@@ -421,8 +424,8 @@ final class ContentValidator {
     // Private food is bounded (CR-03).
     final starvFactors = _modifierFactors(ModifierKey.starvation);
     final birthFactors = _modifierFactors(ModifierKey.births);
-    final mStarvMin = starvFactors.where((f) => f < 1).fold(1.0, (a, f) => a * f);
-    final mBirthsMax = birthFactors.where((f) => f > 1).fold(1.0, (a, f) => a * f);
+    final mStarvMin = starvFactors.where((f) => f < 1).fold(_always(ModifierKey.starvation), (a, f) => a * f);
+    final mBirthsMax = birthFactors.where((f) => f > 1).fold(_always(ModifierKey.births), (a, f) => a * f);
     final kStarveMin = b.kStarve * (1 - b.kCoop * maxCoop) * mStarvMin;
     final sigmaStarMin = (b.kNatural + kStarveMin) / (b.kBirth * mBirthsMax + kStarveMin);
     for (final o in c.origins) {
@@ -434,14 +437,16 @@ final class ContentValidator {
 
     // Migration flow gain, worst case over stress (warning, MIG-3).
     final maxMob = c.traitById[Traits.mobility]?.maxLevel ?? 0;
-    final mMigMax = _modifierFactors(ModifierKey.migration).where((f) => f > 1).fold(1.0, (a, f) => a * f);
+    final mMigMax = _modifierFactors(ModifierKey.migration).where((f) => f > 1).fold(_always(ModifierKey.migration), (a, f) => a * f);
+    final kStress = b.kStress * _always(ModifierKey.stressDeaths);
+    final kStarve = b.kStarve * _always(ModifierKey.starvation);
     final sdProducts = _subsetProducts(_modifierFactors(ModifierKey.stressDeaths));
     var worst = 0.0;
     for (var s = 0; s <= b.tEffLimit; s++) {
       final fit = max(b.fitMin, 1 - b.kT * s);
       for (final msd in sdProducts) {
-        final deaths = b.kNatural + b.kStress * s * msd + b.kStarve;
-        final sigmaS = deaths / (b.kBirth * fit + b.kStarve);
+        final deaths = b.kNatural + kStress * s * msd + kStarve;
+        final sigmaS = deaths / (b.kBirth * fit + kStarve);
         if (sigmaS >= 1) continue;
         final gain = 2 * b.kMig * (1 + b.kMob * maxMob) * mMigMax * (1 - sigmaS * fit) * deaths / b.kBirth;
         worst = max(worst, gain);
@@ -456,6 +461,9 @@ final class ContentValidator {
     if (minutes < 20 || minutes > 30) _warn('V-15', 'an era lasts ${minutes.toStringAsFixed(1)} min at 1×, outside 20–30 (E2)');
     if ((b.kNatural + b.kStarve) / (b.kBirth + b.kStarve) >= 1) _warn('V-15', 'σ* ≥ 1: populations never grow');
   }
+
+  /// The level's always-on factor of [key] (DIFF-2), 1 when none.
+  double _always(ModifierKey key) => b.playerModifiers[key] ?? 1;
 
   /// Every factor of [key] a species could hold: genes and timed drawbacks.
   List<double> _modifierFactors(ModifierKey key) => [
@@ -561,6 +569,51 @@ final class ContentValidator {
       if (!supportedSchemaVersions.contains(e.value)) _error('V-19', '${e.key} has unsupported schemaVersion ${e.value}');
     }
     if (!_semver.hasMatch(c.contentVersion)) _error('V-19', 'contentVersion "${c.contentVersion}" is not a semantic version');
+  }
+
+  /// The fastest clock speed the app offers: a pickup must be catchable at it.
+  static const _fastestSpeed = 4;
+
+  /// Pickups (CR-07). `PICKUP_MIN_EP` is read as an integer already.
+  void _v20() {
+    if (b.pickupTtlTicks > b.pickupEveryTicks) {
+      _error('V-20', 'PICKUP_TTL_TICKS ${b.pickupTtlTicks} exceeds PICKUP_EVERY_TICKS ${b.pickupEveryTicks}: a pickup left late would block the next');
+    }
+    if (b.epColony != b.epColony.floorToDouble()) _error('V-20', 'EP_COLONY ${b.epColony} must be a whole number: the map prints it');
+    final share = b.pickupChance * b.pickupIncomeTicks / b.pickupEveryTicks;
+    if (share > 0.25) _warn('V-20', 'pickups are worth ${share.toStringAsFixed(2)} of passive income, above a quarter');
+    final seconds = b.pickupTtlTicks * b.tickSeconds / _fastestSpeed;
+    if (seconds < 8) _warn('V-20', 'a pickup lasts ${seconds.toStringAsFixed(1)} s at $_fastestSpeed×, too short to catch');
+  }
+
+  /// Difficulty (CR-08). That every level states every lever is checked while
+  /// parsing; here, that each level's effective content still holds together.
+  void _v21() {
+    final levels = b.difficulty;
+    if (!levels[Difficulty.gentle]!.isNeutral) _error('V-21', 'gentle must be neutral: factors 1, offsets 0, no playerModifiers');
+    if (levels[Difficulty.normal]!.sameAs(levels[Difficulty.harsh]!)) _warn('V-21', 'normal and harsh are the same');
+    for (final d in Difficulty.values) {
+      final v = ContentValidator(c.effective(d)).._vLevel();
+      if (!levels[d]!.isNeutral) {
+        v
+          .._v14()
+          .._v15();
+      }
+      for (final i in v._issues.where((i) => i.level != IssueLevel.info)) {
+        _issues.add(ContentIssue('V-21', i.level, '${d.id}: ${i.message}'));
+      }
+    }
+  }
+
+  /// V-21 on one level's effective catalog.
+  void _vLevel() {
+    if (b.deckChance > 1) _error('V-21', 'DECK_CHANCE ${b.deckChance} is above 1');
+    for (final r in c.rivals) {
+      if (r.arrivalMinEpoch < 1) _error('V-21', '${r.id.value} could arrive at epoch ${r.arrivalMinEpoch}, before 1');
+    }
+    final births = b.kBirth * (1 - b.kT) * _always(ModifierKey.births);
+    final deaths = b.kNatural + b.kStress * _always(ModifierKey.stressDeaths);
+    if (births <= deaths) _warn('V-21', 'a fully fed population at stress 1 cannot grow: no hard but survivable places (I-11)');
   }
 
   // ---- helpers -------------------------------------------------------------

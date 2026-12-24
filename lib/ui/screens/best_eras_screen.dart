@@ -23,7 +23,7 @@ final class BestErasScreen extends StatefulWidget {
 }
 
 final class _BestErasScreenState extends State<BestErasScreen> {
-  late final Future<List<EraRecord>> _eras = context.readServices.bestEras.load();
+  late final Future<List<EraRecord>> _eras = context.readServices.bestEras.load(Difficulty.gentle);
 
   /// Null: all origins.
   OriginId? _origin;

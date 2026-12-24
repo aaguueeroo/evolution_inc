@@ -251,8 +251,7 @@ final class MigrationSystem implements TickSystem {
         final first = sp.isPlayer && s.player.regionsEverSettled.add(p.region.id);
         ctx.emit(RegionSettled(p.region.id, sp.id, firstTimeForPlayer: first));
         if (first && b.epColony > 0) {
-          s.player.ep += b.epColony;
-          ctx.emit(EpBonus(b.epColony, EpBonusReason.colony, p.region.id.value));
+          ctx.emit(s.player.addPickup(PickupKind.newRegion, p.region.id, b.epColony, tick: ctx.tick, ttlTicks: b.pickupTtlTicks));
         }
       }
     }

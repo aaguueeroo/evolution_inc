@@ -236,7 +236,7 @@ final class SaveCard extends StatelessWidget {
 /// to look at a lived-in game without playing up to it.
 void _debugPreview(BuildContext context) {
   final s = context.readServices;
-  final c = s.controller..newRun(const OriginId('water'), seed: 7);
+  final c = s.controller..newRun(const OriginId('water'), Difficulty.gentle, seed: 7);
   c.submit(const PlaceLife(RegionId('brimming_basin')));
   // Cold resistance first, so the Long Winter doesn't end the sample.
   const path = ['frost_lattice', 'ice_mantle', 'spark_nodes', 'kin_bonds', 'signal_glow', 'echo_loops', 'thought_web'];

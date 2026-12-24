@@ -38,3 +38,9 @@ The heart of the game: a pure-Dart simulation that advances the world in ticks a
 - **Widgets never compute game rules:** everything the UI shows is in the snapshot. If a screen needs a value, add it here with a change request, never compute it in `lib/ui` or `lib/game`.
 - The architecture document is the contract; deviations go through `docs/design/change-log.md`.
 - Pause and speed are not commands: they belong to the app's `TickScheduler` (docs/design/02-architecture.md §13).
+- **Difficulty** (CR-08, spec DIFF) is a run parameter that becomes an **effective catalog** once (`ContentCatalog.effective`, called by `newRun`, `load` and `replay`). No rule, system or widget asks the level; `Snapshot.difficulty` is for labels. Gentle returns the files' own catalog, the same object, so it can't drift.
+- Pass the engine the catalog of the files, never an effective one: levers would apply twice. `Simulation.content` is the effective one; `AppServices.content` is the files'.
+- `playerModifiers` enter through `Genome.of`, so previews, fed bands and rates agree. A new formula must read `g.mod(key)`, not the balance.
+- **Pickups** (CR-07, spec PICK) are the player's, not the world's: they live in `PlayerState`, so `CollectPickup` keeps «no command edits the world» true by type. Nothing in the ecology may ever read them; a test compares every tick's world with and without collecting.
+- `PickupSystem` is the only system that draws random numbers inside an epoch. It has its own stream (`pickups`); a draw from any other stream there would shift the whole run.
+- Two systems may share a pipeline step (T12: offer expiry, then pickup expiry). `PickupSystem` (T12b) must stay after `EpSystem` (T9): a pickup's value is that tick's income.

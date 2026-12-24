@@ -151,6 +151,12 @@ sealed class SimEvent {
       'offer_made' => OfferMade(GeneId(str('gene')), DrawbackId(str('drawback')), integer('expiresAt')),
       'offer_resolved' => OfferResolved(GeneId(str('gene')), OfferResult.fromId(str('result'))),
       'ep_bonus' => EpBonus(dbl('amount'), EpBonusReason.fromId(str('reason')), str('ref')),
+      'pickup_appeared' => PickupAppeared(
+          integer('pickup'), RegionId(str('region')), PickupKind.fromId(str('kind')), dbl('value'), integer('expiresAt')),
+      'pickup_collected' => PickupCollected(
+          integer('pickup'), RegionId(str('region')), PickupKind.fromId(str('kind')), dbl('value'), auto: j['auto']! as bool),
+      'pickup_expired' =>
+        PickupExpired(integer('pickup'), RegionId(str('region')), PickupKind.fromId(str('kind')), dbl('value')),
       'event_warned' => EventWarned(integer('instance'), EventId(str('event')), target(), integer('startsAtEpoch')),
       'event_started' => EventStarted(integer('instance'), EventId(str('event')), target()),
       'event_ended' => EventEnded(integer('instance'), EventId(str('event')), target()),
@@ -339,6 +345,8 @@ final class OfferResolved extends SimEvent {
 
 enum EpBonusReason {
   stage('stage'),
+
+  /// Paid at settlement before pickups (CR-07): only old saves' logs have it.
   colony('colony');
 
   const EpBonusReason(this.id);
@@ -356,6 +364,45 @@ final class EpBonus extends SimEvent {
   String get type => 'ep_bonus';
   @override
   Map<String, Object?> get fields => {'amount': amount, 'reason': reason.id, 'ref': ref};
+}
+
+/// A pickup came, was collected or faded (spec PICK). The map shows them;
+/// none goes in the log.
+sealed class PickupEvent extends SimEvent {
+  const PickupEvent(this.pickup, this.region, this.kind, this.value);
+  final int pickup;
+  final RegionId region;
+  final PickupKind kind;
+  final double value;
+  @override
+  Map<String, Object?> get fields => {'pickup': pickup, 'region': region.value, 'kind': kind.id, 'value': value};
+  @override
+  bool get significant => false;
+}
+
+final class PickupAppeared extends PickupEvent {
+  const PickupAppeared(super.pickup, super.region, super.kind, super.value, this.expiresAt);
+  final int expiresAt;
+  @override
+  String get type => 'pickup_appeared';
+  @override
+  Map<String, Object?> get fields => {...super.fields, 'expiresAt': expiresAt};
+}
+
+/// [auto]: its time was up and it paid itself (new-region pickups).
+final class PickupCollected extends PickupEvent {
+  const PickupCollected(super.pickup, super.region, super.kind, super.value, {required this.auto});
+  final bool auto;
+  @override
+  String get type => 'pickup_collected';
+  @override
+  Map<String, Object?> get fields => {...super.fields, 'auto': auto};
+}
+
+final class PickupExpired extends PickupEvent {
+  const PickupExpired(super.pickup, super.region, super.kind, super.value);
+  @override
+  String get type => 'pickup_expired';
 }
 
 final class EventWarned extends SimEvent {

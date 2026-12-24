@@ -77,7 +77,7 @@ final class EpSystem implements TickSystem {
     }
     final harsh = sumAscending([
       for (final t in frozen)
-        if (t.unit.harshness > 0 && t.unit.harshness <= b.harshMax) t.sizeAtFreeze,
+        if (t.unit.moderatelyHarsh(b)) t.sizeAtFreeze,
     ]);
     s
       ..lastEpFromPopulation = b.kEp * sqrt(total)
