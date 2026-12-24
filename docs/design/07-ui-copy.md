@@ -14,7 +14,7 @@ inputs:
 
 Every text the interface shows, in English and Spanish (Spain, informal *tú*), by screen, in the order the player meets them. Content texts (names, flavor, good when / bad when, event and drawback descriptions) live in `assets/data/*.json`; this file holds the interface around them. Keys go into the ARB files (`lib/l10n/app_en.arb`, `app_es.arb`) as written.
 
-**Landscape (CR-06 to CR-08, 2026-12-22): §17 holds the new and changed texts and wins over §2–§15.** Each older section says at its top which of its keys §17 replaces or removes.
+**Landscape (CR-06 to CR-08, 2026-12-22): §17 holds the new and changed texts and wins over §2–§15.** Each older section says at its top which of its keys §17 replaces or removes. **§18 (CR-20, 2026-12-24) adds the notebook, the achievements and the finished summary, and wins over §17.**
 
 Placeholders in `{braces}` are filled by the app; `{n, plural, …}` follows ICU plural rules. Limits are in characters, for the same space in both languages.
 
@@ -423,6 +423,18 @@ Notes: **new** · **changed** (same key, new text; new placeholders are named) �
 | Gentle · Normal · Harsh | Apacible · Normal · Hostil | Names of the levels, capitalized. They describe the world, so in Spanish they work with any gender. «Harsh places / lugares duros» keeps its own word |
 | Genes | Genes | The button and the screen; «genes» in lower case for the things |
 | at 1× | a 1× | Normal speed, as the speed control writes it |
+| notebook | cuaderno | The field notebook. On screen always the one word, «Notebook / Cuaderno» as the screen's name. Never «album», «collection» or «codex» |
+| achievement | logro | Only as the name of the section. An achievement itself is called by its name |
+| noted · not yet | anotado · todavía no | What the screen says of an achievement. Never «unlocked / desbloqueado», «earned / conseguido», «completed / completado» or «trophy / trofeo» |
+| entry | entrada | Anything written in the notebook. The game's log has entries too: say «log entry / entrada en el registro» there, «entry in your notebook / entrada en tu cuaderno» here |
+| mark | marca | The drawn sign of an entry, the thing to tap |
+| hidden | oculto | The achievement that shows itself only when it happens |
+| hard | difícil | One of the last six achievements. The difficulty level is «Harsh / Hostil», never this |
+| combination gene | gen combinado | As the legend says |
+| with Air, on Harsh | con Aire, en Hostil | How a text names the origin and the level of an era. Never «as Air / como Aire» |
+| reach Complex life · form a society · reach Civilization | llegar a la Vida compleja · formar una sociedad · llegar a la Civilización | The three stages as something to do |
+| close an era | cerrar una era | The player ends it before its last epoch |
+| World, in the notebook | Mundo, en el cuaderno | Its section with origins, rivals and events. Same word as the button of the game and a different content; they never share a screen |
 
 ### 17.2 Game: strip, corner buttons and map
 
@@ -577,6 +589,8 @@ The other `pause*` and `dialog*` keys: unchanged.
 
 ### 17.10 Summary
 
+> **§18.7 completes the summary.** No text here is replaced. In an era too short to rank, `summaryTooShort` takes the place of `summaryNewBest` and `summaryRank`. The score's parts get a heading, `summaryPartsTitle`. The `summaryMissing*` line has a limit of 120 (08 §10): all fit.
+
 | Key | EN | ES | Limit | Note |
 |:--|:--|:--|:--|:--|
 | `summaryFacts` | {origin} · {difficulty} · seed {seed} · {genes, plural, =1{1 gene} other{{genes} genes}} | {origin} · {difficulty} · semilla {seed} · {genes, plural, =1{1 gen} other{{genes} genes}} | 60 | changed: `{difficulty}` |
@@ -602,6 +616,8 @@ The other `pause*` and `dialog*` keys: unchanged.
 - An era recorded without these values (older versions) has no line.
 
 ### 17.11 Best eras
+
+> **CR-20 replaces no text here.** One note changes: an origin filter shows its name only when it is chosen, from 740 wide (08 LX-29), so `a11yLeaderboardFilter` is the label of all of them at every width. §18.8 adds the Title's message for a save too short to rank.
 
 | Key | EN | ES | Limit | Note |
 |:--|:--|:--|:--|:--|
@@ -661,3 +677,143 @@ Seven beats instead of six: `tutorialMap` is new and shows right after beat 1. T
 - **The gene's upkeep keeps its word.** It is still upkeep; the line now says whose it is.
 - **The summary's line says what the stage needed, not what the player did wrong.**
 - **Tier numbers leave the screen.** «Level» belongs to traits alone.
+
+## 18. Notebook, achievements and summary (CR-20)
+
+The texts of the field notebook (`08-landscape-ux.md` §6.15), the news of an achievement (§6.16), the finished summary (§6.10) and the Title's tile (§6.1). **Where a key is here, this section wins over §2–§17.** Same format as §17; every key is **new** unless its note says otherwise. Words: §17.1.
+
+**The voice here:** a naturalist's notes. It says what was seen and when, and leaves the rest blank. It never congratulates, counts what is missing or hurries. Nothing is «unlocked»: it is noted.
+
+The names and descriptions of the 24 achievements are content: `assets/data/achievements.json`, copied in `10-achievements.md` §3.
+
+### 18.1 Title and sections
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| `titleNotebook` | Notebook | Cuaderno | 10 | the tile and the notebook's own title |
+| `a11yNotebook` | Notebook{hasNew, select, true{, new entries} other{}} | Cuaderno{hasNew, select, true{, entradas nuevas} other{}} | | the tile |
+| `notebookAchievements` | Achievements | Logros | 12 | |
+| `notebookGenes` | Genes | Genes | 8 | |
+| `notebookWorld` | World | Mundo | 8 | |
+| `a11yNotebookTab` | {name}, {done} of {total}{hasNew, select, true{, new entries} other{}}{selected, select, true{, selected} other{}} | {name}, {done} de {total}{hasNew, select, true{, entradas nuevas} other{}}{selected, select, true{, seleccionada} other{}} | | the three sections and the three trees («seleccionada» agrees with «pestaña») |
+| `a11yNotebookGroup` | {name}, {done} of {total} | {name}, {done} de {total} | | added: the headings of World, where «3/4» would be read as a fraction |
+| `notebookOrigins` | Origins | Orígenes | 12 | |
+| `notebookRivals` | Rivals | Rivales | 12 | |
+| `notebookEvents` | Events | Eventos | 12 | |
+
+### 18.2 An achievement
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| `notebookNoted` | Noted | Anotado | 12 | status |
+| `notebookNew` | new | nuevo | 8 | after «Noted · », in lower case |
+| `notebookNotYet` | Not yet | Todavía no | 14 | status; also a stage not reached with an origin |
+| `notebookHard` | hard | difícil | 10 | after the status, in lower case |
+| `notebookHidden` | Hidden achievement | Logro oculto | 20 | its name for now, and its label in the page |
+| `notebookHiddenHelp` | It will show itself when it happens. | Se mostrará cuando ocurra. | 50 | |
+| `notebookDate` | Date | Fecha | 11 | |
+| `notebookOrigin` | Origin | Origen | 11 | also the line under an origin's name in the pane |
+| `notebookDifficulty` | Difficulty | Dificultad | 11 | |
+| `notebookEpoch` | Epoch | Época | 11 | |
+| `notebookFromRecords` | From your earlier eras | De tus eras anteriores | 28 | a line of its own, in place of the epoch, without a row name |
+| `notebookProgressOrigins` | {n} of {total} origins | {n} de {total} orígenes | 28 | no period, here and in the summary |
+| `notebookProgressGenes` | {n} of {total} genes | {n} de {total} genes | 28 | |
+| `notebookProgressHarsh` | {n} of {total} origins on Harsh | {n} de {total} orígenes en Hostil | 28 | |
+| `a11yAchievement` | {name}{earned, select, true{, noted} other{, not yet}}{isNew, select, true{, new} other{}}{hard, select, true{, hard} other{}} | {name}{earned, select, true{, anotado} other{, todavía no}}{isNew, select, true{, nuevo} other{}}{hard, select, true{, difícil} other{}} | | the entry. «The Second Summit, not yet, hard». For the hidden one, `notebookHidden` alone |
+
+Read the specimen label row by row, name and value joined by a comma: «Epoch, 17».
+
+### 18.3 A gene
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| `notebookFirst` | First time | Primera vez | 12 | row name: the date of the first time; also rivals and events |
+| `notebookGeneSeen` | Not developed yet | Aún sin desarrollar | 24 | |
+| `notebookGeneUnknown` | Not found yet | Sin descubrir | 24 | the same text as `geneUnknown`: use that key |
+| `notebookGrowsFrom` | Grows from {genes}. | Nace de {genes}. | 80 | `genes`: only parents already seen, joined with `listAnd`, in semibold |
+| `notebookGrowsFromMore` | Grows from {genes} and another gene. | Nace de {genes} y de otro gen. | 80 | while the other parent hasn't been seen |
+| `notebookCombination` | Combination gene | Gen combinado | 22 | |
+| `a11yNotebookGene` | {gene}, {trait}, {developed, select, true{developed} other{not developed yet}}{isNew, select, true{, new} other{}} | {gene}, {trait}, {developed, select, true{desarrollado} other{aún sin desarrollar}}{isNew, select, true{, nuevo} other{}} | | added: the node, which shows the trait only as an icon. `trait` is its name, or `notebookCombination` |
+| `a11yNotebookUnknownGene` | Gene not found yet | Gen sin descubrir | | the «?» node |
+
+Good when and bad when keep `geneGoodWhen` and `geneBadWhen` (in Spanish «Conviene» and «No conviene», not the mockups' words).
+
+### 18.4 Origins, rivals and events
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| `notebookFarthest` | Farthest stage reached | Etapa más avanzada | 24 | heading; the rows are the `difficulty*` names, each with its stage or `notebookNotYet` |
+| `notebookNotPlayed` | Nothing noted yet | Aún nada anotado | 24 | under the origin's name. «Not played yet» would be false for someone whose species died out as Cells |
+| `notebookOriginUnknownHelp` | It's noted when you reach Complex life with this origin. | Se anota al llegar a la Vida compleja con este origen. | 60 | added: under the flavor of an origin not noted; says why it is still blank |
+| `notebookRivalUnknown` | Rival | Rival | 10 | also the line under a rival's name in the pane |
+| `notebookRivalUnknownHelp` | Other species reach your world as the era goes on. | Otras especies llegan a tu mundo según avanza la era. | 60 | they come in the end even if your species doesn't grow, so it doesn't say «when it has grown» |
+| `notebookCategoryClimate` | Climate | Clima | 11 | |
+| `notebookCategoryFood` | Food | Alimento | 11 | |
+| `notebookCategoryDisaster` | Disaster | Desastre | 11 | |
+| `notebookCategoryRoute` | Route | Ruta | 11 | |
+| `notebookCategoryDisease` | Disease | Enfermedad | 11 | |
+| `notebookCategoryCosmic` | Sky | Cielo | 11 | a noun like the others, and a plainer word than «Cosmic» |
+| `notebookEventUnknownHelp` | It's noted when it happens in an era of yours. | Se anota cuando ocurre en una de tus eras. | 60 | doesn't say it never happened: eras from before the notebook may have had it |
+| `a11yNotebookEntry` | {name}{noted, select, true{} other{, not noted yet}}{isNew, select, true{, new entry} other{}} | {name}{noted, select, true{} other{, sin anotar}}{isNew, select, true{, entrada nueva} other{}} | | added: an origin, rival or event. Not met, `name` is what the page shows: «Rival, not noted yet», «Climate, not noted yet» |
+
+### 18.5 First launch and recovered notebook
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| `notebookEmptyTitle` | Nothing noted yet | Aún no hay nada anotado | 28 | |
+| `notebookEmptyBody` | What your species does and meets is written here, era after era. Tap any mark to read about it. | Aquí se anota lo que tu especie logra y encuentra, era tras era. Toca cualquier marca para saber más. | 110 | |
+| `notebookRecovered` | Your notebook couldn't be read. This is what was recovered. | No se ha podido leer tu cuaderno. Esto es lo que se ha recuperado. | 70 | its ✕ uses the existing «Close» label |
+
+### 18.6 News during the era
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| `newsNoted` | Noted: {name} | Anotado: {name} | 45 | `name` in semibold |
+| `newsNotedMore` | Noted: {name} and {n} more | Anotado: {name} y {n} más | 45 | only `name` in semibold; `n` counts the others |
+
+### 18.7 Summary
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| `summaryNewHere` | Noted in this era | Anotado en esta era | 24 | heading |
+| `summaryNewEntries` | {n, plural, one{1 new entry in your notebook} other{{n} new entries in your notebook}} | {n, plural, one{1 entrada nueva en tu cuaderno} other{{n} entradas nuevas en tu cuaderno}} | 36 | `n` int; the row is a button |
+| `summaryOpenNotebook` | Open the notebook | Abrir el cuaderno | 30 | the same row when `n` is 0 |
+| `summaryPartsTitle` | How the score adds up | De dónde sale la puntuación | 30 | heading |
+| `summaryNudge` | To try: {name}. | Por anotar: {name}. | 32 | in semibold; then the description, then the progress if any |
+| `summaryTooShort` | Not in Best eras: you closed it before epoch {n}. | No entra en Mejores eras: la cerraste antes de la época {n}. | 70 | in place of the rank. `n` = `MIN_ERA_EPOCHS` + 1. Only an era the player closed can be too short |
+| `summaryAgain` | {origin} again | Otra vez {origin} | 16 | |
+| `a11ySummaryAgain` | {origin} again, {difficulty}, choose where life begins | Otra vez {origin}, {difficulty}, elige dónde empieza la vida | | starts with the words on the button, so voice control finds it |
+
+- **The nudge's progress** shows only from 1: «0 of 4 origins» would count what is missing.
+- **Screen reader:** the score is `summaryScore` and the number, joined by a comma. A new achievement is `a11yAchievement` (with `isNew` false: the heading already says it) and then its description. The nudge is one button that reads its three texts in order.
+
+### 18.8 A saved era too short to rank
+
+`titleSaveIncompatible` says «Its score is in Best eras». From RANK-1 on that is false when the saved era hadn't reached its fourth epoch. In that case:
+
+| Key | EN | ES | Limit | Note |
+|:--|:--|:--|:--|:--|
+| `titleSaveIncompatibleShort` | Your saved era is from an older version and can't continue. You can start a new one. | Tu era guardada es de una versión anterior y no puede continuar. Puedes empezar una nueva. | 110 | added |
+
+### 18.9 Decisions
+
+- **«Noted», not «earned» or «unlocked».** The word belongs to the notebook, and the news, the status and the summary's heading share it.
+- **«To try» / «Por anotar»** instead of «Still to do» / «Por hacer»: an invitation, not a chore. With the longest name, «Still to do» was also over its 32.
+- **The stages as something to do** follow the summary's story («formed a society») and the World panel («hacia la Civilización»): in Spanish «llega a Sociedad» reads as a place name.
+- **The first achievements say how, not only what.** «Reach Complex life» alone told a first-time player nothing. Only core values are named (Intelligence 3, two regions); the population isn't, because tuning can move it.
+- **Region names without an article in the Spanish descriptions** («vive en Corona Pálida»), as every line of the game writes them. With articles, `embers_in_the_snow` doesn't fit in 90.
+- **Names changed**, ids unchanged:
+
+| Id | Was | Is | Why |
+|:--|:--|:--|:--|
+| `grown_together` | ES Dos en uno | ES Raíces unidas | A phrase of supermarket labels |
+| `first_society` | EN Held Together | EN Life in Common | Stood beside «Grown Together» |
+| `lighter_again` | ES Menos peso | ES Soltar lastre | Read as a diet |
+| `first_civilization` | ES Memoria compartida | ES Memoria de todos | A term from computing |
+| `carried_by_wind` | EN Carried by Wind | EN Carried by the Wind | Idiom |
+| `set_in_stone` | ES Firme como la roca | ES Firme como una roca | Idiom |
+| `still_here` | ES Aquí seguimos | ES Todavía aquí | The observer doesn't say «we» |
+| `back_from_little` | Back From Little · De casi nada | The Long Way Back · El largo regreso | Half a population isn't «almost nothing» |
+| `few_and_enough` | EN Few and Enough | EN Just Enough | Didn't read as English |
+| `full_notebook` | The Full Notebook · El cuaderno entero | A Full Page · Una página llena | It fills the genes page, not the notebook |
+| `twice_over` | Twice Over · Dos veces hostil | The Second Summit · La segunda cumbre | Says what it feels like, as its mark does |

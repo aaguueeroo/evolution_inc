@@ -769,7 +769,7 @@ No longer used: `dockLog`, `a11yLogBadge`, `a11yOriginPager`, `genesYourSpecies`
 10. Text at 130% and 200%; reduce motion; VoiceOver and TalkBack orders of §7.3.
 11. Difficulty: chosen, remembered, shown in the menu, the summary and Best eras.
 12. **Summary:** each tier; too short; nothing new; one, four and seven new achievements; no nudge left. Play it to the end, tap during the replay, press New era at once, reduce motion. «Water again» lands on Placement with that origin and difficulty.
-13. **Notebook:** first launch, half filled, full; each entry state; the dot appears on the Title, on the tab and on the entry, and is gone the next time; no trace of a hidden gene, also with the reader. Longest Spanish names («Levantamiento», «El cuaderno entero», «Firme como la roca») at 667 wide: no cut, no overlap.
+13. **Notebook:** first launch, half filled, full; each entry state; the dot appears on the Title, on the tab and on the entry, and is gone the next time; no trace of a hidden gene, also with the reader. Longest Spanish names («Levantamiento», «Ningún lugar vacío», «Firme como una roca») at 667 wide: no cut, no overlap.
 14. Marks in grayscale: earned, not earned, hidden and hard are told apart at 28 and 42.
 15. In one glance at a running game, can you say who is where, what is coming and what you can buy?
 
