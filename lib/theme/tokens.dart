@@ -236,6 +236,26 @@ abstract final class AppMotion {
   static const slowCurve = Curves.easeInOut;
 }
 
+/// When each part of the summary comes in, in ms (08 §6.10).
+abstract final class SummaryMotion {
+  static const record = 400;
+  static const notes = 1600;
+  static const card = 1800;
+  static const markEvery = 120;
+
+  /// A new mark turns green.
+  static const mark = Duration(milliseconds: _mark);
+  static const _mark = 160;
+
+  /// How long the nudge takes, the last one: `AppMotion.medium`.
+  static const _last = 220;
+
+  /// The rest are filled from the start.
+  static const marks = 4;
+  static const nudge = card + (marks - 1) * markEvery + _mark;
+  static const whole = Duration(milliseconds: nudge + _last);
+}
+
 /// §2.2 and §2.3 game colors, as a theme extension so Flame components and
 /// widgets read the same values.
 @immutable

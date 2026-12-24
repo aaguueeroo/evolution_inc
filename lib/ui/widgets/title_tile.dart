@@ -59,7 +59,14 @@ final class TitleTile extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    NewDot(show: isNew, child: GameIconView(icon, color: AppColors.textPrimary, size: 20)),
+                    NewDot(
+                      show: isNew,
+                      // The dot beside the small icon, not over it.
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: GameIconView(icon, color: AppColors.textPrimary, size: 20),
+                      ),
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       label,

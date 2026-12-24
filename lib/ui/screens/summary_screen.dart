@@ -61,23 +61,10 @@ final class SummaryView extends StatefulWidget {
   State<SummaryView> createState() => _SummaryViewState();
 }
 
-/// When each part comes in, in ms.
-abstract final class _Enter {
-  static const record = 400;
-  static const notes = 1600;
-  static const card = 1800;
-  static const markEvery = 120;
-  static const mark = 160;
-
-  /// The rest are filled from the start.
-  static const marks = 4;
-  static const nudge = card + (marks - 1) * markEvery + mark;
-}
-
 final class _SummaryViewState extends State<SummaryView> with SingleTickerProviderStateMixin {
   late final AnimationController _enter = AnimationController(
     vsync: this,
-    duration: Duration(milliseconds: _Enter.nudge + AppMotion.medium.inMilliseconds),
+    duration: SummaryMotion.whole,
   )..addListener(_buzz);
   bool _started = false;
   bool _buzzed = false;
@@ -103,7 +90,7 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
 
   /// With the first new achievement.
   void _buzz() {
-    if (_buzzed || _progress(_Enter.card, AppMotion.medium) == 0) return;
+    if (_buzzed || _progress(SummaryMotion.card, AppMotion.medium) == 0) return;
     _buzzed = true;
     if (widget.news?.achievements.isNotEmpty ?? false) haptic(context, Haptic.light);
   }
@@ -141,10 +128,10 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
       ),
     );
     final story = ReadingOrder(1, child: _story(context, f));
-    final card = ReadingOrder(2, child: _fadeIn(_Enter.card, _card(context, f, scrolls: !large)));
+    final card = ReadingOrder(2, child: _fadeIn(SummaryMotion.card, _card(context, f, scrolls: !large)));
     final nudgeRow = nudge == null
         ? null
-        : ReadingOrder(4, child: _fadeIn(_Enter.nudge, NudgeRow(nudge: nudge)));
+        : ReadingOrder(4, child: _fadeIn(SummaryMotion.nudge, NudgeRow(nudge: nudge)));
 
     final Widget body;
     if (large) {
@@ -244,7 +231,7 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
     );
   }
 
-  double get _replayed => _progress(_Enter.record, AppMotion.eraReplay, Curves.easeInOut);
+  double get _replayed => _progress(SummaryMotion.record, AppMotion.eraReplay, Curves.easeInOut);
 
   Widget _story(BuildContext context, GameFrame f) {
     final l10n = context.l10n;
@@ -295,7 +282,7 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
         ),
         if (eraMissing(context, r) case final missing?)
           _fadeIn(
-            _Enter.notes,
+            SummaryMotion.notes,
             Padding(padding: const EdgeInsets.only(top: AppSpace.s - 2), child: Text(missing, style: label)),
           ),
         SizedBox(height: f.wide ? AppSpace.l + 2 : AppSpace.m - 2),
@@ -319,7 +306,7 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
                   ),
                   if (note != null)
                     _fadeIn(
-                      _Enter.notes,
+                      SummaryMotion.notes,
                       Text(
                         note,
                         style: tooShort ? label : label.copyWith(color: AppColors.accent, fontWeight: FontWeight.w600),
@@ -400,7 +387,7 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
   Widget _achievement(BuildContext context, AchievementDef a, int index) {
     final l10n = context.l10n;
     final name = context.tr(a.name), description = context.tr(a.description);
-    final from = _Enter.card + index * _Enter.markEvery;
+    final from = SummaryMotion.card + index * SummaryMotion.markEvery;
     return Semantics(
       container: true,
       label: '${l10n.a11yAchievement(name, 'true', 'false', '${a.tier == AchievementTier.hard}')}. $description',
@@ -413,7 +400,7 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
             AnimatedBuilder(
               animation: _enter,
               builder: (context, _) {
-                final turned = index >= _Enter.marks ? 1.0 : _progress(from, const Duration(milliseconds: _Enter.mark));
+                final turned = index >= SummaryMotion.marks ? 1.0 : _progress(from, SummaryMotion.mark);
                 return Transform.scale(
                   scale: turned == 0 ? 1 : 1.12 - 0.12 * turned,
                   child: AchievementMark(a, earned: turned > 0, size: AppSize.markSummary),
