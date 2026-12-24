@@ -140,8 +140,11 @@ abstract final class CommandSystem {
     if (offer == null) return _reject(command, RejectionReason.noOffer);
     final reason = side.eligibility(c.geneById[offer.gene]!, first: 2, last: 5);
     if (reason != null) {
-      // Closing what can't be taken is no «no»: the gene may come again.
-      return [if (accept) ..._reject(command, reason, offer.gene.value), ...side.endOffer(OfferResult.withdrawn)];
+      // Closing what can't be taken is no «no»: the gene may come again. And
+      // no news: the player did it, knowing why.
+      return accept
+          ? [..._reject(command, reason, offer.gene.value), ...side.endOffer(OfferResult.withdrawn)]
+          : side.endOffer(OfferResult.rejected);
     }
     return side.resolveOffer(accept: accept);
   }

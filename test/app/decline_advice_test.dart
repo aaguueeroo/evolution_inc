@@ -58,4 +58,29 @@ void main() {
     expect(spare(mild.take(1).toList(), ['slow_burn']), isNull, reason: 'it saves food itself');
     expect(spare(mild.take(1).toList(), []), isNull);
   });
+
+  group('a resistance is not spare while an event only hides the heat or the cold it is for:', () {
+    final regions = testContent.regions;
+    for (final (event, gene, land) in [
+      ('long_winter', 'ember_skin', regions.firstWhere((r) => r.temperature == 1)),
+      ('warm_pulse', 'frost_lattice', regions.firstWhere((r) => r.temperature == -1)),
+      ('long_winter', 'frost_lattice', regions.firstWhere((r) => r.temperature == 0)),
+      ('warm_pulse', 'ember_skin', regions.firstWhere((r) => r.temperature == 0)),
+    ]) {
+      for (final phase in [EventPhase.warned, EventPhase.active]) {
+        test('$gene in ${land.id.value}, $event ${phase.name}', () {
+          final e = StagedEra(origin: 'earth');
+          e.state.events.add(EventInstance(
+            id: 90,
+            def: testContent.eventById[EventId(event)]!,
+            target: const EventTargetRef.world(),
+            startEpoch: 1,
+            phase: phase,
+          ));
+          advice(e, hunger, [land.id.value], [gene]);
+          expect(spareGene(e.sim.snapshot, testContent), isNull);
+        });
+      }
+    }
+  });
 }

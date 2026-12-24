@@ -268,7 +268,7 @@ void main() {
     sim.state.player.offer = PendingOffer(const GeneId('ice_mantle'), const DrawbackId('heavy_gene'), 30);
     sim.submit(const DropGene(Traits.coldResistance));
     final r = sim.submit(const AnswerOffer(accept: false));
-    expect(r.events.single, isA<OfferResolved>().having((e) => e.result, 'result', OfferResult.withdrawn));
+    expect(r.events.single, isA<OfferResolved>().having((e) => e.result, 'result', OfferResult.rejected), reason: 'no news of it');
     expect(sim.state.player.offer, isNull);
     expect(sim.state.player.declined, isEmpty);
   });

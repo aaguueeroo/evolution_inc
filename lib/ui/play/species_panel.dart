@@ -86,8 +86,8 @@ final class DeclineHelp extends StatelessWidget {
   }
 }
 
-/// A gene that answers the loss: what it costs, what is missing for it, or
-/// when it will be ready.
+/// A gene that answers the loss: what it costs, what is missing for it (EP or
+/// a free slot), or when it will be ready.
 final class _GeneRow extends StatelessWidget {
   const _GeneRow({required this.gene, required this.snapshot, required this.onTap});
 
@@ -101,14 +101,16 @@ final class _GeneRow extends StatelessWidget {
     final texts = GeneTexts(context);
     final whole = texts.names.formats.whole;
     final cost = gene.cost ?? 0, short = (cost - snapshot.ep).ceil();
+    final full = gene.blockedBy == RejectionReason.noFreeSlot;
     return _HelpRow(
       icon: iconForId(texts.content.geneById[gene.id]!.trait!.value)!,
       text: texts.names.gene(gene.id),
       note: switch (gene.ticksLeft) {
         final left? => l10n.geneReadyIn(texts.epochs(left, snapshot)),
+        null when full => l10n.blockedSlotsNode,
         null => short > 0 ? l10n.declineShort(whole(short)) : l10n.geneCost(whole(cost)),
       },
-      noteColor: gene.ticksLeft == null && short > 0 ? AppColors.textSecondary : AppColors.accent,
+      noteColor: gene.ticksLeft == null && (full || short > 0) ? AppColors.textSecondary : AppColors.accent,
       onTap: onTap,
     );
   }

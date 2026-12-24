@@ -74,6 +74,9 @@ final class _GameScreenState extends State<GameScreen> {
   final List<_Card> _cards = [];
   bool _showingCards = false;
 
+  /// A card just closed: a second tap on it is not for what was under it.
+  Timer? _justClosed;
+
   /// Genes or the menu, with what opens over it, hides the game.
   bool _behind = false;
 
@@ -491,6 +494,7 @@ final class _GameScreenState extends State<GameScreen> {
     _earned?.cancel();
     _stageTimer?.cancel();
     _epTimer?.cancel();
+    _justClosed?.cancel();
     if (_litByBeat != null) _map.highlight.value = MapHighlight.none;
     _news.dispose();
     super.dispose();
@@ -610,7 +614,11 @@ final class _GameScreenState extends State<GameScreen> {
   /// warnings» on (and always for Civilization) the game pauses, then resumes
   /// at the previous speed (05 §6).
   Future<void> _drainCards() async {
-    setState(() => _showingCards = true);
+    _justClosed?.cancel();
+    setState(() {
+      _justClosed = null;
+      _showingCards = true;
+    });
     _followBeat();
     _stageTimer?.cancel(); // a stage moment starts over after the cards
     final c = _c;
@@ -627,7 +635,10 @@ final class _GameScreenState extends State<GameScreen> {
       await _showCard(card);
     }
     if (!mounted) return;
-    setState(() => _showingCards = false);
+    setState(() {
+      _showingCards = false;
+      _justClosed = Timer(AppMotion.cardHold, () => setState(() => _justClosed = null));
+    });
     _followBeat();
     if (paused && c.snapshot.value?.status == RunStatus.running) c.play();
     if (_stageMoment != null) {
@@ -1071,6 +1082,9 @@ final class _GameScreenState extends State<GameScreen> {
             key: const ValueKey('coach mark'),
             child: ListenableBuilder(listenable: _map.layout, builder: (context, _) => _coachMark(frame)),
           ),
+        // Over all that a card covers; the strip stays free.
+        if (_justClosed != null)
+          const Positioned.fill(key: ValueKey('just closed'), child: Listener(behavior: HitTestBehavior.opaque)),
         Positioned(
           key: const ValueKey('strip'),
           top: 0,

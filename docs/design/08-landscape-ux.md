@@ -409,7 +409,7 @@ Mockups 12, 13, 14.
 | Civilization | Your lands | Centered, 420 wide, `accent` border, civilization icon 48 (06 §7), text · End the era now · **Keep going** |
 
 - `motionMedium`: slides 24 pt from the right and fades in; reduce motion: fades.
-- **No touch goes to the wrong card:** a card (also the menu and the confirmations) takes no touches for 350 ms after it opens (`AppMotion.cardHold`), whatever the motion setting, so a double tap on the one before it, or a tap as that one closes by itself, answers nothing. A screen reader's actions aren't held.
+- **No touch goes to the wrong card:** a card (also the menu and the confirmations) takes no touches for 350 ms after it opens (`AppMotion.cardHold`), whatever the motion setting, so a double tap on the one before it, or a tap as that one closes by itself, answers nothing. Nor does what was under the last one, but the strip, for as long after it closes. A screen reader's actions aren't held.
 - With «Pause for offers and warnings» off, the same card shows while time runs; the offer's timer moves, and a warning's card closes by itself when what it warns of starts (one still waiting is never shown: the news and the Log tell it).
 - **The drawback is read whole before Accept:** at 667 × 375 and 100% text everything down to «fit now» is in sight without scrolling, for every drawback and in both languages; so is the whole climate warning with its tip. If it doesn't fit, tighten what comes after the drawback.
 - One-region warnings stay as news + badge; tapping opens the region panel.

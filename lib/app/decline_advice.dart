@@ -33,23 +33,30 @@ List<GeneView> genesAgainst(Cause? cause, Snapshot s, ContentCatalog content, {i
   return [...ofTrait.where((g) => g.display == GeneDisplay.developing), ...useful].take(most).toList();
 }
 
-/// A gene that only costs food now: resistance beyond what any land the
-/// species lives in asks for, or will in the climate that is coming. Null
-/// when none is surely spare.
+/// A gene that only costs food: resistance beyond what any land the species
+/// lives in asks for now, will once the events under way end, or will in those
+/// that are coming. Null when none is surely spare.
 GeneId? spareGene(Snapshot s, ContentCatalog content) {
-  final coming = [
-    0,
-    for (final e in s.events)
-      if (e.phase == EventPhase.warned)
-        for (final x in content.eventById[e.event]!.effects)
-          if (x is GlobalClimateEffect) x.delta,
-  ];
+  /// How much warmer an event of [phase] makes [region] while it lasts.
+  Iterable<int> warmth(EventPhase phase, RegionId region) sync* {
+    for (final e in s.events.where((e) => e.phase == phase)) {
+      final here = e.target.isWorld || e.target.region == region || (e.target.regions?.contains(region) ?? false);
+      for (final x in content.eventById[e.event]!.effects) {
+        if (x is GlobalClimateEffect) yield x.delta;
+        if (x is DialDeltaEffect && x.dial == Dial.temperature && here && !(x.permanent && phase == EventPhase.active)) yield x.delta;
+      }
+    }
+  }
+
   var hottest = 0, coldest = 0;
   for (final r in s.regions) {
     if (!r.populations.any((p) => p.species == SpeciesId.player)) continue;
-    for (final delta in coming) {
-      hottest = math.max(hottest, r.dials.temperature + delta);
-      coldest = math.max(coldest, -r.dials.temperature - delta);
+    final now = r.dials.temperature, after = now - warmth(EventPhase.active, r.id).fold<int>(0, (a, b) => a + b);
+    for (final t in [now, after]) {
+      for (final delta in [0, ...warmth(EventPhase.warned, r.id)]) {
+        hottest = math.max(hottest, t + delta);
+        coldest = math.max(coldest, -t - delta);
+      }
     }
   }
   final levels = s.species.first.levels;

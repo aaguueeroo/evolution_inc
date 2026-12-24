@@ -1,6 +1,7 @@
 // Random taps all over the app while eras run: no screen may ever break. What
 // one tap at a time never finds (QA round 2: the game screen stopped
-// answering). For a longer hunt:
+// answering). A net, not a proof: a rare failure may need many seeds, so each
+// one found gets its own test. For a longer hunt:
 //   RANDOM_TAPS=1500 RANDOM_SEED=100 RANDOM_SEEDS=8 flutter test test/ui/random_taps_test.dart
 
 import 'dart:io';

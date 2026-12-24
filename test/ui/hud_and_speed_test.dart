@@ -311,4 +311,21 @@ void main() {
     expect(find.text('Next: Complex life'), findsOneWidget);
     expect(find.textContaining('genes are open'), findsNothing);
   });
+
+  testWidgets('panels and tabs changed faster than they fade break nothing', (tester) async {
+    await pumpGame(tester, settings: played);
+    Future<void> quickly(List<Finder> buttons) async {
+      for (final button in buttons) {
+        await tester.tap(button);
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+    }
+
+    final stage = find.byType(StageChip), species = find.text('EP');
+    await quickly([stage]);
+    await quickly([species, stage, species, stage]);
+    await quickly([for (final tab in ['Log', 'Stage', 'Log', 'Stage']) find.text(tab)]);
+  });
 }

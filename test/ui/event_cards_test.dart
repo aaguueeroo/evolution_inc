@@ -151,6 +151,24 @@ void main() {
       }
     }
 
+    for (final late in [60, 160, 280]) {
+      testWidgets('nor does what is under the last one, $late ms later', (tester) async {
+        final (s, _) = await pumpGame(tester, settings: played);
+        s.controller.debugPublish([const EventWarned(90, EventId('long_winter'), EventTargetRef.world(), 9)]);
+        await settleFrames(tester);
+        final button = tester.getCenter(find.text('Got it'));
+        await touchAt(tester, button);
+        await tester.pump(Duration(milliseconds: late));
+        await touchAt(tester, button);
+        await settleFrames(tester);
+        expect(find.byType(PointingCard), findsNothing);
+        expect(s.map.selected.value, isNull);
+        await touchAt(tester, button);
+        await settleFrames(tester);
+        expect(s.map.selected.value, isNotNull, reason: 'there is a land there');
+      });
+    }
+
     testWidgets('a screen reader\'s action isn\'t held', (tester) async {
       final handle = tester.ensureSemantics();
       final (s, _) = await pumpGame(tester, settings: played);
