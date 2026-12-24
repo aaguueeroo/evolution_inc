@@ -21,8 +21,8 @@ Every user-facing capability of Evolution Inc, grouped by area. Agents read this
 - [[regions-and-food]]: dials, global climate, local shifts, food stock · M1 · `shipped`
 - [[events-and-climate]]: scheduled and deck events, warnings, route changes · M1 · `shipped`
 - [[rivals]]: the two rival species, their AI and predation · M1 · `shipped`
-- [[world-map]]: the Flame world map · M2 · `shipped`
-- [[region-sheet]]: one region's conditions, populations and causes · M2 · `shipped`
+- [[world-map]]: the world map, its camera and its bonuses · M2 · `shipped`
+- [[region-sheet]]: the panel of one region: conditions, populations and causes · M2 · `shipped`
 - [[event-cards-and-offers]]: warning, offer and Civilization cards; pausing for decisions · M2 · `shipped`
 
 ## evolution
@@ -33,25 +33,25 @@ Every user-facing capability of Evolution Inc, grouped by area. Agents read this
 ## society
 
 - [[society-and-civilization]]: society, cohesion, knowledge, civilization · M1 · `shipped`
-- [[society-panel]]: society meter and sheet · M2 · `shipped`
+- [[society-panel]]: society meter, and the World panel's Stage and Society tabs · M2 · `shipped`
 
 ## run
 
 - [[stages-and-score]]: stages, end of run, score and tiers · M1 · `shipped`
 - [[save-format]]: save JSON, versions, replay · M1 · `shipped`
-- [[new-run-setup]]: origin pick and start placement · M2 · `shipped`
-- [[hud-and-speed]]: HUD, dock, speed, pause menu, banners, stage sheet · M2 · `shipped`
+- [[new-run-setup]]: origin, difficulty and start placement, on the map · M2 · `shipped`
+- [[hud-and-speed]]: the frame round the map: strip, speed, Genes and World buttons, menu, news, the notice of a collapse · M2 · `shipped`
 - [[event-log]]: the run's log · M2 · `shipped`
 - [[save-and-resume]]: autosave, Continue, save errors · M2 · `shipped`
 - [[summary-and-leaderboard]]: run summary and Best eras · M2 · `shipped`
-- [[achievements]]: achievements and the field notebook across eras · `in-progress`
+- [[achievements]]: achievements and the field notebook across eras · `shipped`
 
 ## shell
 
 - [[app-shell]]: app frame, theme, languages, navigation, Title · M2 · `shipped`
-- [[app-icon-and-splash]]: app icon, launch screen and the fade to Title · `in-progress`
+- [[app-icon-and-splash]]: app icon, launch screen and the fade to Title · `needs-review`
 - [[settings-and-languages]]: settings, haptics, reduce motion · M2 · `shipped`
-- [[sound]]: effects, ambience and vibration · M2 · `in-progress`
+- [[sound]]: effects, ambience and vibration · M2 · `needs-review`
 - [[tutorial]]: first-run coach marks and How to play · M2 · `shipped`
 
 ## Build order

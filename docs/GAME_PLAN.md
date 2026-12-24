@@ -711,7 +711,7 @@ Sizes are relative effort (S < M < L < XL). No calendar dates are promised.
 | | |
 |---|---|
 | **Person** | **Product designer** (`mos:designer`, `design-feature` at project scale); UI copy and tutorial by the writer (`copy-writing`). Reviewer: a second designer instance (`design-review`) + team lead. |
-| **Goal** | A portrait, one-handed UX that makes the simulation readable, specified so a developer builds it without guessing and QA can check it. |
+| **Goal** | A landscape UX (CR-06; it was portrait) that makes the simulation readable, specified so a developer builds it without guessing and QA can check it. |
 | **Inputs** | Approved D1 (states, commands, SimEvents, snapshot) and D2 (volumes, names); §1.2, §1.4, §4.3; sketches D1 and D2; the current dark teal theme. |
 | **Tasks** | 1. Information hierarchy (always visible vs. on demand). 2. **Screens:** title, origin pick, start placement, main game (map + HUD + speed + stage bar), region sheet, gene sheet, gene trees, gene detail with a **fit preview** ("helps in 3 regions, hurts in 1"), event card and warning, free-mutation offer, society meter, event log, pause menu, run summary, local leaderboard, settings, tutorial overlays. 3. **Flows:** first run (origin → placement → first gene in ≤ 60 s), core loop, events, stage up, extinction and era end. 4. Wireframes → high-fidelity mockups with every state. 5. **Map language:** region shapes, population circles sized by log population, rivals, dials shown with icon + pattern, open or closed routes, event effects. 6. **Gene tree on a small screen.** 7. **"Why?" UI:** cause breakdowns, trends, warnings. 8. **Design system:** tokens mapped to Flutter `ThemeData`, components, icon list, motion and haptics. 9. Accessibility. 10. All UI copy EN + ES (writer). |
 | **Deliverables** | D3.1 `docs/design/05-ux-ui-spec.md` · D3.2 mockups in `docs/design/ux/` · D3.3 `docs/design/06-design-system.md` · D3.4 `docs/design/07-ui-copy.md` |
@@ -850,7 +850,7 @@ flowchart LR
 | Targets | E1–E10 met, or each miss accepted by Julia at G9. |
 | Engineering | `flutter analyze` and `flutter test` clean; ≥ 85% coverage on `lib/sim`; determinism, conservation and save/resume tests pass; `sim` has no Flutter or Flame import. |
 | Quality | QA PASS; 0 open P0/P1; design and copy reviews passed. |
-| Mobile | Portrait on 4.7"–6.9" phones; autosave on background; fully offline; EN + ES complete; AA contrast; works at the largest text size. |
+| Mobile | Landscape, both ways, on 4.7"–6.9" phones; autosave on background; fully offline; EN + ES complete; AA contrast; works at the largest text size. |
 | Process | A run-log entry per run; gate decisions recorded; no open `CR-xx`; worktrees and temporary branches removed. |
 | Release | Julia approves G9. |
 

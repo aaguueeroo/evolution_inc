@@ -2,7 +2,7 @@
 type: feature
 project: Evolution Inc
 tags: [feature, project/evolution-inc]
-status: in-progress
+status: shipped
 depends: ["[[summary-and-leaderboard]]", "[[save-and-resume]]", "[[stages-and-score]]"]
 updated: 2026-12-24
 ---

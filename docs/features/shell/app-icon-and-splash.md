@@ -2,7 +2,7 @@
 type: feature
 project: Evolution Inc
 tags: [feature, project/evolution-inc]
-status: in-progress
+status: needs-review
 depends: ["[[app-shell]]"]
 updated: 2026-12-24
 ---

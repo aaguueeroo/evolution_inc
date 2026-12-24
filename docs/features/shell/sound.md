@@ -2,7 +2,7 @@
 type: feature
 project: Evolution Inc
 tags: [feature, project/evolution-inc]
-status: in-progress
+status: needs-review
 milestone: M2
 depends: ["[[app-shell]]", "[[settings-and-languages]]", "[[hud-and-speed]]", "[[event-cards-and-offers]]"]
 updated: 2026-12-24
