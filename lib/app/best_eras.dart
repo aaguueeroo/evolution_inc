@@ -190,7 +190,10 @@ final class EraRecord {
   final List<StageCheck> needs;
 
   /// The run it is, whatever its score: seeds are drawn from 32 random bits.
-  bool isSameRun(EraRecord other) => seed == other.seed && origin == other.origin && difficulty == other.difficulty;
+  bool isSameRun(EraRecord other) => isRun(other.seed, other.origin, other.difficulty);
+
+  bool isRun(int seed, OriginId origin, Difficulty difficulty) =>
+      this.seed == seed && this.origin == origin && this.difficulty == difficulty;
 
   /// Whether it can enter Best eras (RANK-1): it ended on its own, or the
   /// player closed it after the epoch [minEraEpochs], as the game counts them.

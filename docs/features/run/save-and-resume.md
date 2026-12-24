@@ -52,3 +52,4 @@ The player can always stop and come back.
 - `lastDifficulty` lives in the settings, not in the save: settings without it, or with a level this version doesn't know, read as Normal.
 - **A saved era is never lost to a failure:** `RunStore` only reads an unreadable slot, and the first save of a new era is written over it (`saved` stays `UnreadableSave` until then). A failed `replaceSaved()` reads the slot again, so `saved` says whether the era is still there; the Title asks again while it is.
 - Best eras holds a run once (`EraRecord.isSameRun`), so ending a saved era again after a failure is safe.
+- An ended era that Best eras couldn't store stays in `RunStore` and is tried again before the next save and in `replaceSaved()`. Until it is stored, nothing is written over the slot (its last save), so closing the app loses only what came after that save. `resumeSaved()` drops it: the era goes on.
