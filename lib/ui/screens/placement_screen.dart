@@ -19,6 +19,7 @@ import '../names.dart';
 import '../routes.dart';
 import '../widgets/buttons.dart';
 import '../widgets/game_frame.dart';
+import '../widgets/map_first.dart';
 import '../widgets/page_strip.dart';
 import '../widgets/reading_order.dart';
 import '../widgets/side_panel.dart';
@@ -118,10 +119,12 @@ final class _PlacementScreenState extends State<PlacementScreen> {
           right: 0,
           child: ReadingOrder(
             2,
-            child: SidePanelSlot(
-              panel: chosen == null
-                  ? null
-                  : _StartPanel(key: ValueKey(chosen), region: chosen, onClose: _close, onPlace: () => _place(chosen)),
+            child: MapFirst(
+              child: SidePanelSlot(
+                panel: chosen == null
+                    ? null
+                    : _StartPanel(key: ValueKey(chosen), region: chosen, onClose: _close, onPlace: () => _place(chosen)),
+              ),
             ),
           ),
         ),

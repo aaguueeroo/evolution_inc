@@ -211,23 +211,6 @@
       }
     }
   },
-  "mapDialMoved": "{dial} {now}, normally {normal}, because of {cause}",
-  "@mapDialMoved": {
-    "placeholders": {
-      "dial": {
-        "type": "String"
-      },
-      "now": {
-        "type": "String"
-      },
-      "normal": {
-        "type": "String"
-      },
-      "cause": {
-        "type": "String"
-      }
-    }
-  },
   "a11yRegion": "{region}, {temperature}, {terrain}, food {food} of 5, {yourPopulation}, {rivals}",
   "@a11yRegion": {
     "placeholders": {
@@ -1038,18 +1021,21 @@
     }
   },
   "howtoTitle": "How to play",
-  "howto1": "**Place life.** Your species starts as one population. It grows, spreads and dies on its own.",
-  "howto2": "**Develop genes.** Spend EP on genes. Each one helps in some places and costs food everywhere.",
-  "howto3": "**Watch the world.** Climate shifts, routes open and close, rivals arrive. Big events are warned one epoch ahead.",
-  "howto4": "**Read the why.** Tap a region and «Why?» to see what moves your numbers.",
-  "howto5": "**Grow a society.** Intelligence 3, Cooperation and Communication make a society. Keep it together and knowledge grows.",
-  "howto6": "**Time.** An era has 24 epochs; an epoch is one minute at normal speed.",
-  "tutorial1": "This is your species. It grows and spreads on its own.",
-  "tutorial2": "You have EP for one gene. Genes help in some places and cost food everywhere.",
-  "tutorial3": "Hunger and stress push life into new regions. A new region gives EP.",
-  "tutorial4": "Complex life: new genes are open. Tap here to see what a society needs.",
-  "tutorial5": "A gene you develop now is ready before this starts. Drop it when it's over.",
-  "tutorial6": "Spreading costs cohesion. Knowledge only grows while your society holds together.",
+  "howto1": "**The goal.** Turn your species into a civilization before the era ends: 24 epochs of one minute at 1×.",
+  "howto2": "**Your species.** It starts as one population and grows, spreads and dies on its own. You guide its genes.",
+  "howto3": "**The map.** Drag it and pinch to zoom. Tap a region to see who lives there and why they grow or shrink.",
+  "howto4": "**EP.** Evolution Points come on their own: a large population and harsh places give more. Tap the bonuses on the map.",
+  "howto5": "**Genes.** Spend EP on genes. Each one helps in some places, costs food in all, and makes the next ones cost more.",
+  "howto6": "**The world.** The climate shifts, routes open and close, rivals arrive. Big events are warned one epoch ahead.",
+  "howto7": "**Society.** Intelligence 3, Cooperation and Communication form a society. The World button shows what you still need.",
+  "howto8": "**Civilization.** Knowledge grows while your society holds together. Fill its bar and you have a civilization.",
+  "tutorial1": "This is your species. It grows and spreads on its own. The goal: a civilization before the era ends.",
+  "tutorialMap": "Drag the map, and zoom with two fingers or this button. Tap a region to see what happens there.",
+  "tutorial2": "You have EP for one gene. Choose it in Genes: it helps in some places and costs food in all.",
+  "tutorial3": "Hunger and stress push life into new regions. Each one leaves a bonus on the map: tap it.",
+  "tutorial4": "Complex life. The way to a civilization is a society: see what it needs here or in World.",
+  "tutorial5": "A heat or cold gene you develop now is ready before this starts. Drop it when it's over.",
+  "tutorial6": "Fill the knowledge bar and you have a civilization. It only grows while cohesion holds.",
   "tutorialNext": "Next",
   "tutorialSkip": "Skip tutorial",
   "geneReadyInNode": "{epochs}",
@@ -1204,8 +1190,6 @@
   "fedThriving": "Thriving",
   "fedAtCapacity": "At capacity",
   "fedStarving": "Starving",
-  "traitShortHeat": "Heat",
-  "traitShortCold": "Cold",
   "cohesionTermBase": "Base",
   "cohesionTermCooperation": "Cooperation",
   "cohesionTermCommunication": "Communication",
@@ -1222,25 +1206,6 @@
   "tierSurvivor": "Survivor",
   "tierSociety": "Society",
   "tierCivilization": "Civilization",
-  "extinctCauseCold": "the cold took its last population",
-  "extinctCauseHeat": "the heat took its last population",
-  "extinctCauseHunger": "hunger took its last population",
-  "extinctCauseRival": "the {rival} hunted its last population",
-  "@extinctCauseRival": {
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      }
-    }
-  },
-  "extinctCauseEvent": "{event} took its last population",
-  "@extinctCauseEvent": {
-    "placeholders": {
-      "event": {
-        "type": "String"
-      }
-    }
-  },
   "legendUnknown": "? Not found yet",
   "legendLock": "Lock: not available yet; tap it to see why",
   "legendRing": "Ring: developing",
@@ -1250,20 +1215,6 @@
   "@a11yMap": {
     "placeholders": {
       "count": {
-        "type": "String"
-      }
-    }
-  },
-  "a11yPopulationMark": "{species}, {population}, {band}",
-  "@a11yPopulationMark": {
-    "placeholders": {
-      "species": {
-        "type": "String"
-      },
-      "population": {
-        "type": "String"
-      },
-      "band": {
         "type": "String"
       }
     }

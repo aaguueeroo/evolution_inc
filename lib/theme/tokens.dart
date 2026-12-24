@@ -121,6 +121,12 @@ abstract final class AppSize {
   static const stageMomentWidth = 400.0;
   static const stageMomentWidthWide = 440.0;
   static const coachMarkWidth = 270.0;
+  static const coachMarkMinWidth = 228.0;
+
+  /// Around the middle of the population a coach mark speaks of.
+  static const coachMarkClear = 32.0;
+  static const settingsWidth = 640.0;
+  static const settingsRowHeight = 56.0;
 
   /// From this width on, panels, cards and gaps take their wider sizes.
   static const wideScreen = 740.0;
@@ -177,9 +183,6 @@ abstract final class AppSize {
   /// A page's content on a tablet.
   static const pageMaxWidth = 900.0;
 
-  /// The column of the screens that don't have their landscape layout yet.
-  static const maxContentWidth = 440.0;
-
   /// Text scaling: panels, cards and lists up to 200%, the strip, the corner
   /// buttons and the map up to 130% (08 §7.2).
   static const maxTextScale = 2.0;
@@ -190,12 +193,6 @@ abstract final class AppSize {
 /// selected region) share one soft shadow (0, 8, 24, black 40%).
 abstract final class AppElevation {
   static const shadow = [BoxShadow(color: AppColors.shadow, blurRadius: 24, offset: Offset(0, 8))];
-}
-
-/// The sheet grabber (05 §3).
-abstract final class AppGrabber {
-  static const width = 36.0;
-  static const height = 4.0;
 }
 
 abstract final class AppRadius {
@@ -247,13 +244,10 @@ abstract final class SummaryMotion {
   static const mark = Duration(milliseconds: _mark);
   static const _mark = 160;
 
-  /// How long the nudge takes, the last one: `AppMotion.medium`.
-  static const _last = 220;
-
   /// The rest are filled from the start.
   static const marks = 4;
   static const nudge = card + (marks - 1) * markEvery + _mark;
-  static const whole = Duration(milliseconds: nudge + _last);
+  static final whole = AppMotion.medium + const Duration(milliseconds: nudge);
 }
 
 /// §2.2 and §2.3 game colors, as a theme extension so Flame components and

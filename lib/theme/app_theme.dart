@@ -77,12 +77,6 @@ ThemeData buildAppTheme() {
       titleTextStyle: AppType.title.copyWith(color: AppColors.textPrimary),
       contentTextStyle: AppType.body.copyWith(color: AppColors.textPrimary),
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: AppColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet))),
-      showDragHandle: true,
-      dragHandleColor: AppColors.outline,
-    ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.onAccent : AppColors.textSecondary),
       trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.accent : AppColors.surfaceRaised),

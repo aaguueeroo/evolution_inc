@@ -129,3 +129,15 @@ void onPhone(WidgetTester tester, [Size size = smallPhone]) {
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
 }
+
+/// The test's clock, as the time of a touch: `tapAt` and `startGesture` say
+/// zero every time, and the map tells a double tap by its touches' times.
+Duration touchTime(WidgetTester tester) => Duration(microseconds: tester.binding.clock.now().microsecondsSinceEpoch);
+
+/// A tap at the time it is, its finger down for [held].
+Future<void> touchAt(WidgetTester tester, Offset at, {Duration held = Duration.zero}) async {
+  final finger = await tester.createGesture();
+  await finger.down(at, timeStamp: touchTime(tester));
+  if (held > Duration.zero) await tester.pump(held);
+  await finger.up(timeStamp: touchTime(tester));
+}

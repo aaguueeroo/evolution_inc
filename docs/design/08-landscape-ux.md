@@ -467,20 +467,21 @@ Mockups 22, 45, 46. Strip: back, title, origin filters, then the **difficulty sw
 
 ### 6.12 Settings and How to play
 
-- **Settings:** strip with back; one column centered, max 640; rows of 56, label and help left, control right. Choices with three options are segmented controls (Language, Reduce motion). Order: Language · Pause for offers and warnings · Vibration · (Sound, when it ships) · Reduce motion · Show the tutorial again · version.
-- **How to play:** strip with back; six cards in a 3×2 grid (2×3 under 740 wide or above 130% text), each: 40 icon tile, bold lead-in, text. Scrolls.
+- **Settings:** strip with back; one column centered, max 640; rows of 56, label and help left, control right. Choices with three options are segmented controls (Language, Reduce motion). Order: Language · Pause for offers and warnings · Collect bonuses automatically · Vibration · Sounds · Reduce motion · How to play · Show the tutorial again · version.
+- **How to play:** strip with back; eight cards in a 4×2 grid (2×4 under 740 wide or above 130% text), each: 40 icon tile, bold lead-in, text. Scrolls.
 
 ### 6.13 Coach marks
 
-Mockup 23. `CoachMark` 270 wide, `accent` border, pointer toward its target, «Skip tutorial» left, **Next** right (48 targets). It never covers its target, the corner buttons, or the land it speaks of. Preferred side: right of the target; left if there isn't room; above for the corner buttons; below for the strip.
+Mockup 23. `CoachMark` 270 wide, `accent` border, pointer toward its target, «Skip tutorial» left, **Next** right (48 targets). It never covers its target, the corner buttons, a population, or the name of the land it speaks of, and covers as little of that land as it can. If the map is zoomed in, that land is framed first. Preferred side: right of the target; left if there isn't room, then above the land pointing down; above for the corner buttons; below for the strip.
 
 | # | Points at | Side | While it shows |
 |---|---|---|---|
 | 1 | The first circle | Right (left for Flats, Terraces) | Paused, zoom 1 |
+| Map | Map view button (zoom) | Left | Paused; ends with Next, or when the player moves the map |
 | 2 | Genes button | Above, aligned left | Paused |
 | 3 | The new population | Right or left | Running |
 | 4 | Stage chip | Below | Running |
-| 5 | Inside the first climate card, above its buttons | — | Paused |
+| 5 | Inside the first card of an event that changes the world's climate, above its buttons | — | Paused |
 | 6 | Stage chip (its meter) | Below | Running |
 
 Pickups need no beat: the first one ever shows its tag «Tap to collect» under it, once.

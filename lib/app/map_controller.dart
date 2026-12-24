@@ -5,7 +5,7 @@
 // move. The map never submits commands.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart' show EdgeInsets, Rect, Size;
+import 'package:flutter/painting.dart' show EdgeInsets, Offset, Rect, Size;
 
 import '../sim/sim.dart';
 
@@ -104,6 +104,11 @@ final class MapController {
   /// place things beside a region without knowing the map.
   final ValueNotifier<(Size, Map<RegionId, Rect>)?> layout = ValueNotifier(null);
 
+  /// Where on the screen the second tap of a double tap may still come. What
+  /// the first tap opened or moved there leaves that touch to the map
+  /// (`MapFirst`). Null when none can. Set by the map.
+  Offset? secondTapAt;
+
   /// The part of the map's box that the screen's chrome covers on each side
   /// (the strip, an open side panel, the safe-area insets). The map is drawn
   /// edge to edge; the camera frames the world, and keeps the selected region,
@@ -116,6 +121,13 @@ final class MapController {
   /// The latest camera request with a counter, so the same request can be
   /// made twice in a row.
   final ValueNotifier<(MapCameraRequest, int)?> camera = ValueNotifier(null);
+
+  /// Bumped each time the player drags or zooms the map with their own hands.
+  final ValueNotifier<int> playerMoves = ValueNotifier(0);
+
+  /// Where the map draws a region's populations right now, in the map's own
+  /// box. Installed by the map; what it answers changes with [layout].
+  Offset? Function(RegionId region)? populationsAt;
 
   void moveCamera(MapCameraRequest request) => camera.value = (request, (camera.value?.$2 ?? 0) + 1);
 

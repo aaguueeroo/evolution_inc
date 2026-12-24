@@ -67,9 +67,13 @@ Epoch 15 of a Water run during the Long Winter (debug preview).
 - **What a camera request asks wins over a finger on the map:** it ends the drag.
 - **Only a one-finger drag carries on by itself.** Two fingers never leave at the same instant, so the end of a pinch looks like a fast drag.
 - **A double tap goes to the map point of its first tap,** not to the place on the screen: the first tap can open a panel and move the camera.
+- **The second tap of a double tap is the map's,** also where the first one has just opened a panel or moved a button. Whatever opens or moves over the map after a tap on it goes inside `MapFirst` (`lib/ui/widgets/map_first.dart`), which leaves that one touch, there, to the map; the rest of the panel works at once.
+- **What a tap means is settled when its finger lands,** and a double tap is told by the touches' own times (first up to second down), never by a timer: on a busy phone timers run late. In tests, `tapAt` says time zero every time: use `touchAt` (`test/ui/test_app.dart`) on the map.
+- **A touch that had two fingers is never a tap,** whichever lifts last.
 - **A double tap is two near taps** (40 pt). Flutter's own reach (100 pt) takes two quick choices of neighboring lands as one double tap.
 - **Names keep their size at every zoom,** so what fits must be checked at zoom 1 on 667 × 375, in Spanish, at 130% text: a two-line name pushes its chip and marks down. `world_map_test.dart` compares the real rectangles: run it after touching an anchor in `map.json`.
-- **A bonus's touch area (48 × 48) wins over its land's,** and more quick taps on one just taken do nothing: they must not open the land or zoom.
+- **A bonus's touch area (48 × 48) wins over its land's,** and more quick taps on one just taken do nothing: they must not open the land or zoom. Nor must a touch on one that ends under the finger or is still fading out.
+- **A screen reader is told of a bonus once, when it comes** (`_say`), not by a live region on its button: that is read again each time the map comes back from under another screen.
 - **Three species draw at 80%** (`crowdScale`). Cinder Terraces and Furnace Spires have no room to spare: moving any of their anchors breaks the overlap test.
 - Shapes encode species; a new species type needs a new shape.
 

@@ -122,7 +122,29 @@ void main() {
     expect(s.controller.clock.value.paused, isTrue); // first run: paused for the tutorial
     // The tutorial's first beat lights the population just placed.
     expect(s.map.highlight.value, const MapHighlight(MapHighlightKind.regions, {RegionId('cinder_terraces')}, false));
-    expect(find.text('This is your species. It grows and spreads on its own.'), findsOneWidget);
+    expect(find.text('This is your species. It grows and spreads on its own. The goal: a civilization before the era ends.'), findsOneWidget);
+  });
+
+  testWidgets('placement: the second of two quick taps on a land zooms, and never places life', (tester) async {
+    final s = await openOriginPick(tester, settings: still);
+    await tap(tester, 'Fire');
+    await tap(tester, 'Choose Fire');
+    final (_, lands) = s.map.layout.value!;
+    for (final id in const [RegionId('cinder_terraces'), RegionId('furnace_spires')]) {
+      final land = lands[id]!.shift(tester.getTopLeft(find.byType(WorldMapView)));
+      for (final low in const [0.0, 0.3]) {
+        final at = land.center + Offset(0, land.height * low);
+        await touchAt(tester, at);
+        await tester.pump(const Duration(milliseconds: 150));
+        await touchAt(tester, at + const Offset(10, 6));
+        await tester.pumpAndSettle();
+        expect(s.map.zoom.value, 2, reason: '$id, $low');
+        expect(find.byType(GameScreen), findsNothing);
+        s.map.moveCamera(const ShowWholeWorld());
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
+    }
   });
 
   testWidgets('the only start region opens by itself; back closes its panel, and the arrow leaves', (tester) async {

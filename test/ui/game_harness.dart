@@ -2,11 +2,14 @@ import 'package:evolution_inc/app/app_scope.dart';
 import 'package:evolution_inc/app/game_controller.dart';
 import 'package:evolution_inc/app/persistence/repositories.dart';
 import 'package:evolution_inc/app/settings.dart';
+import 'package:evolution_inc/game/world_map_game.dart';
 import 'package:evolution_inc/game/world_map_view.dart';
 import 'package:evolution_inc/l10n/app_localizations.dart';
 import 'package:evolution_inc/sim/sim.dart';
+import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:evolution_inc/theme/app_theme.dart';
 import 'package:evolution_inc/ui/screens/game_screen.dart';
+import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,6 +87,29 @@ Future<void> settleFrames(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 300));
   }
 }
+
+/// The map drawn on the game screen.
+WorldMapGame gameOf(WidgetTester tester) =>
+    tester.widget<GameWidget<WorldMapGame>>(find.byWidgetPredicate((w) => w is GameWidget<WorldMapGame>)).game!;
+
+/// Leaves a bonus on [region], as the simulation does.
+Future<void> leaveBonus(
+  WidgetTester tester,
+  AppServices s,
+  RegionId region, {
+  double ep = 5,
+  PickupKind kind = PickupKind.naturalSelection,
+}) async {
+  final c = s.controller, sim = c.simulation!;
+  final came = debugStateOf(sim).player.addPickup(kind, region, ep, tick: sim.snapshot.tick, ttlTicks: sim.content.balance.pickupTtlTicks);
+  c
+    ..submit(const DropGene(Traits.communication)) // a rejected command republishes the snapshot
+    ..debugPublish([came]);
+  await tester.pump(const Duration(milliseconds: 16));
+}
+
+/// Where the bonus of [region] stands.
+Offset bonusAt(WidgetTester tester, RegionId region) => gameOf(tester).pickupSpot(region);
 
 final class GameHost extends StatelessWidget {
   const GameHost({super.key});

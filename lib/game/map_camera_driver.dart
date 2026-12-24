@@ -230,6 +230,7 @@ final class MapCameraDriver {
     final frame = _frame;
     if (frame == null || !_held) return;
     _held = false;
+    map.playerMoves.value++;
     final rest = frame.rest(_pose);
     if (rest != _pose) {
       _go(rest);
@@ -243,6 +244,7 @@ final class MapCameraDriver {
   void wheel(Offset focus, double delta) {
     final frame = _frame;
     if (frame == null || _held) return;
+    map.playerMoves.value++;
     final zoom = (_target.zoom * math.exp(-delta * _wheelZoom)).clamp(1.0, MapCameraSize.maxZoom);
     _stay(frame.rest(frame.zoomAround(_target, focus, zoom)), duration: AppMotion.fast);
   }
@@ -253,6 +255,7 @@ final class MapCameraDriver {
   void doubleTap(Offset point) {
     final frame = _frame;
     if (frame == null) return;
+    map.playerMoves.value++;
     if (_target.zoom > MapCameraSize.wholeWorldUpTo) {
       _showWholeWorld();
     } else {
