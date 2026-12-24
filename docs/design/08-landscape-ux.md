@@ -71,7 +71,7 @@ Left group, in this order, 10 apart (18 from 740 wide): **epoch** (`number`, «/
 - **Society meter (stage 3+):** two bars of 34×4 under the stage name, inside the stage chip: cohesion (accent, with the needed-level tick; `warning` below it) and knowledge (`textPrimary`). No second row.
 - **Taps:** stage chip → World panel, Stage tab (Society tab from stage 3). Population and EP → Species panel. Epoch is not a button.
 - **Speed control:** pause/play · 1× · 2× · 4×. **Pause only pauses**; the segment turns into Play with the `accent` fill. Play resumes at the last speed. Tapping a speed while paused resumes at that speed. The menu is its own button (LX-02).
-- **EP gain:** when EP arrive in one go (pickup, stage), a light tag «+5» (`textPrimary` fill, `canvas` text, `numberSmall`) shows right of «EP» for 1.6 s. It is laid over empty space: nothing in the strip moves.
+- **EP gain:** when EP arrive in one go (pickup, stage), a light tag «+5» (`textPrimary` fill, `canvas` text, `numberSmall`) shows right of «EP» for 1.6 s. It is laid over empty space: nothing in the strip moves. With no room beside «EP» it takes the place of «EP», never of the number; the stage's name gives way if that needs it.
 - **If it doesn't fit** (130% text, long Spanish): first the stage chip drops its name and keeps the icon and the meter; then the gaps go to 6. Never smaller text, never a cut number.
 
 ### 2.2 The corner buttons
@@ -84,7 +84,7 @@ Left group, in this order, 10 apart (18 from 740 wide): **epoch** (`number`, «/
 
 ### 2.3 News line
 
-`AppBanner` in a new place: one line of news at a time between the corner buttons, 4 s (8 s above 130% text), icon 20 + `label`, up to two lines (then 48 high); warnings have the 4 pt `warning` left edge. Tap (touch height 48) → the place it names; swipe down → dismiss. It is transient: nothing on the map depends on what's under it, and no name or temperature chip lies there at zoom 1. With a panel open it centers in the space left of the map view button; under 200 pt of room it takes two lines.
+`AppBanner` in a new place: one line of news at a time between the corner buttons, 4 s (8 s above 130% text), icon 20 + `label`, up to two lines (then 48 high); warnings have the 4 pt `warning` left edge. Tap (touch height 48) → the place it names; swipe down → dismiss. A touch on a bonus under it takes the bonus. It is transient: nothing on the map depends on what's under it, and no name or temperature chip lies there at zoom 1. With a panel open it centers in the space left of the map view button; under 200 pt of room it takes two lines.
 
 ### 2.4 World condition chip
 
@@ -306,7 +306,7 @@ Display only; no rule reads it. `world.json` stays the source for names, dials, 
 | State | What shows |
 |---|---|
 | Running | As drawn |
-| Paused by the player | Play segment filled; a «Paused» chip (`hudPaused`, 28 high, `surface`) centered 10 under the strip; migration and pulses stand still. The map isn't dimmed: pausing to look is normal play |
+| Paused by the player | Play segment filled; a «Paused» chip (`hudPaused`, 28 high, `surface`) at the bottom, where the news comes: a news line takes its place while it shows; migration and pulses stand still. The map isn't dimmed: pausing to look is normal play |
 | Card open | §6.8 |
 | First seconds of an era | One circle, 50 EP, Genes badge |
 | Extinct | The lands lose color over 2 s (reduce motion: at once), then Summary |

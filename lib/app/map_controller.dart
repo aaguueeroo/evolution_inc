@@ -5,7 +5,7 @@
 // move. The map never submits commands.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart' show EdgeInsets, Rect, Size;
+import 'package:flutter/painting.dart' show EdgeInsets, Offset, Rect, Size;
 
 import '../sim/sim.dart';
 
@@ -94,6 +94,10 @@ final class MapController {
   /// The bonus the player tapped, by its id: whoever runs the game collects it
   /// (`CollectPickup`). With a counter, so each tap is told.
   final ValueNotifier<(int, int)?> pickup = ValueNotifier(null);
+
+  /// Whether a touch at a point of the screen is on a bonus. Installed by the
+  /// map, for what lies over it to let those touches through.
+  bool Function(Offset point)? pickupAt;
 
   /// A region to shake (a tap the screen refuses), with a counter so the same
   /// region can shake again.

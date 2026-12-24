@@ -7,6 +7,7 @@ import 'package:evolution_inc/ui/play/gene_pane.dart';
 import 'package:evolution_inc/ui/play/gene_tree.dart';
 import 'package:evolution_inc/ui/screens/genes_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'game_harness.dart';
@@ -106,6 +107,52 @@ void main() {
     expect(find.byType(GenesScreen), findsOneWidget);
   });
 
+  testWidgets('a «?» names only the parents already found; a chain\'s end is its trait\'s highest level', (tester) async {
+    final handle = tester.ensureSemantics();
+    final (s, _) = await pumpGame(tester, settings: played);
+    final player = debugStateOf(s.controller.simulation!).player;
+    Future<void> reveal(String id) async {
+      player.revealed.add(GeneId(id));
+      s.controller.submit(const DropGene(Traits.communication)); // republish
+      await tester.pumpAndSettle();
+    }
+
+    await reveal('kin_bonds');
+    await openGenes(tester);
+    await tester.tap(find.text('Mind'));
+    await tester.pumpAndSettle();
+    // Common Larder, from Kin Bonds and Thrift Cells, still a «?» at most.
+    expect(find.text('+ Thrift Cells'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Thrift Cells')), findsNothing);
+    await reveal('thrift_cells');
+    expect(find.text('+ Thrift Cells'), findsOneWidget);
+    expect(find.bySemanticsLabel('Not found yet, needs Thrift Cells and Kin Bonds'), findsOneWidget);
+
+    // Water starts one level up in Efficiency.
+    await reveal('quiet_metabolism');
+    await tester.tap(find.text('Survival'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(RegExp('^Quiet Metabolism, Efficiency level 3,')), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('with the legend open, the gene chosen comes back at a tap', (tester) async {
+    await pumpGame(tester, settings: played);
+    await openGenes(tester);
+    final node = find.widgetWithText(GeneNode, 'Frost Lattice');
+    await tester.tap(node);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('What the marks mean'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GenesLegendPane), findsOneWidget);
+    await tester.tap(node);
+    await tester.pumpAndSettle();
+    expect(find.byType(GenePane), findsOneWidget);
+    await tester.tap(node);
+    await tester.pumpAndSettle();
+    expect(find.byType(GenesSpeciesPane), findsOneWidget);
+  });
+
   testWidgets('«See genes» on a warning opens the gene that answers it', (tester) async {
     final (s, _) = await pumpGame(tester, settings: played);
     for (final (event, gene) in [('long_winter', 'Frost Lattice'), ('warm_pulse', 'Ember Skin')]) {
@@ -141,7 +188,24 @@ void main() {
           // It opens on the last tier found, Mind's fourth too.
           final last = genes.where((g) => g.tree == tree.id).reduce((a, b) => b.tier > a.tier ? b : a);
           expect(tester.getRect(find.text(last.name.inLanguage(language)).first).right, lessThanOrEqualTo(pane));
+          // The parents from other trees, whole.
+          for (final chip in find.textContaining('+ ').evaluate()) {
+            await tester.ensureVisible(find.byWidget(chip.widget));
+            await tester.pumpAndSettle();
+            final r = tester.getRect(find.byWidget(chip.widget));
+            expect(r.left, greaterThanOrEqualTo(insets.left), reason: '${chip.widget}');
+            expect(r.right, lessThanOrEqualTo(pane), reason: '${chip.widget}');
+          }
           for (final g in genes.where((g) => g.tree == tree.id)) {
+            // Its name, with no word broken in two.
+            final name = tester.renderObject<RenderParagraph>(
+              find.descendant(of: find.text(g.name.inLanguage(language)), matching: find.byType(RichText)).first,
+            );
+            for (final word in RegExp(r'\S+').allMatches(g.name.inLanguage(language))) {
+              final lines = name.getBoxesForSelection(TextSelection(baseOffset: word.start, extentOffset: word.end)).map((b) => b.top);
+              expect(lines.toSet(), hasLength(1), reason: word.group(0));
+            }
+            expect(name.didExceedMaxLines, isFalse, reason: g.id.value);
             final node = find.ancestor(of: find.text(g.name.inLanguage(language)), matching: find.byType(GeneNode)).first;
             await tester.ensureVisible(node);
             await tester.pumpAndSettle();

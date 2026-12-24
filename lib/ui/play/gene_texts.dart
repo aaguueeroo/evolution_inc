@@ -1,5 +1,7 @@
 // Texts about genes, from data and the snapshot (07 §8; OI-31 effects).
 
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -21,13 +23,13 @@ final class GeneTexts {
   AppLocalizations get l10n => names.l10n;
 
   /// The trait level a gene gives: the origin's bias plus its place in its
-  /// trait's chain (data, not a rule).
+  /// trait's chain (data, not a rule), up to the trait's highest.
   int? levelGiven(GeneDef gene) {
     final trait = gene.trait;
     if (trait == null) return null;
     final chain = [for (final g in content.genes) if (g.trait == trait) g]..sort((a, b) => a.tier.compareTo(b.tier));
     final bias = origin != null && content.originById[origin]!.traitBias == trait ? 1 : 0;
-    return bias + chain.indexOf(gene) + 1;
+    return math.min(bias + chain.indexOf(gene) + 1, content.traitById[trait]!.maxLevel);
   }
 
   /// The effects block (OI-31): trait level, each modifier signed, and last
@@ -67,6 +69,13 @@ final class GeneTexts {
         ModifierKey.upkeep => l10n.modUpkeep,
         ModifierKey.predationLoss => l10n.modPredationLoss,
       };
+
+  /// The parents of [gene] the player has found: one that is still a «?», or
+  /// nowhere yet, isn't given away.
+  List<GeneId> foundParents(GeneDef gene, Snapshot s) => [
+        for (final p in gene.requires)
+          if (s.genes.firstWhere((g) => g.id == p).display case != GeneDisplay.hidden && != GeneDisplay.unknown) p,
+      ];
 
   /// The first parent not yet owned (for «Needs …»).
   String missingParent(GeneDef gene, Snapshot s) {

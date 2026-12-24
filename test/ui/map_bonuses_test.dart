@@ -3,6 +3,7 @@ import 'package:evolution_inc/app/settings.dart';
 import 'package:evolution_inc/game/world_map_game.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
+import 'package:evolution_inc/ui/play/news.dart';
 import 'package:evolution_inc/ui/play/world_panel.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
@@ -63,6 +64,23 @@ void main() {
     expect(map.selected.value, crown);
     expect(find.byType(WorldPanel), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a bonus under the news can be taken; the rest of the line still dismisses it', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played);
+    const terraces = RegionId('cinder_terraces');
+    await leaveBonus(tester, s, terraces);
+    s.controller.debugPublish(const [RegionSettled(crown, SpeciesId.player, firstTimeForPlayer: true)]);
+    await settleFrames(tester);
+    final news = find.byType(NewsLine);
+    expect(tester.getRect(news).contains(at(tester, terraces)), isTrue);
+    await tester.tapAt(at(tester, terraces));
+    await settleFrames(tester);
+    expect(s.controller.snapshot.value!.pickups, isEmpty);
+    expect(news, findsOneWidget);
+    await tester.tap(news);
+    await settleFrames(tester);
+    expect(news, findsNothing);
   });
 
   testWidgets('the first bonus ever shows its tip until it is gone, and no other does', (tester) async {

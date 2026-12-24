@@ -33,7 +33,7 @@ The frame around the world map during play, in landscape.
 
 `docs/design/08-landscape-ux.md` §2 (frame), §6.4 (game screen), §6.7 (Stage tab), §6.9 (menu), §6.14 (failed save), §7.3 (reading order); wording and queue rules in `docs/design/05-ux-ui-spec.md` §5.10.
 
-Components (`lib/ui/play/`): `GameStrip` (`StageChip`, `SpeedControl`, `EraBar`, `SocietyMeter`), `CornerButton`, `GenesButton`, `MapViewButton`, `TopChips` (`WorldConditionChip`, `PausedChip`), `NewsArea`, `StageMoment`, `StageTab`, `showGameMenu`.
+Components (`lib/ui/play/`): `GameStrip` (`StageChip`, `SpeedControl`, `EraBar`, `SocietyMeter`), `CornerButton`, `GenesButton`, `MapViewButton`, `WorldConditionChip`, `PausedChip`, `NewsArea`, `StageMoment`, `StageTab`, `showGameMenu`.
 
 ## Screens
 
@@ -63,5 +63,5 @@ iOS, Spanish phone, epoch 16 of a Water run (debug preview). The running shot pr
 - `lib/ui/widgets/game_frame.dart` holds the frame's geometry: the side inset used on both sides, the strip, the panel and card widths, and what covers the map (`MapController.cover`). Nothing else computes it.
 - The game screen decides what may show: one thing at a time: cards first (`_drainCards`), then the stage moment, then the coach mark, then news (`_holdNews`); news and the stage moment also wait while Genes is open. An interrupted coach mark comes back; an interrupted news line starts over.
 - The menu gives back the clock it found; only Resume plays. Pause never opens the menu.
-- The epoch stays in the strip while paused; «Paused» is a chip on the map, hidden while a coach mark shows. `TopChips` lays it out beside the world condition chip, so they never overlap.
+- The epoch stays in the strip while paused; «Paused» is a chip on the map, hidden while a coach mark shows: `NewsArea` shows it while there is no news.
 - A failed autosave is counted by `RunStore.failedAutosaves` and shown as news; `saveAndClose` keeps the run open when it fails, `closeUnsaved` leaves with the last good save.

@@ -9,6 +9,7 @@ import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../names.dart';
+import '../widgets/labelled_button.dart';
 import '../widgets/side_panel.dart';
 import 'society_tab.dart';
 
@@ -98,11 +99,10 @@ final class _CheckRow extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        button: onTap != null,
+  Widget build(BuildContext context) => LabelledButton(
         label: met ? '$text, ${context.l10n.stageCheckDone}' : text,
-        excludeSemantics: true,
-        child: InkWell(
+        onTap: onTap,
+        builder: (onTap) => InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadius.chip),
           child: ConstrainedBox(

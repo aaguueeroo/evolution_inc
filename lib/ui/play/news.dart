@@ -5,7 +5,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show BoxHitTestResult, RenderProxyBox;
 
+import '../../app/map_controller.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
@@ -82,39 +84,69 @@ final class NewsQueue extends ChangeNotifier {
 }
 
 final class NewsArea extends StatelessWidget {
-  const NewsArea({super.key, required this.queue});
+  const NewsArea({super.key, required this.queue, this.idle});
 
   final NewsQueue queue;
+
+  /// What stands there while there is no news.
+  final Widget? idle;
 
   static const _secondHalf = Interval(0.5, 1);
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-        listenable: queue,
-        builder: (context, _) {
-          final item = queue.current;
-          return AnimatedSwitcher(
-            // Two halves: the old line goes before the new one comes.
-            duration: (context.reduceMotion ? AppMotion.fast : AppMotion.medium) * 2,
-            switchInCurve: _secondHalf,
-            switchOutCurve: _secondHalf,
-            child: item == null
-                ? const SizedBox.shrink()
-                : Dismissible(
-                    key: ValueKey(item),
-                    direction: DismissDirection.down,
-                    onDismissed: (_) => queue.dismiss(),
-                    child: NewsLine(
-                      item: item,
-                      onTap: () {
-                        queue.dismiss();
-                        item.onTap?.call();
-                      },
+  Widget build(BuildContext context) => _PickupsThrough(
+        map: context.services.map,
+        child: ListenableBuilder(
+          listenable: queue,
+          builder: (context, _) {
+            final item = queue.current;
+            return AnimatedSwitcher(
+              // Two halves: the old line goes before the new one comes.
+              duration: (context.reduceMotion ? AppMotion.fast : AppMotion.medium) * 2,
+              switchInCurve: _secondHalf,
+              switchOutCurve: _secondHalf,
+              child: item == null
+                  ? idle ?? const SizedBox.shrink()
+                  : Dismissible(
+                      key: ValueKey(item),
+                      direction: DismissDirection.down,
+                      onDismissed: (_) => queue.dismiss(),
+                      child: NewsLine(
+                        item: item,
+                        onTap: () {
+                          queue.dismiss();
+                          item.onTap?.call();
+                        },
+                      ),
                     ),
-                  ),
-          );
-        },
+            );
+          },
+        ),
       );
+}
+
+/// Over the map, but not in the way of its bonuses: a touch on one is the
+/// map's.
+final class _PickupsThrough extends SingleChildRenderObjectWidget {
+  const _PickupsThrough({required this.map, required super.child});
+
+  final MapController map;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderPickupsThrough(map);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderPickupsThrough renderObject) => renderObject.map = map;
+}
+
+final class _RenderPickupsThrough extends RenderProxyBox {
+  _RenderPickupsThrough(this.map);
+
+  MapController map;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      !(map.pickupAt?.call(localToGlobal(position)) ?? false) && super.hitTest(result, position: position);
 }
 
 /// One line of news, as wide as its text.

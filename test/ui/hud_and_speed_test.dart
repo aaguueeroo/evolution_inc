@@ -2,10 +2,13 @@ import 'package:evolution_inc/app/game_controller.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:evolution_inc/sim/state/run_state.dart';
+import 'package:evolution_inc/theme/tokens.dart';
+import 'package:evolution_inc/ui/play/game_strip.dart';
 import 'package:evolution_inc/ui/play/gene_pane.dart';
 import 'package:evolution_inc/ui/play/news.dart';
 import 'package:evolution_inc/ui/screens/game_screen.dart';
 import 'package:evolution_inc/ui/screens/summary_screen.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'game_harness.dart';
@@ -18,7 +21,7 @@ void main() {
     expect(find.text('Paused'), findsOneWidget);
     expect(find.text('1/24'), findsOneWidget);
     s.controller.play();
-    await tester.pump();
+    await settleFrames(tester);
     expect(find.text('Paused'), findsNothing);
     expect(find.text('1/24'), findsOneWidget);
     s.controller.pause();
@@ -38,6 +41,35 @@ void main() {
     expect(find.bySemanticsLabel(RegExp(r'^Stage, Society, cohesion enough, knowledge 10%')), findsOneWidget);
     expect(tester.takeException(), isNull);
     handle.dispose();
+  });
+
+  testWidgets('points that arrive in one go never cover the EP\'s number (08 §2.1)', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played);
+    final c = s.controller;
+    for (final ep in [42.0, 1042.0, 88888.0]) {
+      debugStateOf(c.simulation!).player.ep = ep;
+      c
+        ..submit(const DropGene(Traits.communication)) // republishes the snapshot
+        ..debugPublish([EpBonus(125, EpBonusReason.values.first, '')]);
+      await tester.pump();
+      final number = tester.getRect(find.text(ep == 42 ? '42' : (ep == 1042 ? '1,042' : '88,888')));
+      final gain = tester.getRect(find.ancestor(of: find.textContaining(RegExp(r'^\+\d')), matching: find.byType(DecoratedBox)).first);
+      expect(gain.left, greaterThanOrEqualTo(number.right), reason: '$ep');
+      expect(gain.right, lessThanOrEqualTo(tester.getRect(find.byType(SpeedControl)).left), reason: '$ep');
+      await tester.pump(AppMotion.epGain);
+    }
+  });
+
+  testWidgets('news waits while Genes is open (08 §2.3)', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played);
+    await tester.tap(find.text('Genes'));
+    await settleFrames(tester);
+    s.controller.debugPublish(const [RegionSettled(RegionId('pale_crown'), SpeciesId.player, firstTimeForPlayer: true)]);
+    await tester.pump(AppMotion.bannerLong);
+    expect(find.text('New region: Pale Crown', skipOffstage: false), findsNothing);
+    await tester.tap(find.byTooltip('Back'));
+    await settleFrames(tester);
+    expect(find.text('New region: Pale Crown'), findsOneWidget);
   });
 
   testWidgets('speeds change the clock; pause only pauses, and Play goes on at the last speed', (tester) async {

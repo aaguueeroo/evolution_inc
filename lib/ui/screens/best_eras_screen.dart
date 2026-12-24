@@ -12,6 +12,7 @@ import '../context_ext.dart';
 import '../names.dart';
 import '../routes.dart';
 import '../widgets/buttons.dart';
+import '../widgets/labelled_button.dart';
 import '../widgets/screen_header.dart';
 import 'summary_screen.dart';
 
@@ -94,12 +95,11 @@ final class _Filter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = selected ? AppColors.onAccent : AppColors.textPrimary;
-    return Semantics(
-      button: true,
+    return LabelledButton(
       selected: selected,
       label: label,
-      excludeSemantics: true,
-      child: Material(
+      onTap: onTap,
+      builder: (onTap) => Material(
         color: selected ? AppColors.accent : AppColors.surfaceRaised,
         borderRadius: BorderRadius.circular(AppRadius.chip),
         child: InkWell(
@@ -141,19 +141,17 @@ final class LeaderboardRow extends StatelessWidget {
     final details = l10n.leaderboardRow(f.whole(r.endEpoch ?? r.epochsSurvived), f.population(r.peakPopulation));
     final date = DateFormat.yMMMd(l10n.localeName).format(r.endedAt.toLocal());
     final tier = tierName(context, r.tier);
-    return Semantics(
-      container: true,
-      button: true,
+    return LabelledButton(
       label: l10n.a11yLeaderboardRow('$rank', tier, f.whole(r.score), names.origin(r.origin), details, date),
-      excludeSemantics: true,
-      child: Material(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => SummaryView(record: r, readOnly: true)),
+      ),
+      builder: (onTap) => Material(
         color: AppColors.surfaceRaised,
         borderRadius: BorderRadius.circular(AppRadius.card),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => SummaryView(record: r, readOnly: true)),
-          ),
+          onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(AppSpace.m),
             child: Row(

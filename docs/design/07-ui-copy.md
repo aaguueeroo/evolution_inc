@@ -534,7 +534,7 @@ All other `region*`, `route*`, `cause*` and `fedBand*` keys: unchanged. None nam
 | `geneReadyIn`, `geneDropsIn`, `geneReadyInNode`, `geneDropsInNode` | | | | unchanged: nodes and the Species panel, where there's less room |
 | `geneDevelopsIn` | | | | removed: replaced by `geneReadyInTime` |
 | `genesTimeStopped` | Time stands still while you're here. | Aquí el tiempo está parado. | 40 | new line (`caption`) under the progress bar: the game pauses in Genes (LX-01), so a bar that doesn't move needs a reason |
-| `genesPriceNote` | Each gene you have makes the next ones cost more. | Cada gen que tienes encarece los siguientes. | 60 | new line (`caption`, secondary): on top of «Your species» in the pane, and in the pane of every gene not yet developed, above the flavor |
+| `genesPriceNote` | Each gene you have makes the next ones cost more. | Cada gen que tienes encarece los siguientes. | 60 | new line (`caption`, secondary): on top of «Your species» in the pane; in a gene's pane only when the EP are short, under its action |
 | `genesNextAffordable` | Next gene affordable in about {epochs}. | Próximo gen asequible en {epochs}, aprox. | 50 | changed in Spanish only: «en unas 1 época» was wrong |
 | `legendLock` | Lock: not available yet; tap it to see why | Candado: aún no disponible; tócalo para ver por qué | 80 | changed: the node only says «Locked» now |
 | `a11yGeneAffordable` | {cost} EP, you can develop it | {cost} PE, puedes desarrollarlo | | new; the `{status}` of `a11yGeneNode` when affordable |

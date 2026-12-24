@@ -264,6 +264,8 @@ final class LogTile extends StatelessWidget {
       child: Semantics(
         button: onTap != null,
         label: item.semantics,
+        // Its own words hide the line's texts, and with them its tap.
+        onTap: item.semantics == null ? null : onTap,
         excludeSemantics: item.semantics != null,
         child: Material(
           color: AppColors.surfaceRaised,

@@ -713,6 +713,7 @@ final class _GameScreenState extends State<GameScreen> {
     final world = snap.events.where((e) => e.phase == EventPhase.active && e.target.isWorld).firstOrNull;
     final extinct = _ending && snap.outcome?.outcome == RunOutcome.extinct;
     final moment = _showingCards ? null : _stageMoment;
+    final paused = clock.paused && snap.status == RunStatus.running && moment == null && _beat == null;
 
     // The reader's order (08 §7.3), whatever is painted over what.
     Widget ordered(double order, Widget child) =>
@@ -736,17 +737,14 @@ final class _GameScreenState extends State<GameScreen> {
           ),
         ),
         if (!_showingCards) ...[
-          if (_beat == null)
+          if (_beat == null && world != null)
             Positioned(
               top: frame.stripBottom,
-              left: 0,
+              left: frame.side,
               right: covered,
-              child: TopChips(
-                side: frame.side,
-                condition: world == null
-                    ? null
-                    : ordered(2, WorldConditionChip(event: world.event, onTap: () => _openWorld(WorldTab.log))),
-                paused: clock.paused && snap.status == RunStatus.running && moment == null,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: ordered(2, WorldConditionChip(event: world.event, onTap: () => _openWorld(WorldTab.log))),
               ),
             ),
           Positioned(
@@ -796,7 +794,7 @@ final class _GameScreenState extends State<GameScreen> {
             left: frame.side + corner + AppSpace.s,
             right: right + (panel == null ? corner : AppSize.touchTarget) + AppSpace.s,
             bottom: frame.bottom + 6,
-            child: Center(heightFactor: 1, child: ordered(8, NewsArea(queue: _news))),
+            child: Center(heightFactor: 1, child: ordered(8, NewsArea(queue: _news, idle: paused ? const PausedChip() : null))),
           ),
         ],
         Positioned(

@@ -70,6 +70,14 @@ RejectionReason? eligibility(
   return null;
 }
 
+/// The first gene the player has, or is developing, that needs [gene].
+GeneId? holderOf(GeneId gene, SpeciesState sp, ContentCatalog c) {
+  for (final g in c.genes) {
+    if (g.requires.contains(gene) && (sp.owned.contains(g.id) || _developing(sp, g.id))) return g.id;
+  }
+  return null;
+}
+
 /// GENE-7's target for [trait], or why there is none.
 ({GeneDef? gene, RejectionReason? reason, String? ref}) dropTarget(TraitId trait, RunState s, ContentCatalog c) {
   final sp = s.playerSpecies;
@@ -82,9 +90,8 @@ RejectionReason? eligibility(
     }
   }
   if (target == null) return (gene: null, reason: RejectionReason.nothingToDrop, ref: null);
-  for (final g in c.genes) {
-    final holds = sp.owned.contains(g.id) || _developing(sp, g.id);
-    if (holds && g.requires.contains(target.id)) return (gene: null, reason: RejectionReason.requiredBy, ref: g.id.value);
+  if (holderOf(target.id, sp, c) case final holder?) {
+    return (gene: null, reason: RejectionReason.requiredBy, ref: holder.value);
   }
   final busy = sp.progress.any((p) => p.drop && c.geneById[p.gene]!.trait == trait);
   if (busy) return (gene: null, reason: RejectionReason.alreadyDropping, ref: null);

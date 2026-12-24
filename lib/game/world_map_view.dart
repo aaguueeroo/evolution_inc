@@ -79,6 +79,12 @@ final class _WorldMapViewState extends State<WorldMapView> {
       );
       _dress();
     });
+    s.map.pickupAt = _pickupAt;
+  }
+
+  bool _pickupAt(Offset point) {
+    final box = context.findRenderObject();
+    return _game!.driver.frame != null && box is RenderBox && _game!.pickupAt(box.globalToLocal(point)) != null;
   }
 
   /// Gives the game the app's texts and settings.
@@ -139,6 +145,7 @@ final class _WorldMapViewState extends State<WorldMapView> {
     _forgetCollected?.cancel();
     _collected.dispose();
     s.settings.removeListener(_dress);
+    if (s.map.pickupAt == _pickupAt) s.map.pickupAt = null;
     super.dispose();
   }
 
