@@ -183,24 +183,11 @@ void main() {
     if (leftOver.isEmpty) expect(lateTotal, total);
   });
 
-  /// A player who collects some pickups and buys the first gene it can.
-  void play(Simulation sim, int untilTick, [List<SimEvent>? out]) {
-    while (sim.snapshot.tick < untilTick && sim.snapshot.status == RunStatus.running) {
-      for (final p in sim.snapshot.pickups.where((p) => p.id.isOdd && p.ticksLeft < 20)) {
-        out?.addAll(sim.submit(CollectPickup(p.id)).events);
-      }
-      final g = sim.snapshot.tick % 37 == 0 ? sim.snapshot.genes.where((g) => g.affordable).firstOrNull : null;
-      if (g != null) out?.addAll(sim.submit(BuyGene(g.id)).events);
-      final r = sim.step();
-      out?.addAll(r.events);
-    }
-  }
-
   test('determinism and replay hold with collections', () {
     final a = started(), z = started();
     final ea = <SimEvent>[], ez = <SimEvent>[];
-    play(a, 600, ea);
-    play(z, 600, ez);
+    playScript(a, 600, ea);
+    playScript(z, 600, ez);
     expect(ea.whereType<PickupCollected>().where((e) => !e.auto), isNotEmpty);
     expect(jsonEncode([for (final e in ez) e.toJson()]), jsonEncode([for (final e in ea) e.toJson()]));
     expect(jsonEncode(z.toSave()), jsonEncode(a.toSave()));
@@ -223,8 +210,8 @@ void main() {
     List<Object> shown(Simulation s) => [for (final p in s.snapshot.pickups) (p.id, p.region, p.kind, p.value, p.ticksLeft)];
     expect(shown(loaded), shown(whole));
     final a = <SimEvent>[], z = <SimEvent>[];
-    play(whole, 900, a);
-    play(loaded, 900, z);
+    playScript(whole, 900, a);
+    playScript(loaded, 900, z);
     expect(jsonEncode([for (final e in z) e.toJson()]), jsonEncode([for (final e in a) e.toJson()]));
     expect(jsonEncode(loaded.toSave()), jsonEncode(whole.toSave()));
     // Every pickup event also reads back.

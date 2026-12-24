@@ -32,5 +32,6 @@ The game reads its whole world from `assets/data/*.json` (world, origins, traits
 ## Context for agents
 
 - **No balance number lives in code.** Every constant comes from `balance.json` through the catalog; a number in Dart that tunes the game is a bug.
+- **Difficulty levers** live in `balance.json` `difficulty` and apply in `Balance.withLevers` and `RivalDef.withLevers`; a new lever is a field of `DifficultyDef`, its line there, and a case in `test/sim/difficulty_test.dart`. V-21 re-runs V-14 and V-15 on each level's effective catalog.
 - The validator mirrors `docs/design/schemas/README.md`; when the Game Systems Designer adds or changes a V-rule (a change request), this validator and its fixture change in the same branch.
 - Content texts may contain numbers that tuning can change; the list to re-check is in `docs/design/04-balance-report.md` §9 (OI-37).

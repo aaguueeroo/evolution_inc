@@ -36,6 +36,12 @@ final class Genome {
     for (final m in sp.modifiers) {
       if (epoch < m.untilEpoch) mods[m.key] = (mods[m.key] ?? 1) * m.factor;
     }
+    // DIFF-2: the level's factors on the player's species, never on a rival.
+    if (sp.isPlayer) {
+      for (final m in c.balance.playerModifiers.entries) {
+        mods[m.key] = (mods[m.key] ?? 1) * m.value;
+      }
+    }
     // DER-1: U(x). Terms are summed in ascending order (§7.2 #3).
     final terms = <double>[
       for (final t in c.traits) t.upkeepPerLevel * levels[t.id]!,

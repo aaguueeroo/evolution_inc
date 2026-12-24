@@ -22,7 +22,7 @@ void main() {
   test('the controller starts paused, runs while playing, and publishes once per batch', () {
     final ticks = ManualTicks();
     final c = GameController(content: testContent, seeds: FixedSeeds(), ticks: ticks);
-    c.newRun(const OriginId('water'));
+    c.newRun(const OriginId('water'), Difficulty.gentle);
     expect(c.snapshot.value!.status, RunStatus.awaitingPlacement);
     expect(c.clock.value.paused, isTrue);
     c.submit(const PlaceLife(RegionId('brimming_basin')));
@@ -49,7 +49,7 @@ void main() {
 
   test('commands apply at once while paused, and the run ending stops the clock', () {
     final ticks = ManualTicks();
-    final c = GameController(content: testContent, seeds: FixedSeeds(), ticks: ticks)..newRun(const OriginId('water'));
+    final c = GameController(content: testContent, seeds: FixedSeeds(), ticks: ticks)..newRun(const OriginId('water'), Difficulty.gentle);
     c.submit(const PlaceLife(RegionId('brimming_basin')));
     final r = c.submit(const BuyGene(GeneId('frost_lattice')));
     expect(r.events.whereType<GeneDevelopmentStarted>(), hasLength(1));
@@ -69,7 +69,7 @@ void main() {
       if (e is PickupCollected && !e.auto) taken.add(e);
     });
     s.controller
-      ..newRun(const OriginId('water'))
+      ..newRun(const OriginId('water'), Difficulty.gentle)
       ..submit(const PlaceLife(RegionId('brimming_basin')))
       ..advance(400);
     expect(faded, isNotEmpty);

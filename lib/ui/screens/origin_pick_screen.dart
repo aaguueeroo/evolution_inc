@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../sim/sim.dart' show Difficulty;
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
@@ -40,7 +41,7 @@ final class _OriginPickScreenState extends State<OriginPickScreen> {
     final s = context.readServices;
     final origin = s.content.origins[_index];
     await s.settings.update((v) => v.copyWith(lastOrigin: origin.id.value));
-    s.controller.newRun(origin.id);
+    s.controller.newRun(origin.id, Difficulty.gentle);
     if (mounted) await Routes.placement(context);
   }
 

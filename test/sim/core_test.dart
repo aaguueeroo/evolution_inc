@@ -42,7 +42,7 @@ void main() {
     expect(jsonEncode(play().toSave()), jsonEncode(play().toSave()));
   });
 
-  test('no command edits the world, in any run status', () {
+  test('no command edits the world, in any run status, at any level', () {
     const commands = <Command>[
       PlaceLife(RegionId('brimming_basin')),
       BuyGene(GeneId('ember_skin')),
@@ -52,10 +52,10 @@ void main() {
       CollectPickup(99),
       EndRun(),
     ];
-    for (final placed in [false, true]) {
-      for (final ended in [false, true]) {
+    for (final level in Difficulty.values) {
+      for (final (placed, ended) in [(false, false), (false, true), (true, false), (true, true)]) {
         for (final cmd in commands) {
-          final sim = newRun(content);
+          final sim = newRun(content, difficulty: level);
           if (placed) sim.submit(const PlaceLife(RegionId('brimming_basin')));
           if (placed) sim.step();
           if (ended) sim.submit(const EndRun());
@@ -63,7 +63,7 @@ void main() {
           // Twice: the second time most have nothing left to act on.
           for (var i = 0; i < 2; i++) {
             sim.submit(cmd);
-            expect(jsonEncode(sim.worldJson()), before, reason: '${cmd.toJson()} placed=$placed ended=$ended');
+            expect(jsonEncode(sim.worldJson()), before, reason: '${cmd.toJson()} ${level.id} placed=$placed ended=$ended');
           }
         }
       }
