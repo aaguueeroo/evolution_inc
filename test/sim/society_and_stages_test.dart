@@ -121,8 +121,8 @@ void main() {
     final sim = placed()..closeAllRoutes();
     own(sim, thinkers);
     sim
-      ..put(0, 'folded_ridges', 200)
-      ..put(0, 'chill_drift', 200);
+      ..put(0, 'folded_ridges', 260)
+      ..put(0, 'chill_drift', 260);
     final reached = <Stage>[];
     final bonuses = <String>[];
     sim.run(3, (r) {
@@ -141,6 +141,15 @@ void main() {
       (StageCheckKind.settledRegions, b.complexRegions.toDouble()),
     ]);
     expect(checks.first.current, sim.snapshot.playerTotal);
+    // And what the stages after it will ask for.
+    final later = sim.snapshot.stageProgress.later;
+    expect([for (final l in later) l.stage], [Stage.society, Stage.civilization]);
+    expect([for (final c in later.first.checks) (c.trait, c.required)], [
+      (Traits.intelligence, b.socInt),
+      (Traits.cooperation, b.socCoop),
+      (Traits.communication, b.socComm),
+    ]);
+    expect(later.last.checks.first.kind, StageCheckKind.knowledge);
 
     final mid = placed();
     own(mid, ['spark_nodes']);
@@ -154,7 +163,10 @@ void main() {
       (Traits.communication, b.socComm.toDouble(), 0.0),
     ]);
 
+    expect([for (final l in mid.snapshot.stageProgress.later) l.stage], [Stage.civilization]);
+
     final civ = society();
+    expect(civ.snapshot.stageProgress.later, isEmpty);
     checks = civ.snapshot.stageProgress.checks;
     expect([for (final c in checks) (c.kind, c.required, c.current)], [
       (StageCheckKind.knowledge, b.kCiv, civ.state.society!.knowledge),

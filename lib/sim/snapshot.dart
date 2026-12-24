@@ -15,6 +15,7 @@ final class Snapshot {
     required this.epochsPerEra,
     required this.status,
     required this.stage,
+    required this.difficulty,
     required this.outcome,
     required this.ep,
     required this.epIncome,
@@ -24,6 +25,7 @@ final class Snapshot {
     required List<SpeciesView> species,
     required List<GeneView> genes,
     required this.offer,
+    required List<PickupView> pickups,
     required this.society,
     required this.stageProgress,
     required List<EventView> events,
@@ -35,6 +37,7 @@ final class Snapshot {
         routes = List.unmodifiable(routes),
         species = List.unmodifiable(species),
         genes = List.unmodifiable(genes),
+        pickups = List.unmodifiable(pickups),
         events = List.unmodifiable(events),
         startRegions = List.unmodifiable(startRegions),
         log = List.unmodifiable(log);
@@ -45,6 +48,9 @@ final class Snapshot {
   final int epochsPerEra;
   final RunStatus status;
   final Stage stage;
+
+  /// For labels only: every value here already carries its levers.
+  final Difficulty difficulty;
   final OutcomeView? outcome;
   final double ep;
   final EpIncomeView epIncome;
@@ -62,6 +68,9 @@ final class Snapshot {
   /// Every tree node with its display status.
   final List<GeneView> genes;
   final OfferView? offer;
+
+  /// On the map now, in order of appearance; empty once the run ended.
+  final List<PickupView> pickups;
   final SocietyView? society;
   final StageProgressView stageProgress;
 
@@ -233,6 +242,7 @@ final class GenePreview {
     required this.hurt,
     required List<RegionId> helpedRegions,
     required List<RegionId> hurtRegions,
+    this.during,
   })  : helpedRegions = List.unmodifiable(helpedRegions),
         hurtRegions = List.unmodifiable(hurtRegions);
 
@@ -241,6 +251,10 @@ final class GenePreview {
   final int hurt;
   final List<RegionId> helpedRegions;
   final List<RegionId> hurtRegions;
+
+  /// The same on the climate of the event that is coming, when the gene could
+  /// be ready before it ends and the counts would differ (CR-13).
+  final ({EventId event, GenePreview preview})? during;
 }
 
 final class GeneView {
@@ -255,6 +269,7 @@ final class GeneView {
     required this.ticksLeft,
     required this.devTicks,
     required this.preview,
+    this.society = SocietyEffect.none,
     this.canDrop = false,
     this.requiredBy,
     this.dropTicks,
@@ -266,7 +281,7 @@ final class GeneView {
   /// Owned and `DropGene(its trait)` would drop it now (GENE-7).
   final bool canDrop;
 
-  /// Owned, the top of its trait, and pinned by this held gene (GENE-7).
+  /// Owned, and pinned by this gene, owned or developing (GENE-7).
   final GeneId? requiredBy;
 
   /// Drop time if dropped now, with origin speed-ups (owned trait genes).
@@ -289,6 +304,10 @@ final class GeneView {
   /// Development time if bought now, with origin speed-ups (CR-04).
   final int? devTicks;
   final GenePreview? preview;
+
+  /// What it would do for the society: developed, for a gene the player could
+  /// have; dropped, for one that can be (CR-09).
+  final SocietyEffect society;
 }
 
 final class OfferView {
@@ -300,6 +319,7 @@ final class OfferView {
     required this.acceptable,
     required this.blockedBy,
     required this.preview,
+    required this.society,
   });
 
   final GeneId gene;
@@ -311,6 +331,33 @@ final class OfferView {
   final bool acceptable;
   final RejectionReason? blockedBy;
   final GenePreview? preview;
+
+  /// What it would do for the society (CR-09).
+  final SocietyEffect society;
+}
+
+/// EP waiting on a region (spec PICK).
+final class PickupView {
+  const PickupView({
+    required this.id,
+    required this.region,
+    required this.kind,
+    required this.value,
+    required this.ticksLeft,
+    required this.ttlTicks,
+  });
+
+  /// What `CollectPickup` takes.
+  final int id;
+  final RegionId region;
+  final PickupKind kind;
+
+  /// EP, a whole number.
+  final double value;
+
+  /// From [ttlTicks] down to 1, the last chance.
+  final int ticksLeft;
+  final int ttlTicks;
 }
 
 enum CohesionTermKind { base, cooperation, communication, hunger, spread }
@@ -336,6 +383,8 @@ final class SocietyView {
     required this.knowledge,
     required this.knowledgeMax,
     required this.knowledgePerTick,
+    this.knowledgeTicksLeft,
+    this.knowledgeInTime = false,
     required List<CohesionTerm> cohesionTerms,
   }) : cohesionTerms = List.unmodifiable(cohesionTerms);
 
@@ -349,11 +398,15 @@ final class SocietyView {
   final double knowledgeMax;
   final double knowledgePerTick;
 
+  /// Until it is full at this pace; null while it doesn't grow.
+  final int? knowledgeTicksLeft;
+
+  /// Full before the era ends, at this pace.
+  final bool knowledgeInTime;
+
   /// They add up to [cohesionTarget] before its clamp to 0..1.
   final List<CohesionTerm> cohesionTerms;
 }
-
-enum StageCheckKind { population, settledRegions, trait, knowledge, cohesion }
 
 final class StageCheck {
   const StageCheck({required this.kind, required this.required, required this.current, this.trait});
@@ -364,15 +417,28 @@ final class StageCheck {
   final TraitId? trait;
 
   bool get met => current >= required;
+
+  /// The same need, for a player who had [current] of it.
+  StageCheck having(double current) => StageCheck(kind: kind, required: required, current: current, trait: trait);
 }
 
 final class StageProgressView {
-  StageProgressView({required this.current, required this.next, required List<StageCheck> checks})
-      : checks = List.unmodifiable(checks);
+  StageProgressView({
+    required this.current,
+    required this.next,
+    required List<StageCheck> checks,
+    List<({Stage stage, List<StageCheck> checks})> later = const [],
+  })  : checks = List.unmodifiable(checks),
+        later = List.unmodifiable(later);
 
   final Stage current;
   final Stage? next;
+
+  /// What [next] needs.
   final List<StageCheck> checks;
+
+  /// The stages after [next], in order, with what each needs.
+  final List<({Stage stage, List<StageCheck> checks})> later;
 }
 
 final class EventView {
@@ -433,6 +499,7 @@ final class OutcomeView {
     required this.civilizationReached,
     required this.seed,
     required this.origin,
+    required this.difficulty,
   });
 
   final RunOutcome outcome;
@@ -444,6 +511,7 @@ final class OutcomeView {
   final bool civilizationReached;
   final int seed;
   final OriginId origin;
+  final Difficulty difficulty;
 }
 
 final class LogLine {

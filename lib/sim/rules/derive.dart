@@ -15,10 +15,15 @@ final class Genome {
   Genome._(this.levels, this.modifiers, this.upkeepSum);
 
   /// GENE-1 levels, GENE-9 modifier products and DER-1's `U(x)` for [sp] at
-  /// [epoch]. [extraGene] adds a gene as if owned (previews, PREVIEW-1);
+  /// [epoch]. [extraGene] adds a gene as if owned and
+  /// [without] leaves one out (previews, PREVIEW-1);
   /// [extraLevel] adds one level of a trait (the rival AI's look-ahead, RIV-3).
-  factory Genome.of(SpeciesState sp, ContentCatalog c, int epoch, {GeneDef? extraGene, TraitId? extraLevel}) {
-    final owned = [for (final g in sp.owned) c.geneById[g]!, ?extraGene];
+  factory Genome.of(SpeciesState sp, ContentCatalog c, int epoch, {GeneDef? extraGene, GeneId? without, TraitId? extraLevel}) {
+    final owned = [
+      for (final g in sp.owned)
+        if (g != without) c.geneById[g]!,
+      ?extraGene,
+    ];
     final levels = <TraitId, int>{};
     for (final t in c.traits) {
       var l = (sp.baseLevels[t.id] ?? 0) + (t.id == extraLevel ? 1 : 0);
@@ -35,6 +40,12 @@ final class Genome {
     }
     for (final m in sp.modifiers) {
       if (epoch < m.untilEpoch) mods[m.key] = (mods[m.key] ?? 1) * m.factor;
+    }
+    // DIFF-2: the level's factors on the player's species, never on a rival.
+    if (sp.isPlayer) {
+      for (final m in c.balance.playerModifiers.entries) {
+        mods[m.key] = (mods[m.key] ?? 1) * m.value;
+      }
     }
     // DER-1: U(x). Terms are summed in ascending order (§7.2 #3).
     final terms = <double>[
@@ -90,6 +101,9 @@ final class UnitValues {
   final int harshness;
 
   int get stress => sHeat + sCold;
+
+  /// Hard but survivable: what natural selection pays for (EP-1, PICK-2).
+  bool moderatelyHarsh(Balance b) => harshness > 0 && harshness <= b.harshMax;
 }
 
 UnitValues unitValues(Genome g, OriginDef? origin, EffectiveDials d, Balance b) {

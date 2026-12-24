@@ -1,8 +1,11 @@
 // Immutable content definitions (architecture §3.1), parsed from
 // assets/data/*.json with the structural ranges of the schemas and spec §4.2.
-// Cross-file rules (V-01..V-19) live in content_validator.dart.
+// Cross-file rules (V-01..V-22) live in content_validator.dart.
+
+import 'dart:math' show min;
 
 import '../ids.dart';
+import '../run_types.dart' show Difficulty;
 import 'json_reader.dart';
 
 /// A player-facing text in every product language (OI-12).
@@ -634,6 +637,7 @@ final class EventDef {
     required this.effects,
     required this.deck,
     required this.name,
+    required this.nameInSentence,
     required this.description,
     required this.warningText,
   });
@@ -665,6 +669,7 @@ final class EventDef {
             )
           : null,
       name: LocalizedText.fromJson(j['name']),
+      nameInSentence: LocalizedText.fromJson(j['nameInSentence']),
       description: LocalizedText.fromJson(j['description']),
       warningText: warnText == null ? null : LocalizedText.fromJson(warnText),
     );
@@ -678,12 +683,18 @@ final class EventDef {
 
   /// 0 = instant: starts and ends at the same boundary (EVT-5).
   final int durationEpochs;
+
+  /// It happens at once, and what it changed stays: it has no end to tell.
+  bool get instant => durationEpochs == 0;
   final TargetDef target;
   final List<EventEffect> effects;
 
   /// Present only for deck events (EVT-2).
   final DeckRules? deck;
   final LocalizedText name;
+
+  /// With its article, for the middle of a sentence («the Blight», V-22).
+  final LocalizedText nameInSentence;
   final LocalizedText description;
   final LocalizedText? warningText;
 }
@@ -733,6 +744,26 @@ final class RivalDef {
       aiTraits: [for (final t in ai['traits'].items) TraitId(t.asString)],
     );
   }
+
+  /// The rival as [level] plays it (DIFF-2). [maxStrength] caps the trait.
+  RivalDef withLevers(DifficultyDef level, {required int maxStrength}) => RivalDef(
+        id: id,
+        index: index,
+        name: name,
+        description: description,
+        predator: predator,
+        arrivalMinEpoch: arrivalMinEpoch + level.rivalArrivalShift,
+        arrivalMinStage: arrivalMinStage,
+        arrivalMaxEpoch: arrivalMaxEpoch + level.rivalArrivalShift,
+        entry: entry,
+        startPopulation: startPopulation * level.rivalPopulation,
+        baseLevels: level.rivalStrength == 0
+            ? baseLevels
+            : {...baseLevels, Traits.strength: min(maxStrength, (baseLevels[Traits.strength] ?? 0) + level.rivalStrength)},
+        thinkEveryEpochs: thinkEveryEpochs,
+        noise: noise,
+        aiTraits: aiTraits,
+      );
 
   final RivalId id;
 
@@ -831,9 +862,70 @@ final class PopulationLossDrawback extends DrawbackDef {
   final double fraction;
 }
 
-/// Every constant of spec §4.2, by its lowerCamelCase name (spec §1).
+/// The levers of one difficulty level (DIFF-2): every level states them all.
+final class DifficultyDef {
+  const DifficultyDef({
+    this.epIncome = 1,
+    this.knowledgeNeeded = 1,
+    this.eventChance = 1,
+    this.rivalArrivalShift = 0,
+    this.rivalPopulation = 1,
+    this.rivalStrength = 0,
+    this.playerModifiers = const {},
+  });
+
+  factory DifficultyDef.fromJson(JsonReader j) {
+    j.allowOnly(const {
+      'epIncome', 'knowledgeNeeded', 'eventChance', 'rivalArrivalShift', //
+      'rivalPopulation', 'rivalStrength', 'playerModifiers',
+    });
+    final modifiers = j['playerModifiers'];
+    return DifficultyDef(
+      epIncome: j['epIncome'].asDouble(min: 0.5, max: 2),
+      knowledgeNeeded: j['knowledgeNeeded'].asDouble(min: 0.5, max: 2),
+      eventChance: j['eventChance'].asDouble(min: 0, max: 2),
+      rivalArrivalShift: j['rivalArrivalShift'].asInt(min: -6, max: 6),
+      rivalPopulation: j['rivalPopulation'].asDouble(min: 0.5, max: 3),
+      rivalStrength: j['rivalStrength'].asInt(min: 0, max: 3),
+      playerModifiers: {
+        for (final k in modifiers.keys)
+          ModifierKey.tryFromId(k) ?? modifiers.fail('unknown modifier key "$k"'): modifiers[k].asDouble(min: 0.5, max: 2),
+      },
+    );
+  }
+
+  /// The constants as written in the files.
+  static const neutral = DifficultyDef();
+
+  /// Factors, 1 = no change, except the arrival shift (epochs) and Strength
+  /// (levels), 0 = no change.
+  final double epIncome;
+  final double knowledgeNeeded;
+  final double eventChance;
+  final int rivalArrivalShift;
+  final double rivalPopulation;
+  final int rivalStrength;
+
+  /// Multiplied into the player species' GENE-9 modifiers, always on.
+  final Map<ModifierKey, double> playerModifiers;
+
+  bool get isNeutral => sameAs(neutral);
+
+  bool sameAs(DifficultyDef o) =>
+      epIncome == o.epIncome &&
+      knowledgeNeeded == o.knowledgeNeeded &&
+      eventChance == o.eventChance &&
+      rivalArrivalShift == o.rivalArrivalShift &&
+      rivalPopulation == o.rivalPopulation &&
+      rivalStrength == o.rivalStrength &&
+      playerModifiers.length == o.playerModifiers.length &&
+      playerModifiers.entries.every((e) => o.playerModifiers[e.key] == e.value);
+}
+
+/// Every constant of spec §4.2, by its lowerCamelCase name (spec §1), as
+/// [level] plays it: the files' own values when it is neutral (DIFF-1).
 final class Balance {
-  Balance._(JsonReader j)
+  Balance._(JsonReader j, this.level)
       : contentVersion = j['contentVersion'].asString,
         tickSeconds = j['tickSeconds'].asDouble(min: 0.25, max: 2),
         ticksPerEpoch = j['ticksPerEpoch'].asInt(min: 10, max: 600),
@@ -876,13 +968,22 @@ final class Balance {
         kComplex = j['kComplex'].asDouble(min: 0),
         dropPercent = j['dropPercent'].asInt(min: 1, max: 500),
         kFree = j['kFree'].asDouble(min: 0, max: 1),
+        offerAptChance = j['offerAptChance'].asDouble(min: 0, max: 1),
         offerTtlTicks = j['offerTtlTicks'].asInt(min: 1),
-        kEp = j['kEp'].asDouble(min: 0),
-        kHarsh = j['kHarsh'].asDouble(min: 0),
+        offerRepeatEpochs = j['offerRepeatEpochs'].asInt(min: 0),
+        kEp = j['kEp'].asDouble(min: 0) * level.epIncome,
+        kHarsh = j['kHarsh'].asDouble(min: 0) * level.epIncome,
         harshMax = j['harshMax'].asInt(min: 1, max: 6),
         epColony = j['epColony'].asDouble(min: 0),
+        pickupEveryTicks = j['pickupEveryTicks'].asInt(min: 10, max: 600),
+        pickupChance = j['pickupChance'].asDouble(min: 0, max: 1),
+        pickupTtlTicks = j['pickupTtlTicks'].asInt(min: 5, max: 600),
+        pickupMaxAlive = j['pickupMaxAlive'].asInt(min: 1, max: 7),
+        pickupHarshWeight = j['pickupHarshWeight'].asDouble(min: 1),
+        pickupIncomeTicks = j['pickupIncomeTicks'].asDouble(min: 0),
+        pickupMinEp = j['pickupMinEp'].asInt(min: 1),
         deckStartEpoch = j['deckStartEpoch'].asInt(min: 1),
-        deckChance = j['deckChance'].asDouble(min: 0, max: 1),
+        deckChance = j['deckChance'].asDouble(min: 0, max: 1) * level.eventChance,
         shiftEveryEpochs = j['shiftEveryEpochs'].asInt(min: 1),
         shiftTempChance = j['shiftTempChance'].asDouble(min: 0, max: 1),
         shiftReturnChance = j['shiftReturnChance'].asDouble(min: 0, max: 1),
@@ -902,7 +1003,7 @@ final class Balance {
         cMin = j['cMin'].asDouble(min: 0, max: 1),
         kKnow = j['kKnow'].asDouble(min: 0),
         kDecay = j['kDecay'].asDouble(min: 0, max: 1),
-        kCiv = j['kCiv'].asDouble(above: 0),
+        kCiv = j['kCiv'].asDouble(above: 0) * level.knowledgeNeeded,
         pComplex = j['pComplex'].asDouble(above: 0),
         complexRegions = j['complexRegions'].asInt(min: 1),
         wEpoch = j['wEpoch'].asDouble(min: 0),
@@ -912,14 +1013,21 @@ final class Balance {
         epStage = _stageMap(j['epStage'], from: Stage.complexLife),
         wStage = _stageMap(j['wStage'], from: Stage.cells),
         bandEdges = j['bandEdges'].asDoubles(length: 2, min: 0),
-        offerDrawbacks = [for (final d in j['offerDrawbacks'].items) DrawbackDef.fromJson(d)] {
+        offerDrawbacks = [for (final d in j['offerDrawbacks'].items) DrawbackDef.fromJson(d)],
+        difficulty = _difficulties(j['difficulty']),
+        _source = j {
     if (offerDrawbacks.isEmpty) j['offerDrawbacks'].fail('needs at least one drawback');
     for (var i = 0; i < tierCost.length; i++) {
       if (tierCost[i] <= 0) throw ContentFormatException('${j.path}.tierCost[$i]', 'must be above 0');
     }
   }
 
-  factory Balance.fromJson(JsonReader j) => Balance._(j);
+  factory Balance.fromJson(JsonReader j) => Balance._(j, DifficultyDef.neutral);
+
+  /// The same constants as [level] plays them (DIFF-2).
+  Balance withLevers(DifficultyDef level) => Balance._(_source, level);
+
+  final JsonReader _source;
 
   final String contentVersion;
   final double tickSeconds;
@@ -963,11 +1071,20 @@ final class Balance {
   final double kComplex;
   final int dropPercent;
   final double kFree;
+  final double offerAptChance;
   final int offerTtlTicks;
+  final int offerRepeatEpochs;
   final double kEp;
   final double kHarsh;
   final int harshMax;
   final double epColony;
+  final int pickupEveryTicks;
+  final double pickupChance;
+  final int pickupTtlTicks;
+  final int pickupMaxAlive;
+  final double pickupHarshWeight;
+  final double pickupIncomeTicks;
+  final int pickupMinEp;
   final int deckStartEpoch;
   final double deckChance;
   final int shiftEveryEpochs;
@@ -1007,7 +1124,22 @@ final class Balance {
   final List<double> bandEdges;
   final List<DrawbackDef> offerDrawbacks;
 
+  /// The levers of every level (DIFF-2). Rules never read them: they get an
+  /// effective catalog (`ContentCatalog.effective`).
+  final Map<Difficulty, DifficultyDef> difficulty;
+
+  /// The levers these constants carry: neutral in the files' own catalog.
+  final DifficultyDef level;
+
+  /// Always-on factors of the player species (GENE-9), from [level].
+  Map<ModifierKey, double> get playerModifiers => level.playerModifiers;
+
   int get eraTicks => ticksPerEpoch * epochsPerEra;
+}
+
+Map<Difficulty, DifficultyDef> _difficulties(JsonReader j) {
+  j.allowOnly({for (final d in Difficulty.values) d.id});
+  return {for (final d in Difficulty.values) d: DifficultyDef.fromJson(j[d.id])};
 }
 
 Map<Stage, double> _stageMap(JsonReader j, {required Stage from}) => {

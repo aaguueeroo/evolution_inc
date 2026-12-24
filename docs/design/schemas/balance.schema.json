@@ -47,11 +47,20 @@
     "kComplex",
     "dropPercent",
     "kFree",
+    "offerAptChance",
     "offerTtlTicks",
+    "offerRepeatEpochs",
     "kEp",
     "kHarsh",
     "harshMax",
     "epColony",
+    "pickupEveryTicks",
+    "pickupChance",
+    "pickupTtlTicks",
+    "pickupMaxAlive",
+    "pickupHarshWeight",
+    "pickupIncomeTicks",
+    "pickupMinEp",
     "deckStartEpoch",
     "deckChance",
     "shiftEveryEpochs",
@@ -83,7 +92,8 @@
     "epStage",
     "wStage",
     "bandEdges",
-    "offerDrawbacks"
+    "offerDrawbacks",
+    "difficulty"
   ],
   "additionalProperties": false,
   "properties": {
@@ -318,10 +328,19 @@
       "description": "K_FREE [1/epoch] (OFFER-1, OFFER-4). Chance of a free-mutation offer per epoch.",
       "$ref": "common.schema.json#/$defs/probability"
     },
+    "offerAptChance": {
+      "description": "OFFER_APT_CHANCE [1/offer] (OFFER-1). Chance that an offer is drawn among the genes that would do the player good now.",
+      "$ref": "common.schema.json#/$defs/probability"
+    },
     "offerTtlTicks": {
       "description": "OFFER_TTL_TICKS [tick] (OFFER-2). How long an offer waits for an answer.",
       "type": "integer",
       "minimum": 1
+    },
+    "offerRepeatEpochs": {
+      "description": "OFFER_REPEAT_EPOCHS [epoch] (OFFER-1). How long a gene the player declined isn't offered again.",
+      "type": "integer",
+      "minimum": 0
     },
     "kEp": {
       "description": "K_EP [EP/(tick*sqrt(pop))] (EP-1). EP from population.",
@@ -340,9 +359,48 @@
       "maximum": 6
     },
     "epColony": {
-      "description": "EP_COLONY [EP] (EP-2). Bonus for the first settlement of each region.",
+      "description": "EP_COLONY [EP] (PICK-1). Value of the pickup for the first settlement of each region; a whole number (V-20).",
       "type": "number",
       "minimum": 0
+    },
+    "pickupEveryTicks": {
+      "description": "PICKUP_EVERY_TICKS [tick] (PICK-2). Rhythm of natural-selection pickups.",
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 600
+    },
+    "pickupChance": {
+      "description": "PICKUP_CHANCE [-] (PICK-2). Chance that one appears at each beat.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "pickupTtlTicks": {
+      "description": "PICKUP_TTL_TICKS [tick] (PICK-1, PICK-2, PICK-4). How long a pickup stays; <= PICKUP_EVERY_TICKS (V-20).",
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 600
+    },
+    "pickupMaxAlive": {
+      "description": "PICKUP_MAX_ALIVE [pickups] (PICK-2). No natural-selection pickup appears while this many are on the map.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 7
+    },
+    "pickupHarshWeight": {
+      "description": "PICKUP_HARSH_WEIGHT [-] (PICK-2). How many times likelier a region under moderate stress is.",
+      "type": "number",
+      "minimum": 1
+    },
+    "pickupIncomeTicks": {
+      "description": "PICKUP_INCOME_TICKS [tick] (PICK-2). Value of a natural-selection pickup, in ticks of current EP income.",
+      "type": "number",
+      "minimum": 0
+    },
+    "pickupMinEp": {
+      "description": "PICKUP_MIN_EP [EP] (PICK-2). Lowest value of a natural-selection pickup, a whole number.",
+      "type": "integer",
+      "minimum": 1
     },
     "deckStartEpoch": {
       "description": "DECK_START_EPOCH [epoch] (EVT-2). First epoch the deck can draw.",
@@ -552,6 +610,30 @@
       "items": {
         "$ref": "#/$defs/drawback"
       }
+    },
+    "difficulty": {
+      "description": "Difficulty levels (DIFF-2, CR-08): levers over the constants, applied once at run start. gentle is neutral (V-21).",
+      "type": "object",
+      "required": [
+        "gentle",
+        "normal",
+        "harsh"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "gentle": {
+          "description": "The constants as written: every factor 1, every offset 0, no playerModifiers (V-21).",
+          "$ref": "#/$defs/difficultyLevel"
+        },
+        "normal": {
+          "description": "The default level.",
+          "$ref": "#/$defs/difficultyLevel"
+        },
+        "harsh": {
+          "description": "Beyond Normal.",
+          "$ref": "#/$defs/difficultyLevel"
+        }
+      }
     }
   },
   "$defs": {
@@ -661,6 +743,69 @@
           }
         }
       ]
+    },
+    "difficultyLevel": {
+      "type": "object",
+      "required": [
+        "epIncome",
+        "knowledgeNeeded",
+        "eventChance",
+        "rivalArrivalShift",
+        "rivalPopulation",
+        "rivalStrength",
+        "playerModifiers"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "epIncome": {
+          "description": "Factor on K_EP and K_HARSH.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 2
+        },
+        "knowledgeNeeded": {
+          "description": "Factor on K_CIV.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 2
+        },
+        "eventChance": {
+          "description": "Factor on DECK_CHANCE; the product must stay <= 1 (V-21).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "rivalArrivalShift": {
+          "description": "Epochs added to every rival's arrival minEpoch and maxEpoch.",
+          "type": "integer",
+          "minimum": -6,
+          "maximum": 6
+        },
+        "rivalPopulation": {
+          "description": "Factor on every rival's startPopulation.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 3
+        },
+        "rivalStrength": {
+          "description": "Levels added to every rival's base Strength, capped at the trait's maximum.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "playerModifiers": {
+          "description": "Factors multiplied into the player species' modifiers (GENE-9 keys), always active. Empty for none.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/modifierKey"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2
+          }
+        }
+      }
     }
   }
 }

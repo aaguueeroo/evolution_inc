@@ -82,8 +82,8 @@ The core keeps the wiki's **causal loop**: conditions → fit and food → growt
 | Area | Constraint |
 |---|---|
 | Stack | Flutter 3.44 / Dart 3.12 / Flame 1.38 (already in the repo). iOS and Android. |
-| Orientation | **Portrait**, phones 4.7"–6.9". Tablets must work, not optimized. |
-| Ergonomics | One thumb: primary actions in the lower half; details in bottom sheets. |
+| Orientation | **Landscape only, both ways** (CR-06), phones 4.7"–6.9". Tablets must work, not optimized. |
+| Ergonomics | Two thumbs: the world map fills the screen, main actions in the bottom corners, details in panels beside the map. |
 | Readability | At most ~5 live numbers on the main screen; everything else on demand. Never color alone. |
 | Sessions | One era is 20–30 minutes at 1×. Pause, 1×, 2×, 4×. Autosave when the app goes to background and every epoch. |
 | Performance | 60 fps on mid-range phones (iPhone 11 / Pixel 6a class); simulation step < 2 ms; cold start < 3 s; rendering throttled while paused. |
@@ -128,6 +128,7 @@ The core keeps the wiki's **causal loop**: conditions → fit and food → growt
 - **Buy genes:** about 25 genes in **3 branching trees**. Hidden branches are revealed as you go; a few **combination genes** appear only when two parent genes are owned. A bought gene **takes time to develop**.
 - **Drop a gene** to save upkeep when the climate turns.
 - **Free mutations:** now and then, accept or reject a free random gene that comes with a drawback.
+- **Tap bonuses on the map:** a few EP where the species settles or is under pressure (CR-07). They never change the world.
 
 ### 2.5 Rivals
 
@@ -277,7 +278,7 @@ Scales below are structural. Every coefficient is a **named constant** (`k_*`, t
 | I-15 | Hunger, spread → Cohesion | Lowers cohesion | `σ`, regions occupied | Cohesion meter |
 | I-16 | Global climate → All regions | `T_eff = T + G` | `G` | Global banner |
 | I-17 | Rival AI → Rival genes | Greedy pick that raises its fit most, with some randomness | AI weights | "Rival X evolved Y" |
-| I-18 | Population → Region | First population above `P_COLONY` gives EP | `P_COLONY` | Toast |
+| I-18 | Population → Region | First population above `P_COLONY` leaves an EP bonus on the map (CR-07) | `P_COLONY` | Bonus on the land |
 
 ```mermaid
 flowchart TD
@@ -332,13 +333,15 @@ flowchart TD
 | 1 handcrafted world, 7 regions, 3 dials, routes | More worlds, daily seed, land vs. water, sea level |
 | 4 origins, each with a trait bias and one ability | Element × form skills |
 | 8 genes; ~25 tree nodes in 3 trees, incl. 2–3 combination genes | Bigger catalogue, more combinations |
-| Free mutations | — |
+| Free mutations; EP bonuses on the map (CR-07) | — |
+| 3 difficulty levels (CR-08) | Custom rules |
+| Original effects, ambience and vibration | Music |
 | 2 AI rivals (one predator) | More rivals; rival societies |
 | ~10 events with warnings | Event chains |
 | 4 stages; society = cohesion + knowledge | Culture sliders, innovations, dark ages |
-| Score, outcome tiers, local leaderboard | Online leaderboards, achievements |
+| Score, outcome tiers, local leaderboard; achievements and a field notebook across eras (CR-20) | Online leaderboards |
 | One autosave slot; pause, 1×, 2×, 4× | Several slots |
-| Guided first run; EN + ES | Codex, more languages |
+| Guided first run; EN + ES | Full codex, more languages |
 | — | Reproduction modes, speciation, monetization |
 
 ### 4.2 Content volume (for phase 2)
@@ -398,8 +401,11 @@ How the MVP answers the wiki's open questions. **J** = part of the core Julia ap
 | D-18 | Q21 Points, costs | Evolution Points; costs rise with tier and with genes owned. | J |
 | D-19 | Q23 Persistence | Save and resume only; no offline progress; no advantage carried between runs. | TL |
 | D-20 | Q24 Rankings | Local only. | J |
-| D-21 | — Platform | Portrait, offline, EN + ES, abstract geometric art. | J (offline, languages) / TL |
+| D-21 | — Platform | **Landscape** on a world map (CR-06, 2026-12-22; it was portrait), offline, EN + ES, abstract geometric art. | J |
 | D-22 | — Team | Two project agents, Game Systems Designer and Game Content Designer (§7.1). | TL |
+| D-23 | — Difficulty | Three levels, Gentle, Normal and Harsh, chosen for each era; one Best eras list per level (CR-08). | J |
+| D-24 | — Between eras | Achievements and a field notebook: recognition and discovery, never an advantage (CR-20, D-19). | J |
+| D-25 | — Sound | Original effects and ambience, one switch; the player's own music keeps playing (`docs/design/09-sound.md`). | J |
 
 ---
 
@@ -705,7 +711,7 @@ Sizes are relative effort (S < M < L < XL). No calendar dates are promised.
 | | |
 |---|---|
 | **Person** | **Product designer** (`mos:designer`, `design-feature` at project scale); UI copy and tutorial by the writer (`copy-writing`). Reviewer: a second designer instance (`design-review`) + team lead. |
-| **Goal** | A portrait, one-handed UX that makes the simulation readable, specified so a developer builds it without guessing and QA can check it. |
+| **Goal** | A landscape UX (CR-06; it was portrait) that makes the simulation readable, specified so a developer builds it without guessing and QA can check it. |
 | **Inputs** | Approved D1 (states, commands, SimEvents, snapshot) and D2 (volumes, names); §1.2, §1.4, §4.3; sketches D1 and D2; the current dark teal theme. |
 | **Tasks** | 1. Information hierarchy (always visible vs. on demand). 2. **Screens:** title, origin pick, start placement, main game (map + HUD + speed + stage bar), region sheet, gene sheet, gene trees, gene detail with a **fit preview** ("helps in 3 regions, hurts in 1"), event card and warning, free-mutation offer, society meter, event log, pause menu, run summary, local leaderboard, settings, tutorial overlays. 3. **Flows:** first run (origin → placement → first gene in ≤ 60 s), core loop, events, stage up, extinction and era end. 4. Wireframes → high-fidelity mockups with every state. 5. **Map language:** region shapes, population circles sized by log population, rivals, dials shown with icon + pattern, open or closed routes, event effects. 6. **Gene tree on a small screen.** 7. **"Why?" UI:** cause breakdowns, trends, warnings. 8. **Design system:** tokens mapped to Flutter `ThemeData`, components, icon list, motion and haptics. 9. Accessibility. 10. All UI copy EN + ES (writer). |
 | **Deliverables** | D3.1 `docs/design/05-ux-ui-spec.md` · D3.2 mockups in `docs/design/ux/` · D3.3 `docs/design/06-design-system.md` · D3.4 `docs/design/07-ui-copy.md` |
@@ -844,7 +850,7 @@ flowchart LR
 | Targets | E1–E10 met, or each miss accepted by Julia at G9. |
 | Engineering | `flutter analyze` and `flutter test` clean; ≥ 85% coverage on `lib/sim`; determinism, conservation and save/resume tests pass; `sim` has no Flutter or Flame import. |
 | Quality | QA PASS; 0 open P0/P1; design and copy reviews passed. |
-| Mobile | Portrait on 4.7"–6.9" phones; autosave on background; fully offline; EN + ES complete; AA contrast; works at the largest text size. |
+| Mobile | Landscape, both ways, on 4.7"–6.9" phones; autosave on background; fully offline; EN + ES complete; AA contrast; works at the largest text size. |
 | Process | A run-log entry per run; gate decisions recorded; no open `CR-xx`; worktrees and temporary branches removed. |
 | Release | Julia approves G9. |
 

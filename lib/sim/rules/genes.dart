@@ -10,6 +10,7 @@ import '../run_types.dart';
 import '../state/run_state.dart';
 import 'derive.dart';
 import 'environment.dart';
+import 'society.dart';
 
 /// The `percent` of the origin's dev_speed ability for [gene], else 100.
 int speedPercent(GeneDef gene, OriginDef? origin) {
@@ -30,7 +31,6 @@ int dropTicksFor(GeneDef gene, OriginDef? origin, Balance b) {
   return t < 1 ? 1 : t;
 }
 
-bool _developing(SpeciesState sp, GeneId gene) => sp.progress.any((p) => p.gene == gene && !p.drop);
 bool _dropping(SpeciesState sp, GeneId gene) => sp.progress.any((p) => p.gene == gene && p.drop);
 
 /// GENE-6 `committed`: genes owned (including dropping) plus developing.
@@ -53,7 +53,7 @@ RejectionReason? eligibility(
   final b = c.balance;
   bool check(int n) => n >= first && n <= last;
   if (check(1) && !s.player.revealed.contains(gene.id)) return RejectionReason.notRevealed;
-  if (check(2) && (sp.owned.contains(gene.id) || _developing(sp, gene.id))) return RejectionReason.alreadyHas;
+  if (check(2) && sp.hasOrDevelops(gene.id)) return RejectionReason.alreadyHas;
   if (check(3) && gene.requires.any((p) => !sp.owned.contains(p) || _dropping(sp, p))) return RejectionReason.needsParent;
   if (check(4) && s.stage < gene.stage) return RejectionReason.stageLocked;
   final t = gene.trait;
@@ -70,6 +70,14 @@ RejectionReason? eligibility(
   return null;
 }
 
+/// The first gene the player has, or is developing, that needs [gene].
+GeneId? holderOf(GeneId gene, SpeciesState sp, ContentCatalog c) {
+  for (final g in c.genes) {
+    if (g.requires.contains(gene) && sp.hasOrDevelops(g.id)) return g.id;
+  }
+  return null;
+}
+
 /// GENE-7's target for [trait], or why there is none.
 ({GeneDef? gene, RejectionReason? reason, String? ref}) dropTarget(TraitId trait, RunState s, ContentCatalog c) {
   final sp = s.playerSpecies;
@@ -82,9 +90,8 @@ RejectionReason? eligibility(
     }
   }
   if (target == null) return (gene: null, reason: RejectionReason.nothingToDrop, ref: null);
-  for (final g in c.genes) {
-    final holds = sp.owned.contains(g.id) || _developing(sp, g.id);
-    if (holds && g.requires.contains(target.id)) return (gene: null, reason: RejectionReason.requiredBy, ref: g.id.value);
+  if (holderOf(target.id, sp, c) case final holder?) {
+    return (gene: null, reason: RejectionReason.requiredBy, ref: holder.value);
   }
   final busy = sp.progress.any((p) => p.drop && c.geneById[p.gene]!.trait == trait);
   if (busy) return (gene: null, reason: RejectionReason.alreadyDropping, ref: null);
@@ -98,47 +105,103 @@ List<GeneDef> newlyRevealable(RunState s, ContentCatalog c) => [
         if (!s.player.revealed.contains(g.id) && g.requires.isNotEmpty && g.requires.every(s.playerSpecies.owned.contains)) g,
     ];
 
+/// The player's populations a gene would help, leave the same and hurt.
+typedef GeneCounts = ({int helped, int unchanged, int hurt, List<RegionId> helpedRegions, List<RegionId> hurtRegions});
+
+/// PREVIEW-1 for one gene: its counts [now]; on the climate of the event that
+/// is coming, when they differ (CR-13); and what it would do for the society
+/// (CR-09).
+typedef GeneFit = ({GeneCounts now, ({EventId event, GeneCounts counts})? during, SocietyEffect society});
+
+/// OFFER-1: whether a gene is worth offering now: it helps some population and
+/// hurts no more than it helps, or the next stage needs it.
+bool isApt(GeneFit f) => f.society.requirement != null || (f.now.helped > 0 && f.now.hurt <= f.now.helped);
+
+/// The player's populations under one set of dials, with their growth rates
+/// as the genome is.
+typedef _Climate = List<({Population p, EffectiveDials dials, double rate})>;
+
 /// PREVIEW-1's baseline: each player population's growth rate with the
 /// genome as it is. Built once per snapshot and shared by every gene.
 final class PreviewBase {
   PreviewBase(RunState s, ContentCatalog c)
       : _s = s,
         _c = c,
-        _epoch = s.tick ~/ c.balance.ticksPerEpoch {
-    final b = c.balance;
-    final sp = s.playerSpecies;
-    final g0 = Genome.of(sp, c, _epoch);
-    for (final p in sp.populations) {
-      final d = effectiveDials(s, s.region(p.region.id), b);
-      _pops.add((p: p, dials: d, rate: _rate(g0, unitValues(g0, sp.origin, d, b), p, b)));
-    }
+        _epoch = s.tick ~/ c.balance.ticksPerEpoch,
+        _genome = Genome.of(s.playerSpecies, c, s.tick ~/ c.balance.ticksPerEpoch) {
+    _society = societyInputs(s, _genome, c.balance);
+    _now = _climate(null);
+    _coming = [
+      for (final e in s.events)
+        if (e.phase == EventPhase.warned && movesDials(e.def)) (event: e, pops: _climate(eventsDuring(s, e))),
+    ]..sort((a, z) => a.event.startEpoch != z.event.startEpoch ? a.event.startEpoch - z.event.startEpoch : a.event.id - z.event.id);
   }
 
   final RunState _s;
   final ContentCatalog _c;
   final int _epoch;
-  final _pops = <({Population p, EffectiveDials dials, double rate})>[];
+  final Genome _genome;
+  late final List<SocietyInput> _society;
+  late final _Climate _now;
 
-  /// What owning [gene] now would do to each player population's growth
-  /// rate, with last tick's food held fixed.
-  ({int helped, int unchanged, int hurt, List<RegionId> helpedRegions, List<RegionId> hurtRegions}) of(GeneDef gene) {
+  /// The warned events that move dials, the nearest first.
+  late final List<({EventInstance event, _Climate pops})> _coming;
+
+  _Climate _climate(List<EventInstance>? events) {
     final b = _c.balance;
-    final sp = _s.playerSpecies;
-    final g1 = Genome.of(sp, _c, _epoch, extraGene: gene);
-    var unchanged = 0;
-    final helped = <RegionId>[], hurt = <RegionId>[];
-    for (final x in _pops) {
-      final r1 = _rate(g1, unitValues(g1, sp.origin, x.dials, b), x.p, b);
-      if (r1 - x.rate > previewEps) {
-        helped.add(x.p.region.id);
-      } else if (x.rate - r1 > previewEps) {
-        hurt.add(x.p.region.id);
-      } else {
-        unchanged++;
+    final origin = _s.playerSpecies.origin;
+    return [
+      for (final p in _s.playerSpecies.populations)
+        () {
+          final d = effectiveDials(_s, _s.region(p.region.id), b, events: events);
+          return (p: p, dials: d, rate: _rate(_genome, unitValues(_genome, origin, d, b), p, b));
+        }(),
+    ];
+  }
+
+  /// What owning [gene] now would do.
+  GeneFit of(GeneDef gene) {
+    final g1 = Genome.of(_s.playerSpecies, _c, _epoch, extraGene: gene);
+    final now = _counts(g1, _now);
+    final ready = _s.tick + devTicksFor(gene, _s.origin);
+    ({EventId event, GeneCounts counts})? during;
+    for (final (:event, :pops) in _coming) {
+      // One that changes a dial for good doesn't end.
+      final lasts = event.def.durationEpochs == 0 || ready < event.endEpoch * _c.balance.ticksPerEpoch;
+      final then = lasts ? _counts(g1, pops) : now;
+      if ((then.helped, then.unchanged, then.hurt) != (now.helped, now.unchanged, now.hurt)) {
+        during = (event: event.def.id, counts: then);
+        break;
       }
     }
-    return (helped: helped.length, unchanged: unchanged, hurt: hurt.length, helpedRegions: helped, hurtRegions: hurt);
+    return (now: now, during: during, society: _effect(g1, dropped: false));
   }
+
+  /// Each population's growth rate with [g1] against today's genome, with last
+  /// tick's food held fixed.
+  GeneCounts _counts(Genome g1, _Climate pops) {
+    final b = _c.balance;
+    final helped = <RegionId>[], hurt = <RegionId>[];
+    for (final x in pops) {
+      final change = _rate(g1, unitValues(g1, _s.playerSpecies.origin, x.dials, b), x.p, b) - x.rate;
+      if (change > previewEps) helped.add(x.p.region.id);
+      if (change < -previewEps) hurt.add(x.p.region.id);
+    }
+    return (
+      helped: helped.length,
+      unchanged: pops.length - helped.length - hurt.length,
+      hurt: hurt.length,
+      helpedRegions: helped,
+      hurtRegions: hurt,
+    );
+  }
+
+  /// What dropping [gene] would do to the society.
+  SocietyEffect dropping(GeneDef gene) =>
+      _effect(Genome.of(_s.playerSpecies, _c, _epoch, without: gene.id), dropped: true);
+
+  SocietyEffect _effect(Genome then, {required bool dropped}) =>
+      societyEffect(_s, now: _genome, then: then, inputs: _society, b: _c.balance, dropped: dropped);
 }
 
 /// GROW-1..3 per unit for [p] with genome [g], holding last tick's gathered

@@ -1,7 +1,6 @@
 // RunState → Snapshot (architecture §9). Every derived value comes from
 // rules/, so widgets never compute game rules.
 
-import 'commands.dart';
 import 'content/content_catalog.dart';
 import 'content/defs.dart';
 import 'ids.dart';
@@ -34,6 +33,7 @@ final class SnapshotBuilder {
       epochsPerEra: b.epochsPerEra,
       status: s.status,
       stage: s.stage,
+      difficulty: s.difficulty,
       outcome: _outcome(s),
       ep: s.player.ep,
       epIncome: EpIncomeView(fromPopulation: s.lastEpFromPopulation, fromHarsh: s.lastEpFromHarsh),
@@ -63,6 +63,17 @@ final class SnapshotBuilder {
       ],
       genes: [for (final gene in c.genes) _gene(s, gene, previews)],
       offer: _offer(s, previews),
+      pickups: [
+        for (final p in s.player.pickups)
+          PickupView(
+            id: p.id,
+            region: p.region,
+            kind: p.kind,
+            value: p.value,
+            ticksLeft: p.expiresAt - s.tick,
+            ttlTicks: b.pickupTtlTicks,
+          ),
+      ],
       society: _society(s, genomes[SpeciesId.player]!),
       stageProgress: _stageProgress(s, genomes[SpeciesId.player]!),
       events: [
@@ -160,18 +171,13 @@ final class SnapshotBuilder {
     }
     final blockedBy = genes.eligibility(gene, s, c);
     final buyable = display == GeneDisplay.revealed;
-    // GENE-7 for an owned trait gene: is it the one its trait would drop?
-    var canDrop = false;
-    GeneId? requiredBy;
+    // GENE-7: an owned gene is the one its trait would drop, or another holds
+    // it in place.
+    final owned = display == GeneDisplay.owned;
     final trait = gene.trait;
-    if (display == GeneDisplay.owned && trait != null) {
-      final t = genes.dropTarget(trait, s, c);
-      if (t.gene?.id == gene.id) canDrop = true;
-      if (t.reason == RejectionReason.requiredBy) {
-        final top = [for (final id in sp.owned.reversed) if (c.geneById[id]!.trait == trait) id].firstOrNull;
-        if (top == gene.id) requiredBy = GeneId(t.ref!);
-      }
-    }
+    final canDrop = owned && trait != null && genes.dropTarget(trait, s, c).gene?.id == gene.id;
+    final preview = buyable ? previews.of(gene) : null;
+    final requiredBy = owned ? genes.holderOf(gene.id, sp, c) : null;
     return GeneView(
       id: gene.id,
       display: display,
@@ -182,10 +188,11 @@ final class SnapshotBuilder {
       progress: progress?.done ?? 0,
       ticksLeft: progress?.ticksLeft,
       devTicks: buyable ? genes.devTicksFor(gene, s.origin) : null,
-      preview: buyable ? _preview(previews, gene) : null,
+      preview: preview == null ? null : _preview(preview),
+      society: preview?.society ?? (canDrop ? previews.dropping(gene) : SocietyEffect.none),
       canDrop: canDrop,
       requiredBy: requiredBy,
-      dropTicks: display == GeneDisplay.owned && trait != null ? genes.dropTicksFor(gene, s.origin, b) : null,
+      dropTicks: owned && trait != null ? genes.dropTicksFor(gene, s.origin, b) : null,
     );
   }
 
@@ -194,6 +201,7 @@ final class SnapshotBuilder {
     if (offer == null) return null;
     final gene = c.geneById[offer.gene]!;
     final blockedBy = genes.eligibility(gene, s, c, first: 2, last: 5);
+    final preview = previews.of(gene);
     return OfferView(
       gene: offer.gene,
       drawback: offer.drawback,
@@ -201,35 +209,31 @@ final class SnapshotBuilder {
       ticksLeft: offer.expiresAt - s.tick,
       acceptable: blockedBy == null,
       blockedBy: blockedBy,
-      preview: _preview(previews, gene),
+      preview: _preview(preview),
+      society: preview.society,
     );
   }
 
-  GenePreview _preview(genes.PreviewBase previews, GeneDef gene) {
-    final p = previews.of(gene);
-    return GenePreview(
+  GenePreview _preview(genes.GeneFit fit) => _counts(
+        fit.now,
+        fit.during == null ? null : (event: fit.during!.event, preview: _counts(fit.during!.counts)),
+      );
+
+  GenePreview _counts(genes.GeneCounts p, [({EventId event, GenePreview preview})? during]) => GenePreview(
       helped: p.helped,
       unchanged: p.unchanged,
       hurt: p.hurt,
       helpedRegions: p.helpedRegions,
       hurtRegions: p.hurtRegions,
+      during: during,
     );
-  }
 
   /// SOC-2/3 as of the last tick: each population's start-of-tick size and
   /// fed ratio from its last report, with today's genome.
   SocietyView? _society(RunState s, Genome genome) {
     final society = s.society;
     if (society == null) return null;
-    final inputs = <SocietyInput>[
-      for (final p in s.playerSpecies.populations)
-        if (p.last case final last? when last.sizeLastTick > 0)
-          (
-            size: last.sizeLastTick,
-            fed: last.fed,
-            fedRef: fedReference(sigmaStar(genome, unitValues(genome, s.origin, effectiveDials(s, s.region(p.region.id), b), b), b)),
-          ),
-    ];
+    final inputs = societyInputs(s, genome, b);
     final terms = cohesionTerms(inputs, genome, settledRegions(s), b);
     final total = inputs.fold(0.0, (a, p) => a + p.size);
     final double perTick;
@@ -241,6 +245,7 @@ final class SnapshotBuilder {
     } else {
       perTick = -society.knowledge * b.kDecay;
     }
+    final ticksLeft = society.status == SocietyStatus.civilized ? null : ticksToCivilization(society.knowledge, perTick, b);
     return SocietyView(
       status: society.status,
       cohesion: society.cohesion,
@@ -249,6 +254,8 @@ final class SnapshotBuilder {
       knowledge: society.knowledge,
       knowledgeMax: b.kCiv,
       knowledgePerTick: perTick,
+      knowledgeTicksLeft: ticksLeft,
+      knowledgeInTime: ticksLeft != null && ticksLeft <= b.eraTicks - s.tick,
       cohesionTerms: [
         CohesionTerm(CohesionTermKind.base, terms.base),
         CohesionTerm(CohesionTermKind.cooperation, terms.cooperation),
@@ -261,8 +268,19 @@ final class SnapshotBuilder {
 
   /// What the next stage needs and what the player has (STAGE).
   StageProgressView _stageProgress(RunState s, Genome genome) {
+    final after = Stage.values.skip(s.stage.index + 1);
+    return StageProgressView(
+      current: s.stage,
+      next: after.firstOrNull,
+      checks: _checksAfter(s.stage, s, genome),
+      later: [for (final stage in after.skip(1)) (stage: stage, checks: _checksAfter(Stage.values[stage.index - 1], s, genome))],
+    );
+  }
+
+  /// What leaving [stage] for the next one takes (STAGE-1..3).
+  List<StageCheck> _checksAfter(Stage stage, RunState s, Genome genome) {
     final society = s.society;
-    final checks = switch (s.stage) {
+    return switch (stage) {
       Stage.cells => [
           StageCheck(kind: StageCheckKind.population, required: b.pComplex, current: s.playerSpecies.total),
           StageCheck(
@@ -272,11 +290,7 @@ final class SnapshotBuilder {
           ),
         ],
       Stage.complexLife => [
-          for (final (trait, needed) in [
-            (Traits.intelligence, b.socInt),
-            (Traits.cooperation, b.socCoop),
-            (Traits.communication, b.socComm),
-          ])
+          for (final (trait, needed) in societyNeeds(b))
             StageCheck(
               kind: StageCheckKind.trait,
               required: needed.toDouble(),
@@ -290,11 +304,6 @@ final class SnapshotBuilder {
         ],
       Stage.civilization => const <StageCheck>[],
     };
-    return StageProgressView(
-      current: s.stage,
-      next: s.stage == Stage.civilization ? null : Stage.values[s.stage.index + 1],
-      checks: checks,
-    );
   }
 
   List<StartRegionView> _startRegions(RunState s, Genome genome, int g) => [
@@ -319,6 +328,7 @@ final class SnapshotBuilder {
       civilizationReached: s.score.civilizationReached,
       seed: s.seed,
       origin: s.origin.id,
+      difficulty: s.difficulty,
     );
   }
 }

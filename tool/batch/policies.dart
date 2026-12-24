@@ -32,6 +32,39 @@ abstract interface class Policy {
   List<Command> decide(Snapshot s, List<SimEvent> events, PolicyRandom r);
 }
 
+/// How a scripted player collects pickups (spec PICK): each is decided once,
+/// when first seen, with [probability], and collected [_delayTicks] later. A
+/// [late] player collects at the last moment instead, as the accessibility
+/// setting does, and leaves new-region pickups to pay themselves.
+final class PickupCollector {
+  PickupCollector({required this.probability, required this.late});
+
+  /// Of each policy, unless the command line overrides it.
+  static const byPolicy = {'random': 0.5, 'greedy': 0.8, 'competent': 0.9, 'reader': 0.8, 'guided': 0.8, 'idle': 0.0};
+  static const _delayTicks = 5;
+
+  final double probability;
+  final bool late;
+
+  /// Pickup id → the tick to collect it at; null for one left alone.
+  final Map<int, int?> _plan = {};
+
+  /// [r] is a stream of its own, so purchases keep their draws.
+  List<Command> decide(Snapshot s, PolicyRandom r) {
+    final out = <Command>[];
+    for (final p in s.pickups) {
+      if (late && p.kind == PickupKind.newRegion) continue;
+      final at = _plan.putIfAbsent(p.id, () {
+        if (r.next() >= probability) return null;
+        final last = s.tick + p.ticksLeft - 1;
+        return late || last < s.tick + _delayTicks ? last : s.tick + _delayTicks;
+      });
+      if (at != null && s.tick >= at) out.add(CollectPickup(p.id));
+    }
+    return out;
+  }
+}
+
 /// The offer on the table, answered once.
 mixin _OfferOnce {
   int? _answered;
@@ -112,7 +145,8 @@ final class CompetentPolicy with _OfferOnce implements Policy {
   final ContentCatalog content;
   final OriginId origin;
 
-  /// tall, wide, strong, or auto (by origin).
+  /// tall, wide, strong, or auto: the build that suits the origin best on
+  /// Normal (docs/design/04d-pacing-audit.md §10).
   final String build;
 
   @override
@@ -137,9 +171,8 @@ final class CompetentPolicy with _OfferOnce implements Policy {
   String get resolvedBuild {
     if (build != 'auto') return build;
     return switch (origin.value) {
-      'air' => 'wide',
-      'earth' || 'fire' => 'strong',
-      _ => 'tall',
+      'water' => 'wide',
+      _ => 'strong',
     };
   }
 
@@ -302,6 +335,73 @@ final class CompetentPolicy with _OfferOnce implements Policy {
         if (_level(s, trait) > (want > (bias == trait ? 1 : 0) ? want : (bias == trait ? 1 : 0))) DropGene(trait),
     ];
   }
+}
+
+/// Whether the preview says a gene is good for the society (CR-09).
+bool servesSociety(SocietyEffect e) => e.requirement != null || e.startsKnowledge || e.knowledge > 0 || e.cohesion > 0;
+
+/// A first-time player who trusts the gene sheet: buys the affordable gene
+/// whose preview helps the most populations net, else one the next stage's
+/// checklist asks for; otherwise waits. Never drops; takes an offer only when
+/// its card helps at least as many populations as it hurts. This is how the
+/// first full playtest went (docs/design/04d-pacing-audit.md §2).
+final class ReaderPolicy with _OfferOnce implements Policy {
+  ReaderPolicy(this.content, {this.guided = false});
+
+  final ContentCatalog content;
+
+  /// Also reads what the preview says a gene does for the society (CR-09).
+  final bool guided;
+
+  @override
+  String get name => guided ? 'guided' : 'reader';
+
+  @override
+  List<Command> decide(Snapshot s, List<SimEvent> events, PolicyRandom r) {
+    final out = <Command>[];
+    final missing = {
+      for (final k in s.stageProgress.checks)
+        if (k.kind == StageCheckKind.trait && !k.met) k.trait,
+    };
+    bool needed(GeneId id, SocietyEffect e) => missing.contains(content.geneById[id]!.trait) || (guided && servesSociety(e));
+    if (s.offer case final o? when o.acceptable && _fresh(o)) {
+      final p = o.preview;
+      out.add(AnswerOffer(accept: needed(o.gene, o.society) || (p != null && p.helped > 0 && p.helped >= p.hurt)));
+    }
+    // Looks at the Genes screen every 10 s or so.
+    if (s.tick % 10 != 0) return out;
+    // Told that cohesion is too low, looks for a gene that raises it first,
+    // and saves for it when it can't pay yet.
+    if (guided && _shortOfCohesion(s)) {
+      final cures = [
+        for (final g in s.genes)
+          if (g.society.cohesion > 0 && !g.society.lacksCohesion && (g.affordable || g.blockedBy == RejectionReason.notEnoughEp)) g,
+      ];
+      if (cures.isNotEmpty) {
+        final cure = cures.where((g) => g.affordable).firstOrNull;
+        if (cure != null) out.add(BuyGene(cure.id));
+        return out;
+      }
+    }
+    GeneView? best;
+    var top = 0;
+    for (final g in s.genes.where((g) => g.affordable)) {
+      final p = g.preview;
+      if (p != null && p.helped - p.hurt > top) {
+        top = p.helped - p.hurt;
+        best = g;
+      }
+    }
+    best ??= s.genes.where((g) => g.affordable && needed(g.id, g.society)).firstOrNull;
+    if (best != null) out.add(BuyGene(best.id));
+    return out;
+  }
+
+  /// The Stage tab or a gene's card says so.
+  static bool _shortOfCohesion(Snapshot s) => switch (s.society) {
+        final society? => society.status != SocietyStatus.civilized && society.cohesionTarget < society.cohesionNeeded,
+        null => s.genes.any((g) => g.society.lacksCohesion),
+      };
 }
 
 /// Buys nothing and lets offers expire: how gentle is the world on its own?

@@ -10,7 +10,7 @@
       "name": { "en": "Heat resistance", "es": "Resistencia al calor" },
       "description": {
         "en": "Each level cancels one step of heat above Mild.",
-        "es": "Cada nivel anula un grado de calor por encima de Templado."
+        "es": "Cada nivel anula un nivel de calor por encima de Templado."
       }
     },
     {
@@ -21,7 +21,7 @@
       "name": { "en": "Cold resistance", "es": "Resistencia al frío" },
       "description": {
         "en": "Each level cancels one step of cold below Mild.",
-        "es": "Cada nivel anula un grado de frío por debajo de Templado."
+        "es": "Cada nivel anula un nivel de frío por debajo de Templado."
       }
     },
     {

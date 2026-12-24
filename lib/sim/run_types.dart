@@ -1,5 +1,7 @@
 // Small enums shared by run state, events and snapshots.
 
+import 'ids.dart';
+
 enum RunStatus {
   awaitingPlacement('awaiting_placement'),
   running('running'),
@@ -10,6 +12,20 @@ enum RunStatus {
   final String id;
 
   static RunStatus fromId(String id) => values.firstWhere((v) => v.id == id);
+}
+
+/// The level chosen before a run (spec DIFF). It picks the constants the run
+/// plays with, once: no rule reads it.
+enum Difficulty {
+  gentle('gentle'),
+  normal('normal'),
+  harsh('harsh');
+
+  const Difficulty(this.id);
+
+  final String id;
+
+  static Difficulty? tryFromId(String? id) => values.where((v) => v.id == id).firstOrNull;
 }
 
 /// How a run ended (END-3).
@@ -58,13 +74,30 @@ enum OfferResult {
   accepted('accepted'),
   rejected('rejected'),
   expired('expired'),
-  withdrawn('withdrawn');
+
+  /// It could no longer be taken when the player accepted it.
+  withdrawn('withdrawn'),
+
+  /// The player started developing its gene instead.
+  bought('bought');
 
   const OfferResult(this.id);
 
   final String id;
 
   static OfferResult fromId(String id) => values.firstWhere((v) => v.id == id);
+}
+
+/// Why a pickup appeared (spec PICK).
+enum PickupKind {
+  newRegion('new_region'),
+  naturalSelection('natural_selection');
+
+  const PickupKind(this.id);
+
+  final String id;
+
+  static PickupKind fromId(String id) => values.firstWhere((v) => v.id == id);
 }
 
 /// The snapshot's fed band (GROW-4, OI-11): never raw hunger.
@@ -117,4 +150,44 @@ enum ProgressSource {
   final String id;
 
   static ProgressSource fromId(String id) => values.firstWhere((v) => v.id == id);
+}
+
+/// What a stage can ask for (STAGE).
+enum StageCheckKind { population, settledRegions, trait, knowledge, cohesion }
+
+/// What developing or dropping a gene would do for the player's society
+/// (PREVIEW-1, CR-09), from Complex life until Civilization.
+final class SocietyEffect {
+  const SocietyEffect({
+    this.requirement,
+    this.trait,
+    this.knowledge = 0,
+    this.startsKnowledge = false,
+    this.lacksCohesion = false,
+    this.cohesion = 0,
+  });
+
+  static const none = SocietyEffect();
+
+  /// The need of the next stage it brings nearer or, dropped, takes away. A
+  /// society that lost one of its traits needs it again.
+  final StageCheckKind? requirement;
+
+  /// For [StageCheckKind.trait].
+  final TraitId? trait;
+
+  /// Change in how fast knowledge grows, as a share of today's: −1 stops it.
+  /// 0 while it doesn't grow.
+  final double knowledge;
+
+  /// Knowledge doesn't grow, and would.
+  final bool startsKnowledge;
+
+  /// It brings the last trait a society needs, but the cohesion the species
+  /// tends to is too low for knowledge to grow.
+  final bool lacksCohesion;
+
+  /// Where the cohesion the society tends to would go: 1 up, −1 down, 0
+  /// neither, or no society yet.
+  final int cohesion;
 }

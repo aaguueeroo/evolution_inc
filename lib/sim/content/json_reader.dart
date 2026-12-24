@@ -53,6 +53,13 @@ final class JsonReader {
 
   Iterable<String> get keys => _map.keys;
 
+  /// Fails on a key outside [allowed] (the schemas' additionalProperties).
+  void allowOnly(Set<String> allowed) {
+    for (final k in keys) {
+      if (!allowed.contains(k)) throw ContentFormatException('$path.$k', 'unknown field');
+    }
+  }
+
   String get asString {
     final v = value;
     if (v is String) return v;

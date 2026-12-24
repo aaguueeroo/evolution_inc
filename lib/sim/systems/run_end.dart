@@ -12,5 +12,7 @@ List<SimEvent> endRun(RunState s, Balance b, RunOutcome outcome) {
     ..outcome = outcome
     ..tier = scoring.tier(s, alive: alive)
     ..finalScore = scoring.score(s, b);
+  // Pickups still on the map vanish unpaid (PICK-4).
+  s.player.pickups.clear();
   return [RunEnded(outcome, s.tier!, s.finalScore!)];
 }

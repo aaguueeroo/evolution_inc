@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../ids.dart';
+import '../run_types.dart' show Difficulty;
 import 'defs.dart';
 import 'json_reader.dart';
 
@@ -102,6 +103,33 @@ final class ContentCatalog {
   final Map<GeneId, GeneDef> geneById;
   final Map<EventId, EventDef> eventById;
   final Map<RivalId, RivalDef> rivalById;
+
+  /// The content as [difficulty] plays it (DIFF-1): this very catalog when the
+  /// level is neutral, else a copy whose constants and rivals carry the
+  /// level's levers. Same version and hash: they name the files. Call it on
+  /// the catalog read from the files: an effective one throws, since its levers
+  /// would apply twice.
+  ContentCatalog effective(Difficulty difficulty) {
+    if (!balance.level.isNeutral) throw StateError('this content already carries a level\'s levers');
+    final level = balance.difficulty[difficulty]!;
+    if (level.isNeutral) return this;
+    final maxStrength = traitById[Traits.strength]?.maxLevel ?? 0;
+    return ContentCatalog._(
+      schemaVersions: schemaVersions,
+      regions: regions,
+      routes: routes,
+      climateSchedule: climateSchedule,
+      routeSchedule: routeSchedule,
+      origins: origins,
+      traits: traits,
+      trees: trees,
+      genes: genes,
+      events: events,
+      rivals: [for (final r in rivals) r.withLevers(level, maxStrength: maxStrength)],
+      balance: balance.withLevers(level),
+      contentHash: contentHash,
+    );
+  }
 
   String get contentVersion => balance.contentVersion;
 

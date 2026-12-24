@@ -7,7 +7,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../sim/sim.dart';
+import 'decline_watch.dart';
 import 'services.dart';
+import 'settings.dart';
 import 'tick_scheduler.dart';
 
 /// Paused, 1×, 2× or 4× (plan §1.4).
@@ -27,14 +29,30 @@ final class ClockState {
   int get hashCode => Object.hash(paused, speed);
 }
 
+/// Sees every step and command of the era in play, in order, before anything
+/// is published: a frame can run several steps, and an autosave follows the
+/// published events.
+abstract interface class StepObserver {
+  /// A new run awaits placement.
+  void eraBegan(OriginId origin);
+  void observe(StepResult r);
+}
+
 final class GameController {
-  GameController({required this.content, required this.seeds, required this.ticks})
+  GameController({required this.content, required this.seeds, required this.ticks, required this.settings, this.observer})
       : _scheduler = TickScheduler(tickSeconds: content.balance.tickSeconds);
 
   final ContentCatalog content;
   final SeedSource seeds;
   final TickSource ticks;
   final TickScheduler _scheduler;
+  final StepObserver? observer;
+
+  /// Whether the species is collapsing, as of the epoch in play.
+  final DeclineWatch decline = DeclineWatch();
+
+  /// Read before each tick: `collectPickups`.
+  final ValueListenable<AppSettings> settings;
 
   Simulation? _sim;
 
@@ -46,16 +64,23 @@ final class GameController {
   /// One-off reactions (cards, banners, haptics, autosave), in order.
   Stream<SimEvent> get events => _events.stream;
 
+  /// Whether the [events] coming out now answer a command the player gave;
+  /// false for the world's own, automatic collection included.
+  bool get answeringPlayer => _answeringPlayer;
+  bool _answeringPlayer = false;
+
   Simulation? get simulation => _sim;
 
   /// The run's origin (the snapshot carries it only once the run ends).
   OriginId? origin;
 
-  /// RUN-1: a new run, awaiting placement, paused.
-  void newRun(OriginId origin, {int? seed}) {
+  /// RUN-1: a new run at [difficulty], awaiting placement, paused.
+  void newRun(OriginId origin, Difficulty difficulty, {int? seed}) {
     ticks.stop();
     this.origin = origin;
-    _sim = Simulation.newRun(content, NewRunParams(origin: origin, seed: seed ?? seeds.nextSeed()));
+    _sim = Simulation.newRun(content, NewRunParams(origin: origin, difficulty: difficulty, seed: seed ?? seeds.nextSeed()));
+    decline.eraBegan();
+    observer?.eraBegan(origin);
     clock.value = const ClockState();
     snapshot.value = _sim!.snapshot;
   }
@@ -65,14 +90,20 @@ final class GameController {
     ticks.stop();
     this.origin = origin;
     _sim = sim;
+    decline.eraResumed(sim.snapshot);
     clock.value = const ClockState();
     snapshot.value = sim.snapshot;
   }
 
   /// Applies [command] at once, paused or not (OI-26), and publishes.
   StepResult submit(Command command) {
-    final r = _sim!.submit(command);
-    _publish(r.snapshot, r.events);
+    final r = _observed(_sim!.submit(command));
+    _answeringPlayer = true;
+    try {
+      _publish(r.snapshot, r.events);
+    } finally {
+      _answeringPlayer = false;
+    }
     if (r.snapshot.status != RunStatus.running) _stopClock();
     return r;
   }
@@ -97,34 +128,37 @@ final class GameController {
     if (sim == null || clock.value.paused) return;
     final steps = _scheduler.stepsFor(elapsed, clock.value.speed);
     if (steps == 0) return;
-    final events = <SimEvent>[];
-    var last = sim.snapshot;
-    for (var i = 0; i < steps && last.status == RunStatus.running; i++) {
-      final r = sim.step();
-      events.addAll(r.events);
-      last = r.snapshot;
-    }
-    _publish(last, events);
-    if (last.status != RunStatus.running) _stopClock();
+    _runSteps(sim, steps);
+    if (sim.snapshot.status != RunStatus.running) _stopClock();
   }
 
-  /// Runs [ticks] ticks at once and publishes the result (debug preview,
-  /// tests).
-  void advance(int ticks) {
-    final sim = _sim!;
+  StepResult _observed(StepResult r) {
+    decline.observe(r);
+    observer?.observe(r);
+    return r;
+  }
+
+  /// Runs up to [steps] ticks and publishes once.
+  void _runSteps(Simulation sim, int steps) {
     final events = <SimEvent>[];
-    for (var i = 0; i < ticks && sim.snapshot.status == RunStatus.running; i++) {
-      events.addAll(sim.step().events);
+    for (var i = 0; i < steps && sim.snapshot.status == RunStatus.running; i++) {
+      if (settings.value.collectPickups) events.addAll(_collectFading(sim));
+      events.addAll(_observed(sim.step()).events);
     }
     _publish(sim.snapshot, events);
   }
 
-  /// Steps once, for tests and the debug menu.
-  @visibleForTesting
-  void stepOnce() {
-    final r = _sim!.step();
-    _publish(r.snapshot, r.events);
-  }
+  /// Automatic collection (PICK): before each single tick, since one frame
+  /// can run several. New-region pickups pay themselves. The commands are
+  /// logged like taps, so replay needs no setting.
+  List<SimEvent> _collectFading(Simulation sim) => [
+        for (final p in sim.snapshot.pickups)
+          if (p.kind == PickupKind.naturalSelection && p.ticksLeft == 1) ..._observed(sim.submit(CollectPickup(p.id))).events,
+      ];
+
+  /// Runs [ticks] ticks at once and publishes the result (debug preview,
+  /// tests).
+  void advance(int ticks) => _runSteps(_sim!, ticks);
 
   /// Publishes [events] with the current snapshot, as if a step had made
   /// them (tests of reactions to rare moments).

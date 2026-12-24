@@ -11,13 +11,14 @@
       "target": { "kind": "world" },
       "effects": [{ "kind": "global_climate", "delta": -1 }],
       "name": { "en": "Long Winter", "es": "Largo Invierno" },
+      "nameInSentence": { "en": "the Long Winter", "es": "el Largo Invierno" },
       "description": {
         "en": "The whole world cools by one step for four epochs. Mild regions turn Cold; the Pale Crown goes past Frozen.",
-        "es": "El mundo entero se enfría un grado durante cuatro épocas: lo templado se vuelve frío y lo helado, aún más."
+        "es": "El mundo entero se enfría un nivel durante cuatro épocas: lo templado se vuelve frío y lo helado, aún más."
       },
       "warningText": {
         "en": "The Long Winter starts next epoch: every region one step colder for four epochs.",
-        "es": "El Largo Invierno empieza la próxima época: cada región, un grado más fría durante cuatro épocas."
+        "es": "El Largo Invierno empieza la próxima época: cada región, un nivel más fría durante cuatro épocas."
       }
     },
     {
@@ -29,13 +30,14 @@
       "target": { "kind": "world" },
       "effects": [{ "kind": "global_climate", "delta": 1 }],
       "name": { "en": "Warm Pulse", "es": "Pulso Cálido" },
+      "nameInSentence": { "en": "the Warm Pulse", "es": "el Pulso Cálido" },
       "description": {
         "en": "The whole world warms by one step for three epochs. Mild regions turn Hot; the Furnace Spires go past Scorching.",
-        "es": "El mundo entero se calienta un grado durante tres épocas: lo templado se vuelve cálido y lo abrasador, aún más."
+        "es": "El mundo entero se calienta un nivel durante tres épocas: lo templado se vuelve cálido y lo abrasador, aún más."
       },
       "warningText": {
         "en": "The Warm Pulse starts next epoch: every region one step hotter for three epochs.",
-        "es": "El Pulso Cálido empieza la próxima época: cada región, un grado más cálida durante tres épocas."
+        "es": "El Pulso Cálido empieza la próxima época: cada región, un nivel más cálida durante tres épocas."
       }
     },
     {
@@ -47,13 +49,14 @@
       "target": { "kind": "route" },
       "effects": [{ "kind": "route", "open": true, "permanent": true }],
       "name": { "en": "Land Bridge", "es": "Puente de Tierra" },
+      "nameInSentence": { "en": "the Land Bridge", "es": "el Puente de Tierra" },
       "description": {
         "en": "The meltwater channel silts up for good: Chill Drift and Brimming Basin are joined.",
         "es": "El canal de deshielo se cierra para siempre: la Estepa Escarchada y la Cuenca Rebosante quedan unidas."
       },
       "warningText": {
-        "en": "Next epoch the channel closes and the Land Bridge joins Chill Drift to Brimming Basin.",
-        "es": "La próxima época el canal se cierra y el Puente de Tierra une la Estepa Escarchada con la Cuenca Rebosante."
+        "en": "Next epoch the channel silts up: the Land Bridge will join Chill Drift and Brimming Basin.",
+        "es": "La próxima época el canal se seca: el Puente de Tierra unirá la Estepa Escarchada y la Cuenca Rebosante."
       }
     },
     {
@@ -65,6 +68,7 @@
       "target": { "kind": "route" },
       "effects": [{ "kind": "route", "open": false, "permanent": false }],
       "name": { "en": "Great Flood", "es": "Gran Crecida" },
+      "nameInSentence": { "en": "the Great Flood", "es": "la Gran Crecida" },
       "description": {
         "en": "Floodwater closes the route between Brimming Basin and Glare Flats for four epochs.",
         "es": "Las aguas cortan la ruta entre la Cuenca Rebosante y los Llanos Cegadores durante cuatro épocas."
@@ -84,9 +88,10 @@
       "effects": [{ "kind": "dial_delta", "dial": "food", "delta": -2, "permanent": false }],
       "weight": { "base": 3, "byStage": [0.5, 1, 1, 1], "byBand": [0.8, 1, 1.2] },
       "minEpoch": 3,
-      "maxCount": 3,
+      "maxCount": 5,
       "cooldownEpochs": 3,
       "name": { "en": "Drought", "es": "Sequía" },
+      "nameInSentence": { "en": "the Drought", "es": "la Sequía" },
       "description": {
         "en": "A rich, inhabited region dries out: its Food drops two steps for two epochs, and the surplus spoils.",
         "es": "Una región rica y habitada se seca: su Alimento baja dos puntos durante dos épocas y lo que sobra se echa a perder."
@@ -106,9 +111,10 @@
       "effects": [{ "kind": "dial_delta", "dial": "food", "delta": 2, "permanent": false }],
       "weight": { "base": 2.5, "byStage": [1, 1, 1, 1], "byBand": [1.2, 1, 0.7] },
       "minEpoch": 3,
-      "maxCount": 3,
+      "maxCount": 4,
       "cooldownEpochs": 2,
       "name": { "en": "Mineral Bloom", "es": "Floración Mineral" },
+      "nameInSentence": { "en": "the Mineral Bloom", "es": "la Floración Mineral" },
       "description": {
         "en": "Fresh minerals well up in a region: its Food rises by two steps for two epochs.",
         "es": "Brotan minerales frescos en una región: su Alimento sube dos puntos durante dos épocas."
@@ -131,9 +137,10 @@
       ],
       "weight": { "base": 2, "byStage": [0.3, 1, 1, 1], "byBand": [0.6, 1, 1.4] },
       "minEpoch": 5,
-      "maxCount": 2,
+      "maxCount": 3,
       "cooldownEpochs": 4,
       "name": { "en": "Eruption", "es": "Erupción" },
+      "nameInSentence": { "en": "the Eruption", "es": "la Erupción" },
       "description": {
         "en": "Rock splits open: a quarter of each population dies, most food burns, and for an epoch it's one step hotter.",
         "es": "La roca se abre: muere un cuarto de cada población, arde casi todo el alimento y, durante una época, hace más calor."
@@ -153,9 +160,10 @@
       "effects": [{ "kind": "population_loss", "fraction": 0.004, "perTick": true, "crowdingScaled": true }],
       "weight": { "base": 2, "byStage": [0, 1, 1.3, 1.3], "byBand": [0.5, 1, 1.3] },
       "minEpoch": 6,
-      "maxCount": 2,
+      "maxCount": 4,
       "cooldownEpochs": 5,
       "name": { "en": "Blight", "es": "Plaga" },
+      "nameInSentence": { "en": "the Blight", "es": "la Plaga" },
       "description": {
         "en": "A sickness spreads through a region for one epoch. Every species there suffers, most of all at capacity.",
         "es": "Una enfermedad recorre una región durante una época. Afecta a todas las especies, y más si está al límite."
@@ -178,6 +186,7 @@
       "maxCount": 2,
       "cooldownEpochs": 6,
       "name": { "en": "Uplift", "es": "Levantamiento" },
+      "nameInSentence": { "en": "the Uplift", "es": "el Levantamiento" },
       "description": {
         "en": "The ground buckles and rises for good: the region's Terrain goes up one step. Food there gets harder to reach.",
         "es": "El suelo se pliega y se eleva para siempre: el Terreno sube un punto y el alimento cuesta más de alcanzar."
@@ -203,6 +212,7 @@
       "maxCount": 1,
       "cooldownEpochs": 0,
       "name": { "en": "Burning Hail", "es": "Granizo Ardiente" },
+      "nameInSentence": { "en": "the Burning Hail", "es": "el Granizo Ardiente" },
       "description": {
         "en": "Burning stones fall across the whole world: every population loses a fifth and every region loses half its food.",
         "es": "Caen piedras ardientes sobre el mundo entero: cada población pierde un quinto y cada región, la mitad de su alimento."

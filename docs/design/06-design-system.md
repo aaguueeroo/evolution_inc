@@ -12,6 +12,8 @@ inputs:
 
 # Evolution Inc. — Design system
 
+> **Landscape (CR-06):** new and changed tokens and components are in `08-landscape-ux.md` §8, and the map's drawing in its §4. Everything else here stays valid.
+
 The tokens and components every screen uses. Flutter reads them from one place: `lib/ui/theme/` (`AppColors`, `AppType`, `AppSpace`, `AppRadius`, `AppMotion`, mapped into one `ThemeData`, dark only). Widgets never hard-code a color, size or duration (Mos Flutter rules).
 
 ## 1. Brand direction
@@ -20,7 +22,7 @@ The tokens and components every screen uses. Flutter reads them from one place: 
 
 - **Shape language:** rounded rectangles for places (radius 24), circles for the player, triangles for rivals (sketch D1), thin lines for routes.
 - **Light, not decoration:** emphasis comes from glow and contrast (an accent ring, a lifted region), never from ornaments.
-- **Wordmark:** «Evolution Inc.» in the display font, with the dot in accent teal. App icon: phase 9.
+- **Wordmark:** «Evolution Inc.» in the display font, with the dot in accent teal. The mark and the app icon: §10.
 
 ## 2. Color
 
@@ -32,6 +34,7 @@ The tokens and components every screen uses. Flutter reads them from one place: 
 | `surface` | #171A2E | Sheets, cards, dock, HUD |
 | `surfaceRaised` | #20243D | Chips, gene nodes, rows inside sheets |
 | `outline` | #646C9C | Borders of interactive elements, dividers, routes |
+| `barTrack` | `outline` at 80% | The empty part of a bar on `surface` or `surfaceRaised` |
 | `scrim` | #000000 at 60% | Behind modal cards |
 | `textPrimary` | #F2F3F8 | Titles, body, numbers |
 | `textSecondary` | #A9AEC8 | Supporting text, labels (never on the map) |
@@ -50,6 +53,8 @@ The tokens and components every screen uses. Flutter reads them from one place: 
 | `rivalStalkers` | #FF7A9A | Triangle pointing down |
 
 Every population shape has a 2 pt **halo** in `canvas` around it, so it stands out on any region fill (≥ 7.6:1 against the halo).
+
+Triangles mean rivals: the terrain's peaks never stand in or beside the row of populations (rule M-08 of the map, `schemas/README.md`).
 
 ### 2.3 Temperature (map)
 
@@ -125,6 +130,7 @@ Every population shape has a 2 pt **halo** in `canvas` around it, so it stands o
 |---|---|---|---|
 | `motionFast` | 120 ms | easeOut | Taps, chip and toggle changes |
 | `motionMedium` | 220 ms | easeOutCubic | Sheets, cards, banners |
+| `cardHold` | 350 ms | — | A card that opens takes no touches (08 §6.8) |
 | `motionSlow` | 400 ms | easeInOut | Stage moment, region lift, era close |
 | Population size | one tick | linear interpolation | Circles and triangles grow or shrink between ticks (architecture §9) |
 | Pulse | 1.6 s loop | sine | Warned-event badges and warned routes |
@@ -142,6 +148,8 @@ With reduce motion: no pulse (static badge), cross-fades instead of slides, popu
 
 Off when the Haptics setting is off.
 
+The sounds, and which haptic goes with each moment (some are new), are in `09-sound.md`.
+
 ## 7. Icons
 
 One set, 24 pt grid, 2 pt rounded strokes, drawn for this game (no stock creature or weather pictograms). Each icon has a screen reader name (07 §15).
@@ -151,9 +159,11 @@ One set, 24 pt grid, 2 pt rounded strokes, drawn for this game (no stock creatur
 | Origins | Air (three-line swirl), Fire (flame), Earth (hexagonal stone), Water (drop) |
 | Traits | Heat resistance (sun with shield), Cold resistance (snow crystal with shield), Mobility (three chevrons), Efficiency (half-filled drop), Strength (stacked stones), Intelligence (three linked nodes), Cooperation (two overlapping circles), Communication (signal waves) |
 | Dials | Temperature (thermometer), Terrain (two peaks), Food (three grains) |
-| Fed bands | Thriving (filled ring), At capacity (¾ ring), Starving (¼ ring) |
+| Fed bands | Thriving (filled ring), At capacity (¾ ring), Starving (¼ ring over a full one at 40%) |
 | Events | Long Winter (snow crystal), Warm Pulse (sun ring), Land Bridge (arch), Great Flood (waves), Drought (cracked ground), Mineral Bloom (sparkle), Eruption (cone with burst), Blight (speckled circle), Uplift (arrow up over peak), Burning Hail (falling streaks) |
-| Interface | Genes (double helix drawn as two crossing waves), Log (list), Pause, Play, Close, Back, Chevron, Lock, Check, Why (question in circle), Spiral (free mutation), Timer, Stage (step), Society (three linked circles), Leaderboard (podium), Settings (sliders) |
+| Interface | Genes (double helix drawn as two crossing waves), Log (list), Pause, Play, Close, Back, Chevron, Lock, Check, Why (question in circle), Spiral (free mutation), Timer, Stage (step), Society (three linked circles), Civilization (a triangle of linked dots; the mark of «First Civilization»; from 20 up, at 18 and under the stage step), Leaderboard (podium), Settings (sliders) |
+
+**What a gene changes** (rows of its effects): its trait's icon for the level; births, the cells of the achievement «Complex life»; starvation, Starving; heat and cold deaths, Temperature; migration and losses on the way, Mobility; losses to rivals, Strength; cohesion and knowledge, Society; upkeep, Food.
 
 ## 8. Components
 
@@ -172,9 +182,9 @@ Each component lives in `lib/ui/widgets/` and takes its colors and sizes from th
 | `EraBar` | New | 2 pt line across the HUD top: elapsed epochs in `accent`, the rest in `outline`; scheduled climate events marked as small ticks once warned |
 | `RegionShape` (Flame) | New | §2.3 fill, stroke and texture; name label; `DialChipRow`; `FoodBar`; selection outline 3 pt `accent` + elevation 2 |
 | `PopulationMark` (Flame) | New | Circle or triangle, area by log₁₀ (05 §4), 2 pt `canvas` halo, fed-band ring for the player |
-| `RouteLine` (Flame) | New | 3 pt `outline`; closed: dashed 6/6 + ✕; warned: pulse |
+| `RouteLine` (Flame) | New | 3 pt `outline`; closed: dashed 6/6 + ✕; warned: clock, pulse |
 | `DialChip` | New | `surfaceRaised` pill, 18 high, icon + band name (temperature) or number (terrain); moved dial: `warning` outline + ▲/▼. On the map only temperature and terrain; the region sheet adds food |
-| `FoodBar` | New | On the map: 3 pt bar whose track length is the Food dial (1–5 fifths of the region's inner width) and whose fill is stock ÷ capacity. In sheets: 6 pt bar at full width with «Food {pct}» |
+| `FoodBar` | New | On the map, zoomed in: the food icon and a 5 pt bar on a plate (08 §4.3); the track's length is the Food dial and its fill is stock ÷ capacity. In sheets: 6 pt bar at full width with «Food {pct}» |
 | `FedBandChip` | New | Ring icon + band name; thriving `accent`, at capacity `textSecondary`, starving `danger` |
 | `PopulationRow` | New | Shape icon · species name · size · trend · `FedBandChip` · «Why?» chevron; expands to `CauseList` |
 | `CauseList` | New | Signed rows (icon, cause, amount) that add up to the change; gains in `accent`, losses in `danger`, each with a +/− sign |
@@ -187,8 +197,8 @@ Each component lives in `lib/ui/widgets/` and takes its colors and sizes from th
 | `AppBanner` | New | Above the dock, `surfaceRaised`, icon + one line + optional action; warning style has a `warning` left edge |
 | `StageMoment` | New | Full-width card from the top, stage icon, name, one line, 3 s |
 | `CoachMark` | New | Small `surfaceRaised` card with a pointer, text (≤ 2 lines), `tutorial.next` and «Skip tutorial» |
-| `OriginCard` | New | Pager card: glyph 64, name, flavor, bias chip, ability, good when / bad when, start-region chips |
-| `TimelineStrip` | New | 24 cells (epochs) with stage, climate and extinction markers |
+| `OriginCard` | New | One of four columns with the same rows (08 §6.2): glyph 28 and name, trait, ability, shines when, struggles when |
+| `EraRecordStrip` | New | The era across the summary, a cell per epoch with its climate, its marks above (08 §6.10); replaces `TimelineStrip` |
 | `LeaderboardRow` | New | Rank · tier icon · score · origin glyph · details · date |
 
 ## 9. Flutter mapping
@@ -196,3 +206,15 @@ Each component lives in `lib/ui/widgets/` and takes its colors and sizes from th
 - `ThemeData(brightness: dark, colorScheme: ColorScheme.dark(primary: accent, onPrimary: onAccent, surface: surface, onSurface: textPrimary, error: danger, outline: outline, surfaceContainerHigh: surfaceRaised), textTheme: AppType…)`. The current `colorSchemeSeed: Colors.teal` in `lib/main.dart` is replaced by these explicit tokens.
 - Game-specific tokens (temperatures, species, warning) live in a `ThemeExtension<GameColors>` so Flame components and widgets read the same values.
 - Fonts: `Space Grotesk` declared in `pubspec.yaml` under `fonts:`; `fontFeatures: [FontFeature.tabularFigures()]` on number styles.
+
+## 10. Mark and app icon
+
+![](brand/preview.png)
+
+A circle of life joining two lands, one cold and one scorching: the map seen up close. Masters are in `docs/design/brand/`; sizes, files and the launch screen in `docs/features/shell/app-icon-and-splash.md`.
+
+- **Colors:** `canvas` background and halo, `accent` circle, `tempCold` and `tempScorching` lands at full strength, their textures (hatching, ripples) at 82% over `canvas`.
+- **Use:** app icon, launch screen, store pages. On `canvas` only; on any other background use the whole icon with its own `canvas` tile, or `icon-monochrome.svg` in one color.
+- **Size:** never under 20 pt. Clear space around it: half the circle's diameter.
+- **Inside the game** the wordmark stays the brand: the mark shows only in the fade from the launch screen to Title.
+- **Never** redraw, recolor, rotate or crop it, add text or effects, or use it as a player population (those are plain circles with an origin glyph).

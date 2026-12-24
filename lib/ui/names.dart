@@ -7,6 +7,21 @@ import '../l10n/formats.dart';
 import '../sim/sim.dart';
 import 'context_ext.dart';
 
+/// How a screen reader reads a line whose parts are set apart with «·».
+String spoken(String line) => line.replaceAll(RegExp(r'\s· '), ', ');
+
+/// [text] with [strong], which it contains, in semibold.
+TextSpan withStrong(String text, String strong) {
+  final at = text.indexOf(strong);
+  return TextSpan(
+    children: [
+      TextSpan(text: text.substring(0, at)),
+      TextSpan(text: strong, style: const TextStyle(fontWeight: FontWeight.w600)),
+      TextSpan(text: text.substring(at + strong.length)),
+    ],
+  );
+}
+
 final class Names {
   Names(BuildContext context)
       : _content = context.services.content,
@@ -21,6 +36,9 @@ final class Names {
 
   String region(RegionId id) => _content.regionById[id]?.name.inLanguage(_lang) ?? id.value;
   String event(EventId id) => _content.eventById[id]?.name.inLanguage(_lang) ?? id.value;
+
+  /// An event in the middle of a sentence, with its article: «the Blight».
+  String eventInSentence(EventId id) => _content.eventById[id]?.nameInSentence.inLanguage(_lang) ?? id.value;
   String gene(GeneId id) => _content.geneById[id]?.name.inLanguage(_lang) ?? id.value;
   String trait(TraitId id) => _content.traitById[id]?.name.inLanguage(_lang) ?? id.value;
   String rival(RivalId id) => _content.rivalById[id]?.name.inLanguage(_lang) ?? id.value;
@@ -39,13 +57,30 @@ final class Names {
   String? place(EventTargetRef t) => t.region != null ? region(t.region!) : (t.route != null ? route(t.route!) : null);
 
   /// [cause] inside a sentence («You've left Pale Crown: too few to last»):
-  /// lower case first, unless it starts with an event's name.
+  /// lower case first.
   String causeInSentence(Cause c) {
     final s = cause(c);
-    final named = c.kind == CauseKind.event ||
-        ((c.kind == CauseKind.climateShift || c.kind == CauseKind.globalClimate) && (c.ref ?? '').isNotEmpty);
-    return named || s.isEmpty ? s : s[0].toLowerCase() + s.substring(1);
+    return s.isEmpty ? s : s[0].toLowerCase() + s.substring(1);
   }
+
+  /// What a loss is blamed on, with its article: «the cold», «the Cinder
+  /// Stalkers».
+  String causeBehind(Cause c) => switch (c.kind) {
+        CauseKind.heat => l10n.behindHeat,
+        CauseKind.cold => l10n.behindCold,
+        CauseKind.hunger => l10n.behindHunger,
+        CauseKind.predation => l10n.summaryHardestHunters(rival(RivalId(c.ref ?? ''))),
+        CauseKind.event => eventInSentence(EventId(c.ref ?? '')),
+        _ => causeInSentence(c),
+      };
+
+  String _eventCause(String ref) => _capital(l10n.causeEvent(eventInSentence(EventId(ref))));
+
+  static String _capital(String s) => s[0].toUpperCase() + s.substring(1);
+
+  /// The news that an event began, or ended: whole sentences.
+  String eventStarted(EventId id, String where) => _capital(l10n.bannerEventStarted(eventInSentence(id), where));
+  String eventEnded(EventId id, String where) => _capital(l10n.bannerEventEnded(eventInSentence(id), where));
 
   /// A cause row's label (07 §7).
   String cause(Cause c) {
@@ -57,14 +92,14 @@ final class Names {
       CauseKind.cold => l10n.causeCold,
       CauseKind.hunger => l10n.causeHunger,
       CauseKind.predation => l10n.causePredation(rival(RivalId(ref))),
-      CauseKind.event => l10n.causeEvent(event(EventId(ref))),
+      CauseKind.event => _eventCause(ref),
       CauseKind.migrationIn => l10n.causeMigrationIn(region(RegionId(ref))),
       CauseKind.migrationOut => l10n.causeMigrationOut(region(RegionId(ref))),
       CauseKind.transit => l10n.causeTransit,
       CauseKind.dwindled => l10n.causeDwindled,
       CauseKind.mutation => l10n.causeMutation,
       CauseKind.placement => l10n.causePlacement,
-      CauseKind.climateShift || CauseKind.globalClimate => ref.isEmpty ? l10n.causeNatural : event(EventId(ref)),
+      CauseKind.climateShift || CauseKind.globalClimate => ref.isEmpty ? l10n.causeNatural : _eventCause(ref),
     };
   }
 }

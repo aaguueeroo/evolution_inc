@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' show sqrt;
 
+import 'package:evolution_inc/sim/rules/genes.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/state/run_state.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -228,23 +229,48 @@ void main() {
     }
   });
 
-  test('an offer for a gene bought meanwhile is withdrawn on accept with alreadyHas', () {
-    final sim = placed();
+  test('buying the gene on offer ends the offer at once, and only for that gene', () {
+    final sim = placed()..state.player.ep = 1000;
     sim.state.player.offer = PendingOffer(const GeneId('ember_skin'), const DrawbackId('heavy_gene'), 30);
     sim.step();
     expect(sim.snapshot.offer!.acceptable, isTrue);
     expect(sim.snapshot.offer!.ticksLeft, 29);
-    sim.submit(const BuyGene(GeneId('ember_skin')));
-    expect(sim.snapshot.offer!.acceptable, isFalse);
-    expect(sim.snapshot.offer!.blockedBy, RejectionReason.alreadyHas);
+    sim.submit(const BuyGene(GeneId('frost_lattice')));
+    expect(sim.snapshot.offer!.acceptable, isTrue);
 
-    final r = sim.submit(const AnswerOffer(accept: true));
-    expect(r.events, hasLength(2));
-    expect(rejected(r).reason, RejectionReason.alreadyHas);
-    expect(r.events.last, isA<OfferResolved>().having((e) => e.result, 'result', OfferResult.withdrawn));
+    final r = sim.submit(const BuyGene(GeneId('ember_skin')));
+    expect(r.events.whereType<GeneDevelopmentStarted>().single.gene.value, 'ember_skin');
+    expect(r.events.last, isA<OfferResolved>().having((e) => e.result, 'result', OfferResult.bought));
     expect(sim.snapshot.offer, isNull);
     expect(sim.state.playerSpecies.surcharges, isEmpty);
     expect(rejected(sim.submit(const AnswerOffer(accept: true))).reason, RejectionReason.noOffer);
+  });
+
+  test('an offer whose parent is dropped meanwhile says so, and is withdrawn on accept', () {
+    final sim = placed();
+    own(sim, ['frost_lattice']);
+    sim.state.player.offer = PendingOffer(const GeneId('ice_mantle'), const DrawbackId('heavy_gene'), 30);
+    sim.submit(const DropGene(Traits.coldResistance));
+    expect(sim.snapshot.offer!.acceptable, isFalse);
+    expect(sim.snapshot.offer!.blockedBy, RejectionReason.needsParent);
+
+    final r = sim.submit(const AnswerOffer(accept: true));
+    expect(r.events, hasLength(2));
+    expect(rejected(r).reason, RejectionReason.needsParent);
+    expect(r.events.last, isA<OfferResolved>().having((e) => e.result, 'result', OfferResult.withdrawn));
+    expect(sim.snapshot.offer, isNull);
+    expect(sim.state.playerSpecies.surcharges, isEmpty);
+  });
+
+  test('closing an offer that can not be taken is no «no»: the gene may come again', () {
+    final sim = placed();
+    own(sim, ['frost_lattice']);
+    sim.state.player.offer = PendingOffer(const GeneId('ice_mantle'), const DrawbackId('heavy_gene'), 30);
+    sim.submit(const DropGene(Traits.coldResistance));
+    final r = sim.submit(const AnswerOffer(accept: false));
+    expect(r.events.single, isA<OfferResolved>().having((e) => e.result, 'result', OfferResult.rejected), reason: 'no news of it');
+    expect(sim.state.player.offer, isNull);
+    expect(sim.state.player.declined, isEmpty);
   });
 
   test('an accepted offer develops without a slot or EP, counts as committed, and applies its drawback', () {
@@ -314,7 +340,83 @@ void main() {
     expect([for (final (t, e) in offers(7)) [t, e.toJson()]], [for (final (t, e) in a) [t, e.toJson()]]);
   });
 
-  test('EP income follows EP-1, and each region gives its colony bonus once', () {
+  group('which gene is offered (OFFER-1)', () {
+    ContentCatalog offering(double aptChance) => ContentCatalog.fromFiles(mutated(shippedContentFiles(), 'balance.json', (j) {
+          j['kFree'] = 1.0;
+          j['offerAptChance'] = aptChance;
+          j['shiftTempChance'] = 0.0;
+          j['shiftReturnChance'] = 0.0;
+        }));
+
+    Simulation atBoundary(ContentCatalog c, int seed) {
+      final sim = newRun(c, seed: seed)..submit(const PlaceLife(RegionId('brimming_basin')));
+      sim.put(0, 'chill_drift', 40);
+      sim.run(b.ticksPerEpoch);
+      return sim;
+    }
+
+    List<GeneDef> eligible(Simulation sim) =>
+        [for (final g in content.genes) if (eligibility(g, sim.state, sim.content, first: 2, last: 5) == null) g];
+    List<GeneId> apt(Simulation sim) {
+      final previews = PreviewBase(sim.state, sim.content);
+      return [for (final g in eligible(sim)) if (isApt(previews.of(g))) g.id];
+    }
+
+    GeneId offered(Simulation sim) => sim.step().events.whereType<OfferMade>().single.gene;
+
+    test('at OFFER_APT_CHANCE 1 only a gene that does good now; at 0 any; the same seed, the same gene', () {
+      var others = 0;
+      for (var seed = 1; seed <= 12; seed++) {
+        final sim = atBoundary(offering(1), seed);
+        final good = apt(sim);
+        expect(good.length, inExclusiveRange(0, eligible(sim).length));
+        final gene = offered(sim);
+        expect(good, contains(gene), reason: 'seed $seed');
+        expect(offered(atBoundary(offering(1), seed)), gene);
+        if (!good.contains(offered(atBoundary(offering(0), seed)))) others++;
+      }
+      expect(others, greaterThan(0));
+    });
+
+    test('a declined gene waits OFFER_REPEAT_EPOCHS, saved and loaded too; when it was the only one, no offer', () {
+      final c = offering(1);
+      var sim = atBoundary(c, 7);
+      // Only two genes left to offer.
+      final keep = [for (final g in eligible(sim)) if (g.requires.isEmpty) g.id].take(2).toList();
+      void onlyKept() {
+        final owned = sim.state.playerSpecies.owned;
+        for (var g = eligible(sim).where((g) => !keep.contains(g.id)).firstOrNull; g != null; g = eligible(sim).where((g) => !keep.contains(g.id)).firstOrNull) {
+          owned.add(g.id);
+        }
+      }
+
+      final offers = <(int, GeneId)>[];
+      for (var epoch = 1; epoch <= 12; epoch++) {
+        onlyKept();
+        for (final e in sim.step().events.whereType<OfferMade>()) {
+          offers.add((epoch, e.gene));
+          sim.submit(const AnswerOffer(accept: false));
+        }
+        sim = Simulation.fromSave(c, jsonDecode(jsonEncode(sim.toSave())) as Map<String, Object?>);
+        sim.run(b.ticksPerEpoch - 1);
+      }
+      final first = offers[0].$2, second = offers[1].$2;
+      expect({first, second}, keep.toSet());
+      expect(offers, [(1, first), (2, second), (1 + b.offerRepeatEpochs, first), (2 + b.offerRepeatEpochs, second)]);
+    });
+
+    test('with no apt gene, any other', () {
+      final sim = atBoundary(offering(1), 7);
+      while (apt(sim).isNotEmpty) {
+        sim.state.playerSpecies.owned.add(apt(sim).first);
+      }
+      final left = [for (final g in eligible(sim)) g.id];
+      expect(left, isNotEmpty);
+      expect(left, contains(offered(sim)));
+    });
+  });
+
+  test('EP income follows EP-1, and each region gives its new-region pickup once', () {
     final sim = placed();
     sim
       ..put(0, 'chill_drift', 40) // cold stress 1: harsh but survivable
@@ -324,21 +426,21 @@ void main() {
     final total = b.pStart + 40 + 25;
     expect(sim.snapshot.epIncome.fromPopulation, closeTo(b.kEp * sqrt(total), 1e-12));
     expect(sim.snapshot.epIncome.fromHarsh, closeTo(b.kHarsh * 40 / total, 1e-12));
-    final bonuses = first.events.whereType<EpBonus>().toList();
-    expect(bonuses.map((e) => e.ref).toSet(), {'brimming_basin', 'chill_drift', 'pale_crown'});
-    expect(bonuses.every((e) => e.reason == EpBonusReason.colony && e.amount == b.epColony), isTrue);
-    expect(sim.state.player.ep - ep, closeTo(sim.snapshot.epIncome.perTick + 3 * b.epColony, 1e-9));
+    // Settling pays nothing by itself: it leaves a pickup (CR-07).
+    final placedPickups = first.events.whereType<PickupAppeared>().toList();
+    expect(placedPickups.map((e) => e.region.value).toSet(), {'brimming_basin', 'chill_drift', 'pale_crown'});
+    expect(placedPickups.every((e) => e.kind == PickupKind.newRegion && e.value == b.epColony), isTrue);
+    expect(sim.state.player.ep - ep, closeTo(sim.snapshot.epIncome.perTick, 1e-9));
 
-    // Over a long stretch, EP moves only by income and bonuses (nothing is
-    // bought), and no region pays its colony bonus twice.
-    final colonies = <String>[...bonuses.map((e) => e.ref)];
+    // Over a long stretch, EP moves only by income, bonuses and pickups
+    // (nothing is bought), and no region gives its pickup twice.
+    final colonies = [...placedPickups.map((e) => e.region)];
     var last = sim.snapshot.ep;
     sim.run(600, (r) {
-      final paid = r.events.whereType<EpBonus>();
-      final extra = paid.fold(0.0, (a, e) => a + e.amount);
+      final extra = r.events.fold(0.0, (a, e) => a + (e is EpBonus ? e.amount : e is PickupCollected ? e.value : 0));
       expect(r.snapshot.ep - last, closeTo(r.snapshot.epIncome.perTick + extra, 1e-9));
       last = r.snapshot.ep;
-      colonies.addAll(paid.where((e) => e.reason == EpBonusReason.colony).map((e) => e.ref));
+      colonies.addAll([for (final e in r.events) if (e is PickupAppeared && e.kind == PickupKind.newRegion) e.region]);
     });
     expect(colonies.toSet(), hasLength(colonies.length));
   });
@@ -374,13 +476,65 @@ void main() {
     expect(preview.hurtRegions.toSet().intersection(stressed), isEmpty);
   });
 
+  test('under a warned change of climate the preview also gives the counts it will have then', () {
+    EventInstance event(String id, {EventTargetRef target = const EventTargetRef.world(), int start = 1}) =>
+        EventInstance(id: 1, def: content.eventById[EventId(id)]!, target: target, startEpoch: start, phase: EventPhase.warned);
+
+    Simulation warned(EventInstance e) {
+      final sim = placed(c: quietContent());
+      for (final r in ['glare_flats', 'cinder_terraces']) {
+        sim.put(0, r, 30);
+      }
+      sim.closeAllRoutes();
+      own(sim, ['frost_lattice']);
+      sim.state.player.revealed.addAll(content.genes.map((g) => g.id));
+      sim.run(10);
+      sim.state.events.add(e);
+      refresh(sim);
+      return sim;
+    }
+
+    (int, int, int) counts(GenePreview p) => (p.helped, p.unchanged, p.hurt);
+
+    final sim = warned(event('long_winter'));
+    final before = {for (final g in sim.snapshot.genes) g.id: ?g.preview};
+    // The same moment with the winter begun: what each gene does then.
+    sim.state.events.single.phase = EventPhase.active;
+    refresh(sim);
+    var differ = 0;
+    for (final g in sim.snapshot.genes.where((g) => g.preview != null)) {
+      final during = before[g.id]!.during;
+      expect(counts(during?.preview ?? before[g.id]!), counts(g.preview!), reason: g.id.value);
+      expect(during?.event, anyOf(isNull, const EventId('long_winter')));
+      expect(g.preview!.during, isNull, reason: 'it is the climate of today');
+      if (during != null) differ++;
+    }
+    expect(differ, greaterThan(0));
+
+    // The route events move no dial; and a gene ready when the winter is over
+    // has nothing to say about it.
+    final flood = warned(event('great_flood', target: EventTargetRef.route(content.routes.first.id)));
+    expect(flood.snapshot.genes.where((g) => g.preview?.during != null), isEmpty);
+    final late_ = warned(event('long_winter', start: 1));
+    late_.state.tick = late_.state.events.single.endEpoch * b.ticksPerEpoch - 5;
+    refresh(late_);
+    expect(late_.snapshot.genes.where((g) => g.preview?.during != null), isEmpty);
+
+    // A lasting change: more rough ground for good.
+    final uplift = warned(event('uplift', target: const EventTargetRef.region(RegionId('glare_flats'))));
+    final rowing = gene(uplift, 'rowing_cilia').preview!;
+    expect(rowing.helpedRegions, isNot(contains(const RegionId('glare_flats'))));
+    expect(rowing.during!.preview.helpedRegions, contains(const RegionId('glare_flats')));
+  });
+
   test('the snapshot says which owned gene can be dropped and which gene pins it', () {
     final sim = placed();
     own(sim, ['frost_lattice', 'ice_mantle', 'ember_skin', 'tempered_hide']);
     refresh(sim);
     expect(gene(sim, 'ice_mantle').canDrop, isTrue); // the top of Cold
     expect(gene(sim, 'ice_mantle').dropTicks, 12);
-    expect(gene(sim, 'frost_lattice').canDrop, isFalse); // not the top
+    expect(gene(sim, 'frost_lattice').canDrop, isFalse); // the next in its chain needs it
+    expect(gene(sim, 'frost_lattice').requiredBy, const GeneId('ice_mantle'));
     expect(gene(sim, 'ember_skin').canDrop, isFalse);
     expect(gene(sim, 'ember_skin').requiredBy, const GeneId('tempered_hide'));
     expect(gene(sim, 'tempered_hide').canDrop, isFalse); // a combination never drops

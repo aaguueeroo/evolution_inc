@@ -1,4 +1,5 @@
-// Small species pieces (06 §8): the species mark, FedBandChip and CauseList.
+// Small species pieces (06 §8): the species mark, the trend arrow,
+// FedBandLine and CauseList.
 
 import 'dart:math' as math;
 
@@ -37,7 +38,7 @@ final class SpeciesMark extends StatelessWidget {
 }
 
 final class _MarkPainter extends CustomPainter {
-  _MarkPainter(this.color, {required this.shape});
+  const _MarkPainter(this.color, {required this.shape});
 
   final Color color;
 
@@ -68,10 +69,45 @@ final class _MarkPainter extends CustomPainter {
   bool shouldRepaint(_MarkPainter old) => old.color != color || old.shape != shape;
 }
 
-/// FedBandChip (06 §8): ring icon and band name; thriving accent, at capacity
+enum Trend {
+  up,
+  down,
+  flat;
+
+  /// The direction from one tick to the next (a display reading of the
+  /// snapshot's sizes, not a rule); under 0.1% it is steady.
+  factory Trend.between(double before, double now) {
+    if (before <= 0) return flat;
+    final change = (now - before) / before;
+    return change > 0.001 ? up : (change < -0.001 ? down : flat);
+  }
+}
+
+/// A small triangle up or down; nothing when steady, keeping its place so
+/// the numbers beside it don't move.
+final class TrendArrow extends StatelessWidget {
+  const TrendArrow({super.key, required this.trend});
+
+  final Trend trend;
+
+  static const size = 12.0;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: size,
+        height: size,
+        child: switch (trend) {
+          Trend.up => const CustomPaint(painter: _MarkPainter(AppColors.accent, shape: 1)),
+          Trend.down => const CustomPaint(painter: _MarkPainter(AppColors.danger, shape: -1)),
+          Trend.flat => null,
+        },
+      );
+}
+
+/// FedBandLine (06 §8's FedBandChip, 08 §6.5): a ring and the band's name; thriving accent, at capacity
 /// neutral, starving danger.
-final class FedBandChip extends StatelessWidget {
-  const FedBandChip({super.key, required this.band});
+final class FedBandLine extends StatelessWidget {
+  const FedBandLine({super.key, required this.band});
 
   final FedBand band;
 
@@ -92,17 +128,13 @@ final class FedBandChip extends StatelessWidget {
     return Semantics(
       label: band == FedBand.atCapacity ? l10n.a11yFedAtCapacity : f.fedBand(band),
       excludeSemantics: true,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s, vertical: 2),
-        decoration: BoxDecoration(color: AppColors.surfaceRaised, borderRadius: BorderRadius.circular(AppRadius.chip)),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox.square(dimension: 12, child: CustomPaint(painter: _RingPainter(share, color))),
-            const SizedBox(width: AppSpace.xs),
-            Text(f.fedBand(band), style: AppType.caption.copyWith(color: color)),
-          ],
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox.square(dimension: 16, child: CustomPaint(painter: _RingPainter(share, color))),
+          const SizedBox(width: AppSpace.s - 2),
+          Flexible(child: Text(f.fedBand(band), style: AppType.label.copyWith(color: color))),
+        ],
       ),
     );
   }

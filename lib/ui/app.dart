@@ -6,6 +6,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import '../app/app_scope.dart';
 import '../app/settings.dart';
 import '../l10n/app_localizations.dart';
+import 'launch_handover.dart';
+import 'routes.dart';
 import 'screens/title_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
@@ -19,10 +21,10 @@ final class EvolutionIncApp extends StatefulWidget {
   State<EvolutionIncApp> createState() => _EvolutionIncAppState();
 }
 
-final class _EvolutionIncAppState extends State<EvolutionIncApp> {
-  late final AppLifecycleListener _lifecycle;
-
+final class _EvolutionIncAppState extends State<EvolutionIncApp> with WidgetsBindingObserver {
   AppServices get services => widget.services;
+
+  final _routes = RouteStack();
 
   @override
   void initState() {
@@ -30,12 +32,31 @@ final class _EvolutionIncAppState extends State<EvolutionIncApp> {
     // Autosave on every epoch and when the app leaves the foreground; the
     // Title learns about the slot (architecture §13.2).
     services.runs.start();
-    _lifecycle = AppLifecycleListener(onStateChange: services.runs.onLifecycle);
+    WidgetsBinding.instance
+      ..addObserver(this)
+      ..addPostFrameCallback((_) {
+        if (mounted) services.sound.start();
+      });
+    _followReader();
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    services.runs.onLifecycle(state);
+    services.sound.onLifecycle(state);
+  }
+
+  @override
+  void didChangeAccessibilityFeatures() => setState(_followReader);
+
+  void _followReader() => services.sound.screenReader = _reader;
+
+  bool get _reader => WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.accessibleNavigation;
+
+  @override
   void dispose() {
-    _lifecycle.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    services.sound.dispose();
     super.dispose();
   }
 
@@ -47,10 +68,11 @@ final class _EvolutionIncAppState extends State<EvolutionIncApp> {
           builder: (context, settings, _) => MaterialApp(
             title: 'Evolution Inc.',
             debugShowCheckedModeBanner: false,
+            navigatorObservers: [_routes],
             theme: resolveReduceMotion(settings, system: MediaQueryData.fromView(View.of(context)).disableAnimations)
                 // Reduce motion: screens change in place (05 §6).
-                ? buildAppTheme().copyWith(pageTransitionsTheme: const PageTransitionsTheme(builders: _instant))
-                : buildAppTheme(),
+                ? buildAppTheme(screenReader: _reader).copyWith(pageTransitionsTheme: const PageTransitionsTheme(builders: _instant))
+                : buildAppTheme(screenReader: _reader),
             locale: switch (settings.language) {
               LanguageSetting.system => null,
               LanguageSetting.english => const Locale('en'),
@@ -63,18 +85,9 @@ final class _EvolutionIncAppState extends State<EvolutionIncApp> {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            // Phones only, portrait: wider screens get the phone layout,
-            // centered at 440 pt (05 §2). Text scales up to 200%.
-            builder: (context, child) => ColoredBox(
-              color: AppColors.canvas,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: AppSize.maxContentWidth),
-                  child: MediaQuery.withClampedTextScaling(maxScaleFactor: AppSize.maxTextScale, child: child!),
-                ),
-              ),
-            ),
-            home: const TitleScreen(),
+            // Text scales up to 200%; the strip and the map cap it lower.
+            builder: (context, child) => MediaQuery.withClampedTextScaling(maxScaleFactor: AppSize.maxTextScale, child: child!),
+            home: const LaunchHandover(child: TitleScreen()),
           ),
         ),
       );

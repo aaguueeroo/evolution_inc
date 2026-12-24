@@ -29,6 +29,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get titleNewRun => 'New era';
 
   @override
+  String get titleNotebook => 'Notebook';
+
+  @override
   String get titleLeaderboard => 'Best eras';
 
   @override
@@ -50,6 +53,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your saved era ends now and gets its score.';
 
   @override
+  String get dialogReplaceSaveFailed =>
+      'Your saved era couldn\'t be ended and is still here. Freeing space on your phone may help.';
+
+  @override
   String get dialogReplaceSaveConfirm => 'Start new era';
 
   @override
@@ -57,17 +64,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get originTitle => 'Choose your origin';
-
-  @override
-  String originStartsWith(String trait) {
-    return 'Starts with $trait +1';
-  }
-
-  @override
-  String get originAbility => 'Ability';
-
-  @override
-  String get originStartRegions => 'Can start in';
 
   @override
   String get originShines => 'Shines when';
@@ -78,6 +74,58 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String originChoose(String origin) {
     return 'Choose $origin';
+  }
+
+  @override
+  String a11yOriginCard(
+    String origin,
+    String index,
+    String count,
+    String selected,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(selected, {
+      'true': ', selected',
+      'other': '',
+    });
+    return '$origin, $index of $count$_temp0';
+  }
+
+  @override
+  String get difficultyLabel => 'Difficulty';
+
+  @override
+  String get difficultyGentle => 'Gentle';
+
+  @override
+  String get difficultyNormal => 'Normal';
+
+  @override
+  String get difficultyHarsh => 'Harsh';
+
+  @override
+  String get difficultyGentleHelp =>
+      'Fewer rivals and events, and predators kill less.';
+
+  @override
+  String get difficultyNormalHelp =>
+      'More numerous rivals, more events. Survival takes care.';
+
+  @override
+  String get difficultyHarshHelp =>
+      'Rivals come early, in great numbers, and hunt far more.';
+
+  @override
+  String a11yDifficulty(String level) {
+    return 'Difficulty, $level';
+  }
+
+  @override
+  String a11yDifficultyRow(String level, String selected, String help) {
+    String _temp0 = intl.Intl.selectLogic(selected, {
+      'true': ', selected',
+      'other': '',
+    });
+    return '$level$_temp0, $help';
   }
 
   @override
@@ -111,11 +159,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get originWaterStruggles => 'Rivals crowd its rich home.';
 
   @override
-  String a11yOriginPager(String index, String count, String origin) {
-    return 'Origin $index of $count, $origin';
-  }
-
-  @override
   String get placementTitle => 'Where does life begin?';
 
   @override
@@ -144,13 +187,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String placementPlace(String region) {
-    return 'Place life in $region';
+  String get placementPlace => 'Place life here';
+
+  @override
+  String a11yRegionStart(
+    String region,
+    String temperature,
+    String terrain,
+    String food,
+  ) {
+    return '$region, you can start here, $temperature, $terrain, food $food of 5';
   }
 
   @override
-  String hudEpoch(String epoch, String total) {
-    return '$epoch/$total';
+  String a11yRegionNotStart(String region) {
+    return '$region, you can\'t start here';
   }
 
   @override
@@ -159,18 +210,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String hudPopulation(String population) {
-    return '$population';
-  }
-
-  @override
   String get hudPaused => 'Paused';
 
   @override
   String get dockGenes => 'Genes';
-
-  @override
-  String get dockLog => 'Log';
 
   @override
   String a11yHudEpoch(String epoch, String total) {
@@ -195,11 +238,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get a11yTrendFlat => 'steady';
-
-  @override
-  String a11yHudSociety(String cohesionState, String pct) {
-    return 'Society: cohesion $cohesionState, knowledge $pct of the way to Civilization';
-  }
 
   @override
   String get a11yCohesionOk => 'enough';
@@ -227,28 +265,11 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n genes you can develop',
-      one: '1 gene you can develop',
+      other: ', $n genes you can develop',
+      one: ', 1 gene you can develop',
       zero: '',
     );
-    return 'Genes, $_temp0';
-  }
-
-  @override
-  String a11yLogBadge(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n new entries',
-      one: '1 new entry',
-      zero: '',
-    );
-    return 'Log, $_temp0';
-  }
-
-  @override
-  String mapDialMoved(String dial, String now, String normal, String cause) {
-    return '$dial $now, normally $normal, because of $cause';
+    return 'Genes$_temp0';
   }
 
   @override
@@ -320,9 +341,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get regionConditions => 'Conditions';
 
   @override
-  String get regionEvents => 'Events here';
-
-  @override
   String get regionRoutes => 'Routes';
 
   @override
@@ -357,27 +375,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String whyFit(String pct, String reason) {
-    return 'Fit $pct$reason';
+    return 'Suits the climate: $pct$reason';
   }
 
   @override
-  String whyFitReasonCold(String n) {
-    return '(cold $n)';
+  String whyFitReasonCold(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '($n steps too cold)',
+      one: '(1 step too cold)',
+    );
+    return '$_temp0';
   }
 
   @override
-  String whyFitReasonHeat(String n) {
-    return '(heat $n)';
+  String whyFitReasonHeat(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '($n steps too hot)',
+      one: '(1 step too hot)',
+    );
+    return '$_temp0';
   }
 
   @override
   String whyReach(String pct) {
-    return 'Reach $pct';
+    return 'Reaches $pct of the food here';
   }
 
   @override
   String whyFood(String pct) {
-    return 'Food received: $pct of need';
+    return 'Gets $pct of the food it needs';
   }
 
   @override
@@ -396,9 +426,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String genesSlots(String used, String total) {
     return 'Developing: $used of $total';
   }
-
-  @override
-  String get genesYourSpecies => 'Your species';
 
   @override
   String genesNextAffordable(String epochs) {
@@ -440,23 +467,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String geneEffectUpkeep(String pct) {
-    return 'Food need +$pct';
+    return 'This gene\'s upkeep: +$pct food need';
   }
 
   @override
-  String genePreview(String helped, String unchanged, String hurt) {
-    return 'Helps $helped · No change $unchanged · Hurts $hurt';
-  }
-
-  @override
-  String a11yGenePreview(int helped, String hurt) {
+  String a11yGenePreview(
+    int total,
+    String helped,
+    String unchanged,
+    String hurt,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
-      helped,
+      total,
       locale: localeName,
-      other: '$helped of your populations',
-      one: '1 of your populations',
+      other: 'your $total populations',
+      one: 'your population',
     );
-    return 'Helps $_temp0, hurts $hurt';
+    return 'Effect now on $_temp0: helps $helped, no change $unchanged, hurts $hurt';
   }
 
   @override
@@ -483,11 +510,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String genePermanentOwned(String parentA, String parentB) {
     return 'Permanent. It keeps $parentA and $parentB.';
-  }
-
-  @override
-  String geneDevelopsIn(String epochs) {
-    return 'Develops in $epochs';
   }
 
   @override
@@ -642,8 +664,49 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String bannerSettled(String region, String ep) {
-    return 'New region: $region · +$ep EP';
+  String bannerSettled(String region) {
+    return 'New region: $region';
+  }
+
+  @override
+  String pickupGain(String ep) {
+    return '+$ep EP';
+  }
+
+  @override
+  String get pickupFirstTip => 'Tap to collect';
+
+  @override
+  String a11yPickup(String region, int ep) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ep,
+      locale: localeName,
+      other: '$ep Evolution Points',
+      one: '1 Evolution Point',
+    );
+    return 'Bonus in $region, $_temp0';
+  }
+
+  @override
+  String a11yPickupSettled(String region, int ep) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ep,
+      locale: localeName,
+      other: '$ep Evolution Points',
+      one: '1 Evolution Point',
+    );
+    return 'New region bonus in $region, $_temp0';
+  }
+
+  @override
+  String a11yPickupCollected(int ep) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ep,
+      locale: localeName,
+      other: '$ep Evolution Points collected',
+      one: '1 Evolution Point collected',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -661,18 +724,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stageComplexUnlocks =>
-      'Tier 3 genes are open. The path to a society begins.';
+      'Stronger genes are open. The path to a society begins.';
 
   @override
   String get stageSocietyTitle => 'Society';
 
   @override
   String get stageSocietyUnlocks =>
-      'Tier 4 genes are open. Keep it together and knowledge will grow.';
+      'The last genes are open. Keep it together and knowledge will grow.';
 
   @override
   String stageSheetNext(String stage) {
     return 'Next: $stage';
+  }
+
+  @override
+  String stageSheetThen(String stage) {
+    return 'Then: $stage';
   }
 
   @override
@@ -691,7 +759,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get stageCheckKnowledge => 'Knowledge full while cohesion holds';
+  String stageCheckKnowledge(String required, String current) {
+    return 'Knowledge $required · you have $current';
+  }
 
   @override
   String get stageCheckDone => 'done';
@@ -702,10 +772,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get societyTitle => 'Society';
-
-  @override
-  String get societyStatusForming => 'Forming';
+  String get societyStatusForming => 'At a standstill';
 
   @override
   String get societyStatusHolding => 'Holding together';
@@ -731,11 +798,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get societyTipHunger =>
-      'Your populations are going hungry. Fewer mouths or more food will steady it.';
+      'Hunger costs the most cohesion now. Efficiency or Cooperation eases it.';
 
   @override
   String get societyTipSpread =>
-      'Your species is spread thin. Fewer regions, Cooperation or Communication will steady it.';
+      'Living in so many regions costs the most cohesion. Cooperation and Communication make up for it.';
 
   @override
   String get civTitle => 'Civilization';
@@ -752,6 +819,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pauseTitle => 'Paused';
+
+  @override
+  String pauseEra(String origin, String difficulty) {
+    return '$origin · $difficulty';
+  }
 
   @override
   String get pauseResume => 'Resume';
@@ -824,22 +896,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String summaryFacts(String origin, String seed, int genes) {
+  String summaryFacts(
+    String origin,
+    String difficulty,
+    String seed,
+    int genes,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       genes,
       locale: localeName,
       other: '$genes genes',
       one: '1 gene',
     );
-    return '$origin · seed $seed · $_temp0';
+    return '$origin · $difficulty · seed $seed · $_temp0';
   }
 
   @override
-  String get summaryNewBest => 'Your best era yet.';
+  String summaryNewBest(String difficulty) {
+    return 'Your best $difficulty era yet.';
+  }
 
   @override
-  String summaryRank(String rank) {
-    return 'Number $rank in Best eras.';
+  String summaryRank(String rank, String difficulty) {
+    return 'Number $rank in Best eras, $difficulty.';
   }
 
   @override
@@ -863,8 +942,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get leaderboardEmpty =>
-      'Finish an era and your score will appear here.';
+  String leaderboardEmpty(String difficulty) {
+    return 'Finish an era on $difficulty and your score will appear here.';
+  }
 
   @override
   String get leaderboardNewRun => 'Start an era';
@@ -886,7 +966,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'The game stops when a free mutation or a big warning needs your answer.';
 
   @override
+  String get settingsAutoCollect => 'Collect bonuses automatically';
+
+  @override
+  String get settingsAutoCollectHelp =>
+      'Bonuses on the map collect themselves when their time runs out. No need to tap.';
+
+  @override
   String get settingsHaptics => 'Vibration';
+
+  @override
+  String get settingsSound => 'Sounds';
+
+  @override
+  String get settingsSoundHelp =>
+      'Short sounds and a quiet background. Your own music keeps playing.';
 
   @override
   String get settingsReduceMotion => 'Reduce motion';
@@ -913,51 +1007,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get howto1 =>
-      '**Place life.** Your species starts as one population. It grows, spreads and dies on its own.';
+      '**The goal.** Turn your species into a civilization before the era ends: 24 epochs of one minute at 1×.';
 
   @override
   String get howto2 =>
-      '**Develop genes.** Spend EP on genes. Each one helps in some places and costs food everywhere.';
+      '**Your species.** It starts as one population and grows, spreads and dies on its own. You guide its genes.';
 
   @override
   String get howto3 =>
-      '**Watch the world.** Climate shifts, routes open and close, rivals arrive. Big events are warned one epoch ahead.';
+      '**The map.** Drag it and pinch to zoom. Tap a region to see who lives there and why they grow or shrink.';
 
   @override
   String get howto4 =>
-      '**Read the why.** Tap a region and «Why?» to see what moves your numbers.';
+      '**EP.** Evolution Points come on their own: a large population and harsh places give more. Tap the bonuses on the map.';
 
   @override
   String get howto5 =>
-      '**Grow a society.** Intelligence 3, Cooperation and Communication make a society. Keep it together and knowledge grows.';
+      '**Genes.** Spend EP on genes. Each one helps in some places, costs food in all, and makes the next ones cost more.';
 
   @override
   String get howto6 =>
-      '**Time.** An era has 24 epochs; an epoch is one minute at normal speed.';
+      '**The world.** The climate shifts, routes open and close, rivals arrive. Big events are warned one epoch ahead.';
+
+  @override
+  String get howto7 =>
+      '**Society.** Intelligence 3, Cooperation and Communication form a society. The World button shows what you still need.';
+
+  @override
+  String get howto8 =>
+      '**Civilization.** Knowledge grows while your society holds together. Fill its bar and you have a civilization.';
 
   @override
   String get tutorial1 =>
-      'This is your species. It grows and spreads on its own.';
+      'This is your species. It grows and spreads on its own. The goal: a civilization before the era ends.';
+
+  @override
+  String get tutorialMap =>
+      'Drag the map, and zoom with two fingers or this button. Tap a region to see what happens there.';
 
   @override
   String get tutorial2 =>
-      'You have EP for one gene. Genes help in some places and cost food everywhere.';
+      'You have EP for one gene. Choose it in Genes: it helps in some places and costs food in all.';
 
   @override
   String get tutorial3 =>
-      'Hunger and stress push life into new regions. A new region gives EP.';
+      'Hunger and stress push life into new regions. Each one leaves a bonus on the map: tap it.';
 
   @override
   String get tutorial4 =>
-      'Complex life: new genes are open. Tap here to see what a society needs.';
+      'Complex life. The way to a civilization is a society: see what it needs here or in World.';
 
   @override
   String get tutorial5 =>
-      'A gene you develop now is ready before this starts. Drop it when it\'s over.';
+      'A heat or cold gene you develop now is ready before this starts. Drop it when it\'s over.';
 
   @override
   String get tutorial6 =>
-      'Spreading costs cohesion. Knowledge only grows while your society holds together.';
+      'Fill the knowledge bar and you have a civilization. It only grows while cohesion holds.';
 
   @override
   String get tutorialNext => 'Next';
@@ -986,18 +1092,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String blockedNeedsNode(String gene) {
-    return 'Needs $gene';
-  }
-
-  @override
   String blockedNeeds(String gene) {
     return 'Needs $gene';
-  }
-
-  @override
-  String blockedStageNode(String stage) {
-    return 'Opens at $stage';
   }
 
   @override
@@ -1006,23 +1102,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get blockedMaxedNode => 'At its highest';
-
-  @override
   String blockedMaxed(String trait) {
     return '$trait is at its highest';
   }
 
   @override
-  String get blockedSlotsNode => 'Slots busy';
-
-  @override
   String get blockedSlots => 'Both slots are busy';
-
-  @override
-  String blockedEpNode(String n) {
-    return '$n EP short';
-  }
 
   @override
   String blockedEp(String n) {
@@ -1168,12 +1253,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fedStarving => 'Starving';
 
   @override
-  String get traitShortHeat => 'Heat';
-
-  @override
-  String get traitShortCold => 'Cold';
-
-  @override
   String get cohesionTermBase => 'Base';
 
   @override
@@ -1183,7 +1262,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cohesionTermCommunication => 'Communication';
 
   @override
-  String get cohesionTermHunger => 'Hunger below normal';
+  String get cohesionTermHunger => 'Hunger';
 
   @override
   String cohesionTermSpread(String n) {
@@ -1203,47 +1282,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tierCivilization => 'Civilization';
 
   @override
-  String get extinctCauseCold => 'the cold took its last population';
+  String get legendUnknown => 'Not found yet';
 
   @override
-  String get extinctCauseHeat => 'the heat took its last population';
+  String get legendLock => 'Not available yet; tap it to see why';
 
   @override
-  String get extinctCauseHunger => 'hunger took its last population';
+  String get legendRing => 'Developing';
 
   @override
-  String extinctCauseRival(String rival) {
-    return 'the $rival hunted its last population';
-  }
+  String get legendCheck => 'Developed';
 
   @override
-  String extinctCauseEvent(String event) {
-    return '$event took its last population';
-  }
-
-  @override
-  String get legendUnknown => '? Not found yet';
-
-  @override
-  String get legendLock => 'Lock: not available yet, the reason is shown';
-
-  @override
-  String get legendRing => 'Ring: developing';
-
-  @override
-  String get legendCheck => 'Check: developed';
-
-  @override
-  String get legendDouble => 'Double border: combination gene, permanent';
+  String get legendDouble => 'Combination gene, permanent';
 
   @override
   String a11yMap(String count) {
     return 'Map, $count regions';
-  }
-
-  @override
-  String a11yPopulationMark(String species, String population, String band) {
-    return '$species, $population, $band';
   }
 
   @override
@@ -1398,15 +1453,39 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get summaryCauseDwindled =>
-      'its last population grew too small to last';
+  String get summaryCauseDwindled => 'too few were left to carry on';
 
   @override
   String get summaryCauseOther => 'it lost its last population';
 
   @override
-  String summaryFactsShort(String origin, String seed) {
-    return '$origin · seed $seed';
+  String summaryWornCold(String from) {
+    return 'the cold wore it down from epoch $from';
+  }
+
+  @override
+  String summaryWornHeat(String from) {
+    return 'the heat wore it down from epoch $from';
+  }
+
+  @override
+  String summaryWornHunger(String from) {
+    return 'hunger wore it down from epoch $from';
+  }
+
+  @override
+  String summaryWornPredation(String rival, String from) {
+    return 'the $rival hunted it down from epoch $from';
+  }
+
+  @override
+  String summaryWornEvent(String event, String from) {
+    return '$event wore it down from epoch $from';
+  }
+
+  @override
+  String summaryFactsShort(String origin, String difficulty, String seed) {
+    return '$origin · $difficulty · seed $seed';
   }
 
   @override
@@ -1438,4 +1517,668 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return 'Number $rank: $tier, $score points, $origin, $details, $date';
   }
+
+  @override
+  String get dockWorld => 'World';
+
+  @override
+  String a11yGenesSlots(int used, String total, String progress) {
+    String _temp0 = intl.Intl.pluralLogic(
+      used,
+      locale: localeName,
+      other: 'developing $used of $total, $progress',
+      zero: 'nothing developing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get a11yMenu => 'Menu';
+
+  @override
+  String get a11yZoomIn => 'Zoom in';
+
+  @override
+  String get a11yWholeWorld => 'See the whole world';
+
+  @override
+  String a11yWorldCondition(String event) {
+    return '$event over the whole world';
+  }
+
+  @override
+  String get worldTabStage => 'Stage';
+
+  @override
+  String get worldTabSociety => 'Society';
+
+  @override
+  String get worldTabLog => 'Log';
+
+  @override
+  String societyNotYet(String level) {
+    return 'A society needs Intelligence $level, Cooperation and Communication: genes of the Mind tree.';
+  }
+
+  @override
+  String get societySeeStage => 'See what\'s missing';
+
+  @override
+  String get saveFailed =>
+      'Your era couldn\'t be saved. The game will try again.';
+
+  @override
+  String get saveFailedTitle => 'Your era isn\'t saved';
+
+  @override
+  String get saveFailedBody =>
+      'If you quit now, you lose what\'s happened since the last save. Freeing space on your phone may help.';
+
+  @override
+  String get saveFailedRetry => 'Try again';
+
+  @override
+  String get saveFailedQuit => 'Quit without saving';
+
+  @override
+  String a11yWorldBadge(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: ', $n new log entries',
+      one: ', 1 new log entry',
+      zero: '',
+    );
+    return 'World$_temp0';
+  }
+
+  @override
+  String a11yStage(String stage) {
+    return 'Stage, $stage';
+  }
+
+  @override
+  String a11yStageSociety(String stage, String cohesionState, String pct) {
+    return 'Stage, $stage, cohesion $cohesionState, knowledge $pct of the way to Civilization';
+  }
+
+  @override
+  String get a11yWorldTabLogNew => 'Log, new entries';
+
+  @override
+  String stageCheckCohesion(String required, String current) {
+    return 'Cohesion $required · you have $current';
+  }
+
+  @override
+  String get societyKnowledgeNoTraits =>
+      'Stopped: a trait your society needs is missing';
+
+  @override
+  String pauseEpoch(String epoch, String total, String stage) {
+    return 'Epoch $epoch of $total · $stage';
+  }
+
+  @override
+  String genePreviewHelps(String n) {
+    return 'Helps $n';
+  }
+
+  @override
+  String genePreviewSame(String n) {
+    return 'No change $n';
+  }
+
+  @override
+  String genePreviewHurts(String n) {
+    return 'Hurts $n';
+  }
+
+  @override
+  String listAnd(String items, String last) {
+    return '$items and $last';
+  }
+
+  @override
+  String get geneLockedNode => 'Locked';
+
+  @override
+  String get blockedSlotsNode => 'Slots busy';
+
+  @override
+  String get geneUnknownHelp =>
+      'Develop the genes that lead to it and it will show itself.';
+
+  @override
+  String genePreviewTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Effect now on your $n populations',
+      one: 'Effect now on your population',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String geneHelpsIn(String regions) {
+    return 'Helps in: $regions';
+  }
+
+  @override
+  String geneHurtsIn(String regions) {
+    return 'Hurts in: $regions';
+  }
+
+  @override
+  String geneReadyInTime(String epochs, String seconds) {
+    return 'Ready in $epochs ($seconds s at 1×)';
+  }
+
+  @override
+  String a11yGeneReadyInTime(String epochs, int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds seconds',
+      one: '1 second',
+    );
+    return 'Ready in $epochs, $_temp0 at normal speed';
+  }
+
+  @override
+  String get genesTimeStopped => 'Time stands still while you\'re here.';
+
+  @override
+  String get genesPriceNote =>
+      'Each gene you have makes the next ones cost more.';
+
+  @override
+  String a11yGeneAffordable(String cost) {
+    return '$cost EP, you can develop it';
+  }
+
+  @override
+  String summaryMissingComplex(String population, String regions, String peak) {
+    return 'Complex life needs $population across $regions regions. Your peak was $peak.';
+  }
+
+  @override
+  String summaryMissingRegions(String population, String regions) {
+    return 'Complex life needs $population across $regions regions at the same time.';
+  }
+
+  @override
+  String summaryMissingSociety(String needs) {
+    return 'Missing for a society: $needs.';
+  }
+
+  @override
+  String summaryNeed(String trait, String level) {
+    return '$trait $level';
+  }
+
+  @override
+  String summaryNeedPartial(String trait, String level, String current) {
+    return '$trait $level (you had $current)';
+  }
+
+  @override
+  String summaryMissingCivilization(String pct) {
+    return 'Knowledge reached $pct of what a civilization needs.';
+  }
+
+  @override
+  String a11yLeaderboardLevel(String level, String selected) {
+    String _temp0 = intl.Intl.selectLogic(selected, {
+      'true': ', selected',
+      'other': '',
+    });
+    return 'Difficulty, $level$_temp0';
+  }
+
+  @override
+  String leaderboardEmptyOrigin(String origin, String difficulty) {
+    return 'No $origin eras on $difficulty yet. Finish one and it will appear here.';
+  }
+
+  @override
+  String a11yLeaderboardFilter(String origin, String selected) {
+    String _temp0 = intl.Intl.selectLogic(selected, {
+      'true': ', selected',
+      'other': '',
+    });
+    return '$origin eras$_temp0';
+  }
+
+  @override
+  String a11yNotebook(String hasNew) {
+    String _temp0 = intl.Intl.selectLogic(hasNew, {
+      'true': ', new entries',
+      'other': '',
+    });
+    return 'Notebook$_temp0';
+  }
+
+  @override
+  String get notebookAchievements => 'Achievements';
+
+  @override
+  String get notebookGenes => 'Genes';
+
+  @override
+  String get notebookWorld => 'World';
+
+  @override
+  String a11yNotebookTab(
+    String name,
+    String done,
+    String total,
+    String hasNew,
+    String selected,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(hasNew, {
+      'true': ', new entries',
+      'other': '',
+    });
+    String _temp1 = intl.Intl.selectLogic(selected, {
+      'true': ', selected',
+      'other': '',
+    });
+    return '$name, $done of $total$_temp0$_temp1';
+  }
+
+  @override
+  String a11yNotebookGroup(String name, String done, String total) {
+    return '$name, $done of $total';
+  }
+
+  @override
+  String get notebookOrigins => 'Origins';
+
+  @override
+  String get notebookRivals => 'Rivals';
+
+  @override
+  String get notebookEvents => 'Events';
+
+  @override
+  String get notebookNoted => 'Noted';
+
+  @override
+  String get notebookNew => 'new';
+
+  @override
+  String get notebookNotYet => 'Not yet';
+
+  @override
+  String get notebookHard => 'hard';
+
+  @override
+  String get notebookHidden => 'Hidden achievement';
+
+  @override
+  String get notebookHiddenHelp => 'It will show itself when it happens.';
+
+  @override
+  String get notebookDate => 'Date';
+
+  @override
+  String get notebookOrigin => 'Origin';
+
+  @override
+  String get notebookDifficulty => 'Difficulty';
+
+  @override
+  String get notebookEpoch => 'Epoch';
+
+  @override
+  String get notebookFromRecords => 'From your earlier eras';
+
+  @override
+  String notebookProgressOrigins(String n, String total) {
+    return '$n of $total origins';
+  }
+
+  @override
+  String notebookProgressGenes(String n, String total) {
+    return '$n of $total genes';
+  }
+
+  @override
+  String notebookProgressHarsh(String n, String total) {
+    return '$n of $total origins on Harsh';
+  }
+
+  @override
+  String a11yAchievement(
+    String name,
+    String earned,
+    String isNew,
+    String hard,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(earned, {
+      'true': ', noted',
+      'other': ', not yet',
+    });
+    String _temp1 = intl.Intl.selectLogic(isNew, {
+      'true': ', new',
+      'other': '',
+    });
+    String _temp2 = intl.Intl.selectLogic(hard, {
+      'true': ', hard',
+      'other': '',
+    });
+    return '$name$_temp0$_temp1$_temp2';
+  }
+
+  @override
+  String get notebookFirst => 'First time';
+
+  @override
+  String get notebookGeneSeen => 'Not developed yet';
+
+  @override
+  String notebookGrowsFrom(String genes) {
+    return 'Grows from $genes.';
+  }
+
+  @override
+  String notebookGrowsFromMore(String genes) {
+    return 'Grows from $genes and another gene.';
+  }
+
+  @override
+  String get notebookCombination => 'Combination gene';
+
+  @override
+  String a11yNotebookGene(
+    String gene,
+    String trait,
+    String developed,
+    String isNew,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(developed, {
+      'true': 'developed',
+      'other': 'not developed yet',
+    });
+    String _temp1 = intl.Intl.selectLogic(isNew, {
+      'true': ', new',
+      'other': '',
+    });
+    return '$gene, $trait, $_temp0$_temp1';
+  }
+
+  @override
+  String get a11yNotebookUnknownGene => 'Gene not found yet';
+
+  @override
+  String get notebookFarthest => 'Farthest stage reached';
+
+  @override
+  String get notebookNotPlayed => 'Nothing noted yet';
+
+  @override
+  String get notebookOriginUnknownHelp =>
+      'It\'s noted when you reach Complex life with this origin.';
+
+  @override
+  String get notebookRivalUnknown => 'Rival';
+
+  @override
+  String get notebookRivalUnknownHelp =>
+      'Other species reach your world as the era goes on.';
+
+  @override
+  String get notebookCategoryClimate => 'Climate';
+
+  @override
+  String get notebookCategoryFood => 'Food';
+
+  @override
+  String get notebookCategoryDisaster => 'Disaster';
+
+  @override
+  String get notebookCategoryRoute => 'Route';
+
+  @override
+  String get notebookCategoryDisease => 'Disease';
+
+  @override
+  String get notebookCategoryCosmic => 'Sky';
+
+  @override
+  String get notebookEventUnknownHelp =>
+      'It\'s noted when it happens in an era of yours.';
+
+  @override
+  String a11yNotebookEntry(String name, String noted, String isNew) {
+    String _temp0 = intl.Intl.selectLogic(noted, {
+      'true': '',
+      'other': ', not noted yet',
+    });
+    String _temp1 = intl.Intl.selectLogic(isNew, {
+      'true': ', new entry',
+      'other': '',
+    });
+    return '$name$_temp0$_temp1';
+  }
+
+  @override
+  String get notebookEmptyTitle => 'Nothing noted yet';
+
+  @override
+  String get notebookEmptyBody =>
+      'What your species does and meets is written here, era after era. Tap any mark to read about it.';
+
+  @override
+  String get notebookRecovered =>
+      'Your notebook couldn\'t be read. This is what was recovered.';
+
+  @override
+  String newsNoted(String name) {
+    return 'Noted: $name';
+  }
+
+  @override
+  String newsNotedMore(String name, String n) {
+    return 'Noted: $name and $n more';
+  }
+
+  @override
+  String get summaryNewHere => 'Noted in this era';
+
+  @override
+  String summaryNewEntries(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n new entries in your notebook',
+      one: '1 new entry in your notebook',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get summaryOpenNotebook => 'Open the notebook';
+
+  @override
+  String get summaryPartsTitle => 'How the score adds up';
+
+  @override
+  String summaryNudge(String name) {
+    return 'To try: $name.';
+  }
+
+  @override
+  String summaryTooShort(String n) {
+    return 'Not in Best eras: you closed it before epoch $n.';
+  }
+
+  @override
+  String summaryAgain(String origin) {
+    return '$origin again';
+  }
+
+  @override
+  String a11ySummaryAgain(String origin, String difficulty) {
+    return '$origin again, $difficulty, choose where life begins';
+  }
+
+  @override
+  String get titleSaveIncompatibleShort =>
+      'Your saved era is from an older version and can\'t continue. You can start a new one.';
+
+  @override
+  String summaryStoryCivExtinct(
+    String origin,
+    String epoch,
+    String end,
+    String cause,
+  ) {
+    return 'Your $origin species built a civilization in epoch $epoch. It died out in epoch $end: $cause.';
+  }
+
+  @override
+  String get summaryShapedTitle => 'What shaped it';
+
+  @override
+  String summaryBestRecovery(String n, String people, int regions) {
+    String _temp0 = intl.Intl.pluralLogic(
+      regions,
+      locale: localeName,
+      other: ' · $regions new regions',
+      one: ' · 1 new region',
+      zero: '',
+    );
+    return 'Best recovery: epoch $n, +$people$_temp0';
+  }
+
+  @override
+  String summaryHardestEpoch(String n, String people) {
+    return 'Hardest: epoch $n, −$people';
+  }
+
+  @override
+  String summaryHardestEpochCause(String n, String people, String cause) {
+    return 'Hardest: epoch $n, −$people, mostly $cause';
+  }
+
+  @override
+  String summaryHardestHunters(String rival) {
+    return 'the $rival';
+  }
+
+  @override
+  String get societyNeedsIt => 'A society needs it';
+
+  @override
+  String societyKnowledgeFaster(String pct) {
+    return 'Knowledge $pct faster';
+  }
+
+  @override
+  String societyKnowledgeSlower(String pct) {
+    return 'Knowledge $pct slower';
+  }
+
+  @override
+  String get societyStartsKnowledge => 'Starts knowledge';
+
+  @override
+  String get societyRaisesCohesion => 'Raises cohesion';
+
+  @override
+  String get societyLowersCohesion => 'Lowers cohesion';
+
+  @override
+  String get legendSociety => 'Brings the next stage closer';
+
+  @override
+  String knowledgeFullIn(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Full in about $n epochs at this pace.',
+      one: 'Full in under an epoch at this pace.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get knowledgeTooSlow =>
+      'Too slow for this era. Genes can speed it up.';
+
+  @override
+  String genePreviewDuring(String event) {
+    return 'During $event';
+  }
+
+  @override
+  String a11yGenePreviewDuring(
+    String event,
+    String helped,
+    String unchanged,
+    String hurt,
+  ) {
+    return 'During $event: helps $helped, no change $unchanged, hurts $hurt';
+  }
+
+  @override
+  String get stageSpreadTip =>
+      'Life spreads on its own when it\'s hungry or under stress. Mobility helps.';
+
+  @override
+  String get stageNeedKnowledge => 'A society that fills its knowledge';
+
+  @override
+  String get societyStopsKnowledge => 'Stops knowledge';
+
+  @override
+  String get societyLacksCohesion => 'Cohesion too low for knowledge';
+
+  @override
+  String get newsDecline => 'Your species is shrinking';
+
+  @override
+  String newsDeclineCause(String cause) {
+    return 'Your species is shrinking, mostly from $cause';
+  }
+
+  @override
+  String get behindHeat => 'the heat';
+
+  @override
+  String get behindCold => 'the cold';
+
+  @override
+  String get behindHunger => 'hunger';
+
+  @override
+  String get declineHurts => 'What hurts it';
+
+  @override
+  String declineCause(String people, String cause) {
+    return '$people fewer than an epoch ago, mostly from $cause.';
+  }
+
+  @override
+  String declineNoCause(String people) {
+    return '$people fewer than an epoch ago, with no single main cause.';
+  }
+
+  @override
+  String get declineHelps => 'What can help';
+
+  @override
+  String declineShort(String n) {
+    return '$n EP short';
+  }
+
+  @override
+  String get declineDrop => 'Dropping a gene you don\'t need saves food';
+
+  @override
+  String get declineHold =>
+      'Nothing quick: hold on in the lands where it lives best';
 }

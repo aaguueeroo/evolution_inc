@@ -5,19 +5,22 @@ tags: [feature, project/evolution-inc]
 status: shipped
 milestone: M2
 depends: ["[[app-shell]]"]
-updated: 2026-12-06
+updated: 2026-12-24
 ---
 
 # Settings
 
 ## Behavior
 
-The player's preferences, applied at once.
+The player's preferences, applied at once and kept on the phone. Opened from the Title and from the menu of an era.
 
-- **Settings** (`docs/design/05-ux-ui-spec.md` §5.16): language (same as the phone, English, Español), pause for offers and warnings (on), vibration (on), reduce motion (same as the phone, on, off), show the tutorial again, about (version, content version). Stored with `SettingsRepository` (`shared_preferences`).
-- **Haptics** (`docs/design/06-design-system.md` §6): light, medium, success and error patterns, off with the setting.
-- **Reduce motion** applies to the whole game (`docs/design/05-ux-ui-spec.md` §6).
-- **Decided while building:** reduce motion now also opens sheets in place, changes screens without a transition, and shows the stage moment without its slide (the map, banners, cards and title already followed it). «Show the tutorial again» clears the tutorial beats seen and rests (greyed) until a beat is seen again. The app version comes from a constant a test keeps equal to `pubspec.yaml`, so no plugin is needed. Language names show in their own language («English», «Español»).
+- **In order:** language (same as the phone, English, Español) · pause for offers and warnings (on) · collect bonuses automatically (off) · vibration (on) · sounds (on; effects and ambience together, [[sound]]) · reduce motion (same as the phone, on, off) · How to play · show the tutorial again · the versions of the game and its content.
+- **Language** changes every text at once, without restarting. Each language is named in its own words.
+- **Pause for offers and warnings off:** cards show without stopping time, and a warning closes by itself when what it warns of starts.
+- **Collect bonuses automatically:** the map's bonuses go to the player by themselves, for whoever can't or doesn't want to tap them.
+- **Vibration and sounds:** which moment has which is in `docs/design/09-sound.md`. Turning sounds on plays one as proof.
+- **Reduce motion** applies to the whole game: panels open in place, screens change without a transition, and nothing pulses or slides.
+- **Show the tutorial again** starts the tutorial over with the next era. It rests, greyed, while no tip has been seen or once it has been asked for.
 
 ## Copy
 
@@ -25,24 +28,24 @@ The player's preferences, applied at once.
 
 ## Design
 
-`docs/design/05-ux-ui-spec.md` §5.16, §6; tokens `docs/design/06-design-system.md` §5–§6.
+`docs/design/08-landscape-ux.md` §6.12; tokens `docs/design/06-design-system.md`.
 
-- **Layout:** header with back and «Settings»; «Language» (headline) with three choice chips that hug their labels and wrap (selected in accent); the two switches as full-width rows, the pause one with its help in caption secondary; «Reduce motion» with three chips; «Show the tutorial again» as an accent text button; the versions in caption secondary at the end.
+- **Layout:** the page strip with back and «Settings»; one centered column, at most 640 wide; rows of 56, name and help at the left and the control at the right. Three options are a segmented control, two are a switch.
 
 ## Screens
 
-iOS. In Spanish (the phone's language), then right after choosing English, with vibration off.
-
-| Settings (Spanish) | English, at once |
+| Settings, 667×375 | Scrolled to the end |
 |---|---|
-| ![](settings-and-languages-screens/settings-es.png) | ![](settings-and-languages-screens/settings-english-en.png) |
+| ![](settings-and-languages-screens/settings.png) | ![](settings-and-languages-screens/settings-end.png) |
 
 ## How to test
 
 1. Changing the language switches every text at once, without restarting.
 2. Turning off «Pause for offers and warnings» lets cards show without pausing.
 3. Reduce motion removes pulses, slides and migration dots.
-4. Design checks: 375 pt and 440 pt phones; 200% system text (sheets and lists) and 130% cap (HUD, map); reduce motion; color-blind simulation; Spanish; VoiceOver and TalkBack labels (UX/UI spec §8, §10).
+4. Every setting is still there after closing the game.
+5. «Show the tutorial again», then a new era: the tips start over. In the era under way nothing changes.
+6. Design checks: 667×375 and 932×430; 200% system text; reduce motion; color-blind simulation; Spanish; VoiceOver and TalkBack labels (UX/UI spec §8, §10).
 
 ---
 

@@ -58,11 +58,11 @@
         "kind": "private_food",
         "dial": "terrain",
         "min": 2,
-        "shareOfNeed": 0.4,
+        "shareOfNeed": 0.45,
         "name": { "en": "Rock Feeding", "es": "Sustento de Roca" },
         "description": {
-          "en": "On Rugged or Extreme terrain, rock covers 40% of the food you need, so you take less from the region.",
-          "es": "En terreno escarpado o extremo, la roca cubre el 40 % del alimento que necesitas y tomas menos de la región."
+          "en": "On Rugged or Extreme terrain, rock covers 45% of the food you need, so you take less from the region.",
+          "es": "En terreno escarpado o extremo, la roca cubre el 45 % del alimento que necesitas y tomas menos de la región."
         }
       }
     },

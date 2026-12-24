@@ -1,0 +1,265 @@
+// The names and chips on the lands (08 §4.3): widgets that keep their size
+// and are placed when the map paints, so moving the camera neither rebuilds
+// nor lays out anything.
+
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../app/map_controller.dart';
+import '../l10n/formats.dart';
+import '../sim/sim.dart';
+import '../theme/icons.dart';
+import '../theme/map_tokens.dart';
+import '../theme/tokens.dart';
+import 'land_spots.dart';
+import 'map_fonts.dart';
+import 'map_scene.dart';
+import 'map_world.dart';
+import 'world_map_game.dart';
+
+/// The width a name may take: its land's at zoom 1 (or at the zoom where
+/// names grow), up to the badge and the bonus beside it, and never less than
+/// every shipped name needs.
+double nameRoom(Land land, LabelScale scale) {
+  final ptPerUnit = scale.fitScale * (scale.detail ? MapCameraSize.detailZoom : 1), geometry = land.geometry;
+  // From the name's middle to the disc beside it, on a line of large text.
+  double upTo(Offset disc, double radius) {
+    final away = (disc - geometry.label) * ptPerUnit;
+    final off = math.max<double>(0, away.dy.abs() - MapSize.nameLineHalf * AppSize.maxTextScaleHud);
+    return off >= radius ? double.infinity : away.dx.abs() - math.sqrt(radius * radius - off * off);
+  }
+
+  final half = [
+    land.nameRoom * ptPerUnit / 2,
+    upTo(geometry.badge, MapSize.badge),
+    upTo(geometry.pickup, MapSize.pickupRing),
+  ].reduce(math.min);
+  return math.max(MapSize.nameMinWidth, 2 * half);
+}
+
+/// Measures names once.
+final class NameFits {
+  NameFits(this.fonts, this.scaler, this.nameOf);
+
+  final MapFonts fonts;
+  final TextScaler scaler;
+  final String Function(RegionId region) nameOf;
+  final Map<(RegionId, LabelScale), NameFit> _fits = {};
+
+  /// How a name stands: its lines, and the size they take.
+  NameFit of(Land land, LabelScale scale) => _fits[(land.id, scale)] ??= _measure(land, scale);
+
+  NameFit _measure(Land land, LabelScale scale) {
+    final painter = TextPainter(
+      text: TextSpan(text: nameOf(land.id), style: (scale.detail ? fonts.nameZoomed : fonts.name).text),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      textWidthBasis: TextWidthBasis.longestLine,
+      maxLines: 2,
+    )..layout(maxWidth: nameRoom(land, scale));
+    final fit = (lines: painter.computeLineMetrics().length.clamp(1, 2), size: painter.size);
+    painter.dispose();
+    return fit;
+  }
+}
+
+final class MapLabels extends StatelessWidget {
+  const MapLabels({super.key, required this.game, required this.snapshot, required this.formats, required this.nameOf});
+
+  final WorldMapGame game;
+  final Snapshot snapshot;
+  final Formats formats;
+  final String Function(RegionId region) nameOf;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = game.labelScale.value, fonts = game.look.fonts;
+    final highlight = game.map.highlight.value, selected = game.map.selected.value;
+    // Big text leaves the chip no room for its thermometer.
+    final roomy = game.look.textScaler.scale(1) < 1.2;
+    final labels = <(Land, _Spot, Widget)>[];
+    for (final land in game.atlas.lands) {
+      final region = snapshot.regions.firstWhere((r) => r.id == land.id), dials = region.dials;
+      labels
+        ..add((
+          land,
+          _Spot.name,
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: nameRoom(land, scale)),
+            child: _HaloText(nameOf(land.id), scale.detail ? fonts.nameZoomed : fonts.name),
+          ),
+        ))
+        ..add((
+          land,
+          _Spot.chip,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: MapSize.chipGap,
+            children: [
+              _MapChip(
+                icon: roomy ? GameIcon.temperature : null,
+                text: formats.temperature(dials.temperature),
+                moved: (dials.temperature - dials.normalTemperature).sign,
+                style: fonts.chip,
+              ),
+              if (scale.detail)
+                _MapChip(
+                  icon: GameIcon.terrain,
+                  text: '${dials.terrain}',
+                  moved: (dials.terrain - game.content.regionById[land.id]!.terrain).sign,
+                  style: fonts.chip,
+                ),
+            ],
+          ),
+        ));
+      if (canStartAt(highlight, land.id) && selected != land.id) {
+        labels.add((land, _Spot.start, _StartChip(formats.l10n.placementStartHere, fonts.startHere)));
+      }
+    }
+    return Flow(
+      delegate: _LabelsDelegate(game, highlight, [for (final (land, spot, _) in labels) (land, spot)]),
+      children: [for (final (_, _, child) in labels) child],
+    );
+  }
+}
+
+enum _Spot { name, chip, start }
+
+final class _LabelsDelegate extends FlowDelegate {
+  _LabelsDelegate(this.game, this.highlight, this.labels) : super(repaint: Listenable.merge([game.driver.moved, game.shaken]));
+
+  final WorldMapGame game;
+  final MapHighlight highlight;
+  final List<(Land, _Spot)> labels;
+
+  @override
+  Size getSize(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) => const BoxConstraints();
+
+  @override
+  void paintChildren(FlowPaintingContext context) {
+    if (game.driver.frame == null) return;
+    Land? of;
+    late LandSpots spots;
+    for (final (i, (land, spot)) in labels.indexed) {
+      if (land != of) spots = game.spotsOf(land);
+      of = land;
+      final center = switch (spot) {
+        _Spot.name => spots.name,
+        _Spot.chip => spots.chip,
+        _Spot.start => spots.start,
+      };
+      final size = context.getChildSize(i)!;
+      // Whole pixels are not needed: the map moves smoothly under the texts.
+      final at = center - Offset(size.width, size.height) / 2 + Offset(game.shiftOf(land.id), 0);
+      if (!(at & size).overlaps(Offset.zero & context.size)) continue;
+      context.paintChild(i, transform: Matrix4.translationValues(at.dx, at.dy, 0), opacity: landOpacity(highlight, land.id));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LabelsDelegate old) => true;
+
+  @override
+  bool shouldRelayout(_LabelsDelegate old) => false;
+}
+
+/// A text over its halo.
+final class _HaloText extends StatelessWidget {
+  const _HaloText(this.text, this.style);
+
+  final String text;
+  final HaloStyle style;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      RichText(
+        text: TextSpan(text: text, style: style.halo),
+        textAlign: TextAlign.center,
+        textScaler: MediaQuery.textScalerOf(context),
+        textWidthBasis: TextWidthBasis.longestLine,
+        maxLines: 2,
+      ),
+      Text(text, style: style.text, textAlign: TextAlign.center, textWidthBasis: TextWidthBasis.longestLine, maxLines: 2),
+    ],
+  );
+}
+
+/// A dial on the map: icon, value, and an arrow when it moved from normal.
+/// The panels' `DialChip` is larger and stands on a surface; this one lets a
+/// little of the land through.
+final class _MapChip extends StatelessWidget {
+  const _MapChip({required this.icon, required this.text, required this.moved, required this.style});
+
+  final GameIcon? icon;
+  final String text;
+
+  /// −1 below normal, +1 above, 0 normal.
+  final int moved;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.textScalerOf(context).scale(MapSize.chipHeight);
+    return Container(
+      height: height,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(
+        color: AppColors.surface.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(height / 2),
+        border: moved == 0 ? null : Border.all(color: AppColors.warning, width: 1.25),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[GameIconView(icon!, color: AppColors.textPrimary, size: 12), const SizedBox(width: 2)],
+          Text(text, style: style),
+          if (moved != 0) ...[
+            const SizedBox(width: 3),
+            CustomPaint(size: const Size(8, 7), painter: _Arrow(up: moved > 0)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+final class _Arrow extends CustomPainter {
+  const _Arrow({required this.up});
+
+  final bool up;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final tip = up ? 0.0 : size.height, base = size.height - tip;
+    canvas.drawPath(
+      Path()..addPolygon([Offset(size.width / 2, tip), Offset(size.width, base), Offset(0, base)], true),
+      Paint()..color = AppColors.warning,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Arrow old) => old.up != up;
+}
+
+final class _StartChip extends StatelessWidget {
+  const _StartChip(this.text, this.style);
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.textScalerOf(context).scale(MapSize.startChipHeight);
+    return Container(
+      height: height,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
+      decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(height / 2)),
+      child: Center(widthFactor: 1, child: Text(text, style: style)),
+    );
+  }
+}

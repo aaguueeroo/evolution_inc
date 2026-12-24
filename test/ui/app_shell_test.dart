@@ -11,6 +11,7 @@ import 'test_app.dart';
 
 void main() {
   testWidgets('the app opens on the Title in English', (tester) async {
+    onPhone(tester);
     await tester.pumpWidget(EvolutionIncApp(services: testServices()));
     await tester.pump();
     expect(find.text('Seed a world. Guide its genes. Let nature decide.'), findsOneWidget);
@@ -30,7 +31,7 @@ void main() {
     expect(find.text('Ajustes'), findsOneWidget);
 
     final services = testServices(settings: const AppSettings(language: LanguageSetting.english));
-    await tester.pumpWidget(EvolutionIncApp(services: services));
+    await tester.pumpWidget(EvolutionIncApp(key: UniqueKey(), services: services)); // the app, opened again
     await tester.pump();
     expect(find.text('New era'), findsOneWidget);
     await services.settings.update((s) => s.copyWith(language: LanguageSetting.spanish));
@@ -39,12 +40,14 @@ void main() {
   });
 
   testWidgets('with reduce motion the title is still, so nothing keeps animating', (tester) async {
+    onPhone(tester);
     await tester.pumpWidget(EvolutionIncApp(services: testServices(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on))));
     await tester.pumpAndSettle();
     expect(find.text('New era'), findsOneWidget);
   });
 
   testWidgets('New era, Best eras and Settings each open their screen, and back returns', (tester) async {
+    onPhone(tester);
     await tester.pumpWidget(EvolutionIncApp(services: testServices(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on))));
     await tester.pumpAndSettle();
     for (final (button, title) in [('New era', 'Choose your origin'), ('Best eras', 'Best eras'), ('Settings', 'Settings')]) {

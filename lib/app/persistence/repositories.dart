@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../achievements/notebook.dart';
 import '../settings.dart';
 
 /// The one save slot (§11.1).
@@ -116,6 +117,77 @@ final class MemoryLeaderboardRepository implements LeaderboardRepository {
 
   @override
   Future<void> store(List<Map<String, Object?>> entries) async => this.entries = [...entries];
+}
+
+/// The field notebook (10-achievements.md §6).
+abstract interface class NotebookRepository {
+  /// Never throws for a bad file: `Notebook.recovered` says there was one.
+  Future<Notebook> load();
+  Future<void> store(Notebook book);
+}
+
+/// A JSON file with a backup of the one before. A file that can't be read is
+/// put aside, never deleted.
+final class FileNotebookRepository implements NotebookRepository {
+  FileNotebookRepository([this._directory]);
+
+  final Directory? _directory;
+
+  Future<File> _file(String name) async {
+    final dir = _directory ?? await getApplicationDocumentsDirectory();
+    await dir.create(recursive: true);
+    return File('${dir.path}/$name.json');
+  }
+
+  @override
+  Future<Notebook> load() async {
+    var unreadable = false;
+    for (final name in ['notebook', 'notebook.bak']) {
+      final f = await _file(name);
+      if (!await f.exists()) continue;
+      try {
+        final book = Notebook.fromJson(jsonDecode(await f.readAsString()));
+        return unreadable ? (book..recovered = true) : book;
+      } on Object {
+        unreadable = true;
+        await _putAside(f);
+      }
+    }
+    return Notebook()..recovered = unreadable;
+  }
+
+  Future<void> _putAside(File f) async {
+    var aside = await _file('notebook.unreadable');
+    for (var n = 2; await aside.exists(); n++) {
+      aside = await _file('notebook.unreadable.$n');
+    }
+    await f.rename(aside.path);
+  }
+
+  @override
+  Future<void> store(Notebook book) async {
+    final text = jsonEncode(book.toJson());
+    final f = await _file('notebook');
+    final tmp = File('${f.path}.tmp');
+    await tmp.writeAsString(text, flush: true);
+    // Copied, not moved: there is never a moment without `notebook`.
+    if (await f.exists()) await f.copy((await _file('notebook.bak')).path);
+    await tmp.rename(f.path);
+  }
+}
+
+final class MemoryNotebookRepository implements NotebookRepository {
+  Map<String, Object?>? saved;
+  int writes = 0;
+
+  @override
+  Future<Notebook> load() async => saved == null ? Notebook() : Notebook.fromJson(jsonDecode(jsonEncode(saved)));
+
+  @override
+  Future<void> store(Notebook book) async {
+    writes++;
+    saved = book.toJson();
+  }
 }
 
 final class PreferencesSettingsRepository implements SettingsRepository {

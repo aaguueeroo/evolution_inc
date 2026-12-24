@@ -43,13 +43,17 @@ final class PlayerSide {
 
   ({GeneDef? gene, RejectionReason? reason, String? ref}) dropTarget(TraitId trait) => genes.dropTarget(trait, _s, _c);
 
-  /// GENE-5: pays and starts a bought gene.
+  /// GENE-5: pays and starts a bought gene. An offer never stands for a gene
+  /// the species has or is developing (OFFER-2).
   List<SimEvent> buy(GeneDef gene) {
     final cost = genes.geneCost(gene, species, _b);
     final ticks = genes.devTicksFor(gene, origin);
     player.ep -= cost;
     species.progress.add(GeneProgress.develop(gene.id, ticks, ProgressSource.bought));
-    return [GeneDevelopmentStarted(gene.id, cost, ticks, ProgressSource.bought)];
+    return [
+      GeneDevelopmentStarted(gene.id, cost, ticks, ProgressSource.bought),
+      if (player.offer?.gene == gene.id) ...endOffer(OfferResult.bought),
+    ];
   }
 
   /// GENE-7: starts dropping [gene].
@@ -63,8 +67,11 @@ final class PlayerSide {
   /// without a slot, and the drawback applies.
   List<SimEvent> resolveOffer({required bool accept}) {
     final offer = player.offer!;
+    if (!accept) {
+      player.declined[offer.gene] = epoch;
+      return endOffer(OfferResult.rejected);
+    }
     player.offer = null;
-    if (!accept) return [OfferResolved(offer.gene, OfferResult.rejected)];
     final gene = _c.geneById[offer.gene]!;
     final ticks = genes.devTicksFor(gene, origin);
     species.progress.add(GeneProgress.develop(gene.id, ticks, ProgressSource.offer));
@@ -76,12 +83,15 @@ final class PlayerSide {
     ];
   }
 
-  /// OFFER-2: the offer can no longer be taken.
-  List<SimEvent> withdrawOffer() {
+  /// OFFER-2: the offer ends without its gene.
+  List<SimEvent> endOffer(OfferResult result) {
     final offer = player.offer!;
     player.offer = null;
-    return [OfferResolved(offer.gene, OfferResult.withdrawn)];
+    return [OfferResolved(offer.gene, result)];
   }
+
+  /// PICK-3: takes [pickup] off the map and its EP.
+  List<SimEvent> collectPickup(Pickup pickup) => [player.collect(pickup, auto: false)];
 
   List<SimEvent> endRun() => run_end.endRun(_s, _b, RunOutcome.endedByPlayer);
 }
@@ -99,6 +109,7 @@ abstract final class CommandSystem {
       BuyGene(:final gene) => _buy(command, side, c, gene),
       DropGene(:final trait) => _drop(command, side, trait),
       AnswerOffer(:final accept) => _answer(command, side, c, accept: accept),
+      CollectPickup(:final id) => _collect(command, side, id),
       PlaceLife() || EndRun() => throw StateError('handled above'),
     };
   }
@@ -127,11 +138,20 @@ abstract final class CommandSystem {
   static List<SimEvent> _answer(Command command, PlayerSide side, ContentCatalog c, {required bool accept}) {
     final offer = side.player.offer;
     if (offer == null) return _reject(command, RejectionReason.noOffer);
-    if (accept) {
-      final reason = side.eligibility(c.geneById[offer.gene]!, first: 2, last: 5);
-      if (reason != null) return [..._reject(command, reason, offer.gene.value), ...side.withdrawOffer()];
+    final reason = side.eligibility(c.geneById[offer.gene]!, first: 2, last: 5);
+    if (reason != null) {
+      // Closing what can't be taken is no «no»: the gene may come again. And
+      // no news: the player did it, knowing why.
+      return accept
+          ? [..._reject(command, reason, offer.gene.value), ...side.endOffer(OfferResult.withdrawn)]
+          : side.endOffer(OfferResult.rejected);
     }
     return side.resolveOffer(accept: accept);
+  }
+
+  static List<SimEvent> _collect(Command command, PlayerSide side, int id) {
+    final pickup = side.player.pickups.where((p) => p.id == id).firstOrNull;
+    return pickup == null ? _reject(command, RejectionReason.noPickup) : side.collectPickup(pickup);
   }
 
   static List<SimEvent> _reject(Command command, RejectionReason reason, [String? ref]) =>

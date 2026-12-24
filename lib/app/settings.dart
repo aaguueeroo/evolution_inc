@@ -2,6 +2,9 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../sim/sim.dart' show Difficulty;
+import 'tutorial.dart';
+
 enum LanguageSetting { system, english, spanish }
 
 enum ReduceMotionSetting { system, on, off }
@@ -12,9 +15,13 @@ final class AppSettings {
     this.language = LanguageSetting.system,
     this.pauseForDecisions = true,
     this.haptics = true,
+    this.sound = true,
+    this.collectPickups = false,
     this.reduceMotion = ReduceMotionSetting.system,
     this.tutorialSeen = const {},
+    this.tutorialAgain = false,
     this.lastOrigin,
+    this._lastDifficulty,
     this.hintsSeen = const {},
   });
 
@@ -24,30 +31,57 @@ final class AppSettings {
   final LanguageSetting language;
   final bool pauseForDecisions;
   final bool haptics;
+
+  /// Effects and ambience together (09 §7).
+  final bool sound;
+
+  /// Accessibility: the controller collects each fading pickup for the player
+  /// at its last moment, for its full value (CR-07).
+  final bool collectPickups;
   final ReduceMotionSetting reduceMotion;
 
   /// Tutorial beats already shown (05 §7: each shows once).
   final Set<int> tutorialSeen;
 
-  /// The origin of the last run, shown first in the origin pick (05 §5.2).
+  /// The player asked for the tutorial again: it starts over with the next
+  /// era ([SettingsController.beginEra]).
+  final bool tutorialAgain;
+
+  /// The origin of the last run, already chosen in the origin pick (08 §6.2).
   final String? lastOrigin;
+
+  /// Null until the player picks one, or finishes a first era
+  /// ([SettingsController.eraEnded]).
+  final Difficulty? _lastDifficulty;
+
+  /// The next era's difficulty until another is picked: the last one chosen,
+  /// and Gentle for a first era ever (OI-63).
+  Difficulty get lastDifficulty => _lastDifficulty ?? Difficulty.gentle;
 
   AppSettings copyWith({
     LanguageSetting? language,
     bool? pauseForDecisions,
     bool? haptics,
+    bool? sound,
+    bool? collectPickups,
     ReduceMotionSetting? reduceMotion,
     Set<int>? tutorialSeen,
+    bool? tutorialAgain,
     String? lastOrigin,
+    Difficulty? lastDifficulty,
     Set<String>? hintsSeen,
   }) =>
       AppSettings(
         language: language ?? this.language,
         pauseForDecisions: pauseForDecisions ?? this.pauseForDecisions,
         haptics: haptics ?? this.haptics,
+        sound: sound ?? this.sound,
+        collectPickups: collectPickups ?? this.collectPickups,
         reduceMotion: reduceMotion ?? this.reduceMotion,
         tutorialSeen: tutorialSeen ?? this.tutorialSeen,
+        tutorialAgain: tutorialAgain ?? this.tutorialAgain,
         lastOrigin: lastOrigin ?? this.lastOrigin,
+        lastDifficulty: lastDifficulty ?? _lastDifficulty,
         hintsSeen: hintsSeen ?? this.hintsSeen,
       );
 
@@ -55,9 +89,13 @@ final class AppSettings {
         'language': language.name,
         'pauseForDecisions': pauseForDecisions,
         'haptics': haptics,
+        'sound': sound,
+        'collectPickups': collectPickups,
         'reduceMotion': reduceMotion.name,
         'tutorialSeen': (tutorialSeen.toList()..sort()),
+        'tutorialAgain': tutorialAgain,
         'lastOrigin': lastOrigin,
+        'lastDifficulty': _lastDifficulty?.id,
         'hintsSeen': (hintsSeen.toList()..sort()),
       };
 
@@ -68,9 +106,16 @@ final class AppSettings {
       language: byName(LanguageSetting.values, j['language'], LanguageSetting.system),
       pauseForDecisions: j['pauseForDecisions'] as bool? ?? true,
       haptics: j['haptics'] as bool? ?? true,
+      sound: j['sound'] as bool? ?? true,
+      collectPickups: j['collectPickups'] as bool? ?? false,
       reduceMotion: byName(ReduceMotionSetting.values, j['reduceMotion'], ReduceMotionSetting.system),
       tutorialSeen: {for (final b in (j['tutorialSeen'] as List?) ?? const []) b as int},
+      tutorialAgain: j['tutorialAgain'] as bool? ?? false,
       lastOrigin: j['lastOrigin'] as String?,
+      lastDifficulty: switch (j['lastDifficulty']) {
+        null => null,
+        final id => Difficulty.tryFromId('$id') ?? Difficulty.normal,
+      },
       hintsSeen: {for (final h in (j['hintsSeen'] as List?) ?? const []) h as String},
     );
   }
@@ -98,5 +143,18 @@ final class SettingsController extends ValueNotifier<AppSettings> {
   Future<void> update(AppSettings Function(AppSettings) change) {
     value = change(value);
     return _repository.save(value);
+  }
+
+  /// The player has finished an era, now or before: without a difficulty of
+  /// their own, the next ones start at Normal (OI-63).
+  void eraEnded() {
+    if (value._lastDifficulty == null) update((s) => s.copyWith(lastDifficulty: Difficulty.normal));
+  }
+
+  /// Life was placed: a tutorial asked for again starts over with this era.
+  /// Whether its opening beats come now, with the game paused.
+  bool beginEra() {
+    if (value.tutorialAgain) update((s) => s.copyWith(tutorialSeen: const {}, tutorialAgain: false));
+    return TutorialBeat.values.any((b) => b.opening && !b.seenIn(value.tutorialSeen));
   }
 }

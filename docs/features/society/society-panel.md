@@ -14,8 +14,9 @@ updated: 2026-12-06
 
 Keeping a society together.
 
-- **Society meter** in the HUD's second row from stage 3: cohesion bar with the `C_MIN` tick (warning color below it) and knowledge bar.
-- **Society sheet** (`docs/design/05-ux-ui-spec.md` §5.12): status (forming, holding together, falling apart), cohesion with its terms from `cohesionTerms`, knowledge toward Civilization with its rate or «stopped», and the tip from the largest negative term.
+- **Society meter** inside the strip's stage chip from stage 3: cohesion with the mark of the level it needs (warning color below it) and knowledge. Tapping it opens the Society tab.
+- **Society tab** of the World panel: status, cohesion with the terms that make it, knowledge toward Civilization with its rate or «stopped», and one tip about the largest loss shown. Before stage 3 it says what a society needs.
+- Terms that round to 0.00 are not listed, and the tip never talks about something the list doesn't show.
 
 ## Copy
 
@@ -23,24 +24,28 @@ Keeping a society together.
 
 ## Design
 
-`docs/design/05-ux-ui-spec.md` §5.4 (meter), §5.12; components `SocietyMeter`, `CauseList`, `AppSheet` (`docs/design/06-design-system.md` §8).
+`docs/design/08-landscape-ux.md` §2.1 (meter), §6.7 (Society tab); terms and tips in `docs/design/05-ux-ui-spec.md` §5.12.
+
+Components: `SocietyMeter`, `WorldPanel`, `SocietyTab`.
 
 ## Screens
 
-iOS, Spanish phone, a Water run in Society at epoch 16 (debug preview).
-
-| HUD with the society meter | Society sheet |
+| Society tab | What Civilization asks for, in Stage |
 |---|---|
-| ![](society-panel-screens/hud-society-es.png) | ![](society-panel-screens/society-sheet-es.png) |
+| ![](society-panel-screens/society.png) | ![](society-panel-screens/stage-society.png) |
 
 ## How to test
 
-1. The terms shown add up to the target; the tip names the largest negative term.
-2. Below `C_MIN` the bar turns warning and knowledge shows «Stopped».
-3. Design checks: 375 pt and 440 pt phones; 200% system text (sheets and lists) and 130% cap (HUD, map); reduce motion; color-blind simulation; Spanish; VoiceOver and TalkBack labels (UX/UI spec §8, §10).
+1. The terms shown add up to the target; the tip names the largest loss among them.
+2. A society with no hunger and one region: no zero lines, no hunger tip.
+3. Below the needed level the bar turns warning and knowledge shows «Stopped».
+4. Before stage 3 the tab says what is needed and leads to Stage.
+5. Design checks: 667×375 and 932×430, both landscape directions; text at 130% (strip and map) and 200% (panels and cards); reduce motion; color-blind simulation; English and Spanish; VoiceOver and TalkBack order (08 §7, §12).
 
 ---
 
 ## Context for agents
 
 - No culture sliders or innovations in the MVP (C34).
+- `visibleTerms` is the one rule for what counts: a term that rounds to 0.00 is not listed and never gets the tip (`largestLoss`).
+- Before Society the tab says what it is and links to the Stage tab.
