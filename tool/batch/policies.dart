@@ -40,7 +40,7 @@ final class PickupCollector {
   PickupCollector({required this.probability, required this.late});
 
   /// Of each policy, unless the command line overrides it.
-  static const byPolicy = {'random': 0.5, 'greedy': 0.8, 'competent': 0.9, 'idle': 0.0};
+  static const byPolicy = {'random': 0.5, 'greedy': 0.8, 'competent': 0.9, 'reader': 0.8, 'guided': 0.8, 'idle': 0.0};
   static const _delayTicks = 5;
 
   final double probability;
@@ -337,18 +337,27 @@ final class CompetentPolicy with _OfferOnce implements Policy {
   }
 }
 
+/// Genes that speed knowledge or raise cohesion (SOC-2, SOC-3).
+bool servesSociety(GeneDef g) =>
+    const {Traits.intelligence, Traits.communication, Traits.cooperation}.contains(g.trait) ||
+    g.modifiers.any((m) => (m.key == ModifierKey.cohesion || m.key == ModifierKey.knowledge) && m.factor > 1);
+
 /// A first-time player who trusts the gene sheet: buys the affordable gene
 /// whose preview helps the most populations net, else one the next stage's
 /// checklist asks for; otherwise waits. Never drops; takes an offer only when
 /// its card helps at least as many populations as it hurts. This is how the
 /// first full playtest went (docs/design/04d-pacing-audit.md §2).
 final class ReaderPolicy with _OfferOnce implements Policy {
-  ReaderPolicy(this.content);
+  ReaderPolicy(this.content, {this.guided = false});
 
   final ContentCatalog content;
 
+  /// Also told what the previews leave out: in Society, which genes speed
+  /// knowledge or raise cohesion. The measure of CR-09.
+  final bool guided;
+
   @override
-  String get name => 'reader';
+  String get name => guided ? 'guided' : 'reader';
 
   @override
   List<Command> decide(Snapshot s, List<SimEvent> events, PolicyRandom r) {
@@ -357,7 +366,7 @@ final class ReaderPolicy with _OfferOnce implements Policy {
       for (final k in s.stageProgress.checks)
         if (k.kind == StageCheckKind.trait && !k.met) k.trait,
     };
-    bool needed(GeneId id) => missing.contains(content.geneById[id]!.trait);
+    bool needed(GeneId id) => missing.contains(content.geneById[id]!.trait) || (guided && s.stage == Stage.society && servesSociety(content.geneById[id]!));
     if (s.offer case final o? when o.acceptable && _fresh(o)) {
       final p = o.preview;
       out.add(AnswerOffer(accept: needed(o.gene) || (p != null && p.helped > 0 && p.helped >= p.hurt)));

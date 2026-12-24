@@ -31,7 +31,7 @@ Future<void> main(List<String> args) async {
   }
   final jobs = jobsFor(
     origins: opts['origin']?.split(',') ?? [for (final o in content.origins) o.id.value],
-    policies: opts['policy']?.split(',') ?? policyNames,
+    policies: opts['policy']?.split(',') ?? pacingPolicyNames,
     build: opts['build'] ?? 'auto',
     seeds: int.parse(opts['seeds'] ?? '200'),
   );

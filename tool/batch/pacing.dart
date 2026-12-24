@@ -122,8 +122,7 @@ int usefulGenes(Snapshot s, ContentCatalog c) {
     final def = c.geneById[g.id]!;
     final helps = p != null && p.helped > p.hurt;
     final step = missing.contains(def.trait);
-    final society = s.stage == Stage.society &&
-        (def.trait == Traits.intelligence || def.trait == Traits.communication || def.trait == Traits.cooperation || def.modifiers.any((m) => m.key == ModifierKey.cohesion));
+    final society = s.stage == Stage.society && servesSociety(def);
     if (helps || step || society) n++;
   }
   return n;
@@ -219,6 +218,8 @@ PacingRun playPacing(ContentCatalog c, Job j) {
           e.drops++;
         case EpBonus(:final amount):
           e.bonus += amount;
+        case PickupCollected(:final value):
+          e.bonus += value;
         case EventStarted(:final event):
           e.events.add(event.value);
         case RivalArrived(:final rival):
@@ -239,6 +240,8 @@ PacingRun playPacing(ContentCatalog c, Job j) {
   count(sim.submit(PlaceLife(start.region)).events, 0, sim.snapshot);
   final policy = policyFor(j, c);
   final rng = PolicyRandom(policySeed(j));
+  final collector = PickupCollector(probability: j.collect ?? PickupCollector.byPolicy[j.policy]!, late: j.collectLate);
+  final collectRng = PolicyRandom(policySeed(j, 'pickups'));
   var events = <SimEvent>[];
   var quiet = 0;
   void close(Snapshot s) {
@@ -254,6 +257,9 @@ PacingRun playPacing(ContentCatalog c, Job j) {
   }
 
   while (sim.snapshot.status == RunStatus.running) {
+    for (final command in collector.decide(sim.snapshot, collectRng)) {
+      count(sim.submit(command).events, sim.snapshot.tick, sim.snapshot);
+    }
     final snap = sim.snapshot;
     final tick = snap.tick;
     if (tick > 0 && tick % b.ticksPerEpoch == 0) {
@@ -324,7 +330,7 @@ String pacingReport(List<PacingRun> runs, {required ContentCatalog content, requ
     ..writeln()
     ..writeln('| Policy | Runs | Civ | Extinct | Extinct by e5 | Extinct epoch min / med | EP left (med) | Price paid e15+ (med) | Buys | Buys e15+ | Drops e15+ | Useful choice e15+ (ticks) | Quiet epochs (med / p90) | Offers | Tempting: card / with drawback |')
     ..writeln('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
-  final policies = [for (final p in policyNames) if (runs.any((r) => r.job.policy == p)) p];
+  final policies = [for (final p in pacingPolicyNames) if (runs.any((r) => r.job.policy == p)) p];
   final origins = {for (final r in runs) r.job.origin};
   for (final p in policies) {
     final rs = runs.where((r) => r.job.policy == p).toList();
