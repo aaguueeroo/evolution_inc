@@ -20,7 +20,7 @@ The app's frame: it starts, looks like Evolution Inc., speaks English or Spanish
 - **Languages:** ARB files `app_en.arb` and `app_es.arb` with the keys of `docs/design/07-ui-copy.md`; content texts through `LocalizedText`; the language follows the phone unless Settings says otherwise.
 - **Content errors:** in debug builds, content that fails to parse or validate shows the errors on a plain screen instead of the Title.
 - **Navigation** (`docs/design/05-ux-ui-spec.md` §3): Title → Origin pick → Start placement → Game → Run summary; panels and cards over the game; back closes what is on top, and on the map opens the menu.
-- **Title** (`docs/design/05-ux-ui-spec.md` §5.1): wordmark, tagline, New era, Best eras, Settings; the Continue card and save states come with [[save-and-resume]].
+- **Title** (`docs/design/05-ux-ui-spec.md` §5.1): wordmark, tagline, New era, and three tiles: Notebook ([[achievements]]), Best eras, Settings (layout: `docs/design/08-landscape-ux.md` §6.1); the Continue card and save states come with [[save-and-resume]].
 
 ## Copy
 
