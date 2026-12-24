@@ -410,7 +410,7 @@ Mockups 12, 13, 14.
 
 ### 6.9 Menu
 
-Mockup 21. Opened with ☰: pauses. Centered card 520 wide (560) over the 60% scrim, two columns. Left: «Paused», origin · difficulty, epoch · stage; at the bottom «End this era» (`danger` text, 48), far from the thumb's path. Right: **Resume**, How to play, Settings, Save and quit (48 each, 8 apart). Tap outside = Resume. Confirmations as in 6.1.
+Mockup 21. Opened with ☰: pauses. Centered card 520 wide (560) over the 60% scrim, two columns. Left: «Paused», origin · difficulty, epoch · stage; at the bottom «End this era» (`danger` text, 48), far from the thumb's path. Right: **Resume**, How to play, Settings, Save and quit (48 each, 8 apart). A tap outside, back or ✕ closes the menu and returns to the state before it: a game the player had paused stays paused. Only **Resume** plays a paused game (LX-02). Confirmations as in 6.1.
 
 ### 6.10 Summary
 
@@ -424,7 +424,7 @@ Mockups 19, 20. The map behind at 16%, as the era left it.
 
 ### 6.11 Best eras
 
-Mockup 22. Strip: back, title, filters (All + 4 origins; icon only under 740 wide; 36 high in 48 targets, selected in `accent`). Rows of 60 on `surfaceRaised`, full width, max 900: rank · tier icon · «4,862 · Civilization» over «Epoch 24 · peak 812k» · origin glyph + difficulty · date · chevron. Tap → read-only summary. Empty: text and «Start an era», centered. Records without a difficulty (older ones) show Normal.
+Mockup 22. Strip: back, title, filters (All + 4 origins; icon only under 740 wide; 36 high in 48 targets, selected in `accent`). Rows of 60 on `surfaceRaised`, full width, max 900: rank · tier icon · «4,862 · Civilization» over «Epoch 24 · peak 812k» · origin glyph · date · chevron. Tap → read-only summary. Empty: text and «Start an era», centered. **One difficulty at a time** (spec DIFF-4): a three-segment switch Gentle · Normal · Harsh at the right of the strip (segments 36 high in 48 targets, selected in `accent`), opening on the level of the last era played; the origin filters apply inside it, and the empty state names the level. Records without a difficulty (older ones) are Gentle (DIFF-5).
 
 ### 6.12 Settings and How to play
 
