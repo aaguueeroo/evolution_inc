@@ -1,65 +1,140 @@
-// The world map's drawing (05 §4, 06 §8): routes, regions, population marks,
-// migration and event marks, from the latest snapshot. Flame draws; the
-// Flutter layer above it (world_map_view.dart) holds the texts, taps and
-// screen-reader labels, so this never takes input or submits commands.
+// The world map's drawing (08 §4): sea, lands, routes, populations, migration
+// and events, from the latest snapshot and the camera. Flame draws; the
+// Flutter layers above it (map_labels.dart, world_map_view.dart) hold the
+// names and chips, the gestures and the screen-reader labels, so this never
+// takes input or submits commands.
 
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flame/game.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart' show TextScaler;
+import 'package:flutter/painting.dart' show TextScaler, TextStyle;
+import 'package:flutter/scheduler.dart';
 
 import '../app/game_controller.dart';
 import '../app/map_controller.dart';
 import '../sim/sim.dart';
-import '../theme/icons.dart';
+import '../theme/map_tokens.dart';
 import '../theme/tokens.dart';
-import 'map_layout.dart';
+import 'land_painter.dart';
+import 'land_spots.dart';
+import 'land_textures.dart';
+import 'map_camera.dart';
+import 'map_camera_driver.dart';
+import 'map_fonts.dart';
+import 'map_scene.dart';
+import 'map_world.dart';
+import 'mark_painter.dart';
+import 'route_painter.dart';
+import 'sea_painter.dart';
 
-/// A flow shows as moving dots when this many units arrive in one tick.
-const double visibleFlowUnits = 0.2;
+/// What the map takes from the app's texts and settings, set by its widget.
+final class MapLook {
+  MapLook({
+    MapFonts? fonts,
+    this.reduceMotion = false,
+    this.textScaler = TextScaler.noScaling,
+    this.pixelRatio = 1,
+    this.sizeText = _plain,
+    this.nameLines = _one,
+  }) : fonts = fonts ?? MapFonts(const TextStyle());
+
+  final MapFonts fonts;
+
+  final bool reduceMotion;
+  final TextScaler textScaler;
+  final double pixelRatio;
+
+  /// A population's size as the screens write it.
+  final String Function(double units) sizeText;
+
+  /// Lines the name of a land takes: its chips and marks make room.
+  final int Function(Land land, LabelScale scale) nameLines;
+
+  static String _plain(double units) => '$units';
+  static int _one(Land land, LabelScale scale) => 1;
+}
 
 final class WorldMapGame extends FlameGame {
   WorldMapGame({
+    required this.atlas,
     required this.content,
     required this.snapshot,
     required this.clock,
     required this.map,
     required this.colors,
-    required this.reduceMotion,
     required this.origin,
-    required this.regionName,
-    required this.textScaler,
-  });
+  }) {
+    driver = MapCameraDriver(
+      map: map,
+      world: atlas,
+      reduceMotion: () => look.reduceMotion,
+      mainRegion: _mainRegion,
+      wake: _wake,
+    );
+  }
 
-  /// Region names in the app's language, and the map's text scale: the
-  /// marks make room for a two-line name.
-  final String Function(RegionId) regionName;
-  final TextScaler Function() textScaler;
-  final Map<String, int> _lines = {};
-
+  final MapWorld atlas;
   final ContentCatalog content;
   final ValueListenable<Snapshot?> snapshot;
   final ValueListenable<ClockState> clock;
   final MapController map;
   final GameColors colors;
 
-  /// Read each frame: the setting can change while the map is open.
-  final bool Function() reduceMotion;
-
-  /// The run's origin, for the glyph inside the player's circles.
+  /// The era's origin, for the glyph inside the player's circles.
   final OriginId Function() origin;
 
-  MapLayout? _layout;
-  double _time = 0;
+  late final MapCameraDriver driver;
 
-  // Population sizes eased between ticks (architecture §9).
-  final Map<String, double> _from = {}, _to = {};
-  double _progress = 1;
+  MapLook _look = MapLook();
+  MapLook get look => _look;
+  set look(MapLook value) {
+    _look = value;
+    unawaited(_makeTextures());
+    _markPainter.fonts = value.fonts;
+    _redraw();
+  }
+
+  /// The land that shakes and how far it is now; the labels follow it.
+  final ValueNotifier<(RegionId, double)?> shaken = ValueNotifier(null);
+
+  /// What the labels' content depends on: whether the lands show their
+  /// numbers, and the room names have.
+  final ValueNotifier<LabelScale> labelScale = ValueNotifier((detail: false, fitScale: 1));
+
+  // The scene, and what is on its way to it.
+  MapScene? _scene;
   int? _shownTick;
+  double _tickProgress = 1;
+  double _appear = 1;
+  final Map<RegionId, _BandChange> _bands = {};
+  final Map<RouteId, double> _openness = {};
 
-  // While paused, nothing animates: the engine sleeps after a short idle.
+  // Two clocks: the game's, that stops with it (migration, pulses), and the
+  // map's own (shakes, fades).
+  double _gameTime = 0;
+  double _time = 0;
+  double? _shakeStart;
+  double? _hailStart;
+
+  // The ground (sea, lands and routes) only changes with the camera or the
+  // scene: it is recorded once and replayed.
+  Picture? _ground;
+  final SeaPainter _seaPainter = SeaPainter();
+  final RoutePainter _routePainter = RoutePainter();
+  double? _texturesFor;
+  late final LandPainter _landPainter = LandPainter(colors);
+  late final MarkPainter _markPainter = MarkPainter(
+    colors: colors,
+    content: content,
+    origin: origin,
+    sizeText: (units) => look.sizeText(units),
+  );
+
+  // While paused and still, nothing animates: the engine sleeps after a short
+  // idle.
   double _idle = 0;
   static const _idleBeforeSleep = 0.6;
 
@@ -70,9 +145,10 @@ final class WorldMapGame extends FlameGame {
   Future<void> onLoad() async {
     snapshot.addListener(_onSnapshot);
     clock.addListener(_wake);
-    map.selected.addListener(_wake);
-    map.highlight.addListener(_wake);
+    map.selected.addListener(_redraw);
+    map.highlight.addListener(_redraw);
     map.shake.addListener(_onShake);
+    driver.moved.addListener(_redraw);
     _onSnapshot();
   }
 
@@ -80,26 +156,67 @@ final class WorldMapGame extends FlameGame {
   void onRemove() {
     snapshot.removeListener(_onSnapshot);
     clock.removeListener(_wake);
-    map.selected.removeListener(_wake);
-    map.highlight.removeListener(_wake);
+    map.selected.removeListener(_redraw);
+    map.highlight.removeListener(_redraw);
     map.shake.removeListener(_onShake);
+    driver.moved.removeListener(_redraw);
+    driver.dispose();
+    _landPainter.textures?.dispose();
+    _landPainter.textures = null;
+    _texturesFor = null;
+    _markPainter.dispose();
+    _ground?.dispose();
+    _ground = null;
     super.onRemove();
   }
 
   @override
   void onGameResize(Vector2 size) {
     super.onGameResize(size);
-    _layout = MapLayout(Size(size.x, size.y), content.regions);
+    driver.resize(Size(size.x, size.y));
+    // Layout is no time to notify: the screens hear of it after the frame.
+    SchedulerBinding.instance.addPostFrameCallback((_) => driver.publishLayout());
+    _redraw();
+  }
+
+  /// The land a tap at [point] (pt, in the map's box) means.
+  RegionId? landAt(Offset point) {
+    if (driver.frame == null) return null;
+    final camera = driver.camera;
+    return atlas.landAt(camera.toWorld(point), margin: MapCameraSize.touchMargin / camera.scale);
+  }
+
+  /// Where things stand on [land] now.
+  LandSpots spotsOf(Land land) => LandSpots(
+    land.geometry,
+    driver.camera,
+    nameLines: look.nameLines(land, labelScale.value),
+    textScale: look.textScaler.scale(1),
+  );
+
+  /// The Burning Hail falls (its event is over in one tick, so no snapshot
+  /// shows it).
+  void hail() {
+    _hailStart = _time;
     _wake();
   }
 
-  RegionId? _shaking;
-  double _shakeStart = 0;
+  RegionId? _mainRegion() {
+    RegionId? best;
+    var most = 0.0;
+    for (final land in _scene?.lands ?? const <LandScene>[]) {
+      for (final m in land.marks) {
+        if (m.species == SpeciesId.player && m.to > most) {
+          most = m.to;
+          best = land.id;
+        }
+      }
+    }
+    return best;
+  }
 
   void _onShake() {
-    final v = map.shake.value;
-    if (v == null || reduceMotion()) return;
-    _shaking = v.$1;
+    if (map.shake.value == null || look.reduceMotion) return;
     _shakeStart = _time;
     _wake();
   }
@@ -109,371 +226,254 @@ final class WorldMapGame extends FlameGame {
     if (paused) resumeEngine();
   }
 
-  void _onSnapshot() {
-    final s = snapshot.value;
-    if (s == null) return;
-    final shown = _displayed();
-    _from
-      ..clear()
-      ..addAll(shown);
-    _to.clear();
-    for (final r in s.regions) {
-      for (final p in r.populations) {
-        _to[_key(r.id, p.species)] = p.size;
-      }
-    }
-    // A new run, or the same tick again (a command): no easing.
-    final sameRun = _shownTick != null && s.tick == _shownTick! + 1;
-    _progress = sameRun ? 0 : 1;
-    _shownTick = s.tick;
+  void _redraw() {
+    _ground?.dispose();
+    _ground = null;
     _wake();
   }
 
-  static String _key(RegionId r, SpeciesId s) => '${r.value}|${s.value}';
+  /// Textures for the screen's pixel ratio; the old ones stay meanwhile.
+  Future<void> _makeTextures() async {
+    final ratio = look.pixelRatio;
+    if (ratio == _texturesFor) return;
+    _texturesFor = ratio;
+    final made = await LandTextures.make(colors, ratio);
+    // The map closed, or moved to another screen, while they were made.
+    if (ratio != _texturesFor) return made.dispose();
+    _landPainter.textures?.dispose();
+    _landPainter.textures = made;
+    _redraw();
+  }
 
-  Map<String, double> _displayed() {
-    final t = _progress.clamp(0.0, 1.0);
-    return {
-      for (final k in {..._from.keys, ..._to.keys}) k: lerpDouble(_from[k] ?? 0, _to[k] ?? 0, t)!,
-    };
+  void _onSnapshot() {
+    final s = snapshot.value;
+    if (s == null) return;
+    final before = _scene;
+    // A new era, or the same tick again (a command): no easing.
+    final nextTick = _shownTick != null && s.tick > _shownTick!;
+    final scene = MapScene.of(s, atlas, content, before: nextTick ? before : null, progress: _tickProgress.clamp(0, 1));
+    _tickProgress = nextTick ? 0 : 1;
+    if (before == null && s.tick == 0 && !look.reduceMotion) _appear = 0;
+    _shownTick = s.tick;
+    _scene = scene;
+    for (final land in scene.lands) {
+      final t = land.region.dials.temperature, band = _bands[land.id];
+      if (band == null || look.reduceMotion) {
+        _bands[land.id] = _BandChange(t, t, 1);
+      } else if (band.to != t) {
+        _bands[land.id] = _BandChange(band.to, t, 0);
+      }
+    }
+    for (final route in scene.routes) {
+      if (look.reduceMotion) {
+        _openness[route.path.id] = route.open ? 1 : 0;
+      } else {
+        _openness.putIfAbsent(route.path.id, () => route.open ? 1 : 0);
+      }
+    }
+    _redraw();
   }
 
   @override
   void update(double dt) {
     super.update(dt);
+    // Flame also updates by 0 while it builds its widget, when nothing may be
+    // notified.
+    if (dt == 0) return;
     _time += dt;
-    final c = clock.value;
-    if (!c.paused && !reduceMotion()) {
-      _progress += dt / (content.balance.tickSeconds / c.speed);
+    final c = clock.value, running = !c.paused;
+    if (running) _gameTime += dt;
+    if (running && !look.reduceMotion) {
+      _tickProgress += dt / (content.balance.tickSeconds / c.speed);
     } else {
-      _progress = 1;
+      _tickProgress = 1;
     }
-    if (c.paused) {
-      _idle += dt;
-      if (_idle > _idleBeforeSleep) pauseEngine();
+    final moving = driver.update(dt);
+    if (driver.frame case final frame?) {
+      labelScale.value = (detail: showsDetail(driver.pose.zoom), fitScale: frame.fitScale);
     }
+    final fading = _fade(dt);
+    _shake();
+    if (_hailStart != null && _time - _hailStart! > _hailSeconds) _hailStart = null;
+    if (running || moving || fading || shaken.value != null || _hailStart != null) {
+      _idle = 0;
+    } else if ((_idle += dt) > _idleBeforeSleep) {
+      pauseEngine();
+    }
+  }
+
+  double get _hailSeconds => (look.reduceMotion ? MapMotion.hailBadges : MapMotion.hail).inMilliseconds / 1000;
+
+  /// Bands, routes and a first population on their way. True while any is.
+  bool _fade(double dt) {
+    final step = dt / (AppMotion.slow.inMilliseconds / 1000);
+    var ground = false;
+    for (final band in _bands.values) {
+      if (band.progress == 1) continue;
+      band.progress = math.min(1, band.progress + step);
+      ground = true;
+    }
+    for (final route in _scene?.routes ?? const <RouteScene>[]) {
+      final now = _openness[route.path.id]!, to = route.open ? 1.0 : 0.0;
+      if (now == to) continue;
+      _openness[route.path.id] = (now + (to > now ? step : -step)).clamp(0.0, 1.0);
+      ground = true;
+    }
+    if (ground) _redraw();
+    final appearing = _appear < 1;
+    if (appearing) _appear = math.min(1, _appear + step);
+    return ground || appearing;
+  }
+
+  void _shake() {
+    final start = _shakeStart, region = map.shake.value?.$1;
+    if (start == null || region == null) return;
+    final t = _time - start, over = t * 1000 >= MapMotion.shake.inMilliseconds;
+    if (over) _shakeStart = null;
+    shaken.value = over ? null : (region, shakeOffset(t));
+    _redraw();
   }
 
   @override
   void render(Canvas canvas) {
     super.render(canvas);
-    final s = snapshot.value;
-    final layout = _layout;
-    if (s == null || layout == null) return;
-    final highlight = map.highlight.value;
-    final sizes = _displayed();
-    // No pulse with reduce motion, nor while paused (the engine sleeps then).
-    final still = reduceMotion() || clock.value.paused;
-    final pulse = still ? 1.0 : 0.6 + 0.4 * math.sin(2 * math.pi * _time / (AppMotion.pulse.inMilliseconds / 1000));
-    _routes(canvas, s, layout, pulse);
-    for (final r in s.regions) {
-      final dx = r.id == _shaking ? shakeOffset(_time - _shakeStart) : 0.0;
-      final rect = layout.rects[r.id]!.shift(Offset(dx, 0));
-      final dim = highlight.kind == MapHighlightKind.startRegions && !highlight.regions.contains(r.id);
-      _region(canvas, s, r, rect, highlight, pulse);
-      _marks(canvas, r, rect, sizes);
-      if (dim) {
-        // Dimmed to 40%, but still opaque: routes never show through.
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(rect.inflate(1), const Radius.circular(AppRadius.region)),
-          Paint()..color = AppColors.canvas.withValues(alpha: 0.6),
+    final scene = _scene;
+    if (scene == null || driver.frame == null) return;
+    final size = driver.frame!.box, camera = driver.camera;
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size)
+      ..drawPicture(_ground ??= _recordGround(scene, size, camera));
+    // Nothing pulses with reduce motion, nor while the game is paused.
+    final still = look.reduceMotion || clock.value.paused;
+    final pulse = still ? 1.0 : 0.7 + 0.3 * math.cos(2 * math.pi * _gameTime / (AppMotion.pulse.inMilliseconds / 1000));
+    for (final route in scene.routes) {
+      if (route.change != RouteChange.none) _routePainter.paint(canvas, camera, route, _routeLook(route), pulse: pulse);
+    }
+    final someDimmed = map.highlight.value.regions.isNotEmpty;
+    // What is dimmed fades as one, not shape by shape.
+    void bothBrightAndDimmed(void Function({required bool dimmed}) draw) {
+      draw(dimmed: false);
+      if (!someDimmed) return;
+      canvas.saveLayer(Offset.zero & size, Paint()..color = const Color(0xFF000000).withValues(alpha: mapDimmed));
+      draw(dimmed: true);
+      canvas.restore();
+    }
+
+    bothBrightAndDimmed(({required dimmed}) => _flows(canvas, scene, camera, dimmed: dimmed));
+    for (final route in scene.routes) {
+      _routePainter.paintDisc(canvas, camera, route, _routeLook(route), pulse: pulse);
+    }
+    bothBrightAndDimmed(({required dimmed}) => _marks(canvas, scene, size, dimmed: dimmed, pulse: pulse));
+    // Pickups (08 §4.8) go here, over the badges, at each land's
+    // `LandSpots.pickup`, once the snapshot lists them.
+    final hail = _hailStart;
+    if (hail != null && !look.reduceMotion) _markPainter.paintHail(canvas, size, (_time - hail) / _hailSeconds);
+    canvas.restore();
+  }
+
+  Picture _recordGround(MapScene scene, Size size, MapCamera camera) {
+    final recorder = PictureRecorder(), canvas = Canvas(recorder);
+    _seaPainter.paint(canvas, size, camera, atlas);
+    for (final route in scene.routes) {
+      _routePainter.paintBridge(canvas, camera, route.path, _openness[route.path.id]!);
+    }
+    // The selected land lies over its neighbors.
+    final selected = map.selected.value;
+    for (final onTop in [false, true]) {
+      for (final (i, land) in atlas.lands.indexed) {
+        if ((land.id == selected) == onTop) _landPainter.paint(canvas, camera, land, _landLook(scene.lands[i]));
+      }
+    }
+    for (final route in scene.routes) {
+      _routePainter.paintFlood(canvas, camera, route.path, _openness[route.path.id]!);
+    }
+    for (final route in scene.routes) {
+      if (route.change == RouteChange.none) _routePainter.paint(canvas, camera, route, _routeLook(route));
+    }
+    return recorder.endRecording();
+  }
+
+  LandLook _landLook(LandScene land) {
+    final highlight = map.highlight.value, band = _bands[land.id]!;
+    return LandLook(
+      temperature: band.to,
+      temperatureBefore: band.from,
+      change: AppMotion.slowCurve.transform(band.progress),
+      terrain: land.region.dials.terrain,
+      effects: land.effects,
+      selected: map.selected.value == land.id,
+      canStart: canStartAt(highlight, land.id),
+      pointedAt: isPointedAt(highlight, land.id),
+      opacity: landOpacity(highlight, land.id),
+      shift: shiftOf(land.id),
+    );
+  }
+
+  /// How far [region] is pushed sideways by a shake.
+  double shiftOf(RegionId region) => shaken.value?.$1 == region ? shaken.value!.$2 : 0;
+
+  RouteLook _routeLook(RouteScene route) {
+    final highlight = map.highlight.value, def = route.path.def, selected = map.selected.value;
+    return RouteLook(
+      touchesSelected: def.a == selected || def.b == selected,
+      pointedAt: route.change != RouteChange.none && isPointedAt(highlight, def.a) && isPointedAt(highlight, def.b),
+      opacity: routeOpacity(highlight, def),
+    );
+  }
+
+  /// Who travels along the routes that are, or aren't, [dimmed].
+  void _flows(Canvas canvas, MapScene scene, MapCamera camera, {required bool dimmed}) {
+    final trip = _gameTime / (MapMotion.trip.inMilliseconds / 1000) % 1;
+    for (final flow in scene.flows) {
+      if ((routeOpacity(map.highlight.value, flow.path.def) < 1) != dimmed) continue;
+      if (look.reduceMotion) {
+        _markPainter.paintStillFlow(canvas, camera, flow);
+      } else {
+        _markPainter.paintFlow(canvas, camera, flow, trip);
+      }
+    }
+  }
+
+  /// The populations and the badge of every land that is, or isn't, [dimmed].
+  void _marks(Canvas canvas, MapScene scene, Size size, {required bool dimmed, required double pulse}) {
+    final highlight = map.highlight.value, view = (Offset.zero & size).inflate(MapSize.nameMinWidth);
+    final hailBadges = _hailStart != null && look.reduceMotion;
+    for (final (i, land) in scene.lands.indexed) {
+      if ((landOpacity(highlight, land.id) < 1) != dimmed) continue;
+      final spots = spotsOf(atlas.lands[i]);
+      canvas
+        ..save()
+        ..translate(shiftOf(land.id), 0);
+      if (view.contains(spots.marks)) {
+        _markPainter.paintLand(
+          canvas,
+          land,
+          spots,
+          progress: _tickProgress.clamp(0, 1),
+          zoom: driver.pose.zoom,
+          detail: labelScale.value.detail,
+          textScaler: look.textScaler,
+          growth: AppMotion.slowCurve.transform(_appear),
         );
       }
-    }
-    _migration(canvas, s, layout);
-  }
-
-  // ---------------------------------------------------------------- routes
-
-  void _routes(Canvas canvas, Snapshot s, MapLayout layout, double pulse) {
-    final warned = {
-      for (final e in s.events)
-        if (e.phase == EventPhase.warned && e.target.route != null) e.target.route!,
-    };
-    for (final route in s.routes) {
-      final a = layout.rects[route.a]!.center, b = layout.rects[route.b]!.center;
-      final paint = Paint()
-        ..color = AppColors.outline.withValues(alpha: warned.contains(route.id) ? pulse : 1)
-        ..strokeWidth = MapGeometry.routeWidth
-        ..strokeCap = StrokeCap.round;
-      if (route.open) {
-        canvas.drawLine(a, b, paint);
-      } else {
-        _dashed(canvas, a, b, paint);
-        final m = Offset.lerp(a, b, 0.5)!;
-        final x = Paint()
-          ..color = AppColors.danger
-          ..strokeWidth = 2.5
-          ..strokeCap = StrokeCap.round;
-        const d = 5.0;
-        canvas
-          ..drawLine(m + const Offset(-d, -d), m + const Offset(d, d), x)
-          ..drawLine(m + const Offset(d, -d), m + const Offset(-d, d), x);
-      }
+      final badge = hailBadges ? const BadgeScene(burningHail, warned: false) : land.badge;
+      if (badge != null) _markPainter.paintBadge(canvas, spots.badge, badge, look.textScaler, pulse: pulse);
+      canvas.restore();
     }
   }
+}
 
-  static void _dashed(Canvas canvas, Offset a, Offset b, Paint paint) {
-    const dash = 6.0;
-    final total = (b - a).distance;
-    final dir = (b - a) / total;
-    for (var d = 0.0; d < total; d += 2 * dash) {
-      canvas.drawLine(a + dir * d, a + dir * math.min(d + dash, total), paint);
-    }
-  }
+/// Whether lands show their numbers, and the pt per map unit at zoom 1.
+typedef LabelScale = ({bool detail, double fitScale});
 
-  // --------------------------------------------------------------- regions
+/// The event that falls over the whole map (08 §4.7).
+const EventId burningHail = EventId('burning_hail');
 
-  void _region(Canvas canvas, Snapshot s, RegionView r, Rect rect, MapHighlight highlight, double pulse) {
-    final t = r.dials.temperature;
-    final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(AppRadius.region));
-    final selected = map.selected.value == r.id;
-    if (selected) {
-      canvas.drawRRect(
-        rrect.shift(const Offset(0, 8)),
-        Paint()
-          ..color = AppColors.shadow
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
-      );
-    }
-    if (r.activeEvents.any((e) => e.value == 'eruption')) {
-      canvas.drawRRect(
-        rrect.inflate(3),
-        Paint()
-          ..color = AppColors.danger.withValues(alpha: 0.55)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
-      );
-    }
-    canvas.drawRRect(rrect, Paint()..color = colors.regionFill(t));
-    canvas.save();
-    canvas.clipRRect(rrect);
-    _texture(canvas, rect, t);
-    if (r.activeEvents.any((e) => e.value == 'drought')) {
-      canvas.drawRect(rect, Paint()..color = AppColors.canvas.withValues(alpha: 0.35));
-    }
-    if (r.activeEvents.any((e) => e.value == 'blight')) _speckles(canvas, rect);
-    canvas.restore();
-    canvas.drawRRect(
-      rrect,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
-        ..color = colors.regionStroke(t),
-    );
-    final inStart = highlight.kind == MapHighlightKind.startRegions && highlight.regions.contains(r.id);
-    final pointedAt = highlight.kind == MapHighlightKind.regions && highlight.regions.contains(r.id);
-    if (inStart || pointedAt) {
-      final paint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..color = AppColors.accent;
-      inStart ? _dashedRRect(canvas, rrect, paint) : canvas.drawRRect(rrect, paint);
-    }
-    if (selected) {
-      canvas.drawRRect(
-        rrect.inflate(MapGeometry.selectionInset),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = MapGeometry.selectionWidth
-          ..color = AppColors.accent,
-      );
-    }
-    _foodBar(canvas, r, rect);
-    _badges(canvas, s, r, rect, pulse);
-  }
+/// A land's temperature band changing color, [progress] 0..1 of the way.
+final class _BandChange {
+  _BandChange(this.from, this.to, this.progress);
 
-  void _texture(Canvas canvas, Rect rect, int t) {
-    final paint = Paint()
-      ..color = colors.texture(t)
-      ..strokeWidth = 1;
-    if (t < 0) {
-      final gap = t <= -3 ? MapGeometry.denseTextureGap : MapGeometry.textureGap;
-      final span = rect.width + rect.height;
-      for (var d = -rect.height; d < span; d += gap) {
-        canvas.drawLine(Offset(rect.left + d, rect.bottom), Offset(rect.left + d + rect.height, rect.top), paint);
-        if (t <= -2) canvas.drawLine(Offset(rect.left + d, rect.top), Offset(rect.left + d + rect.height, rect.bottom), paint);
-      }
-    } else if (t > 0) {
-      final gap = t >= 2 ? 6.0 : 10.0;
-      paint.style = PaintingStyle.stroke;
-      for (var y = rect.top + gap / 2; y < rect.bottom; y += gap) {
-        final path = Path()..moveTo(rect.left, y);
-        for (var x = rect.left; x < rect.right; x += 16) {
-          path
-            ..quadraticBezierTo(x + 4, y - 3, x + 8, y)
-            ..quadraticBezierTo(x + 12, y + 3, x + 16, y);
-        }
-        canvas.drawPath(path, paint);
-      }
-      if (t >= 3) {
-        final ember = Paint()..color = AppColors.warning.withValues(alpha: 0.7);
-        for (var i = 0; i < 9; i++) {
-          canvas.drawCircle(Offset(rect.left + 12 + (i * 37) % (rect.width - 20), rect.top + 10 + (i * 23) % (rect.height - 16)), 1.4, ember);
-        }
-      }
-    }
-  }
-
-  static void _speckles(Canvas canvas, Rect rect) {
-    final p = Paint()..color = AppColors.textPrimary.withValues(alpha: 0.35);
-    for (var i = 0; i < 14; i++) {
-      canvas.drawCircle(Offset(rect.left + 8 + (i * 29) % (rect.width - 14), rect.top + 8 + (i * 17) % (rect.height - 14)), 1.5, p);
-    }
-  }
-
-  static void _dashedRRect(Canvas canvas, RRect rrect, Paint paint) {
-    final path = Path()..addRRect(rrect);
-    for (final metric in path.computeMetrics()) {
-      for (var d = 0.0; d < metric.length; d += 10) {
-        canvas.drawPath(metric.extractPath(d, d + 6), paint);
-      }
-    }
-  }
-
-  void _foodBar(Canvas canvas, RegionView r, Rect rect) {
-    final full = rect.width - 2 * MapGeometry.foodBarInset;
-    final track = full * r.dials.food / 5;
-    final top = rect.bottom - MapGeometry.foodBarFromBottom;
-    final bar = Rect.fromLTWH(rect.left + MapGeometry.foodBarInset, top, track, MapGeometry.foodBarHeight);
-    const radius = Radius.circular(MapGeometry.foodBarHeight / 2);
-    canvas.drawRRect(RRect.fromRectAndRadius(bar, radius), Paint()..color = AppColors.canvas);
-    final share = r.capacity <= 0 ? 0.0 : (r.stock / r.capacity).clamp(0.0, 1.0);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(bar.left, bar.top, track * share, bar.height), radius),
-      Paint()..color = AppColors.accent,
-    );
-  }
-
-  void _badges(Canvas canvas, Snapshot s, RegionView r, Rect rect, double pulse) {
-    EventId? warned;
-    for (final e in s.events) {
-      if (e.phase == EventPhase.warned && e.target.hits(r.id)) warned = e.event;
-    }
-    final active = r.activeEvents.isEmpty ? null : r.activeEvents.last;
-    final event = warned ?? active;
-    if (event == null) return;
-    final c = Offset(rect.right - MapGeometry.badgeInset, rect.top + MapGeometry.badgeInset);
-    final alpha = warned != null ? pulse : 1.0;
-    canvas.drawCircle(c, MapGeometry.badgeRadius + MapGeometry.halo, Paint()..color = AppColors.canvas);
-    canvas.drawCircle(c, MapGeometry.badgeRadius, Paint()..color = AppColors.warning.withValues(alpha: alpha));
-    final icon = iconForId(event.value);
-    if (icon != null) {
-      paintGameIcon(canvas, icon, Rect.fromCircle(center: c, radius: MapGeometry.badgeRadius * 0.7), AppColors.canvas);
-    }
-  }
-
-  // ----------------------------------------------------------------- marks
-
-  void _marks(Canvas canvas, RegionView r, Rect rect, Map<String, double> sizes) {
-    final order = [
-      for (final sp in [SpeciesId.player, for (final rival in content.rivals) SpeciesId(rival.id.value)])
-        if ((sizes[_key(r.id, sp)] ?? 0) > 0) sp,
-    ];
-    if (order.isEmpty) return;
-    final radii = [for (final sp in order) markRadius(sizes[_key(r.id, sp)]!)];
-    final xs = markCenters(rect, radii);
-    final badge = r.activeEvents.isNotEmpty ||
-        (snapshot.value?.events.any((e) => e.phase == EventPhase.warned && e.target.hits(r.id)) ?? false);
-    final name = regionName(r.id);
-    final key = '$name|$badge|${textScaler().scale(1)}';
-    final lines = _lines[key] ??= nameLines(name, textScaler(), badge: badge);
-    final y = rect.top + markCenterY(lines);
-    for (var i = 0; i < order.length; i++) {
-      final center = Offset(xs[i], y);
-      final sp = order[i];
-      if (sp == SpeciesId.player) {
-        final band = r.populations.where((p) => p.species == sp).firstOrNull?.fedBand ?? FedBand.thriving;
-        _playerMark(canvas, center, radii[i], band);
-      } else {
-        _rivalMark(canvas, center, radii[i], content.rivalById[RivalId(sp.value)]!);
-      }
-    }
-  }
-
-  void _playerMark(Canvas canvas, Offset c, double radius, FedBand band) {
-    canvas.drawCircle(c, radius + MapGeometry.halo, Paint()..color = AppColors.canvas);
-    canvas.drawCircle(c, radius, Paint()..color = colors.player);
-    final glyph = iconForId(origin().value);
-    if (glyph != null && radius >= 7) {
-      paintGameIcon(canvas, glyph, Rect.fromCircle(center: c, radius: radius * 0.62), AppColors.onAccent);
-    }
-    final share = switch (band) {
-      FedBand.thriving => 1.0,
-      FedBand.atCapacity => 0.75,
-      FedBand.starving => 0.25,
-    };
-    canvas.drawArc(
-      Rect.fromCircle(center: c, radius: radius + MapGeometry.ringGap),
-      -math.pi / 2,
-      2 * math.pi * share,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = MapGeometry.ringWidth
-        ..strokeCap = StrokeCap.round
-        ..color = band == FedBand.starving ? AppColors.danger : AppColors.accent,
-    );
-  }
-
-  void _rivalMark(Canvas canvas, Offset c, double radius, RivalDef rival) {
-    final up = !rival.predator; // Drifters point up, Stalkers down (UX-02)
-    final a = radius * MapGeometry.triangleScale;
-    final dir = up ? 1.0 : -1.0;
-    final path = Path()
-      ..moveTo(c.dx, c.dy - dir * a)
-      ..lineTo(c.dx + a, c.dy + dir * a * 0.75)
-      ..lineTo(c.dx - a, c.dy + dir * a * 0.75)
-      ..close();
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2 * MapGeometry.halo
-        ..strokeJoin = StrokeJoin.round
-        ..color = AppColors.canvas,
-    );
-    canvas.drawPath(path, Paint()..color = up ? colors.rivalDrifters : colors.rivalStalkers);
-  }
-
-  // ------------------------------------------------------------- migration
-
-  void _migration(Canvas canvas, Snapshot s, MapLayout layout) {
-    for (final r in s.regions) {
-      for (final p in r.populations) {
-        for (final cause in p.lastTick) {
-          if (cause.kind != CauseKind.migrationIn || cause.amount < visibleFlowUnits || cause.ref == null) continue;
-          final from = layout.rects[RegionId(cause.ref!)];
-          if (from == null) continue;
-          final to = layout.rects[r.id]!;
-          _flow(canvas, from.center, to.center, p.species);
-        }
-      }
-    }
-  }
-
-  void _flow(Canvas canvas, Offset a, Offset b, SpeciesId species) {
-    final color = species == SpeciesId.player
-        ? colors.player
-        : (content.rivalById[RivalId(species.value)]!.predator ? colors.rivalStalkers : colors.rivalDrifters);
-    final paint = Paint()..color = color;
-    if (reduceMotion()) {
-      // An arrow head instead of moving dots.
-      final tip = Offset.lerp(a, b, 0.62)!;
-      final dir = (b - a) / (b - a).distance;
-      final side = Offset(-dir.dy, dir.dx);
-      final path = Path()
-        ..moveTo(tip.dx, tip.dy)
-        ..lineTo((tip - dir * 9 + side * 5).dx, (tip - dir * 9 + side * 5).dy)
-        ..lineTo((tip - dir * 9 - side * 5).dx, (tip - dir * 9 - side * 5).dy)
-        ..close();
-      canvas.drawPath(path, paint);
-      return;
-    }
-    for (var i = 0; i < 3; i++) {
-      final t = ((_time / 1.5) + i / 3) % 1;
-      final at = Offset.lerp(a, b, 0.2 + 0.6 * t)!;
-      canvas.drawCircle(at, 3 + MapGeometry.halo, Paint()..color = AppColors.canvas);
-      canvas.drawCircle(at, 3, paint);
-    }
-  }
+  final int from, to;
+  double progress;
 }

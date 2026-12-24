@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:evolution_inc/app/map_geometry.dart';
 import 'package:evolution_inc/sim/sim.dart';
 
 /// The shipped content files, read from assets/data (tests only: lib/sim
@@ -10,6 +11,11 @@ Map<String, String> shippedContentFiles() => {
     };
 
 ContentCatalog shippedContent() => ContentCatalog.fromFiles(shippedContentFiles());
+
+/// The shipped geometry of the world map.
+Map<String, String> shippedMapFile() => {mapFileName: File('assets/data/$mapFileName').readAsStringSync()};
+
+MapGeometry shippedMap() => MapGeometry.parse(shippedMapFile()[mapFileName]!);
 
 /// A copy of [files] where [file]'s decoded JSON was changed by [edit].
 Map<String, String> mutated(Map<String, String> files, String file, void Function(Map<String, dynamic> json) edit) {
