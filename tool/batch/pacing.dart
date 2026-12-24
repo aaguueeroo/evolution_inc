@@ -90,6 +90,9 @@ final class PacingRun {
   final epochs = <EpochStats>[];
   final offers = <OfferStats>[];
   final stageEpoch = <String, int>{};
+
+  /// Regions with a settled population when Civilization came.
+  int? civRegions;
   bool civilization = false;
 
   /// Extinct without having reached Civilization (the Extinct tier).
@@ -225,6 +228,9 @@ PacingRun playPacing(ContentCatalog content, Job j) {
           e.events.add(rival.value);
         case StageReached(:final stage):
           out.stageEpoch[stage.id] = tick ~/ b.ticksPerEpoch;
+          if (stage == Stage.civilization) {
+            out.civRegions = snap.regions.where((r) => r.populations.any((p) => p.species == SpeciesId.player && p.settled)).length;
+          }
         case OfferMade():
           if (snap.offer case final o?) {
             out.offers.add(OfferStats(tick ~/ b.ticksPerEpoch, o.gene.value, o.drawback.value, o.preview?.helped ?? 0,
@@ -349,11 +355,12 @@ String pacingReport(List<PacingRun> runs, {required ContentCatalog content, requ
   }
   out
     ..writeln()
-    ..writeln('| Policy | ${origins.map((o) => '$o civ / extinct').join(' | ')} | Society epoch | Knowledge at the end, no Civilization (med) | Civ epoch med / p90 | Winning builds |')
-    ..writeln('|---|${origins.map((_) => '---|').join()}---|---|---|---|');
+    ..writeln('| Policy | ${origins.map((o) => '$o civ / extinct').join(' | ')} | Society epoch | Knowledge at the end, no Civilization (med) | Civ epoch med / p90 | Civ with 1 / 2 / 3+ regions | Winning builds |')
+    ..writeln('|---|${origins.map((_) => '---|').join()}---|---|---|---|---|');
   for (final p in policies) {
     final rs = runs.where((r) => r.job.policy == p).toList();
     final civ = [for (final r in rs) if (r.stageEpoch['civilization'] case final e?) e + 1];
+    final at = [for (final r in rs) ?r.civRegions];
     final builds = <String, int>{};
     for (final r in rs.where((r) => r.civilization)) {
       builds[r.build] = (builds[r.build] ?? 0) + 1;
@@ -365,7 +372,7 @@ String pacingReport(List<PacingRun> runs, {required ContentCatalog content, requ
           return '${pct(x.where((r) => r.civilization).length, x.length)} / ${pct(x.where((r) => r.extinct).length, x.length)}';
         }(),
     ].join(' | ')} | ${_n(median([for (final r in rs) if (r.stageEpoch['society'] case final e?) e + 1]))} | ${_n(median([for (final r in rs) if (!r.civilization && r.stageEpoch.containsKey('society')) r.knowledge]))} | '
-        '${_n(median(civ))} / ${_n(quantile(civ, 0.9))} | ${builds.entries.map((e) => '${e.key} ${e.value}').join(', ')} |');
+        '${_n(median(civ))} / ${_n(quantile(civ, 0.9))} | ${[for (final n in [1, 2, 3]) pct(at.where((x) => n == 3 ? x >= 3 : n == 2 ? x == 2 : x <= 1).length, at.length)].join(' / ')} | ${builds.entries.map((e) => '${e.key} ${e.value}').join(', ')} |');
   }
   if (!timeline) return out.toString();
   for (final p in policies) {
