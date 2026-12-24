@@ -158,7 +158,14 @@ enum StageCheckKind { population, settledRegions, trait, knowledge, cohesion }
 /// What developing or dropping a gene would do for the player's society
 /// (PREVIEW-1, CR-09), from Complex life until Civilization.
 final class SocietyEffect {
-  const SocietyEffect({this.requirement, this.trait, this.knowledge = 0, this.startsKnowledge = false, this.cohesion = 0});
+  const SocietyEffect({
+    this.requirement,
+    this.trait,
+    this.knowledge = 0,
+    this.startsKnowledge = false,
+    this.lacksCohesion = false,
+    this.cohesion = 0,
+  });
 
   static const none = SocietyEffect();
 
@@ -175,6 +182,10 @@ final class SocietyEffect {
 
   /// Knowledge doesn't grow, and would.
   final bool startsKnowledge;
+
+  /// It brings the last trait a society needs, but the cohesion the species
+  /// tends to is too low for knowledge to grow.
+  final bool lacksCohesion;
 
   /// Where the cohesion the society tends to would go: 1 up, −1 down, 0
   /// neither, or no society yet.

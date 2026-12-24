@@ -3023,6 +3023,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stops knowledge'**
   String get societyStopsKnowledge;
+
+  /// No description provided for @societyLacksCohesion.
+  ///
+  /// In en, this message translates to:
+  /// **'Cohesion too low for knowledge'**
+  String get societyLacksCohesion;
 }
 
 class _AppLocalizationsDelegate

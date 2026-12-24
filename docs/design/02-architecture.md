@@ -808,6 +808,7 @@ final class SocietyEffect {
   final TraitId? trait;             // for a trait
   final double knowledge;           // change of its rate, share of today's (−1 stops it)
   final bool startsKnowledge;
+  final bool lacksCohesion;
   final int cohesion;               // where C* goes: 1, −1 or 0
 }
 

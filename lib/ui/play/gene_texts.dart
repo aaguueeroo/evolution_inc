@@ -56,6 +56,8 @@ final class GeneTexts {
       if (e.requirement == StageCheckKind.trait) (text: l10n.societyNeedsIt, up: !dropped),
       if (e.startsKnowledge)
         (text: l10n.societyStartsKnowledge, up: true)
+      else if (e.lacksCohesion)
+        (text: l10n.societyLacksCohesion, up: false)
       else if (e.knowledge <= -1)
         (text: l10n.societyStopsKnowledge, up: false)
       else if (pct > 0)

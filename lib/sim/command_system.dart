@@ -138,9 +138,10 @@ abstract final class CommandSystem {
   static List<SimEvent> _answer(Command command, PlayerSide side, ContentCatalog c, {required bool accept}) {
     final offer = side.player.offer;
     if (offer == null) return _reject(command, RejectionReason.noOffer);
-    if (accept) {
-      final reason = side.eligibility(c.geneById[offer.gene]!, first: 2, last: 5);
-      if (reason != null) return [..._reject(command, reason, offer.gene.value), ...side.endOffer(OfferResult.withdrawn)];
+    final reason = side.eligibility(c.geneById[offer.gene]!, first: 2, last: 5);
+    if (reason != null) {
+      // Closing what can't be taken is no «no»: the gene may come again.
+      return [if (accept) ..._reject(command, reason, offer.gene.value), ...side.endOffer(OfferResult.withdrawn)];
     }
     return side.resolveOffer(accept: accept);
   }

@@ -93,10 +93,28 @@ void main() {
 
     sim.state.playerSpecies.owned.add(const GeneId('kin_bonds'));
     refresh(sim);
-    expect(gene(sim, 'signal_glow').society.startsKnowledge, isTrue);
+    final glow = gene(sim, 'signal_glow').society;
+    expect((glow.startsKnowledge, glow.lacksCohesion), (true, false));
     sim.state.playerSpecies.owned.add(const GeneId('signal_glow'));
     sim.run(2);
     expect(sim.snapshot.society!.knowledgePerTick, greaterThan(0));
+  });
+
+  test('the last trait does not start the knowledge of a species too spread out to hold together', () {
+    final sim = at(Stage.complexLife, thinkers.take(4).toList())..put(0, 'folded_ridges', 60);
+    for (final p in sim.state.playerSpecies.populations) {
+      p.settled = true;
+    }
+    refresh(sim);
+    final glow = gene(sim, 'signal_glow').society;
+    expect((glow.trait, glow.startsKnowledge, glow.lacksCohesion), (Traits.communication, false, true));
+    final civil = twin(sim, (o) => o.add(const GeneId('signal_glow')))..run(150);
+    // Later it loses the fifth region, and holds together again.
+    expect(civil.state.playerSpecies.populations.where((p) => p.settled), hasLength(5));
+    final (status, before) = (civil.state.society!.status, civil.state.society!.knowledge);
+    expect(status, SocietyStatus.unstable);
+    civil.run(20);
+    expect(civil.state.society!.knowledge, lessThan(before));
   });
 
   test('a gene that lifts cohesion over what it needs starts knowledge; one a society rests on stops it', () {

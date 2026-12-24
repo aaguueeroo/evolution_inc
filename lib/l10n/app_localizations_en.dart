@@ -2103,4 +2103,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get societyStopsKnowledge => 'Stops knowledge';
+
+  @override
+  String get societyLacksCohesion => 'Cohesion too low for knowledge';
 }
