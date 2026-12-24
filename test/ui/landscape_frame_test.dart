@@ -355,6 +355,22 @@ void main() {
     expect(find.text('Next: Complex life'), findsOneWidget);
   });
 
+  testWidgets('the World button coming back leaves the panel beside it as it is: it slides out', (tester) async {
+    await pumpGame(tester, settings: played.copyWith(reduceMotion: ReduceMotionSetting.off));
+    final world = find.byType(CornerButton).last, panel = find.byType(WorldPanel);
+    await tester.tap(world);
+    await settleFrames(tester);
+    final open = tester.getTopLeft(panel).dx;
+    expect(find.byType(CornerButton), findsOneWidget, reason: 'the panel is in its place');
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(find.byType(CornerButton), findsNWidgets(2));
+    expect(tester.getTopLeft(panel).dx, greaterThan(open), reason: 'on its way out');
+    await settleFrames(tester);
+    expect(panel, findsNothing);
+  });
+
   testWidgets('cards, coach marks and news show one at a time (QA 4)', (tester) async {
     final (s, _) = await pumpGame(
       tester,

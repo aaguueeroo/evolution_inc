@@ -804,9 +804,11 @@ final class _GameScreenState extends State<GameScreen> {
     // The reader's order (08 §7.3), whatever is painted over what.
     Widget ordered(double order, Widget child) => ReadingOrder(order, child: child);
 
+    // Keys, so that one coming or going leaves the others as they are.
     return Stack(
       children: [
         Positioned.fill(
+          key: const ValueKey('map'),
           child: ordered(
             3,
             map == null ? const SizedBox.expand() : KeyedSubtree(key: widget.mapKey, child: map(context)),
@@ -814,6 +816,7 @@ final class _GameScreenState extends State<GameScreen> {
         ),
         // Extinct: the lands lose their color before the summary.
         Positioned.fill(
+          key: const ValueKey('shade'),
           child: IgnorePointer(
             child: AnimatedContainer(
               duration: context.reduceMotion ? Duration.zero : AppMotion.runEndPause,
@@ -824,6 +827,7 @@ final class _GameScreenState extends State<GameScreen> {
         if (!_showingCards) ...[
           if (_beat == null && world != null)
             Positioned(
+              key: const ValueKey('condition'),
               top: frame.stripBottom,
               left: frame.side,
               right: covered,
@@ -833,6 +837,7 @@ final class _GameScreenState extends State<GameScreen> {
               ),
             ),
           Positioned(
+            key: const ValueKey('genes'),
             left: frame.side,
             bottom: frame.cornerBottom,
             child: ordered(
@@ -847,6 +852,7 @@ final class _GameScreenState extends State<GameScreen> {
           ),
           if (panel == null)
             Positioned(
+              key: const ValueKey('world'),
               right: frame.side,
               bottom: frame.cornerBottom,
               child: ordered(
@@ -863,6 +869,7 @@ final class _GameScreenState extends State<GameScreen> {
               ),
             ),
           Positioned(
+            key: const ValueKey('map view'),
             right: right,
             bottom: frame.cornerBottom + (panel == null ? AppSize.cornerButtonHeight + AppSpace.s : 0),
             child: ordered(
@@ -882,6 +889,7 @@ final class _GameScreenState extends State<GameScreen> {
             ),
           ),
           Positioned(
+            key: const ValueKey('news'),
             left: frame.side + corner + AppSpace.s,
             right: right + (panel == null ? corner : AppSize.touchTarget) + AppSpace.s,
             bottom: frame.bottom + 6,
@@ -889,6 +897,7 @@ final class _GameScreenState extends State<GameScreen> {
           ),
         ],
         Positioned(
+          key: const ValueKey('panel'),
           top: frame.stripBottom,
           bottom: 0,
           right: 0,
@@ -896,6 +905,7 @@ final class _GameScreenState extends State<GameScreen> {
         ),
         if (moment != null)
           Positioned(
+            key: const ValueKey('stage moment'),
             top: frame.stripBottom,
             left: 0,
             right: covered,
@@ -927,9 +937,10 @@ final class _GameScreenState extends State<GameScreen> {
           ),
         // It follows the land it points at when the map moves.
         if (_beat != null && !_showingCards && moment == null)
-          Positioned.fill(child: ListenableBuilder(listenable: _map.layout, builder: (context, _) => _coachMark(frame))),
-        // The same element whatever comes and goes before it: a coach mark looks
-        // for the stage chip in it.
+          Positioned.fill(
+            key: const ValueKey('coach mark'),
+            child: ListenableBuilder(listenable: _map.layout, builder: (context, _) => _coachMark(frame)),
+          ),
         Positioned(
           key: const ValueKey('strip'),
           top: 0,
