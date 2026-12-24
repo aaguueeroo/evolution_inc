@@ -55,7 +55,7 @@ Several can be earned in one observation. Order gives no advantage: no condition
 
 **ACH-6 From Best eras.** At every app start, the stored records grant what they prove, silently (no news; marked new on the Title):
 
-- An achievement whose moment is `stage_reached` or `era_end` and whose `all` is empty, when a record passes its `era` filter: `complex_life`, `first_society`, `first_civilization`, `whole_era`, `stubborn_life`, `in_spite_of_it_all`.
+- An achievement whose moment is `stage_reached` or `era_end` and whose `all` is empty, when a record passes its `era` filter: `complex_life`, `first_society`, `first_civilization`, `whole_era`, `in_spite_of_it_all`.
 - `notebook` achievements over `origins`, once the records have filled that page: `four_beginnings`, `twice_over`.
 
 `stage_reached` reads the record's `maxStage`, `era_end` its `outcome`. Records without a level are Gentle (DIFF-5), so they never grant a Harsh one. Everything else is earned from the next era on. Running it at every start is safe (ACH-4) and also covers achievements added by an update, and a lost notebook file.
@@ -84,7 +84,7 @@ Five kinds, all read from the snapshot, the tally or the notebook. No code in co
 
 **Era filter** (`era`): `origin`, `minDifficulty` (Gentle < Normal < Harsh).
 
-Every threshold (6 regions, 10 genes, 0.5 of the peak) is content in `achievements.json`, open to tuning. Validation rules: `schemas/README.md` A-01..A-08.
+Every threshold (6 regions, 11 genes, 0.5 of the peak) is content in `achievements.json`, open to tuning. Validation rules: `schemas/README.md` A-01..A-08.
 
 ## 3. The 24 achievements
 
@@ -110,10 +110,10 @@ In content order, which is the curve and the order on screen: **6 first** (1–6
 | 16 | `back_from_little` · **hidden** | The Long Way Back / El largo regreso | Lose half your population or more, then grow past its old peak. / Pierde la mitad de tu población o más y supera después su antiguo máximo. | any time · population ≤ 0.5 of its peak, then above that peak | A crash is not the end. Hidden, so nobody shrinks on purpose |
 | 17 | `quiet_corner` | A Quiet Corner / Un rincón tranquilo | Reach Civilization living in no more than two regions. / Llega a la Civilización viviendo en dos regiones como mucho. | on reaching civilization · regions ≤ 2 | Civilization, tall: compact, little cohesion lost to spread |
 | 18 | `far_voices` | Far Voices / Voces lejanas | Reach Civilization living in five regions or more. / Llega a la Civilización viviendo en cinco regiones o más. | on reaching civilization · regions ≥ 5 | Civilization, wide: cohesion genes pay for the spread |
-| 19 | `few_and_enough` | Just Enough / Con lo justo | Reach Civilization with ten genes or fewer. Dropped ones don't count. / Llega a la Civilización con diez genes o menos. Los descartados no cuentan. | on reaching civilization · genes ≤ 10 | Civilization, lean: upkeep avoided or dropped in time |
+| 19 | `few_and_enough` | Just Enough / Con lo justo | Reach Civilization with eleven genes or fewer. Dropped ones don't count. / Llega a la Civilización con once genes o menos. Los descartados no cuentan. | on reaching civilization · genes ≤ 11 | Civilization, lean: upkeep avoided or dropped in time |
 | 20 | `before_the_heat` | Before the Heat / Antes del calor | Reach Civilization before the Warm Pulse starts. / Llega a la Civilización antes de que empiece el Pulso Cálido. | on reaching civilization · no event started `warm_pulse` yet | Civilization, direct: knowledge first, defenses later |
 | 21 | `full_notebook` | A Full Page / Una página llena | Develop every gene at least once, over as many eras as you like. / Desarrolla cada gen al menos una vez, en todas las eras que quieras. | any time · notebook: all genes | Curiosity across eras: every gene has its moment |
-| 22 | `stubborn_life` | Stubborn Life / Vida tenaz | On Harsh, keep your species alive until the last epoch of the era ends. / En Hostil, mantén viva tu especie hasta que acabe la última época de la era. | **era end** · harsh | Surviving is a goal of its own on Harsh |
+| 22 | `stubborn_life` | Stubborn Life / Vida tenaz | On Harsh, end the era living in three regions or more. / En Hostil, termina la era viviendo en tres regiones o más. | **era end** · harsh · regions ≥ 3 | Surviving is a goal of its own on Harsh |
 | 23 | `in_spite_of_it_all` | In Spite of It All / A pesar de todo | On Harsh, reach Civilization. / En Hostil, llega a la Civilización. | on reaching civilization · harsh | The full arc under pressure |
 | 24 | `twice_over` | The Second Summit / La segunda cumbre | On Harsh, reach Civilization with two different origins. / En Hostil, llega a la Civilización con dos orígenes distintos. | any time · notebook: 2 origins at civilization on harsh | The same with a different origin: no single recipe |
 
@@ -243,36 +243,43 @@ From the Title and from the summary. Sections: **Achievements**, **Genes** (by t
 
 ## 8. Measured rates
 
-A throwaway prototype of ACH-1..ACH-7 (not in the repository) read the real `achievements.json` and observed the scripted players of `tool/batch/`. Engine: the working copy of `feature/pickups-and-difficulty-engine` on 2026-12-24 (pickups built, difficulty in progress, content 0.4.0 with the **first values** of CR-07 and CR-08), plus the first-time reader of `design/pacing`. 8 seeds × 4 origins; competent is its tall, wide and strong builds together (96 runs per level; 24 for one origin; 8 for the other scripts with one origin).
-
-Percent of eras that meet it, starting from an empty notebook: **random · greedy · reader · competent**.
+Content 0.7.0's difficulty values, 2026-12-24: a scratch tool (not in the repository) ran the game's achievement code over the scripted players of `tool/batch/`, 60 seeds × 4 origins per level (60 runs for an achievement of one origin). Percent of eras that meet it, starting from an empty notebook: **guided · competent**. Guided is the closest script to a real player who reads.
 
 | Achievement | Gentle | Normal | Harsh |
 |---|---|---|---|
-| `complex_life` | 100 · 100 · 100 · 100 | 100 · 94 · 100 · 99 | 100 · 88 · 100 · 98 |
-| `after_the_winter` | 100 · 100 · 100 · 100 | 100 · 97 · 97 · 99 | 100 · 97 · 91 · 97 |
-| `grown_together` | 100 · 100 · 100 · 29 | 100 · 94 · 88 · 26 | 97 · 84 · 69 · 23 |
-| `first_society` | 9 · 100 · 100 · 100 | 6 · 69 · 72 · 98 | 12 · 59 · 56 · 97 |
-| `whole_era` | 100 · 97 · 100 · 100 | 100 · 81 · 53 · 86 | 91 · 62 · 41 · 80 |
-| `lighter_again` | 0 · 0 · 0 · 95 | 0 · 0 · 0 · 91 | 0 · 0 · 0 · 85 |
-| `first_civilization` | 0 · 53 · 31 · 95 | 0 · 6 · 3 · 57 | 0 · 0 · 0 · 25 |
-| `carried_by_wind` (air only) | 100 · 12 · 0 · 92 | 88 · 0 · 0 · 33 | 88 · 0 · 0 · 29 |
-| `embers_in_the_snow` (fire only) | 100 · 38 · 50 · 92 | 12 · 25 · 12 · 33 | 38 · 25 · 12 · 29 |
-| `set_in_stone` (earth only) | 0 · 0 · 0 · 29 | 0 · 0 · 0 · 54 | 0 · 0 · 0 · 33 |
-| `two_seasons` (water only) | 0 · 0 · 0 · 83 | 0 · 0 · 0 · 88 | 0 · 0 · 0 · 79 |
-| `four_beginnings` | 0 · 0 · 0 · 0 | 0 · 0 · 0 · 0 | 0 · 0 · 0 · 0 |
-| `every_region` | 100 · 19 · 0 · 15 | 50 · 9 · 0 · 1 | 50 · 6 · 0 · 0 |
-| `white_night` | 47 · 6 · 0 · 3 | 16 · 6 · 0 · 0 | 9 · 3 · 0 · 0 |
-| `still_here` | 100 · 41 · 22 · 5 | 22 · 3 · 0 · 1 | 19 · 3 · 3 · 0 |
-| `back_from_little` | 0 · 3 · 0 · 0 | 3 · 6 · 0 · 0 | 3 · 3 · 0 · 0 |
-| `quiet_corner` | 0 · 0 · 6 · 12 | 0 · 0 · 0 · 22 | 0 · 0 · 0 · 14 |
-| `far_voices` | 0 · 34 · 19 · 21 | 0 · 3 · 0 · 5 | 0 · 0 · 0 · 3 |
-| `few_and_enough` | 0 · 0 · 0 · 18 | 0 · 0 · 0 · 1 | 0 · 0 · 0 · 0 |
-| `before_the_heat` | 0 · 6 · 0 · 35 | 0 · 0 · 0 · 4 | 0 · 0 · 0 · 2 |
-| `full_notebook` | 0 · 0 · 0 · 0 | 0 · 0 · 0 · 0 | 0 · 0 · 0 · 0 |
-| `stubborn_life` | 0 · 0 · 0 · 0 | 0 · 0 · 0 · 0 | 91 · 62 · 41 · 80 |
-| `in_spite_of_it_all` | 0 · 0 · 0 · 0 | 0 · 0 · 0 · 0 | 0 · 0 · 0 · 25 |
-| `twice_over` | 0 · 0 · 0 · 0 | 0 · 0 · 0 · 0 | 0 · 0 · 0 · 0 |
+| `complex_life` | 100 · 100 | 100 · 100 | 100 · 100 |
+| `after_the_winter` | 100 · 100 | 100 · 100 | 99 · 100 |
+| `grown_together` | 100 · 30 | 99 · 23 | 98 · 17 |
+| `first_society` | 100 · 100 | 100 · 100 | 98 · 100 |
+| `whole_era` | 90 · 100 | 82 · 98 | 79 · 95 |
+| `lighter_again` | 0 · 96 | 0 · 95 | 0 · 97 |
+| `first_civilization` | 88 · 100 | 39 · 78 | 18 · 50 |
+| `carried_by_wind` (air only) | 8 · 90 | 12 · 85 | 8 · 73 |
+| `embers_in_the_snow` (fire only) | 73 · 95 | 38 · 65 | 18 · 57 |
+| `set_in_stone` (earth only) | 0 · 40 | 0 · 40 | 0 · 38 |
+| `two_seasons` (water only) | 0 · 87 | 0 · 77 | 0 · 68 |
+| `four_beginnings` | 0 · 0 | 0 · 0 | 0 · 0 |
+| `every_region` | 7 · 35 | 3 · 23 | 1 · 10 |
+| `white_night` | 10 · 18 | 9 · 17 | 11 · 15 |
+| `still_here` | 16 · 16 | 13 · 12 | 14 · 9 |
+| `back_from_little` | 2 · 0 | 4 · 0 | 4 · 0 |
+| `quiet_corner` | 29 · 3 | 17 · 11 | 7 · 10 |
+| `far_voices` | 19 · 38 | 6 · 19 | 2 · 10 |
+| `few_and_enough` | 0 · 27 | 0 · 10 | 0 · 1 |
+| `before_the_heat` | 7 · 20 | 0 · 1 | 0 · 0 |
+| `full_notebook` | 0 · 0 | 0 · 0 | 0 · 0 |
+| `stubborn_life` | – · – | – · – | 24 · 59 |
+| `in_spite_of_it_all` | – · – | – · – | 18 · 50 |
+| `twice_over` | – · – | – · – | 0 · 0 |
+
+**Changed after measuring** (OI-61): `few_and_enough` was 4, 3 and 0% for competent with ten genes; it asks for eleven. `stubborn_life` came in 79% of guided and 95% of competent Harsh eras; it asks for three regions at the end.
+
+**Outside 2–60% on purpose:**
+
+- Frequent: the five of the first tier other than `first_civilization`, which teach the arc. `lighter_again`, `carried_by_wind`, `embers_in_the_snow` and `two_seasons` are frequent for competent only: they reward a plan that it follows by design, and guided gets them in 0 to 73%.
+- Rare: `back_from_little` (hidden), `before_the_heat` (the fastest Civilization; 7–20% on Gentle), `few_and_enough` on Harsh, and the three across eras. `set_in_stone`, `lighter_again`, `two_seasons` and `few_and_enough` are 0% for guided because that script never drops a gene or goes for Strength 3 or a lean species, not because a person can't.
+
+Rates of the aimed scripts, the careers and the two tests below are from the first measurement (content 0.4.0, 8 seeds or fewer) and were not repeated; `few_and_enough` was aimed at ten genes.
 
 **Zeros in one era are right** for the three across eras (`four_beginnings`, `twice_over`, `full_notebook`). Careers of 5 to 20 eras with one notebook, rotating origins: `four_beginnings` came in era 4 to 12; `twice_over` in era 5 on Harsh; genes reached 19 to 25 of 26. No script wants every gene (Furnace Core, Glacier Core and Trail Song are missed most), so `full_notebook` was **not** seen earned; every gene can be bought by at least three origins (V-08).
 
@@ -290,17 +297,15 @@ Percent of eras that meet it, starting from an empty notebook: **random · greed
 
 **What it says:**
 
-- A first era earns 4 achievements at the median for the first-time reader on Normal, 6 on Gentle; competent play earns 6 to 7 on Normal.
+- An era from an empty notebook earns 6 achievements at the median for guided on Normal and 7 on Gentle; competent play earns 7 and 8.
 - Different players earn different ones: the random player's armored species gets `every_region` and `white_night` and never a society; the competent one the reverse.
-- `lighter_again` is 0% for random, greedy and reader because those scripts never drop a gene, not because it is hard.
-- `back_from_little` is rare (0–6%) and nobody can aim for it. That is what hidden is for.
-- `far_voices` is rare on Normal and Harsh (5% and 3%) and no aimed script tried it; if people never get it, lower it to four regions.
+- `back_from_little` is rare (0–4%) and nobody can aim for it. That is what hidden is for.
+- `far_voices` stays at five regions: 6% for guided and 19% for competent on Normal. If people never get it, lower it to four.
 
 **Kill test:** 52 eras saved, thrown away and continued every 97 ticks earned the same achievements in the same order as uninterrupted ones. **Rebuild test:** in 24 eras out of 24, `moments` rebuilt from the final log equaled the live ones (longest log 275 of 300 lines).
 
 **Not checked, or to check again:**
 
-- Rates on the final Normal and Harsh: difficulty values are first values and the pacing audit may move Gentle (OI-61). The three Harsh ones rest on unfinished code.
 - No achievement reads pickups; they matter only through EP.
 - Whether a person enjoys them, and whether the hints are enough: playtest.
 
@@ -355,7 +360,7 @@ No change in `lib/sim/`, beyond exporting `logSize` from `sim.dart` (ACH-7).
 - **Kill:** save, discard and continue at many ticks gives the same as an uninterrupted run; a stretch replayed **differently** keeps what was earned and adds no second news line; «new in this era» still lists it.
 - **Save:** `eraTally` survives write, read and the schema migrations; the engine loads the save with and without it; a save without it rebuilds the tally; a truncated log fails `without` and `comeback`.
 - **RANK-1:** closed in epoch 1 and 3 → not ranked; in epoch 4 → ranked; extinct early → ranked; New era over a young save → not ranked. An era closed in epoch 1 earns nothing and still shows its summary.
-- **From records:** each of the eight grants, and only them; a record without a level grants no Harsh one; running it twice changes nothing.
+- **From records:** each of the seven grants, and only them; a record without a level grants no Harsh one; running it twice changes nothing.
 - **Storage:** round trip; broken JSON → backup; both broken → empty, refilled from records, file kept aside; newer schema; unknown ids survive a write; one broken entry; a failed write.
 - **NOTE-2:** no gene with every parent unseen is ever listed; a combination gene names only seen parents; nothing hidden is in the accessibility tree either.
 - **NUDGE-1:** one entry missing wins; rotation and wrap-around; never hidden or earned; none left.

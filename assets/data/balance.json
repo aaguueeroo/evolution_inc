@@ -1,7 +1,7 @@
 {
   "$schema": "../../docs/design/schemas/balance.schema.json",
   "schemaVersion": 1,
-  "contentVersion": "0.6.0",
+  "contentVersion": "0.7.0",
   "tickSeconds": 1,
   "ticksPerEpoch": 60,
   "epochsPerEra": 24,
@@ -100,21 +100,21 @@
     },
     "normal": {
       "epIncome": 0.87,
-      "knowledgeNeeded": 1.3,
-      "eventChance": 1.2,
+      "knowledgeNeeded": 1.35,
+      "eventChance": 1.6,
       "rivalArrivalShift": 0,
-      "rivalPopulation": 1.25,
-      "rivalStrength": 0,
-      "playerModifiers": { "stress_deaths": 1.35, "predation_loss": 1.25 }
-    },
-    "harsh": {
-      "epIncome": 0.85,
-      "knowledgeNeeded": 1.4,
-      "eventChance": 1.4,
-      "rivalArrivalShift": -3,
       "rivalPopulation": 2,
       "rivalStrength": 0,
-      "playerModifiers": { "stress_deaths": 1.35, "predation_loss": 2 }
+      "playerModifiers": { "stress_deaths": 1.05, "predation_loss": 1.5 }
+    },
+    "harsh": {
+      "epIncome": 0.86,
+      "knowledgeNeeded": 1.7,
+      "eventChance": 1.9,
+      "rivalArrivalShift": -2,
+      "rivalPopulation": 2.5,
+      "rivalStrength": 0,
+      "playerModifiers": { "stress_deaths": 1.1, "predation_loss": 2 }
     }
   },
   "offerDrawbacks": [

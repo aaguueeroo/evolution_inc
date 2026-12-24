@@ -50,14 +50,14 @@ void main() {
       return {for (final a in store.book.achievements) a.key};
     }
 
-    test('the records grant the eight achievements they prove, and only them', () {
+    test('the records grant the seven achievements they prove, and only them', () {
       final harsh = [
         for (final o in testContent.origins)
           era(o.id.value, Stage.civilization, difficulty: Difficulty.harsh, outcome: RunOutcome.eraEnd),
       ];
       expect(granted(harsh), {
         'complex_life', 'first_society', 'first_civilization', 'whole_era', //
-        'stubborn_life', 'in_spite_of_it_all', 'four_beginnings', 'twice_over',
+        'in_spite_of_it_all', 'four_beginnings', 'twice_over',
       });
       expect(granted([era('air', Stage.cells, outcome: RunOutcome.extinct)]), isEmpty);
       expect(granted([era('air', Stage.society)]), {'complex_life', 'first_society'});

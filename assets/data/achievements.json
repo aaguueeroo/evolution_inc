@@ -235,11 +235,11 @@
       "tier": "hard",
       "hidden": false,
       "at": { "moment": "stage_reached", "stage": "civilization" },
-      "all": [{ "kind": "genes", "max": 10 }],
+      "all": [{ "kind": "genes", "max": 11 }],
       "name": { "en": "Just Enough", "es": "Con lo justo" },
       "description": {
-        "en": "Reach Civilization with ten genes or fewer. Dropped ones don't count.",
-        "es": "Llega a la Civilización con diez genes o menos. Los descartados no cuentan."
+        "en": "Reach Civilization with eleven genes or fewer. Dropped ones don't count.",
+        "es": "Llega a la Civilización con once genes o menos. Los descartados no cuentan."
       }
     },
     {
@@ -272,11 +272,11 @@
       "hidden": false,
       "at": { "moment": "era_end" },
       "era": { "minDifficulty": "harsh" },
-      "all": [],
+      "all": [{ "kind": "regions", "min": 3 }],
       "name": { "en": "Stubborn Life", "es": "Vida tenaz" },
       "description": {
-        "en": "On Harsh, keep your species alive until the last epoch of the era ends.",
-        "es": "En Hostil, mantén viva tu especie hasta que acabe la última época de la era."
+        "en": "On Harsh, end the era living in three regions or more.",
+        "es": "En Hostil, termina la era viviendo en tres regiones o más."
       }
     },
     {

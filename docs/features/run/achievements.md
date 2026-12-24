@@ -84,7 +84,7 @@ Three tiles: Notebook (with a dot when something is new), Best eras, Settings.
 3. **Early end:** end an era in epoch 1. The summary says it's too short for Best eras; Best eras doesn't have it; nothing was earned. End one in epoch 4: it is ranked. The same with New era over a saved era.
 4. **Dropping:** have a Cold resistance gene, wait until the Long Winter ends, drop it: «Lighter Again» when the drop completes, not when it starts.
 5. **No spoilers:** on a fresh install the notebook lists only root genes, dimmed, and «?» for their children. Develop Ember Skin: Heat Vents becomes seen; Furnace Core shows «?».
-6. **Harsh:** reach the end of an era alive on Harsh: «Stubborn Life» and, if new, «A Whole Era», in the summary only.
+6. **Harsh:** reach the end of an era on Harsh living in three regions or more: «Stubborn Life» and, if new, «A Whole Era», in the summary only.
 7. **Older data:** with a `leaderboard.json` from before this feature, holding a Civilization era, the first start grants its achievements without news and marks the notebook as new.
 8. **Damaged file:** truncate `notebook.json`: the backup loads. Truncate both: the notebook says so once, Best eras fills what it can, and play is normal.
 9. **Offline and local:** nothing leaves the device.

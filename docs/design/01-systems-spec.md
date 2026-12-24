@@ -878,17 +878,17 @@ Three levels chosen at new-era setup and fixed for the run: **Gentle**, **Normal
 
 **DIFF-5 Older saves and records.** Runs saved and eras recorded before levels existed were played at today's values: they become **Gentle** (OI-48).
 
-**Values** (content 0.5.0, tuned by the Game Content Designer, `04d-pacing-audit.md` §5; the first guess in brackets where it changed):
+**Values** (content 0.7.0, tuned by the Game Content Designer, `04d-pacing-audit.md` §10; content 0.5.0's value in brackets where it changed):
 
 | Lever | Gentle (neutral) | Normal | Harsh |
 |---|---|---|---|
-| `epIncome` | 1 | 0.87 (1) | 0.85 (0.95) |
-| `knowledgeNeeded` | 1 | 1.3 (0.85) | 1.4 (1.05) |
-| `eventChance` | 1 | 1.2 | 1.4 |
-| `rivalArrivalShift` | 0 | 0 (−2) | −3 |
-| `rivalPopulation` | 1 | 1.25 (1.5) | 2 |
-| `rivalStrength` | 0 | 0 (1) | 0 (1) |
-| `playerModifiers` | none | `stress_deaths` 1.35, `predation_loss` 1.25 (`starvation` 1.4, `stress_deaths` 1.25) | `stress_deaths` 1.35, `predation_loss` 2 (`starvation` 1.5, `stress_deaths` 1.35) |
+| `epIncome` | 1 | 0.87 | 0.86 (0.85) |
+| `knowledgeNeeded` | 1 | 1.35 (1.3) | 1.7 (1.4) |
+| `eventChance` | 1 | 1.6 (1.2) | 1.9 (1.4) |
+| `rivalArrivalShift` | 0 | 0 | −2 (−3) |
+| `rivalPopulation` | 1 | 2 (1.25) | 2.5 (2) |
+| `rivalStrength` | 0 | 0 | 0 |
+| `playerModifiers` | none | `stress_deaths` 1.05 (1.35), `predation_loss` 1.5 (1.25) | `stress_deaths` 1.1 (1.35), `predation_loss` 2 |
 
 Content 0.5.0 also changed base constants, so Gentle is no longer content 0.2.0's balance: `04d` §4 lists them.
 
@@ -899,14 +899,17 @@ Content 0.5.0 also changed base constants, so Gentle is no longer content 0.2.0'
 | Competent reaches Civilization: target | ≥ 90% | 60–80% | 30–50% |
 | … first values | 94% | 61% | 35% |
 | … **content 0.5.0** (200 seeds) | 99% | 77% | 46% |
+| … **content 0.7.0** (200 seeds; Gentle 60) | 100% | 80% | 50% |
+| Told what genes do for the society (`guided`), content 0.7.0; target | 88% | 38% (≥ 35%) | 17% (≥ 18%) |
 | Idle play dies out: target | about 5%, as today | ≥ 50%, never before epoch 6 | at least Normal's, never before epoch 6 |
 | … first values (earliest epoch) | 5% | 60% (12) | 63% (11) |
 | … **content 0.5.0** (earliest epoch) | 22% (14) | 52% (14) | 75% (12) |
+| … **content 0.7.0** (earliest epoch) | 21% (14) | 52% (13) | 66% (12) |
 | Random play dies out: target, proposed to drop (OI-49) | about 0%, as today | 20–40% | at least Normal's |
 | … first values | 0% | about 6% (measured with `knowledgeNeeded` 1, `eventChance` 1) | 13% |
 | … **content 0.5.0** | 0% | 0% | 0% (60 seeds) |
 | Every policy reaches Complex life (a first-time player) | ≥ 99% | ≥ 95% | — |
-| Origins within ±10 of the mean (E6) | yes | target yes; first values no; **content 0.5.0 yes** (67–85%) | reported, not a gate (23–66%) |
+| Origins within ±10 of the mean (E6) | yes | target yes; first values no; content 0.5.0 yes (67–85%); **content 0.7.0 no: Air 61%** against a mean of 80%, the rest 82–92% | reported, not a gate (content 0.7.0: 27–67%) |
 
 The Gentle, Normal and random targets are the team lead's of 2026-12-22; the rest are proposals.
 

@@ -1,7 +1,7 @@
 ---
 type: report
 project: Evolution Inc
-document: pacing and stakes audit, difficulty levels tuned (content 0.5.0)
+document: pacing and stakes audit, difficulty levels tuned (content 0.5.0; retuned for 0.7.0 in §10)
 status: ready for review (team lead); playtest pending
 owner: Game Content Designer
 date: 2026-12-24
@@ -179,3 +179,45 @@ All fit the 60-character limit. They are not applied: §17.4 is not on this bran
 Tests that pinned old values, not rules: the climate schedule (three entries, Warm Pulse at 14–16), the populations that trigger Complex life (260 each), the stage on a saved era's card at epoch 4 (Complex life), and three runs that now use seed 11: on seed 7 an untouched Water run dies in the second winter, and the map test needs every dial at normal.
 
 **Batch tool:** `--difficulty` covers everything the levels need. Nothing more is asked of it.
+
+## 10. After CR-09 and CR-10 (content 0.7.0)
+
+Previews that name the society and offers that fit helped every player, so Normal and Harsh were tuned again. Only `difficulty.normal` and `difficulty.harsh` changed; Gentle is untouched.
+
+| Lever | Normal | Harsh |
+|---|---|---|
+| `epIncome` | 0.87 | 0.85 → 0.86 |
+| `knowledgeNeeded` | 1.3 → 1.35 | 1.4 → 1.7 |
+| `eventChance` | 1.2 → 1.6 | 1.4 → 1.9 |
+| `rivalArrivalShift` | 0 | −3 → −2 |
+| `rivalPopulation` | 1.25 → 2 | 2 → 2.5 |
+| `stress_deaths` | 1.35 → 1.05 | 1.35 → 1.1 |
+| `predation_loss` | 1.25 → 1.5 | 2 |
+
+Civilization / extinct, 4 origins; 200 seeds on Normal and Harsh, 60 on Gentle and for greedy and random:
+
+| | Gentle | Normal | Harsh |
+|---|---|---|---|
+| Competent | 100 / 0 | 80 / 2 | 50 / 5 |
+| … Air | 98 / 0 | 61 / 5 | 27 / 9 |
+| … Fire | 100 / 0 | 92 / 0 | 67 / 1 |
+| … Earth | 100 / 0 | 86 / 0 | 61 / 0 |
+| … Water | 100 / 0 | 82 / 3 | 48 / 10 |
+| Guided | 88 / 4 | 38 / 17 | 17 / 23 |
+| Reader | 57 / 4 | 11 / 10 | 3 / 15 |
+| Greedy | not measured | 51 / 9 | 23 / 19 |
+| Random | not measured | 0 / 0 | 0 / 0 |
+| Idle | 0 / 21 | 0 / 52 | 0 / 66 |
+| Earliest extinction, any player | epoch 14 | epoch 13 | epoch 12 |
+
+**The scripts changed too, so these rows don't compare exactly with §5.** `guided`, told that cohesion is too low, now buys or saves for a cohesion gene first (39% against 41% on Normal in 50 seeds). `competent` now plays Air strong instead of tall. That choice doesn't move the result: with 200 other runs of Air each, tall gave 64% and strong 62% on Normal, 30% and 31% on Harsh.
+
+**What misses:**
+
+- **Air on Normal: 61% against a mean of 80%**, outside the ±10. Fire is 12 above it. Fewer events, smaller rival groups, less hunting, richer Glare Flats and a stronger spore ability were each tried and left Air between 59% and 68%. Its wide build is the weakest (43% in 80 seeds, one step before the final values). It needs a content change to Air, which would move Gentle too.
+- **Guided on Harsh: 17%**, one point under the target. Guided Air reaches it in 4% of runs.
+- **Threats don't favor the careful player.** Events, rivals and hunting cost guided at least as much as competent. Less stress death helped guided most, which is why that lever went down while the others went up.
+- **Holding several regions:** 4% of competent and 14% of guided Civilizations on Normal come with one region. No level lever made it matter more; that needs a rule.
+- **The deck runs dry late.** Each event has a maximum per era, so with a higher `eventChance` the last four epochs of Normal hold 110 deck events in 800 competent runs, and those of Harsh 16. **Proposed, not applied, because `events.json` is shared with Gentle:** `maxCount` of Drought 3 → 5, Mineral Bloom 3 → 4, Eruption 2 → 3, Blight 2 → 4. Measured with the same seeds, they rise to 273 and 236, and Civilization stays the same (competent 80 and 49, guided 38 and 16; Gentle 100 and 88).
+
+**Texts:** the three `difficulty*Help` are still true. «Heat, cold … kill less» on Gentle now rests on 5% against Normal and 10% against Harsh. If the writer wants it stronger: «Fewer rivals and events; predators kill less.» / «Menos rivales y eventos; la caza mata menos.»

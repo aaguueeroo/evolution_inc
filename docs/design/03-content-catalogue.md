@@ -9,7 +9,7 @@ inputs:
   - docs/design/01-systems-spec.md v1.1, 02-architecture.md v1.1, schemas/ (V-01..V-19), 01a-spike-report.md (approved G1; CR-01..03 applied after the phase 2 review)
   - docs/design/open-issues.md (OI-11, OI-18, OI-21, OI-29 in particular)
   - wiki/docs/ (elemental origins, genetics, mutation–environment worksheet, P04, P16, failure pressures), sketches D1 and D2
-data: assets/data/world.json, origins.json, traits.json, genes.json, events.json, rivals.json, balance.json (contentVersion 0.6.0; written for 0.1.0, values updated by 04c and 04d)
+data: assets/data/world.json, origins.json, traits.json, genes.json, events.json, rivals.json, balance.json (contentVersion 0.7.0; written for 0.1.0, values updated by 04c and 04d)
 evidence: docs/design/04-balance-report.md, tool/balance/
 ---
 

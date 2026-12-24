@@ -146,7 +146,7 @@ final class CompetentPolicy with _OfferOnce implements Policy {
   final OriginId origin;
 
   /// tall, wide, strong, or auto: the build that suits the origin best on
-  /// Normal (docs/design/04d-pacing-audit.md §6).
+  /// Normal (docs/design/04d-pacing-audit.md §10).
   final String build;
 
   @override
@@ -171,7 +171,6 @@ final class CompetentPolicy with _OfferOnce implements Policy {
   String get resolvedBuild {
     if (build != 'auto') return build;
     return switch (origin.value) {
-      'air' => 'tall',
       'water' => 'wide',
       _ => 'strong',
     };
@@ -371,6 +370,19 @@ final class ReaderPolicy with _OfferOnce implements Policy {
     }
     // Looks at the Genes screen every 10 s or so.
     if (s.tick % 10 != 0) return out;
+    // Told that cohesion is too low, looks for a gene that raises it first,
+    // and saves for it when it can't pay yet.
+    if (guided && _shortOfCohesion(s)) {
+      final cures = [
+        for (final g in s.genes)
+          if (g.society.cohesion > 0 && !g.society.lacksCohesion && (g.affordable || g.blockedBy == RejectionReason.notEnoughEp)) g,
+      ];
+      if (cures.isNotEmpty) {
+        final cure = cures.where((g) => g.affordable).firstOrNull;
+        if (cure != null) out.add(BuyGene(cure.id));
+        return out;
+      }
+    }
     GeneView? best;
     var top = 0;
     for (final g in s.genes.where((g) => g.affordable)) {
@@ -384,6 +396,12 @@ final class ReaderPolicy with _OfferOnce implements Policy {
     if (best != null) out.add(BuyGene(best.id));
     return out;
   }
+
+  /// The Stage tab or a gene's card says so.
+  static bool _shortOfCohesion(Snapshot s) => switch (s.society) {
+        final society? => society.status != SocietyStatus.civilized && society.cohesionTarget < society.cohesionNeeded,
+        null => s.genes.any((g) => g.society.lacksCohesion),
+      };
 }
 
 /// Buys nothing and lets offers expire: how gentle is the world on its own?
