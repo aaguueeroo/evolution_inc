@@ -6,13 +6,14 @@ import 'package:flutter/material.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import 'notebook_marks.dart';
 
 /// Equal tiles that grow together with their names: side by side, or one under
 /// another when the text is too large for a word to fit in a third.
 final class TitleTiles extends StatelessWidget {
   const TitleTiles({super.key, required this.tiles});
 
-  final List<TitleTile> tiles;
+  final List<Widget> tiles;
 
   @override
   Widget build(BuildContext context) {
@@ -30,10 +31,16 @@ final class TitleTiles extends StatelessWidget {
 }
 
 final class TitleTile extends StatelessWidget {
-  const TitleTile({super.key, required this.icon, required this.label, required this.onPressed});
+  const TitleTile({super.key, required this.icon, required this.label, this.isNew = false, this.semanticsLabel, required this.onPressed});
 
   final GameIcon icon;
   final String label;
+
+  /// Something in there hasn't been seen yet.
+  final bool isNew;
+
+  /// What a screen reader says in place of [label].
+  final String? semanticsLabel;
   final VoidCallback onPressed;
 
   @override
@@ -52,9 +59,14 @@ final class TitleTile extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    GameIconView(icon, color: AppColors.textPrimary, size: 20),
+                    NewDot(show: isNew, child: GameIconView(icon, color: AppColors.textPrimary, size: 20)),
                     const SizedBox(height: 2),
-                    Text(label, textAlign: TextAlign.center, style: AppType.label.copyWith(color: AppColors.textPrimary)),
+                    Text(
+                      label,
+                      semanticsLabel: semanticsLabel,
+                      textAlign: TextAlign.center,
+                      style: AppType.label.copyWith(color: AppColors.textPrimary),
+                    ),
                   ],
                 ),
               ),

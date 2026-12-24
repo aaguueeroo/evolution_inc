@@ -1,6 +1,7 @@
 import 'package:evolution_inc/app/achievements/notebook.dart';
 import 'package:evolution_inc/app/app_scope.dart';
 import 'package:evolution_inc/app/settings.dart';
+import 'package:evolution_inc/ui/app.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/ui/notebook/notebook_pages.dart';
 import 'package:evolution_inc/ui/notebook/notebook_pane.dart';
@@ -66,6 +67,20 @@ void main() {
     await tester.tap(find.text('Achievements'));
     await tester.pumpAndSettle();
     expect(inPane('Noted · new'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('the Title says there is something new until the notebook is opened', (tester) async {
+    final handle = tester.ensureSemantics();
+    onPhone(tester);
+    await tester.pumpWidget(EvolutionIncApp(services: over(someNotebook())));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Notebook, new entries'));
+    await tester.pumpAndSettle();
+    expect(inPane('Noted · new'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Notebook'), findsOneWidget);
     handle.dispose();
   });
 

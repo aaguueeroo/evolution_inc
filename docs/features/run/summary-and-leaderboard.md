@@ -51,4 +51,6 @@ iOS, Spanish phone. A Water era closed in epoch 16 from the pause menu, then Bes
 ## Context for agents
 
 - RANK-1 is `EraRecord.counts`, applied by `BestEras.record`: no caller can skip it. An era that doesn't count gets no rank (null, like one below the list); tell them apart with `counts`.
+- `EraRecord` also keeps what the next stage asked for (`needs`: the stage's checks at the end, with the era's highest knowledge), so the read-only summary has its «what was missing» too. Older records have none, and show no line. Seed, origin and difficulty identify a run: an era recorded twice after a kill is replaced, not added.
+- The words of an era (story, tier, what was missing) are in `lib/ui/era_words.dart`; the summary comes from `SummaryView`, live or read-only. `Routes.again` starts the same origin and level at the placement.
 - Rankings are local only (D-20); no account, no network.

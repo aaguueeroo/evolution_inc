@@ -103,7 +103,16 @@ final class _Column extends StatelessWidget {
                     const SizedBox(height: AppSpace.s),
                     TitleTiles(
                       tiles: [
-                        TitleTile(icon: GameIcon.notebook, label: l10n.titleNotebook, onPressed: () => Routes.notebook(context)),
+                        ListenableBuilder(
+                          listenable: context.services.notebook,
+                          builder: (context, _) => TitleTile(
+                            icon: GameIcon.notebook,
+                            label: l10n.titleNotebook,
+                            isNew: context.services.notebook.hasNew,
+                            semanticsLabel: l10n.a11yNotebook('${context.services.notebook.hasNew}'),
+                            onPressed: () => Routes.notebook(context),
+                          ),
+                        ),
                         TitleTile(icon: GameIcon.leaderboard, label: l10n.titleLeaderboard, onPressed: () => Routes.leaderboard(context)),
                         TitleTile(icon: GameIcon.settings, label: l10n.titleSettings, onPressed: () => Routes.settings(context)),
                       ],

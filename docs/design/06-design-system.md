@@ -192,7 +192,7 @@ Each component lives in `lib/ui/widgets/` and takes its colors and sizes from th
 | `StageMoment` | New | Full-width card from the top, stage icon, name, one line, 3 s |
 | `CoachMark` | New | Small `surfaceRaised` card with a pointer, text (≤ 2 lines), `tutorial.next` and «Skip tutorial» |
 | `OriginCard` | New | One of four columns with the same rows (08 §6.2): glyph 28 and name, trait, ability, shines when, struggles when |
-| `TimelineStrip` | New | 24 cells (epochs) with stage, climate and extinction markers |
+| `EraRecordStrip` | New | The era across the summary, a cell per epoch with its climate, its marks above (08 §6.10); replaces `TimelineStrip` |
 | `LeaderboardRow` | New | Rank · tier icon · score · origin glyph · details · date |
 
 ## 9. Flutter mapping
