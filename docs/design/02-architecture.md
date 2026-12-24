@@ -1,7 +1,7 @@
 ---
 type: design
 document: D1.2 architecture
-status: approved v1.2 (G1, Julia, 2026-12-05; CR-01 and CR-02 applied, 2026-12-05; CR-07 (engine 1.1.0) and CR-08 specified 2026-12-22; CR-08 not yet built)
+status: approved v1.2 (G1, Julia, 2026-12-05; CR-01 and CR-02 applied, 2026-12-05; CR-07 and CR-08 specified and built in the engine, 2026-12-22)
 owner: Game Systems Designer
 date: 2026-12-05
 inputs:

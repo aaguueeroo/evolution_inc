@@ -414,6 +414,7 @@ final class RunState {
   RunState({
     required this.seed,
     required this.origin,
+    required this.difficulty,
     required this.regions,
     required this.routes,
     required this.species,
@@ -425,6 +426,9 @@ final class RunState {
 
   final int seed;
   final OriginDef origin;
+
+  /// Chosen before the run; for labels and records only (DIFF-1).
+  final Difficulty difficulty;
   int tick = 0;
   RunStatus status = RunStatus.awaitingPlacement;
   Stage stage = Stage.cells;

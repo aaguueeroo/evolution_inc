@@ -16,7 +16,7 @@ const policyNames = ['random', 'greedy', 'competent', 'idle'];
 const pacingPolicyNames = ['random', 'greedy', 'competent', 'reader', 'guided', 'idle'];
 
 final class Job {
-  const Job(this.origin, this.policy, this.build, this.seed, {this.collect, this.collectLate = false});
+  const Job(this.origin, this.policy, this.build, this.seed, {this.difficulty = Difficulty.gentle, this.collect, this.collectLate = false});
 
   final String origin;
   final String policy;
@@ -24,6 +24,7 @@ final class Job {
   /// For the competent policy: tall, wide, strong or auto.
   final String build;
   final int seed;
+  final Difficulty difficulty;
 
   /// Chance of collecting each pickup; null for the policy's own.
   final double? collect;
@@ -32,8 +33,9 @@ final class Job {
   final bool collectLate;
 
   /// Names the policy's random stream, so an option that doesn't change the
-  /// player's purchases stays out of it.
-  String get key => '$origin/$policy/$build/$seed';
+  /// player's purchases stays out of it, and Gentle adds nothing: its streams
+  /// are those of batches from before levels.
+  String get key => '$origin/$policy/$build/$seed${difficulty == Difficulty.gentle ? '' : '/${difficulty.id}'}';
 }
 
 /// EP a run received, by source (stage bonuses aside), and how
@@ -189,7 +191,7 @@ String buildOf(Iterable<String> owned) {
 
 RunRecord playRun(ContentCatalog c, Job j) {
   final b = c.balance;
-  final sim = Simulation.newRun(c, NewRunParams(origin: OriginId(j.origin), seed: j.seed));
+  final sim = Simulation.newRun(c, NewRunParams(origin: OriginId(j.origin), difficulty: j.difficulty, seed: j.seed));
   // Every player starts where its origin fits best (fit × reach), ties first.
   final starts = sim.snapshot.startRegions;
   var start = starts.first;
@@ -290,13 +292,14 @@ List<Job> jobsFor({
   required List<String> policies,
   required String build,
   required int seeds,
+  Difficulty difficulty = Difficulty.gentle,
   double? collect,
   bool collectLate = false,
 }) =>
     [
       for (final o in origins)
         for (final p in policies)
-          for (var s = 1; s <= seeds; s++) Job(o, p, p == 'competent' ? build : '-', s, collect: collect, collectLate: collectLate),
+          for (var s = 1; s <= seeds; s++) Job(o, p, p == 'competent' ? build : '-', s, difficulty: difficulty, collect: collect, collectLate: collectLate),
     ];
 
 /// Runs [jobs] on [isolates] workers; results come back in job order, so the

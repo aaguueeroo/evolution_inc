@@ -14,21 +14,6 @@ void main() {
   final b = content.balance;
   final t = b.ticksPerEpoch;
 
-  /// A player who buys the first affordable gene now and then and takes
-  /// every offer: the same choices from the same snapshot.
-  void play(Simulation sim, int untilTick, [List<StepResult>? out]) {
-    while (sim.state.tick < untilTick && sim.snapshot.status == RunStatus.running) {
-      final snap = sim.snapshot;
-      if (snap.offer case final o? when o.acceptable) sim.submit(const AnswerOffer(accept: true));
-      if (snap.tick % 37 == 0) {
-        final g = snap.genes.where((g) => g.affordable).firstOrNull;
-        if (g != null) sim.submit(BuyGene(g.id));
-      }
-      final r = sim.step();
-      out?.add(r);
-    }
-  }
-
   Simulation started({int seed = 7}) =>
       newRun(content, seed: seed)..submit(const PlaceLife(RegionId('brimming_basin')));
 
@@ -53,28 +38,54 @@ void main() {
   test('save → load → continue equals an uninterrupted run, and the screens match right after loading', () {
     for (final (seed, n, m) in [(7, 700, 600), (19, 1000, 440)]) {
       final whole = started(seed: seed);
-      play(whole, n);
+      playScript(whole, n);
       final saved = roundTrip(whole);
       final loaded = Simulation.fromSave(content, saved);
       expect(screens(loaded.snapshot), screens(whole.snapshot), reason: 'seed $seed right after loading');
       expect(jsonEncode(loaded.toSave()), jsonEncode(whole.toSave()));
 
-      final a = <StepResult>[], z = <StepResult>[];
-      play(whole, n + m, a);
-      play(loaded, n + m, z);
+      final a = <SimEvent>[], z = <SimEvent>[];
+      playScript(whole, n + m, a);
+      playScript(loaded, n + m, z);
       expect(jsonEncode(loaded.toSave()), jsonEncode(whole.toSave()), reason: 'seed $seed');
       expect(whole.state.playerSpecies.owned, isNotEmpty, reason: 'the script bought genes');
       expect(
-        [for (final r in z) for (final e in r.events) e.toJson()],
-        [for (final r in a) for (final e in r.events) e.toJson()],
+        [for (final e in z) e.toJson()],
+        [for (final e in a) e.toJson()],
       );
     }
+  });
+
+  test('on Harsh the level and its levers survive the save, and replay holds', () {
+    final whole = newRun(content, difficulty: Difficulty.harsh)..submit(const PlaceLife(RegionId('brimming_basin')));
+    playScript(whole, 400);
+    expect(whole.snapshot.status, RunStatus.running);
+    final loaded = Simulation.fromSave(content, roundTrip(whole));
+    expect(loaded.snapshot.difficulty, Difficulty.harsh);
+    expect(loaded.content.balance.kCiv, content.effective(Difficulty.harsh).balance.kCiv);
+    expect((loaded.content.contentVersion, loaded.content.contentHash), (content.contentVersion, content.contentHash));
+    expect(screens(loaded.snapshot), screens(whole.snapshot));
+
+    final a = <SimEvent>[], z = <SimEvent>[];
+    playScript(whole, b.eraTicks, a);
+    playScript(loaded, b.eraTicks, z);
+    expect([for (final e in z) e.toJson()], [for (final e in a) e.toJson()]);
+    expect(jsonEncode(loaded.toSave()), jsonEncode(whole.toSave()));
+    expect(whole.snapshot.outcome!.difficulty, Difficulty.harsh);
+
+    final replayed = Simulation.replay(
+      content,
+      const NewRunParams(origin: OriginId('water'), seed: 7, difficulty: Difficulty.harsh),
+      whole.state.commandLog,
+      untilTick: whole.snapshot.tick,
+    );
+    expect(jsonEncode(replayed.toSave()), jsonEncode(whole.toSave()));
   });
 
   test('replay: a save made while paused, right after commands, equals replay(untilTick)', () {
     for (final seed in [5, 9]) {
       final sim = started(seed: seed);
-      play(sim, 500);
+      playScript(sim, 500);
       // Paused at tick 500: buy what the run can afford, and one rejected command.
       for (final g in sim.snapshot.genes.where((g) => g.affordable).take(2)) {
         sim.submit(BuyGene(g.id));
@@ -131,20 +142,19 @@ void main() {
     final whole = started(seed: 21);
     // Run to a boundary just after a deck draw whose cooldown is still open.
     while (true) {
-      play(whole, whole.state.tick + t);
+      playScript(whole, whole.state.tick + t);
       final epoch = whole.state.tick ~/ t;
       final cooling = whole.state.deck.values.any((d) => d.drawn > 0 && d.availableFrom > epoch);
       if (cooling || whole.snapshot.status != RunStatus.running) break;
     }
     expect(whole.snapshot.status, RunStatus.running);
     final loaded = Simulation.fromSave(content, roundTrip(whole));
-    final a = <StepResult>[], z = <StepResult>[];
-    play(whole, b.eraTicks, a);
-    play(loaded, b.eraTicks, z);
-    List<Object?> draws(List<StepResult> rs) => [
-          for (final r in rs)
-            for (final e in r.events)
-              if (e is EventWarned || e is EventStarted) e.toJson(),
+    final a = <SimEvent>[], z = <SimEvent>[];
+    playScript(whole, b.eraTicks, a);
+    playScript(loaded, b.eraTicks, z);
+    List<Object?> draws(List<SimEvent> es) => [
+          for (final e in es)
+            if (e is EventWarned || e is EventStarted) e.toJson(),
         ];
     expect(draws(z), draws(a));
     expect(draws(a), isNotEmpty);
@@ -154,7 +164,7 @@ void main() {
   group('versions', () {
     Map<String, Object?> save() {
       final sim = started();
-      play(sim, 3 * t);
+      playScript(sim, 3 * t);
       return roundTrip(sim);
     }
 
@@ -185,6 +195,9 @@ void main() {
       final g = Simulation.load(content, gone) as Incompatible;
       expect((g.reason, g.detail), (IncompatibleReason.missingContent, 'gene no_such_gene no longer exists'));
       expect(() => Simulation.fromSave(content, gone), throwsA(isA<SaveIncompatible>()));
+
+      final level = Simulation.load(content, save()..['difficulty'] = 'nightmare') as Incompatible;
+      expect(level.reason, IncompatibleReason.missingContent);
     });
 
     test('a deck event or rival the save does not know starts as at run start', () {
@@ -206,7 +219,7 @@ void main() {
 
     test('a save resumed after a patch shortened the era still ends (END-3 ≥)', () {
       final sim = started();
-      play(sim, 15 * t + 5);
+      playScript(sim, 15 * t + 5);
       final short = ContentCatalog.fromFiles(mutated(shippedContentFiles(), 'balance.json', (j) => j['epochsPerEra'] = 14));
       final r = Simulation.load(short, roundTrip(sim)) as Resumed;
       expect(r.exact, isFalse);

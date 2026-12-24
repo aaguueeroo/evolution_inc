@@ -12,6 +12,20 @@ enum RunStatus {
   static RunStatus fromId(String id) => values.firstWhere((v) => v.id == id);
 }
 
+/// The level chosen before a run (spec DIFF). It picks the constants the run
+/// plays with, once: no rule reads it.
+enum Difficulty {
+  gentle('gentle'),
+  normal('normal'),
+  harsh('harsh');
+
+  const Difficulty(this.id);
+
+  final String id;
+
+  static Difficulty? tryFromId(String? id) => values.where((v) => v.id == id).firstOrNull;
+}
+
 /// How a run ended (END-3).
 enum RunOutcome {
   extinct('extinct'),

@@ -38,4 +38,5 @@ How the player's species evolves.
 - The good when / bad when texts carry no numbers; the gene sheet shows effects from data (OI-31), and the combination genes' «Permanent» line is built from data (OI-32).
 - Settling a region pays nothing at once (CR-07): it leaves a new-region pickup that pays itself when its time is up. `EpBonusReason.colony` exists only so the logs of older saves still read; never emit it.
 - `K_EP` and `K_HARSH` were cut 8% to make room for pickups: tuning one side of the EP economy means measuring both (the batch report's «EP by source»).
+- A species' modifiers are its genes', its offers' and, for the player, the difficulty level's (`Balance.playerModifiers`, CR-08): `Genome.of` multiplies the three.
 - Rivals don't use trees: they raise trait levels directly (OI-09).

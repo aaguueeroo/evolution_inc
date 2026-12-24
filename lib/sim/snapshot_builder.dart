@@ -34,6 +34,7 @@ final class SnapshotBuilder {
       epochsPerEra: b.epochsPerEra,
       status: s.status,
       stage: s.stage,
+      difficulty: s.difficulty,
       outcome: _outcome(s),
       ep: s.player.ep,
       epIncome: EpIncomeView(fromPopulation: s.lastEpFromPopulation, fromHarsh: s.lastEpFromHarsh),
@@ -330,6 +331,7 @@ final class SnapshotBuilder {
       civilizationReached: s.score.civilizationReached,
       seed: s.seed,
       origin: s.origin.id,
+      difficulty: s.difficulty,
     );
   }
 }

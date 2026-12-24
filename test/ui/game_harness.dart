@@ -32,7 +32,7 @@ Future<(AppServices, ManualTicks)> pumpGame(
   // As the app does: autosave and Best eras follow the run.
   await s.runs.start();
   s.controller
-    ..newRun(const OriginId('water'))
+    ..newRun(const OriginId('water'), Difficulty.gentle)
     ..submit(const PlaceLife(RegionId('brimming_basin')));
   tester.view.physicalSize = const Size(375 * 3, 812 * 3);
   tester.view.devicePixelRatio = 3;

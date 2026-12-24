@@ -15,6 +15,7 @@ final class Snapshot {
     required this.epochsPerEra,
     required this.status,
     required this.stage,
+    required this.difficulty,
     required this.outcome,
     required this.ep,
     required this.epIncome,
@@ -47,6 +48,9 @@ final class Snapshot {
   final int epochsPerEra;
   final RunStatus status;
   final Stage stage;
+
+  /// For labels only: every value here already carries its levers.
+  final Difficulty difficulty;
   final OutcomeView? outcome;
   final double ep;
   final EpIncomeView epIncome;
@@ -462,6 +466,7 @@ final class OutcomeView {
     required this.civilizationReached,
     required this.seed,
     required this.origin,
+    required this.difficulty,
   });
 
   final RunOutcome outcome;
@@ -473,6 +478,7 @@ final class OutcomeView {
   final bool civilizationReached;
   final int seed;
   final OriginId origin;
+  final Difficulty difficulty;
 }
 
 final class LogLine {

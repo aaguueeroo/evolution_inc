@@ -55,11 +55,11 @@ final class GameController {
   /// The run's origin (the snapshot carries it only once the run ends).
   OriginId? origin;
 
-  /// RUN-1: a new run, awaiting placement, paused.
-  void newRun(OriginId origin, {int? seed}) {
+  /// RUN-1: a new run at [difficulty], awaiting placement, paused.
+  void newRun(OriginId origin, Difficulty difficulty, {int? seed}) {
     ticks.stop();
     this.origin = origin;
-    _sim = Simulation.newRun(content, NewRunParams(origin: origin, seed: seed ?? seeds.nextSeed()));
+    _sim = Simulation.newRun(content, NewRunParams(origin: origin, difficulty: difficulty, seed: seed ?? seeds.nextSeed()));
     clock.value = const ClockState();
     snapshot.value = _sim!.snapshot;
   }
