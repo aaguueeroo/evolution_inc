@@ -18,11 +18,13 @@ final class LandSpots {
     final push = (nameLines - 1) * MapSize.nameLineHalf * textScale;
     final chip = Offset(chipAnchor.dx, math.max(chipAnchor.dy, name.dy + MapSize.nameToChip * textScale) + push);
     final beside = (land.marks.dx - land.chip.dx).abs() >= MapSize.sideBySide;
+    // Beside its chip, a row of marks still stands under the name.
+    final underName = name.dy + nameLines * MapSize.nameLineHalf * textScale + MapSize.maxMarkRadius + MapSize.ringGap;
     final underChip = chip.dy + MapSize.chipToMarks + (textScale - 1) * MapSize.chipHeight / 2;
     return LandSpots._(
       name: name,
       chip: chip,
-      marks: beside ? marksAnchor : Offset(marksAnchor.dx, math.max(marksAnchor.dy, underChip)),
+      marks: Offset(marksAnchor.dx, math.max(marksAnchor.dy, beside ? underName : underChip)),
       food: camera.toScreen(land.food),
       start: camera.toScreen(land.food - const Offset(0, MapSize.startChipLift)),
       badge: camera.toScreen(land.badge),

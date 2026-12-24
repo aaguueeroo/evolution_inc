@@ -19,15 +19,22 @@ final class LandTextures {
   /// The textures in [colors], sharp at [pixelRatio].
   static Future<LandTextures> make(GameColors colors, double pixelRatio) async {
     final made = LandTextures._(pixelRatio);
-    await Future.wait([
-      for (var t = -3; t <= 3; t++)
-        if (t != 0) (t < 0 ? made._frost(colors.texture(t), t) : made._heat(colors.texture(t), t)).then((p) => made._byTemperature[t] = p),
-      made._tile(const Size(46, 38), _drawCracks).then((p) => made._cracks = p),
-      made._tile(const Size(22, 20), _drawRings).then((p) => made._rings = p),
-      made._tile(const Size(40, 34), _drawSparkles).then((p) => made._sparkles = p),
-    ]);
+    try {
+      await made._makeAll(colors);
+    } catch (_) {
+      made.dispose();
+      rethrow;
+    }
     return made;
   }
+
+  Future<void> _makeAll(GameColors colors) => Future.wait([
+    for (var t = -3; t <= 3; t++)
+      if (t != 0) (t < 0 ? _frost(colors.texture(t), t) : _heat(colors.texture(t), t)).then((p) => _byTemperature[t] = p),
+    _tile(const Size(46, 38), _drawCracks).then((p) => _cracks = p),
+    _tile(const Size(22, 20), _drawRings).then((p) => _rings = p),
+    _tile(const Size(40, 34), _drawSparkles).then((p) => _sparkles = p),
+  ]);
 
   final double _ratio;
   final List<Image> _images = [];
