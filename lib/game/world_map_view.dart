@@ -5,7 +5,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flame/game.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -25,6 +24,7 @@ import 'map_marks.dart';
 import 'map_scene.dart';
 import 'map_world.dart';
 import 'pickup_marks.dart';
+import 'quiet_game.dart';
 import 'world_map_game.dart';
 
 final class WorldMapView extends StatefulWidget {
@@ -177,7 +177,7 @@ final class _WorldMapViewState extends State<WorldMapView> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              ExcludeSemantics(child: GameWidget(game: game)),
+              ExcludeSemantics(child: QuietGame(game: game)),
               ExcludeSemantics(
                 child: RepaintBoundary(
                   child: ListenableBuilder(
