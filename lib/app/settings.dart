@@ -3,6 +3,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../sim/sim.dart' show Difficulty;
+import 'tutorial.dart';
 
 enum LanguageSetting { system, english, spanish }
 
@@ -18,6 +19,7 @@ final class AppSettings {
     this.collectPickups = false,
     this.reduceMotion = ReduceMotionSetting.system,
     this.tutorialSeen = const {},
+    this.tutorialAgain = false,
     this.lastOrigin,
     this.lastDifficulty = Difficulty.normal,
     this.hintsSeen = const {},
@@ -41,6 +43,10 @@ final class AppSettings {
   /// Tutorial beats already shown (05 §7: each shows once).
   final Set<int> tutorialSeen;
 
+  /// The player asked for the tutorial again: it starts over with the next
+  /// era ([SettingsController.beginEra]).
+  final bool tutorialAgain;
+
   /// The origin of the last run, already chosen in the origin pick (08 §6.2).
   final String? lastOrigin;
 
@@ -55,6 +61,7 @@ final class AppSettings {
     bool? collectPickups,
     ReduceMotionSetting? reduceMotion,
     Set<int>? tutorialSeen,
+    bool? tutorialAgain,
     String? lastOrigin,
     Difficulty? lastDifficulty,
     Set<String>? hintsSeen,
@@ -67,6 +74,7 @@ final class AppSettings {
         collectPickups: collectPickups ?? this.collectPickups,
         reduceMotion: reduceMotion ?? this.reduceMotion,
         tutorialSeen: tutorialSeen ?? this.tutorialSeen,
+        tutorialAgain: tutorialAgain ?? this.tutorialAgain,
         lastOrigin: lastOrigin ?? this.lastOrigin,
         lastDifficulty: lastDifficulty ?? this.lastDifficulty,
         hintsSeen: hintsSeen ?? this.hintsSeen,
@@ -80,6 +88,7 @@ final class AppSettings {
         'collectPickups': collectPickups,
         'reduceMotion': reduceMotion.name,
         'tutorialSeen': (tutorialSeen.toList()..sort()),
+        'tutorialAgain': tutorialAgain,
         'lastOrigin': lastOrigin,
         'lastDifficulty': lastDifficulty.id,
         'hintsSeen': (hintsSeen.toList()..sort()),
@@ -96,6 +105,7 @@ final class AppSettings {
       collectPickups: j['collectPickups'] as bool? ?? false,
       reduceMotion: byName(ReduceMotionSetting.values, j['reduceMotion'], ReduceMotionSetting.system),
       tutorialSeen: {for (final b in (j['tutorialSeen'] as List?) ?? const []) b as int},
+      tutorialAgain: j['tutorialAgain'] as bool? ?? false,
       lastOrigin: j['lastOrigin'] as String?,
       lastDifficulty: Difficulty.tryFromId('${j['lastDifficulty']}') ?? Difficulty.normal,
       hintsSeen: {for (final h in (j['hintsSeen'] as List?) ?? const []) h as String},
@@ -125,5 +135,12 @@ final class SettingsController extends ValueNotifier<AppSettings> {
   Future<void> update(AppSettings Function(AppSettings) change) {
     value = change(value);
     return _repository.save(value);
+  }
+
+  /// Life was placed: a tutorial asked for again starts over with this era.
+  /// Whether its opening beats come now, with the game paused.
+  bool beginEra() {
+    if (value.tutorialAgain) update((s) => s.copyWith(tutorialSeen: const {}, tutorialAgain: false));
+    return TutorialBeat.values.any((b) => b.opening && !b.seenIn(value.tutorialSeen));
   }
 }

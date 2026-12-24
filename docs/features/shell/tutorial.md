@@ -69,7 +69,10 @@ A first run that teaches by doing.
 ## Context for agents
 
 - **Beats:** `TutorialBeat` (`lib/app/tutorial.dart`) holds them in order, with the id saved in `AppSettings.tutorialSeen`. Never reuse or change an id. The map's beat has id 7 and counts as seen once the Genes beat is, so whoever went past the opening of the six-beat tutorial doesn't get it.
-- **Who shows them:** `GameScreen` queues them and decides the place (`_coachMarkPlace`); `CoachMarkLayer` (`lib/ui/play/coach_mark.dart`) lays the card and its pointer out. A region's beat asks the map where its circles are (`MapController.populationsAt`); the map's beat ends with `MapController.playerMoves` or the map view button.
+- **Who shows them:** `GameScreen` queues them and decides the place (`_coachMarkPlace`); `CoachMarkLayer` (`lib/ui/play/coach_mark.dart`) lays the card and its pointer out, and `CoachMarkPlace.card` says beforehand where that will be. The map's beat ends with `MapController.playerMoves` or the map view button.
+- **A region's beat** is placed by `coachMarkByLand` (`lib/ui/play/coach_mark_place.dart`), which tries every side and width and keeps the one that costs least: never over its circle or its name, then off the other populations (and the bonus, for the migration), then with all its text in sight (only up to 130% text), then over the least land. The map says where those stand (`MapController.standsOn`). `test/ui/first_mark_test.dart` checks it for every origin and start land.
+- **Paused beats:** `_tutorialPaused` is on while an opening beat holds the game. Anything new that plays the game from the strip goes through `GameScreen._play`, so it counts as Next.
+- **The tutorial again:** Settings only saves the request (`AppSettings.tutorialAgain`); `SettingsController.beginEra`, called when life is placed, clears the beats seen.
 - **The climate tip** shows on the first warning whose event has a `GlobalClimateEffect`, never by event id.
 - **How to play** is one screen (`Routes.howToPlay`) from the menu and Settings: 4 × 2 cards from 740 wide up to 130% text, else 2 × 4.
 - **Settings rows:** a new switch is one `_Toggle` in the list of `SettingsScreen`, in the order of `docs/design/07-ui-copy.md` §17.12.

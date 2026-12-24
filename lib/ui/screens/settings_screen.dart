@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_version.dart';
 import '../../app/settings.dart';
+import '../../theme/app_theme.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
@@ -80,7 +81,7 @@ final class SettingsScreen extends StatelessWidget {
       // Off once the tutorial will show again anyway.
       _Action(
         title: l10n.settingsTutorialAgain,
-        onTap: s.tutorialSeen.isEmpty ? null : () => set((s) => s.copyWith(tutorialSeen: const {})),
+        onTap: s.tutorialSeen.isEmpty || s.tutorialAgain ? null : () => set((s) => s.copyWith(tutorialAgain: true)),
       ),
     ];
     return Scaffold(
@@ -188,13 +189,7 @@ final class _Action extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextButton(
         onPressed: context.withSound(onTap),
-        style: TextButton.styleFrom(
-          foregroundColor: AppColors.accent,
-          disabledForegroundColor: AppColors.textDisabled,
-          padding: EdgeInsets.zero,
-          textStyle: AppType.button,
-          shape: const RoundedRectangleBorder(),
-        ),
+        style: accentTextButton(padding: EdgeInsets.zero, shape: const RoundedRectangleBorder()),
         child: Row(
           children: [
             Expanded(child: Text(title)),

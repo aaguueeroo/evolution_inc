@@ -131,10 +131,17 @@ final class MapCameraDriver {
     _visiting = true;
     final area = framing == null ? null : world.boundsOfAll(framing.regions);
     if (area != null) {
-      _go(frame.framing(start, area, minZoom: framing!.minZoom));
+      _go(_framed(frame, start, area, framing!.minZoom));
     } else {
       _go(selected == null ? frame.rest(start) : _showing(selected, start));
     }
+  }
+
+  /// [area] in view, within the limits: a whole world left off its place by a
+  /// panel that has closed goes back to it.
+  MapPose _framed(MapFrame frame, MapPose from, Rect area, double minZoom) {
+    final view = frame.framing(from, area, minZoom: minZoom);
+    return view.zoom < 1 ? view : frame.clamp(view);
   }
 
   MapPose _showing(RegionId region, MapPose from) {
@@ -159,8 +166,7 @@ final class MapCameraDriver {
       case FrameRegions(:final regions, :final minZoom, restore: false):
         final area = world.boundsOfAll(regions);
         if (area != null) {
-          final view = frame.framing(_target, area, minZoom: minZoom);
-          _stay(view.zoom < 1 ? view : frame.clamp(view));
+          _stay(_framed(frame, _target, area, minZoom));
         }
       case FrameRegions():
         if (_framing == null) _beforeCard = _target;

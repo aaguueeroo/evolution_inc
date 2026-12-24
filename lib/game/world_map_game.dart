@@ -40,7 +40,7 @@ final class MapLook {
     this.textScaler = TextScaler.noScaling,
     this.pixelRatio = 1,
     this.sizeText = _plain,
-    this.nameLines = _one,
+    this.nameFit = _unmeasured,
     this.pickups = const PickupLook(),
   }) : fonts = fonts ?? MapFonts(const TextStyle());
 
@@ -53,13 +53,13 @@ final class MapLook {
   /// A population's size as the screens write it.
   final String Function(double units) sizeText;
 
-  /// Lines the name of a land takes: its chips and marks make room.
-  final int Function(Land land, LabelScale scale) nameLines;
+  /// What the name of a land takes: its chips and marks make room.
+  final NameFit Function(Land land, LabelScale scale) nameFit;
 
   final PickupLook pickups;
 
   static String _plain(double units) => '$units';
-  static int _one(Land land, LabelScale scale) => 1;
+  static NameFit _unmeasured(Land land, LabelScale scale) => (lines: 1, size: Size.zero);
 }
 
 final class WorldMapGame extends FlameGame {
@@ -79,7 +79,7 @@ final class WorldMapGame extends FlameGame {
       mainRegion: _mainRegion,
       wake: _wake,
     );
-    map.populationsAt = (region) => driver.frame == null ? null : spotsOf(atlas.byId[region]!).marks;
+    map.standsOn = _standsOn;
   }
 
   final MapWorld atlas;
@@ -228,9 +228,20 @@ final class WorldMapGame extends FlameGame {
   LandSpots spotsOf(Land land) => LandSpots(
     land.geometry,
     driver.camera,
-    nameLines: look.nameLines(land, labelScale.value),
+    nameLines: look.nameFit(land, labelScale.value).lines,
     textScale: look.textScaler.scale(1),
   );
+
+  ({Rect name, Rect life, Rect bonus})? _standsOn(RegionId region) {
+    if (driver.frame == null) return null;
+    final land = atlas.byId[region]!, spots = spotsOf(land), name = look.nameFit(land, labelScale.value).size;
+    final count = snapshot.value?.regions.where((r) => r.id == region).firstOrNull?.populations.length ?? 0;
+    return (
+      name: Rect.fromCenter(center: spots.name, width: name.width, height: name.height),
+      life: marksRoom(spots.marks, count, driver.pose.zoom, textScale: look.textScaler.scale(1)),
+      bonus: Rect.fromCircle(center: pickupSpot(region), radius: MapSize.pickupRing),
+    );
+  }
 
   /// The Burning Hail falls (its event is over in one tick, so no snapshot
   /// shows it).

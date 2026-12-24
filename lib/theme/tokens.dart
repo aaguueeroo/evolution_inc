@@ -122,9 +122,6 @@ abstract final class AppSize {
   static const stageMomentWidthWide = 440.0;
   static const coachMarkWidth = 270.0;
   static const coachMarkMinWidth = 228.0;
-
-  /// Around the middle of the population a coach mark speaks of.
-  static const coachMarkClear = 32.0;
   static const settingsWidth = 640.0;
   static const settingsRowHeight = 56.0;
 

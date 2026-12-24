@@ -13,6 +13,7 @@ void main() {
       collectPickups: true,
       reduceMotion: ReduceMotionSetting.on,
       tutorialSeen: {1, 2},
+      tutorialAgain: true,
       lastOrigin: 'fire',
       lastDifficulty: Difficulty.harsh,
     );
@@ -20,8 +21,8 @@ void main() {
     expect(back.toJson(), s.toJson());
     // As saved before a setting existed.
     final odd = AppSettings.fromJson({'language': 'klingon', 'reduceMotion': 7});
-    expect((odd.language, odd.reduceMotion, odd.pauseForDecisions, odd.collectPickups, odd.sound),
-        (LanguageSetting.system, ReduceMotionSetting.system, true, false, true));
+    expect((odd.language, odd.reduceMotion, odd.pauseForDecisions, odd.collectPickups, odd.sound, odd.tutorialAgain),
+        (LanguageSetting.system, ReduceMotionSetting.system, true, false, true, false));
   });
 
   test('the difficulty starts at Normal, also with settings from before it or with a level this version has not', () {
