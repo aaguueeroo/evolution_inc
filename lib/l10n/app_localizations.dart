@@ -1374,6 +1374,18 @@ abstract class AppLocalizations {
   /// **'Vibration'**
   String get settingsHaptics;
 
+  /// No description provided for @settingsSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds'**
+  String get settingsSound;
+
+  /// No description provided for @settingsSoundHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Short sounds and a quiet background. Your own music keeps playing.'**
+  String get settingsSoundHelp;
+
   /// No description provided for @settingsReduceMotion.
   ///
   /// In en, this message translates to:

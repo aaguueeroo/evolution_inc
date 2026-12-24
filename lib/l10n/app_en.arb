@@ -981,6 +981,8 @@
   "settingsPauseForDecisions": "Pause for offers and warnings",
   "settingsPauseForDecisionsHelp": "The game stops when a free mutation or a big warning needs your answer.",
   "settingsHaptics": "Vibration",
+  "settingsSound": "Sounds",
+  "settingsSoundHelp": "Short sounds and a quiet background. Your own music keeps playing.",
   "settingsReduceMotion": "Reduce motion",
   "settingsReduceMotionSystem": "Same as the phone",
   "settingsReduceMotionOn": "On",

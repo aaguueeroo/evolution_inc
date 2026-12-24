@@ -29,6 +29,14 @@ final class SystemClock implements Clock {
   DateTime now() => DateTime.now();
 }
 
+/// Whether [now] is less than [span] after [since]. A clock set back never
+/// blocks anything.
+bool within(DateTime? since, Duration span, DateTime now) {
+  if (since == null) return false;
+  final passed = now.difference(since);
+  return !passed.isNegative && passed < span;
+}
+
 /// Calls back with the time elapsed since [start] (architecture §13.3).
 abstract interface class TickSource {
   void start(void Function(Duration elapsed) onTick);

@@ -58,6 +58,9 @@ void main() {
     await tester.tap(find.text('Vibration'));
     await tester.pumpAndSettle();
     expect(h.settings.value.haptics, isFalse);
+    await tester.tap(find.text('Sounds'));
+    await tester.pumpAndSettle();
+    expect((h.settings.value.sound, h.settings.value.haptics), (false, false));
     await tester.tap(find.text('On'));
     await tester.pumpAndSettle();
     expect(h.settings.value.reduceMotion, ReduceMotionSetting.on);
@@ -76,10 +79,12 @@ void main() {
     final h = await openSettings(tester);
     final context = tester.element(find.byType(SettingsScreen));
     haptic(context, Haptic.light);
+    await tester.pump();
     expect(calls, hasLength(1));
     await h.settings.update((s) => s.copyWith(haptics: false));
     haptic(context, Haptic.light);
     haptic(context, Haptic.error);
+    await tester.pump();
     expect(calls, hasLength(1));
   });
 

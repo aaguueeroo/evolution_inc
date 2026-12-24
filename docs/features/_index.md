@@ -2,7 +2,7 @@
 type: index
 project: Evolution Inc
 tags: [index, project/evolution-inc]
-updated: 2026-12-05
+updated: 2026-12-24
 ---
 
 # Evolution Inc features
@@ -49,6 +49,7 @@ Every user-facing capability of Evolution Inc, grouped by area. Agents read this
 
 - [[app-shell]]: app frame, theme, languages, navigation, Title · M2 · `shipped`
 - [[settings-and-languages]]: settings, haptics, reduce motion · M2 · `shipped`
+- [[sound]]: effects, ambience and vibration · M2 · `in-progress`
 - [[tutorial]]: first-run coach marks and How to play · M2 · `shipped`
 
 ## Build order

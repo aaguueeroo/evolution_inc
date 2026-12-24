@@ -1,7 +1,7 @@
 ---
 type: design
 document: D9 sound and haptics
-status: ready to build (sounds made and measured; not yet heard on a phone)
+status: built except the call sites in the widgets; not yet heard on a phone
 owner: Audio designer
 date: 2026-12-24
 inputs:
@@ -233,8 +233,11 @@ In `lib/app/sound/`, no Flame, no `BuildContext`:
 |---|---|
 | `sound_cue.dart` | `enum SoundCue` with files, volume, group (hand, world), priority, gap: §2 as data, in one place |
 | `sound_mixer.dart` | Pure Dart. `Decision offer(List<SoundCue>, now, speed)`: the rules of §4. No player, no timers; time comes from `Clock` |
-| `sound_engine.dart` | `abstract interface class SoundEngine`: `prepare`, `play(file, volume)`, `stop`, `ambience(file?, volume, fade)`, `otherAudioPlaying`, `dispose`. `AudioplayersEngine` for phones, `SilentEngine` (records calls) for tests, Linux and web |
-| `sound_service.dart` | Listens to `GameController.events` and `clock`, the settings and the app's lifecycle; maps events to cues; owns ambience. `ui(SoundCue)` for the widgets |
+| `sound_engine.dart` | `abstract interface class SoundEngine`: `prepare`, `play(file, volume)`, `stop`, `ambience(file?, volume, fade)`, `otherAudioPlaying`, `dispose`. `AudioplayersEngine` for phones, `SilentEngine` for tests, Linux and web. The one that records calls is in the tests (`recording_engine.dart`) |
+| `sound_ambience.dart` | When ambience plays and which one: the question about other audio, the wait before tense, the levels and fades of §5 |
+| `sound_service.dart` | Listens to `GameController.events` and `clock`, the settings and the app's lifecycle; maps events to cues; owns ambience. For the widgets: `ui(SoundCue)`, and `card(SoundCue, show)`, which also keeps the ambience low while the card is open. Their comments list the call sites still to add |
+
+Vibration is `lib/app/haptics.dart`: the service asks it for the kind of each cue, and widgets reach it with `haptic()` only for a touch that has no cue of its own (declining an offer).
 
 - The service joins the other services in `AppScope`; `main.dart` chooses the engine. Tests get `SilentEngine` by default, so no existing test touches a plugin.
 - **Who plays what:** the service, from sim events: `geneReady`, `settled`, `bonusAppears`, `rivalLands`, `shift`, `lost`, `warningNear`, `impact`, `cold`, `heat`, `stage`, `extinction`, `eraEnd`, `refused`, `develop`, `drop`, `collect` (only `auto: false`, and not when automatic collection sent the command). The UI, when it shows the card: `warning`, `rival`, `offer`, `civilization`. The UI, on touch: `tap`, `select`, `open`, `close`.
@@ -265,7 +268,10 @@ In `lib/app/sound/`, no Flame, no `BuildContext`:
 5. **Load** the five WAV files at launch and the rest when the first era opens, one after another, after the first frame. Decoded, the effects take under 4 MB.
 6. **Asking about other audio:** iOS `AVAudioSession().secondaryAudioShouldBeSilencedHint`; Android `AndroidAudioManager().isMusicActive()`, which also counts **our own** sound: ask before starting ambience, half a second after our last sound ended (the first circle has just sounded; nobody notices that ambience comes in a little later).
 
-`pubspec.yaml`: the two packages and `- assets/audio/` under `assets`. `AudioCache` already looks in `assets/`, so the source is `AssetSource('audio/ui_tap.wav')`.
+7. **Take the position updater away** (`player.positionUpdater = null`): by default a playing player asks the phone for its position on every frame, and a low-latency player on Android never stops «playing».
+8. **Give `AudioCache` a fixed `cacheId`:** the plugin plays copies in the temporary folder, under a random name at each launch, so 1.4 MB would pile up every time the game opens.
+
+`pubspec.yaml`: the two packages and `- assets/audio/` under `assets`. `AudioCache` looks in `assets/audio/`, so the source is `AssetSource('ui_tap.wav')`.
 
 ## 10. How to test
 

@@ -210,6 +210,8 @@
   "settingsPauseForDecisions": "Pausar con ofertas y avisos",
   "settingsPauseForDecisionsHelp": "El juego se detiene cuando una mutación gratuita o un aviso importante necesitan tu respuesta.",
   "settingsHaptics": "Vibración",
+  "settingsSound": "Sonidos",
+  "settingsSoundHelp": "Sonidos breves y un fondo suave. Tu música sigue sonando.",
   "settingsReduceMotion": "Reducir movimiento",
   "settingsReduceMotionSystem": "Igual que el teléfono",
   "settingsReduceMotionOn": "Activado",

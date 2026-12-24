@@ -4,6 +4,9 @@
 /// the rest of the time is dropped.
 const int maxStepsPerFrame = 4;
 
+/// The fastest of the three speeds (1×, 2×, 4×).
+const int topSpeed = 4;
+
 final class TickScheduler {
   TickScheduler({required this.tickSeconds});
 
