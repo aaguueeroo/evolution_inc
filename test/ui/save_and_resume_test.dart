@@ -93,7 +93,7 @@ void main() {
     s.controller
       ..newRun(const OriginId('fire'), Difficulty.gentle)
       ..submit(PlaceLife(s.controller.snapshot.value!.startRegions.first.region))
-      ..advance(perEpoch * 2);
+      ..advance(perEpoch * 3 + 1);
     final major = int.parse(testContent.contentVersion.split('.').first);
     await s.saves.write({...s.controller.simulation!.toSave(), 'contentVersion': '${major + 1}.0.0'});
     s.controller.close();

@@ -37,7 +37,13 @@ Future<void> main() async {
   );
   final services = AppServices(
     content: catalog,
-    controller: GameController(content: catalog, seeds: SecureSeedSource(), ticks: FrameTickSource(), settings: settings, observer: achievements),
+    controller: GameController(
+      content: catalog,
+      seeds: SecureSeedSource(),
+      ticks: FrameTickSource(),
+      settings: settings,
+      observer: achievements,
+    ),
     achievements: achievements,
     settings: settings,
     saves: FileSaveRepository(),

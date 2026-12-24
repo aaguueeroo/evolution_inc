@@ -161,7 +161,7 @@ void main() {
   testWidgets('a finished run: its summary, «Your best era yet», then first in Best eras, read-only from there', (tester) async {
     final (s, _) = await pumpGame(tester);
     await s.bestEras.record(era(score: 10, day: 1));
-    s.controller.advance(testContent.balance.ticksPerEpoch * 3);
+    s.controller.advance(testContent.balance.ticksPerEpoch * 3 + 1);
     s.controller.submit(const EndRun());
     await tester.pumpAndSettle();
     expect(find.byType(SummaryView), findsOneWidget);
