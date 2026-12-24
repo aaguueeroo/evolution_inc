@@ -1437,7 +1437,7 @@
       }
     }
   },
-  "summaryCauseDwindled": "its last population grew too small to last",
+  "summaryCauseDwindled": "too few were left to carry on",
   "summaryCauseOther": "it lost its last population",
   "summaryFactsShort": "{origin} · {difficulty} · seed {seed}",
   "@summaryFactsShort": {

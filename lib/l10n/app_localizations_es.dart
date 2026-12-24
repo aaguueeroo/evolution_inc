@@ -544,7 +544,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String bannerGeneReady(String gene) {
-    return '$gene está listo.';
+    return 'Gen listo: $gene.';
   }
 
   @override
@@ -641,7 +641,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String bannerEventEnded(String event, String inRegion) {
-    return 'Ha terminado $event$inRegion';
+    return 'Terminó $event$inRegion';
   }
 
   @override
@@ -1451,8 +1451,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get summaryCauseDwindled =>
-      'su última población quedó demasiado pequeña para durar';
+  String get summaryCauseDwindled => 'quedaron muy pocos para seguir adelante';
 
   @override
   String get summaryCauseOther => 'perdió su última población';

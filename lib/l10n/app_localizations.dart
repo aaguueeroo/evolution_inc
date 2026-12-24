@@ -2201,7 +2201,7 @@ abstract class AppLocalizations {
   /// No description provided for @summaryCauseDwindled.
   ///
   /// In en, this message translates to:
-  /// **'its last population grew too small to last'**
+  /// **'too few were left to carry on'**
   String get summaryCauseDwindled;
 
   /// No description provided for @summaryCauseOther.
