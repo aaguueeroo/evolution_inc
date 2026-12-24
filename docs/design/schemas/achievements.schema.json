@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "assets/data/achievements.json",
+  "description": "Achievements (docs/design/10-achievements.md, CR-20). Read by the app only: no rule of the simulation reads it, and it is not part of the content hash. Content order is the order on screen and of the nudge: first, middle, hard. Cross-file checks: README.md A-01..A-08.",
+  "type": "object",
+  "required": ["schemaVersion", "achievements"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "$ref": "common.schema.json#/$defs/schemaRef" },
+    "schemaVersion": { "const": 1 },
+    "achievements": {
+      "type": "array",
+      "minItems": 18,
+      "maxItems": 40,
+      "items": { "$ref": "#/$defs/achievement" }
+    }
+  },
+  "$defs": {
+    "stage": { "enum": ["complex_life", "society", "civilization"] },
+    "difficulty": { "enum": ["gentle", "normal", "harsh"] },
+    "achievement": {
+      "type": "object",
+      "required": ["id", "tier", "hidden", "at", "all", "name", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "tier": {
+          "description": "The curve: first (a first era can earn it), middle, hard.",
+          "enum": ["first", "middle", "hard"]
+        },
+        "hidden": {
+          "description": "The notebook shows only that it exists until it is earned; it is never the nudge.",
+          "type": "boolean"
+        },
+        "at": { "$ref": "#/$defs/moment" },
+        "era": { "$ref": "#/$defs/era" },
+        "all": {
+          "description": "Conditions that must hold together at that moment. Empty: reaching the moment is enough.",
+          "type": "array",
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/condition" }
+        },
+        "name": { "$ref": "common.schema.json#/$defs/localizedText" },
+        "description": { "$ref": "common.schema.json#/$defs/localizedText" }
+      }
+    },
+    "moment": {
+      "description": "When the conditions are checked (ACH-3).",
+      "oneOf": [
+        {
+          "description": "After every tick and every command.",
+          "type": "object",
+          "required": ["moment"],
+          "additionalProperties": false,
+          "properties": { "moment": { "const": "any" } }
+        },
+        {
+          "description": "The tick a stage is reached.",
+          "type": "object",
+          "required": ["moment", "stage"],
+          "additionalProperties": false,
+          "properties": { "moment": { "const": "stage_reached" }, "stage": { "$ref": "#/$defs/stage" } }
+        },
+        {
+          "description": "The tick an event ends.",
+          "type": "object",
+          "required": ["moment", "event"],
+          "additionalProperties": false,
+          "properties": {
+            "moment": { "const": "event_ended" },
+            "event": { "$ref": "common.schema.json#/$defs/id" }
+          }
+        },
+        {
+          "description": "The era ran its full length with the species alive (outcome era_end).",
+          "type": "object",
+          "required": ["moment"],
+          "additionalProperties": false,
+          "properties": { "moment": { "const": "era_end" } }
+        }
+      ]
+    },
+    "era": {
+      "description": "Which eras count. Absent: all.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "origin": { "$ref": "common.schema.json#/$defs/id" },
+        "minDifficulty": { "$ref": "#/$defs/difficulty" }
+      }
+    },
+    "condition": {
+      "oneOf": [
+        { "$ref": "#/$defs/regions" },
+        { "$ref": "#/$defs/genes" },
+        { "$ref": "#/$defs/history" },
+        { "$ref": "#/$defs/comeback" },
+        { "$ref": "#/$defs/notebook" }
+      ]
+    },
+    "regions": {
+      "description": "Regions where the player has a settled population now.",
+      "type": "object",
+      "required": ["kind"],
+      "minProperties": 2,
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "regions" },
+        "min": { "type": "integer", "minimum": 1 },
+        "max": { "type": "integer", "minimum": 1 },
+        "include": {
+          "description": "All of these are among them.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/$defs/id" }
+        }
+      }
+    },
+    "genes": {
+      "description": "Genes the species has now (owned or dropping; not developing).",
+      "type": "object",
+      "required": ["kind"],
+      "minProperties": 2,
+      "additionalProperties": false,
+      "dependentRequired": { "trait": ["minLevel"], "minLevel": ["trait"] },
+      "properties": {
+        "kind": { "const": "genes" },
+        "max": { "description": "At most this many.", "type": "integer", "minimum": 1 },
+        "combinations": { "description": "At least this many combination genes.", "type": "integer", "minimum": 1 },
+        "trait": { "$ref": "common.schema.json#/$defs/id" },
+        "minLevel": { "description": "Level of `trait`, origin bias included.", "type": "integer", "minimum": 1 }
+      }
+    },
+    "history": {
+      "description": "What happened earlier in this era: `steps` in this order (other things may happen between them), and nothing in `without`.",
+      "type": "object",
+      "required": ["kind"],
+      "minProperties": 2,
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "history" },
+        "steps": { "type": "array", "minItems": 1, "maxItems": 6, "items": { "$ref": "#/$defs/happening" } },
+        "without": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/happening" } }
+      }
+    },
+    "happening": {
+      "type": "object",
+      "required": ["what"],
+      "additionalProperties": false,
+      "properties": {
+        "what": {
+          "enum": [
+            "event_warned",
+            "event_started",
+            "event_ended",
+            "rival_arrived",
+            "rival_extinct",
+            "trait_developed",
+            "trait_dropped"
+          ]
+        },
+        "ref": {
+          "description": "The event, rival or trait. Absent: any.",
+          "$ref": "common.schema.json#/$defs/id"
+        }
+      }
+    },
+    "comeback": {
+      "description": "From Complex life on, the total population fell to `share` of its peak or less, and is now above that peak.",
+      "type": "object",
+      "required": ["kind", "share"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "comeback" },
+        "share": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 }
+      }
+    },
+    "notebook": {
+      "description": "Entries in the field notebook, across eras: genes developed, or origins that reached `stage` at `minDifficulty` or above.",
+      "type": "object",
+      "required": ["kind", "page"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "notebook" },
+        "page": { "enum": ["genes", "origins"] },
+        "stage": { "$ref": "#/$defs/stage" },
+        "minDifficulty": { "$ref": "#/$defs/difficulty" },
+        "count": { "description": "How many entries. Absent: every entry of the page.", "type": "integer", "minimum": 1 }
+      },
+      "if": { "properties": { "page": { "const": "origins" } } },
+      "then": { "required": ["stage"] },
+      "else": { "not": { "anyOf": [{ "required": ["stage"] }, { "required": ["minDifficulty"] }] } }
+    }
+  }
+}
