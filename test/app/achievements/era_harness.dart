@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:evolution_inc/app/achievements/achievement_defs.dart';
 import 'package:evolution_inc/app/achievements/achievement_observer.dart';
 import 'package:evolution_inc/app/achievements/notebook.dart';
@@ -89,7 +91,7 @@ final class TickClock implements Clock {
 /// The app's services over [saves] and [notebook], as after a start.
 Future<AppServices> startApp({
   required MemorySaveRepository saves,
-  required MemoryNotebookRepository notebook,
+  required NotebookRepository notebook,
   LeaderboardRepository? leaderboard,
 }) async {
   final clock = TickClock();
@@ -102,6 +104,24 @@ Future<AppServices> startApp({
   clock.services = s;
   await s.runs.start();
   return s;
+}
+
+/// A notebook whose writes take as long as the test wants: while [held], none
+/// reaches [saved].
+final class SlowNotebookRepository implements NotebookRepository {
+  final MemoryNotebookRepository _file = MemoryNotebookRepository();
+  Completer<void>? held;
+
+  Map<String, Object?>? get saved => _file.saved;
+
+  @override
+  Future<Notebook> load() => _file.load();
+
+  @override
+  Future<void> store(Notebook book) async {
+    if (held case final held?) await held.future;
+    await _file.store(book);
+  }
 }
 
 typedef Timed = ({int tick, Command command});

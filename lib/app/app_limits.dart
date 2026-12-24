@@ -4,6 +4,7 @@
 /// Best eras keeps this many entries of each difficulty level, by score.
 const int leaderboardSize = 50;
 
-/// An era the player closes enters Best eras after surviving this many epochs
-/// (RANK-1): Complex life, the first thing worth ranking, comes in the fourth.
+/// An era the player closes in one of its first epochs, this many, doesn't
+/// enter Best eras (RANK-1): Complex life, the first thing worth ranking, comes
+/// in the fourth.
 const int minEraEpochs = 3;

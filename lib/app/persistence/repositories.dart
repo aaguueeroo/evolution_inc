@@ -170,7 +170,8 @@ final class FileNotebookRepository implements NotebookRepository {
     final f = await _file('notebook');
     final tmp = File('${f.path}.tmp');
     await tmp.writeAsString(text, flush: true);
-    if (await f.exists()) await f.rename((await _file('notebook.bak')).path);
+    // Copied, not moved: there is never a moment without `notebook`.
+    if (await f.exists()) await f.copy((await _file('notebook.bak')).path);
     await tmp.rename(f.path);
   }
 }

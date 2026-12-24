@@ -157,7 +157,9 @@ final class RunStore {
     final sim = controller.simulation;
     if (sim == null || sim.snapshot.status != RunStatus.running) return _writes.then((_) => true);
     final json = {...sim.toSave(), _tallyKey: ?achievements.tally?.toJson()};
-    final written = _writes.then((_) => saves.write(json)).then(
+    // The notebook first: a save that already has a moment must never outlive
+    // the notebook that lacks it (ACH-5).
+    final written = _writes.then((_) => achievements.notebook.flush()).then((_) => saves.write(json)).then(
       (_) => true,
       onError: (Object e) {
         debugPrint('save failed: $e');
@@ -239,11 +241,11 @@ final class RunStore {
     final era = _recordOf(snap!, achievements.tally);
     lastEraNews = achievements.notebook.closeEra(achievements.tally?.startedAt);
     lastEra.value = (era, null);
+    // The notebook before anything that says the era is over: a kill in
+    // between plays the last stretch again instead of losing what it earned.
+    await achievements.notebook.flush();
     final rank = await eras.record(era);
     lastEra.value = (era, rank);
-    // Before the slot goes: a kill in between plays the last stretch again
-    // instead of losing what it earned.
-    await achievements.notebook.flush();
     await _writes;
     await saves.clear();
     saved.value = const NoSave();

@@ -192,10 +192,13 @@ final class EraRecord {
   /// The run it is, whatever its score: seeds are drawn from 32 random bits.
   bool isSameRun(EraRecord other) => seed == other.seed && origin == other.origin && difficulty == other.difficulty;
 
-  /// Whether it can enter Best eras (RANK-1): it ended on its own, or lasted
-  /// [minEraEpochs] before the player closed it.
+  /// Whether it can enter Best eras (RANK-1): it ended on its own, or the
+  /// player closed it after the epoch [minEraEpochs], as the game counts them.
   bool get counts =>
-      outcome == RunOutcome.extinct || outcome == RunOutcome.eraEnd || epochsSurvived >= minEraEpochs;
+      outcome == RunOutcome.extinct ||
+      outcome == RunOutcome.eraEnd ||
+      // Without its last epoch, the next to those it lived through.
+      (endEpoch ?? epochsSurvived + 1) > minEraEpochs;
 
   Map<String, Object?> toJson() => {
         'score': score,

@@ -96,11 +96,11 @@ final class Notebook {
       // Everything counts as new again.
     }
     book
-      .._read(json, 'achievements', book._achievements, EarnedAchievement._fromJson)
-      .._read(json, 'genes', book._genes, GeneEntry._fromJson)
-      .._read(json, 'origins', book._origins, _levelsFromJson)
-      .._read(json, 'rivals', book._rivals, _metFromJson)
-      .._read(json, 'events', book._events, _metFromJson);
+      .._read(json, 'achievements', book._achievements, (_, j) => EarnedAchievement._fromJson(j))
+      .._read(json, 'genes', book._genes, (_, j) => GeneEntry._fromJson(j))
+      .._read(json, 'origins', book._origins, book._levelsFromJson)
+      .._read(json, 'rivals', book._rivals, (_, j) => _metFromJson(j))
+      .._read(json, 'events', book._events, (_, j) => _metFromJson(j));
     return book;
   }
 
@@ -122,6 +122,9 @@ final class Notebook {
   /// Entries this version can't read, by section and id: written back as they
   /// were, until the player earns or meets the same again.
   final Map<String, Map<String, Object?>> _unread = {};
+
+  /// The same for one level of an origin, by origin and level.
+  final Map<String, Map<String, Object?>> _unreadLevels = {};
 
   /// By id, in the order earned.
   Iterable<MapEntry<String, EarnedAchievement>> get achievements => _achievements.entries;
@@ -178,22 +181,23 @@ final class Notebook {
   bool isNew(DateTime at) => openedAt == null || at.isAfter(openedAt!);
 
   Map<String, Object?> toJson() {
-    Map<String, Object?> section<T>(String name, Map<String, T> entries, Object? Function(T) toJson) => {
+    Map<String, Object?> section<T>(String name, Map<String, T> entries, Object? Function(String id, T) toJson) => {
       ...?_unread[name],
-      for (final e in entries.entries) e.key: toJson(e.value),
+      for (final e in entries.entries) e.key: toJson(e.key, e.value),
     };
-    Object? met(FirstMet m) => {'at': _text(m.at), if (m.origin != null) 'origin': m.origin!.value};
+    Object? met(String _, FirstMet m) => {'at': _text(m.at), if (m.origin != null) 'origin': m.origin!.value};
     return {
       'schemaVersion': notebookSchemaVersion,
       if (openedAt != null) 'openedAt': _text(openedAt!),
       if (lastNudge != null) 'lastNudge': lastNudge,
       if (recovered) 'recovered': true,
-      'achievements': section('achievements', _achievements, (a) => a._toJson()),
-      'genes': section('genes', _genes, (g) => g._toJson()),
+      'achievements': section('achievements', _achievements, (_, a) => a._toJson()),
+      'genes': section('genes', _genes, (_, g) => g._toJson()),
       'origins': section(
         'origins',
         _origins,
-        (levels) => {
+        (id, levels) => {
+          ...?_unreadLevels[id],
           for (final e in levels.entries) e.key.id: {'stage': e.value.stage.id, 'at': _text(e.value.at)},
         },
       ),
@@ -202,16 +206,30 @@ final class Notebook {
     };
   }
 
-  void _read<T>(Map<Object?, Object?> json, String name, Map<String, T> into, T Function(Map<String, Object?>) parse) {
+  void _read<T>(Map<Object?, Object?> json, String name, Map<String, T> into, T Function(String id, Map<String, Object?>) parse) {
     final section = json[name] ?? const <String, Object?>{};
     if (section is! Map) throw FormatException('the notebook\'s $name are not an object');
     for (final MapEntry(key: id as String, :value) in section.entries) {
       try {
-        into[id] = parse((value! as Map).cast<String, Object?>());
+        into[id] = parse(id, (value! as Map).cast<String, Object?>());
       } on Object {
         (_unread[name] ??= {})[id] = value;
       }
     }
+  }
+
+  /// Level by level: one that can't be read doesn't hide the others.
+  Map<Difficulty, OriginEntry> _levelsFromJson(String id, Map<String, Object?> j) {
+    final levels = <Difficulty, OriginEntry>{};
+    for (final MapEntry(:key, :value) in j.entries) {
+      try {
+        final entry = value! as Map;
+        levels[Difficulty.tryFromId(key)!] = (stage: Stage.fromId(entry['stage']! as String), at: _date(entry['at'])!);
+      } on Object {
+        (_unreadLevels[id] ??= {})[key] = value;
+      }
+    }
+    return levels;
   }
 
   static bool _putNew<T>(Map<String, T> entries, String id, T entry) {
@@ -228,14 +246,6 @@ DateTime? _firstOf(Map<Difficulty, OriginEntry> levels) {
   }
   return first;
 }
-
-Map<Difficulty, OriginEntry> _levelsFromJson(Map<String, Object?> j) => {
-  for (final MapEntry(:key, :value) in j.entries)
-    Difficulty.tryFromId(key)!: (
-      stage: Stage.fromId((value! as Map)['stage']! as String),
-      at: _date((value as Map)['at'])!,
-    ),
-};
 
 FirstMet _metFromJson(Map<String, Object?> j) => (at: _date(j['at'])!, origin: _origin(j['origin']));
 

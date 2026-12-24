@@ -1,6 +1,7 @@
 @Timeout(Duration(minutes: 3))
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -131,6 +132,33 @@ void main() {
     expect(told, isNot(contains('complex_life')));
     expect(s.runs.lastEraNews!.achievements.map((a) => a.id), contains('complex_life'));
     expect(saves.saved, isNull);
+  });
+
+  test('a kill while the notebook is still being written loses nothing: the save waits for it', () async {
+    final saves = MemorySaveRepository();
+    final book = SlowNotebookRepository();
+    var s = await startApp(saves: saves, notebook: book);
+    s.controller
+      ..newRun(const OriginId('water'), Difficulty.gentle, seed: 7)
+      ..submit(const PlaceLife(RegionId('brimming_basin')))
+      ..advance(5);
+    await s.runs.save();
+    book.held = Completer(); // never written: the app is killed before
+    while (!s.notebook.book.isEarned('complex_life')) {
+      s.controller.advance(1);
+    }
+    unawaited(s.runs.save());
+    await pumpEventQueue();
+    s.runs.dispose();
+
+    book.held = null;
+    s = await startApp(saves: saves, notebook: book);
+    s.runs.resumeSaved();
+    while (s.controller.snapshot.value!.epoch < 6) {
+      s.controller.advance(1);
+    }
+    await s.runs.save();
+    expect((book.saved!['achievements']! as Map).keys, contains('complex_life'));
   });
 
   test('the engine loads a save with a tally, without one, and with a broken one', () async {

@@ -120,12 +120,15 @@ void main() {
       (json['genes'] as Map)['stone_sinew'] = {'seen': 'yesterday'};
       (json['origins'] as Map)['air'] = {
         'brutal': {'stage': 'society', 'at': '2026-12-24T00:00:00.000Z'},
+        'harsh': {'stage': 'society', 'at': '2026-12-24T00:00:00.000Z'},
+        'normal': {'stage': 'nonsense'},
       };
       file('notebook').writeAsStringSync(jsonEncode(json));
       final book = await repository.load();
       expect(book.recovered, isFalse);
       expect(book.gene(const GeneId('stone_sinew')), isNull);
       expect(book.gene(const GeneId('ember_skin'))!.developed, at);
+      expect(book.origin(const OriginId('air')).keys, [Difficulty.harsh], reason: 'the levels it can read');
       expect(book.toJson(), json);
       final count = NotebookView.of(book, testAchievements, testContent).geneCount;
       expect(count, (written: 1, total: testContent.genes.length));

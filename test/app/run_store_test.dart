@@ -261,7 +261,7 @@ void main() {
       return s.runs.lastEra.value!;
     }
 
-    for (final (ticks, counts) in [(5, false), (perEpoch * 3, false), (perEpoch * 3 + 1, true)]) {
+    for (final (ticks, counts) in [(5, false), (perEpoch * 3 - 1, false), (perEpoch * 3, true)]) {
       final (era, rank) = await closedAfter(ticks);
       expect(era.counts, counts, reason: 'after $ticks ticks');
       expect(rank, counts ? 1 : null, reason: 'after $ticks ticks');
