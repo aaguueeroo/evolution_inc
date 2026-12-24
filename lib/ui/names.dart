@@ -36,6 +36,9 @@ final class Names {
 
   String region(RegionId id) => _content.regionById[id]?.name.inLanguage(_lang) ?? id.value;
   String event(EventId id) => _content.eventById[id]?.name.inLanguage(_lang) ?? id.value;
+
+  /// An event in the middle of a sentence, with its article: «the Blight».
+  String eventInSentence(EventId id) => _content.eventById[id]?.nameInSentence.inLanguage(_lang) ?? id.value;
   String gene(GeneId id) => _content.geneById[id]?.name.inLanguage(_lang) ?? id.value;
   String trait(TraitId id) => _content.traitById[id]?.name.inLanguage(_lang) ?? id.value;
   String rival(RivalId id) => _content.rivalById[id]?.name.inLanguage(_lang) ?? id.value;
@@ -54,12 +57,15 @@ final class Names {
   String? place(EventTargetRef t) => t.region != null ? region(t.region!) : (t.route != null ? route(t.route!) : null);
 
   /// [cause] inside a sentence («You've left Pale Crown: too few to last»):
-  /// lower case first, unless it starts with an event's name.
+  /// lower case first.
   String causeInSentence(Cause c) {
     final s = cause(c);
-    final named = c.kind == CauseKind.event ||
-        ((c.kind == CauseKind.climateShift || c.kind == CauseKind.globalClimate) && (c.ref ?? '').isNotEmpty);
-    return named || s.isEmpty ? s : s[0].toLowerCase() + s.substring(1);
+    return s.isEmpty ? s : s[0].toLowerCase() + s.substring(1);
+  }
+
+  String _eventCause(String ref) {
+    final s = l10n.causeEvent(eventInSentence(EventId(ref)));
+    return s[0].toUpperCase() + s.substring(1);
   }
 
   /// A cause row's label (07 §7).
@@ -72,14 +78,14 @@ final class Names {
       CauseKind.cold => l10n.causeCold,
       CauseKind.hunger => l10n.causeHunger,
       CauseKind.predation => l10n.causePredation(rival(RivalId(ref))),
-      CauseKind.event => l10n.causeEvent(event(EventId(ref))),
+      CauseKind.event => _eventCause(ref),
       CauseKind.migrationIn => l10n.causeMigrationIn(region(RegionId(ref))),
       CauseKind.migrationOut => l10n.causeMigrationOut(region(RegionId(ref))),
       CauseKind.transit => l10n.causeTransit,
       CauseKind.dwindled => l10n.causeDwindled,
       CauseKind.mutation => l10n.causeMutation,
       CauseKind.placement => l10n.causePlacement,
-      CauseKind.climateShift || CauseKind.globalClimate => ref.isEmpty ? l10n.causeNatural : event(EventId(ref)),
+      CauseKind.climateShift || CauseKind.globalClimate => ref.isEmpty ? l10n.causeNatural : _eventCause(ref),
     };
   }
 }

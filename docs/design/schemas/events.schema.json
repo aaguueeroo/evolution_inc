@@ -36,6 +36,7 @@
         "target",
         "effects",
         "name",
+        "nameInSentence",
         "description"
       ],
       "additionalProperties": false,
@@ -95,6 +96,11 @@
           "$ref": "common.schema.json#/$defs/nonNegativeInt"
         },
         "name": {
+          "description": "On its own: titles, chips and the news.",
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "nameInSentence": {
+          "description": "Inside a sentence: the name with its article, in lower case (V-22).",
           "$ref": "common.schema.json#/$defs/localizedText"
         },
         "description": {

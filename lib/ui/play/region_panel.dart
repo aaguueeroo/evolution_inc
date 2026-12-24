@@ -43,7 +43,7 @@ final class RegionPanel extends StatelessWidget {
       for (final e in active) {
         for (final x in services.content.eventById[e.event]!.effects) {
           if ((dial == Dial.temperature && x is GlobalClimateEffect) || (x is DialDeltaEffect && x.dial == dial)) {
-            return names.event(e.event);
+            return names.eventInSentence(e.event);
           }
         }
       }

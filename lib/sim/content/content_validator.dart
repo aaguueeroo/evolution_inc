@@ -19,7 +19,7 @@ final class ContentIssue {
   String toString() => '${level.name.toUpperCase()} $rule: $message';
 }
 
-/// The cross-file content rules V-01..V-21 (docs/design/schemas/README.md).
+/// The cross-file content rules V-01..V-22 (docs/design/schemas/README.md).
 /// Shapes and structural ranges are checked while parsing (ContentCatalog).
 final class ContentValidator {
   ContentValidator(this.c);
@@ -60,6 +60,7 @@ final class ContentValidator {
     _v19();
     _v20();
     _v21();
+    _v22();
   }
 
   // ---- world ----------------------------------------------------------------
@@ -517,6 +518,7 @@ final class ContentValidator {
     }
     for (final e in c.events) {
       check('event ${e.id.value} name', e.name);
+      check('event ${e.id.value} name in a sentence', e.nameInSentence);
       check('event ${e.id.value} description', e.description);
       check('event ${e.id.value} warning', e.warningText);
     }
@@ -614,6 +616,24 @@ final class ContentValidator {
     final births = b.kBirth * (1 - b.kT) * _always(ModifierKey.births);
     final deaths = b.kNatural + b.kStress * _always(ModifierKey.stressDeaths);
     if (births <= deaths) _warn('V-21', 'a fully fed population at stress 1 cannot grow: no hard but survivable places (I-11)');
+  }
+
+  // ---- texts ----------------------------------------------------------------
+
+  static const _articles = {
+    'en': ['the'],
+    'es': ['el', 'la', 'los', 'las'],
+  };
+
+  void _v22() {
+    for (final e in c.events) {
+      for (final MapEntry(key: language, value: articles) in _articles.entries) {
+        final name = e.name.inLanguage(language), inSentence = e.nameInSentence.inLanguage(language);
+        if (!articles.any((a) => inSentence == '$a $name')) {
+          _error('V-22', '${e.id.value}: "$inSentence" is not its "$language" name after an article');
+        }
+      }
+    }
   }
 
   // ---- helpers -------------------------------------------------------------

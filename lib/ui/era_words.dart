@@ -63,7 +63,7 @@ String _lastCause(BuildContext context, Cause? c) {
     CauseKind.predation => l10n.summaryCausePredation(names.rival(RivalId(ref))),
     CauseKind.event ||
     CauseKind.climateShift ||
-    CauseKind.globalClimate when ref.isNotEmpty => l10n.summaryCauseEvent(names.event(EventId(ref))),
+    CauseKind.globalClimate when ref.isNotEmpty => l10n.summaryCauseEvent(names.eventInSentence(EventId(ref))),
     CauseKind.dwindled => l10n.summaryCauseDwindled,
     _ => l10n.summaryCauseOther,
   };

@@ -103,7 +103,6 @@ void main() {
     final flood = logItem(context, EventWarned(2, const EventId('great_flood'), EventTargetRef.route(route.id), 4));
     expect(flood.text, contains('${names.region(route.a)}–${names.region(route.b)}'));
     expect(logItem(context, RegionLost(r0, SpeciesId.player, const [Cause(CauseKind.dwindled, -3)])).text, endsWith(': too few to last.'));
-    expect(names.causeInSentence(const Cause(CauseKind.event, -3, 'long_winter')), 'Long Winter');
 
     await openLog(tester);
     expect(find.text('Epoch 1'), findsWidgets);

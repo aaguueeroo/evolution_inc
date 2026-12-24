@@ -1,6 +1,6 @@
 // Immutable content definitions (architecture §3.1), parsed from
 // assets/data/*.json with the structural ranges of the schemas and spec §4.2.
-// Cross-file rules (V-01..V-21) live in content_validator.dart.
+// Cross-file rules (V-01..V-22) live in content_validator.dart.
 
 import 'dart:math' show min;
 
@@ -637,6 +637,7 @@ final class EventDef {
     required this.effects,
     required this.deck,
     required this.name,
+    required this.nameInSentence,
     required this.description,
     required this.warningText,
   });
@@ -668,6 +669,7 @@ final class EventDef {
             )
           : null,
       name: LocalizedText.fromJson(j['name']),
+      nameInSentence: LocalizedText.fromJson(j['nameInSentence']),
       description: LocalizedText.fromJson(j['description']),
       warningText: warnText == null ? null : LocalizedText.fromJson(warnText),
     );
@@ -687,6 +689,9 @@ final class EventDef {
   /// Present only for deck events (EVT-2).
   final DeckRules? deck;
   final LocalizedText name;
+
+  /// With its article, for the middle of a sentence («the Blight», V-22).
+  final LocalizedText nameInSentence;
   final LocalizedText description;
   final LocalizedText? warningText;
 }

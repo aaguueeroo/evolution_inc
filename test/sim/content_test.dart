@@ -65,6 +65,7 @@ void main() {
     'V-19': mutated(files, 'balance.json', (j) => j['contentVersion'] = '1.0'),
     'V-20': mutated(files, 'balance.json', (j) => j['pickupTtlTicks'] = (j['pickupEveryTicks'] as int) + 1),
     'V-21': mutated(files, 'balance.json', (j) => _level(j, 'gentle')['eventChance'] = 1.1),
+    'V-22': mutated(files, 'events.json', (j) => byId(j, 'events', 'blight')['nameInSentence'] = {'en': 'the Blight', 'es': 'Plaga'}),
   };
 
   for (final MapEntry(key: rule, value: broken) in fixtures.entries) {

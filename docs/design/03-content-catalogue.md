@@ -242,23 +242,23 @@ Flavor (EN): Spark Nodes "Tiny charged knots that remember where the food was." 
 
 ### 6.1 Scheduled (from `world.json`)
 
-| Event (EN / ES) | Target | Duration | Effect | Warned | Text (EN) |
-|---|---|---|---|---|---|
-| Long Winter / Largo Invierno | world | 4 epochs | Global climate −1 | yes | "The Long Winter starts next epoch: every region one step colder for four epochs." |
-| Warm Pulse / Pulso Cálido | world | 3 epochs | Global climate +1 | yes | "The Warm Pulse starts next epoch: every region one step hotter for three epochs." |
-| Land Bridge / Puente de Tierra | `drift_basin` | instant | Route opens for good | yes | "Next epoch the channel silts up: the Land Bridge will join Chill Drift and Brimming Basin." |
-| Great Flood / Gran Crecida | `basin_flats` | 4 epochs | Route closed | yes | "Next epoch the Great Flood closes the route between Brimming Basin and Glare Flats for four epochs." |
+| Event (EN / ES) | In a sentence | Target | Duration | Effect | Warned | Text (EN) |
+|---|---|---|---|---|---|---|
+| Long Winter / Largo Invierno | the Long Winter / el Largo Invierno | world | 4 epochs | Global climate −1 | yes | "The Long Winter starts next epoch: every region one step colder for four epochs." |
+| Warm Pulse / Pulso Cálido | the Warm Pulse / el Pulso Cálido | world | 3 epochs | Global climate +1 | yes | "The Warm Pulse starts next epoch: every region one step hotter for three epochs." |
+| Land Bridge / Puente de Tierra | the Land Bridge / el Puente de Tierra | `drift_basin` | instant | Route opens for good | yes | "Next epoch the channel silts up: the Land Bridge will join Chill Drift and Brimming Basin." |
+| Great Flood / Gran Crecida | the Great Flood / la Gran Crecida | `basin_flats` | 4 epochs | Route closed | yes | "Next epoch the Great Flood closes the route between Brimming Basin and Glare Flats for four epochs." |
 
 ### 6.2 Deck (drawn with 50% chance per epoch from epoch 3; weight = base × stage × era band)
 
-| Event (EN / ES) | Category | Target | Duration | Effect | Warned | Base | By stage (C, CL, S, Civ) | By band (early, mid, late) | Min epoch | Max | Cooldown |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Drought / Sequía | food | a region with Food ≥ 3, inhabited | 2 | Food −2 (temporary; extra stock spoils) | yes | 3 | 0.5, 1, 1, 1 | 0.8, 1, 1.2 | 3 | 3 | 3 |
-| Mineral Bloom / Floración Mineral | food | a region with Food ≤ 4 | 2 | Food +2 (temporary) | no | 2.5 | 1, 1, 1, 1 | 1.2, 1, 0.7 | 3 | 3 | 2 |
-| Eruption / Erupción | disaster | an inhabited region with T ≥ 0 and Terrain ≥ 1 | 1 | 25% of every population there at once; stock ×0.3; Temperature +1 for the epoch | yes | 2 | 0.3, 1, 1, 1 | 0.6, 1, 1.4 | 5 | 2 | 4 |
-| Blight / Plaga | disease | an inhabited region | 1 | 0.4% per tick × crowding (about 30% over the epoch at capacity) | yes | 2 | 0, 1, 1.3, 1.3 | 0.5, 1, 1.3 | 6 | 2 | 5 |
-| Uplift / Levantamiento | disaster | a region with Terrain ≤ 2 | instant | Terrain +1 for good | yes | 1 | 1, 1, 1, 1 | 0.8, 1, 1 | 4 | 2 | 6 |
-| Burning Hail / Granizo Ardiente | cosmic | every region | instant | 20% of every population; stock ×0.5 | yes | 1.5 | 0, 0.5, 1, 1 | 0, 0, 1 | 17 | 1 | 0 |
+| Event (EN / ES) | In a sentence | Category | Target | Duration | Effect | Warned | Base | By stage (C, CL, S, Civ) | By band (early, mid, late) | Min epoch | Max | Cooldown |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Drought / Sequía | the Drought / la Sequía | food | a region with Food ≥ 3, inhabited | 2 | Food −2 (temporary; extra stock spoils) | yes | 3 | 0.5, 1, 1, 1 | 0.8, 1, 1.2 | 3 | 3 | 3 |
+| Mineral Bloom / Floración Mineral | the Mineral Bloom / la Floración Mineral | food | a region with Food ≤ 4 | 2 | Food +2 (temporary) | no | 2.5 | 1, 1, 1, 1 | 1.2, 1, 0.7 | 3 | 3 | 2 |
+| Eruption / Erupción | the Eruption / la Erupción | disaster | an inhabited region with T ≥ 0 and Terrain ≥ 1 | 1 | 25% of every population there at once; stock ×0.3; Temperature +1 for the epoch | yes | 2 | 0.3, 1, 1, 1 | 0.6, 1, 1.4 | 5 | 2 | 4 |
+| Blight / Plaga | the Blight / la Plaga | disease | an inhabited region | 1 | 0.4% per tick × crowding (about 30% over the epoch at capacity) | yes | 2 | 0, 1, 1.3, 1.3 | 0.5, 1, 1.3 | 6 | 2 | 5 |
+| Uplift / Levantamiento | the Uplift / el Levantamiento | disaster | a region with Terrain ≤ 2 | instant | Terrain +1 for good | yes | 1 | 1, 1, 1, 1 | 0.8, 1, 1 | 4 | 2 | 6 |
+| Burning Hail / Granizo Ardiente | the Burning Hail / el Granizo Ardiente | cosmic | every region | instant | 20% of every population; stock ×0.5 | yes | 1.5 | 0, 0.5, 1, 1 | 0, 0, 1 | 17 | 1 | 0 |
 
 Each deck event changes what a player does next: a Drought warning is a reason to buy Thrift Cells or accept losing a region; an Uplift turns a region into Earth country and makes Mobility worth its upkeep; a Blight punishes regions at capacity, so a player may welcome a smaller population; a Mineral Bloom (unwarned, the only good surprise) invites a quick colony. The harshest events sit late (Burning Hail only in the last band, from epoch 17; Eruption and Blight weighted up), as plan §3.4 asks. The first epochs carry only food events and the rare Uplift, so a new player meets the deck gently (E4).
 
