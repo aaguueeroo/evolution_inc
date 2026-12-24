@@ -8,12 +8,13 @@ import '../sounds.dart';
 import 'buttons.dart';
 import 'pointing_card.dart';
 
-/// True: [confirm]; false: [keep]; null: closed with back. No [confirmSound]
+/// [detail] goes under [body]. True: [confirm]; false: [keep]; null: closed with back. No [confirmSound]
 /// when what it confirms sounds by itself.
 Future<bool?> showConfirmCard(
   BuildContext context, {
   required String title,
   required String body,
+  Widget? detail,
   required String keep,
   required String confirm,
   SoundCue? confirmSound = SoundCue.tap,
@@ -30,6 +31,7 @@ Future<bool?> showConfirmCard(
           Semantics(header: true, child: Text(title, style: AppType.title)),
           const SizedBox(height: AppSpace.s),
           Text(body, style: AppType.body),
+          ?detail,
         ],
       ),
       actions: ButtonPair(

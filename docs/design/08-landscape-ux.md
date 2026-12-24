@@ -368,9 +368,10 @@ One scrolling page, no detents: what matters most is on the first screenful.
   | Dropping | ring in `warning`, emptying | «0.3 epochs» |
   | Combination | double border | as its state |
   | Selected | 2 pt `accent` ring, 2 pt away | — |
+  | Brings the next stage closer | a filled `accent` disc, 20, on the top right corner, with the society's icon in `canvas` (CR-09) | as its state |
 
 - **Pane** (`surface`, scrolls; action pinned):
-  1. Name (`headline`) · 2. effects card (icon + signed text; food need secondary) · 3. **fit now:** ▲ Helps 3 · ● No change 1 · ▼ Hurts 0 (12, semibold); tapping it opens the names of the regions under it · 4. event line when a climate event is warned («Ready before Long Winter starts») · 5. **Good when**, **Bad when** · 6. permanent line (combinations) · 7. flavor (italic) last.
+  1. Name (`headline`) · 2. effects card (icon + signed text; food need secondary) · 3. **fit now:** ▲ Helps 3 · ● No change 1 · ▼ Hurts 0 (12, semibold); tapping it opens the names of the regions under it, and under it what the gene does for the society: its icon and at most two facts (CR-09) · 4. event line when a climate event is warned («Ready before Long Winter starts») · 5. **Good when**, **Bad when** · 6. permanent line (combinations) · 7. flavor (italic) last.
   - **Action, by state:** affordable → primary, two lines: `geneDevelop` + «Ready in 1.0 epochs» (11). Not possible → the same button disabled, its label is the reason. Developing or dropping → 6 pt progress bar + «Ready in 0.4 epochs», no button. Developed → secondary `geneDrop`; required by another → `geneRequiredBy` as text. Unknown → «Not found yet» + one line on how genes are revealed.
   - After Develop the player **stays here**: the node's ring starts, the pane shows the progress, EP drop, `hapticLight`.
 - **Nothing selected** (on opening): the pane shows **Your species**: origin and ability, the 8 traits with pips, upkeep, EP income. Same content as the Species panel. Tapping empty tree space returns to it. `genesNextAffordable` or `genesSlotsBusy` sits on top of it.
@@ -384,7 +385,7 @@ Same slot and width as the region panel; one panel at a time.
 
 **World** (mockups 15, 16): tabs `Stage · Society · Log` (40 high in 48) + close. The World button opens Log when it has a badge, otherwise the last tab used. A dot on the Log tab marks unseen entries.
 
-- **Stage:** current stage (icon, `headline`); «Next: Society»; checklist from `stageProgress`, 48 rows: ✓ or an empty ring, what is needed, what you have, chevron → Genes on that trait. Civilization reached: `stageCivSince`.
+- **Stage:** current stage (icon, `headline`); «Next: Society»; checklist from `stageProgress`, 48 rows: ✓ or an empty ring, what is needed, what you have, chevron → Genes on that trait. Under knowledge: when it will be full at this pace, that it is too slow for the era, or why it stopped (CR-09). Civilization reached: `stageCivSince`.
 - **Society:** status (icon + `headline`); cohesion line, bar with the needed mark, signed terms; knowledge bar and rate; the tip. **Before stage 3:** what a society needs, with a link to the Stage tab.
 - **Log:** as today: groups by epoch, `LogTile` cards. A line about a region selects it and swaps to its panel. Empty: `logEmpty`.
 
@@ -402,7 +403,7 @@ Mockups 12, 13, 14.
 | Route event (Great Flood, Land Bridge) | Its two lands + the route | «Next epoch», icon + name, text, `warning.genes` · `warning.ok` |
 | World event (Long Winter, Warm Pulse, Burning Hail) | Every land, no outline; the camera doesn't move | Same + the tutorial's tip the first time |
 | Rival arrives | Lands its kind can enter, when the snapshot says so; otherwise every land | Its triangle, name, description · one button |
-| Free mutation | Your regions it helps | Gene, effects, fit now, «Comes with», timer · Decline · Accept. Blocked: the reason + Close |
+| Free mutation | Your regions it helps | Gene, effects, fit now, what it does for the society (CR-09), «Comes with», timer · Decline · Accept. Blocked: the reason + Close |
 | Civilization | Your lands | Centered, 420 wide, `accent` border, society icon 48, text · End the era now · **Keep going** |
 
 - `motionMedium`: slides 24 pt from the right and fades in; reduce motion: fades.

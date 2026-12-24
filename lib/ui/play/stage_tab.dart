@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
@@ -80,6 +81,7 @@ final class StageTab extends StatelessWidget {
             _CheckRow(
               // Rounded down, so it never says 100% too early.
               text: l10n.stageCheckKnowledge(f.percent(1), f.percent((knowledge.current / knowledge.required * 100).floor() / 100)),
+              detail: _pace(l10n, snapshot),
               met: knowledge.met,
             ),
           if (cohesion != null)
@@ -93,16 +95,32 @@ final class StageTab extends StatelessWidget {
   }
 }
 
+/// When knowledge will be full at today's pace, or what keeps it from it.
+({String text, bool well})? _pace(AppLocalizations l10n, Snapshot s) {
+  final v = s.society;
+  if (v == null) return null;
+  final left = v.knowledgeTicksLeft;
+  return (
+    text: left == null
+        ? knowledgeStopped(l10n, v)
+        : (v.knowledgeInTime ? l10n.knowledgeFullIn((left / s.ticksPerEpoch).ceil()) : l10n.knowledgeTooSlow),
+    well: v.knowledgeInTime,
+  );
+}
+
 final class _CheckRow extends StatelessWidget {
-  const _CheckRow({required this.text, required this.met, this.onTap});
+  const _CheckRow({required this.text, required this.met, this.detail, this.onTap});
 
   final String text;
+
+  /// Under [text]: how it goes, and whether that is good enough.
+  final ({String text, bool well})? detail;
   final bool met;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => LabelledButton(
-        label: met ? '$text, ${context.l10n.stageCheckDone}' : text,
+        label: [text, if (met) context.l10n.stageCheckDone, ?detail?.text].join(', '),
         onTap: onTap,
         sound: SoundCue.open,
         builder: (onTap) => TapInk(
@@ -125,7 +143,16 @@ final class _CheckRow extends StatelessWidget {
                         ),
                 ),
                 const SizedBox(width: AppSpace.m),
-                Expanded(child: Text(text, style: AppType.body)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(text, style: AppType.body),
+                      if (detail case final d?)
+                        Text(d.text, style: AppType.caption.copyWith(color: d.well ? AppColors.textSecondary : AppColors.warning)),
+                    ],
+                  ),
+                ),
                 if (onTap != null) const GameIconView(GameIcon.chevron, color: AppColors.textSecondary, size: 16),
               ],
             ),

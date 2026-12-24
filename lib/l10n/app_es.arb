@@ -455,5 +455,14 @@
   "summaryTooShort": "No entra en Mejores eras: la cerraste antes de la época {n}.",
   "summaryAgain": "Otra vez {origin}",
   "a11ySummaryAgain": "Otra vez {origin}, {difficulty}, elige dónde empieza la vida",
-  "titleSaveIncompatibleShort": "Tu era guardada es de una versión anterior y no puede continuar. Puedes empezar una nueva."
+  "titleSaveIncompatibleShort": "Tu era guardada es de una versión anterior y no puede continuar. Puedes empezar una nueva.",
+  "societyNeedsIt": "Una sociedad lo necesita",
+  "societyKnowledgeFaster": "Conocimiento un {pct} más rápido",
+  "societyKnowledgeSlower": "Conocimiento un {pct} más lento",
+  "societyStartsKnowledge": "Inicia el conocimiento",
+  "societyRaisesCohesion": "Sube la cohesión",
+  "societyLowersCohesion": "Baja la cohesión",
+  "legendSociety": "Marca de sociedad: acerca la siguiente etapa",
+  "knowledgeFullIn": "{n, plural, one{Llena en menos de una época a este ritmo.} other{Llena en unas {n} épocas a este ritmo.}}",
+  "knowledgeTooSlow": "Demasiado lento para esta era. Algunos genes lo aceleran."
 }

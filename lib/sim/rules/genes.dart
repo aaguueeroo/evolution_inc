@@ -10,6 +10,7 @@ import '../run_types.dart';
 import '../state/run_state.dart';
 import 'derive.dart';
 import 'environment.dart';
+import 'society.dart';
 
 /// The `percent` of the origin's dev_speed ability for [gene], else 100.
 int speedPercent(GeneDef gene, OriginDef? origin) {
@@ -105,16 +106,29 @@ List<GeneDef> newlyRevealable(RunState s, ContentCatalog c) => [
         if (!s.player.revealed.contains(g.id) && g.requires.isNotEmpty && g.requires.every(s.playerSpecies.owned.contains)) g,
     ];
 
+/// PREVIEW-1 for one gene: the player's populations it would help, leave the
+/// same and hurt, and what it would do for the society (CR-09).
+typedef GeneFit = ({
+  int helped,
+  int unchanged,
+  int hurt,
+  List<RegionId> helpedRegions,
+  List<RegionId> hurtRegions,
+  SocietyEffect society,
+});
+
 /// PREVIEW-1's baseline: each player population's growth rate with the
 /// genome as it is. Built once per snapshot and shared by every gene.
 final class PreviewBase {
   PreviewBase(RunState s, ContentCatalog c)
       : _s = s,
         _c = c,
-        _epoch = s.tick ~/ c.balance.ticksPerEpoch {
+        _epoch = s.tick ~/ c.balance.ticksPerEpoch,
+        _now = Genome.of(s.playerSpecies, c, s.tick ~/ c.balance.ticksPerEpoch) {
+    _society = societyInputs(s, _now, c.balance);
     final b = c.balance;
     final sp = s.playerSpecies;
-    final g0 = Genome.of(sp, c, _epoch);
+    final g0 = _now;
     for (final p in sp.populations) {
       final d = effectiveDials(s, s.region(p.region.id), b);
       _pops.add((p: p, dials: d, rate: _rate(g0, unitValues(g0, sp.origin, d, b), p, b)));
@@ -124,11 +138,13 @@ final class PreviewBase {
   final RunState _s;
   final ContentCatalog _c;
   final int _epoch;
+  final Genome _now;
+  late final List<SocietyInput> _society;
   final _pops = <({Population p, EffectiveDials dials, double rate})>[];
 
   /// What owning [gene] now would do to each player population's growth
   /// rate, with last tick's food held fixed.
-  ({int helped, int unchanged, int hurt, List<RegionId> helpedRegions, List<RegionId> hurtRegions}) of(GeneDef gene) {
+  GeneFit of(GeneDef gene) {
     final b = _c.balance;
     final sp = _s.playerSpecies;
     final g1 = Genome.of(sp, _c, _epoch, extraGene: gene);
@@ -144,8 +160,22 @@ final class PreviewBase {
         unchanged++;
       }
     }
-    return (helped: helped.length, unchanged: unchanged, hurt: hurt.length, helpedRegions: helped, hurtRegions: hurt);
+    return (
+      helped: helped.length,
+      unchanged: unchanged,
+      hurt: hurt.length,
+      helpedRegions: helped,
+      hurtRegions: hurt,
+      society: _effect(g1, dropped: false),
+    );
   }
+
+  /// What dropping [gene] would do to the society.
+  SocietyEffect dropping(GeneDef gene) =>
+      _effect(Genome.of(_s.playerSpecies, _c, _epoch, without: gene.id), dropped: true);
+
+  SocietyEffect _effect(Genome then, {required bool dropped}) =>
+      societyEffect(_s, now: _now, then: then, inputs: _society, b: _c.balance, dropped: dropped);
 }
 
 /// GROW-1..3 per unit for [p] with genome [g], holding last tick's gathered

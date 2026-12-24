@@ -1998,4 +1998,44 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get titleSaveIncompatibleShort =>
       'Tu era guardada es de una versión anterior y no puede continuar. Puedes empezar una nueva.';
+
+  @override
+  String get societyNeedsIt => 'Una sociedad lo necesita';
+
+  @override
+  String societyKnowledgeFaster(String pct) {
+    return 'Conocimiento un $pct más rápido';
+  }
+
+  @override
+  String societyKnowledgeSlower(String pct) {
+    return 'Conocimiento un $pct más lento';
+  }
+
+  @override
+  String get societyStartsKnowledge => 'Inicia el conocimiento';
+
+  @override
+  String get societyRaisesCohesion => 'Sube la cohesión';
+
+  @override
+  String get societyLowersCohesion => 'Baja la cohesión';
+
+  @override
+  String get legendSociety => 'Marca de sociedad: acerca la siguiente etapa';
+
+  @override
+  String knowledgeFullIn(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Llena en unas $n épocas a este ritmo.',
+      one: 'Llena en menos de una época a este ritmo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get knowledgeTooSlow =>
+      'Demasiado lento para esta era. Algunos genes lo aceleran.';
 }

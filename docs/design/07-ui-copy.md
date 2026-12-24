@@ -542,6 +542,13 @@ All other `region*`, `route*`, `cause*` and `fedBand*` keys: unchanged. None nam
 | `genesYourSpecies` | | | | removed as a link; `speciesTitle` heads the pane |
 | `blockedNeedsNode`, `blockedStageNode`, `blockedMaxedNode`, `blockedSlotsNode`, `blockedEpNode` | | | | removed |
 | `blockedNeeds`, `blockedStage`, `blockedMaxed`, `blockedSlots`, `blockedEp` | | | 30 | unchanged: the disabled button. They are also the `{status}` a screen reader hears on a locked node, instead of «Locked» |
+| `societyNeedsIt` | A society needs it | Una sociedad lo necesita | 34 | new (CR-09); what a gene does for the society, one line under the fit with the society's icon: at most two of these seven, in this order. ▲ `accent`, ▼ `danger`. Dropping a gene: ▼ |
+| `societyKnowledgeFaster` | Knowledge {pct} faster | Conocimiento un {pct} más rápido | 34 | new (CR-09); not shown when it rounds to 0% |
+| `societyKnowledgeSlower` | Knowledge {pct} slower | Conocimiento un {pct} más lento | 34 | new (CR-09) |
+| `societyStartsKnowledge` | Starts knowledge | Inicia el conocimiento | 34 | new (CR-09); instead of the two above |
+| `societyRaisesCohesion` | Raises cohesion | Sube la cohesión | 34 | new (CR-09) |
+| `societyLowersCohesion` | Lowers cohesion | Baja la cohesión | 34 | new (CR-09) |
+| `legendSociety` | Society mark: it brings the next stage closer | Marca de sociedad: acerca la siguiente etapa | 80 | new (CR-09), proposed by the developer |
 | `listAnd` | {items} and {last} | {items} y {last} | | new helper; `items` are joined with commas. No region name, nor any trait that can come last, starts with an «i» sound, so Spanish «y» is always right |
 
 ### 17.8 World panel
@@ -555,6 +562,8 @@ All other `region*`, `route*`, `cause*` and `fedBand*` keys: unchanged. None nam
 | `societyNotYet` | A society needs Intelligence {level}, Cooperation and Communication: genes of the Mind tree. | Una sociedad necesita Inteligencia {level}, Cooperación y Comunicación: genes de Mente. | 90 | new; `level` from the content |
 | `societySeeStage` | See what's missing | Ver lo que falta | 24 | new; link to the Stage tab |
 | `stageCheckKnowledge` | Knowledge {required} · you have {current} | Conocimiento {required} · tienes {current} | 50 | changed; both are percentages: «Knowledge 100% · you have 82%». Round `current` **down**, so it never says 100% too early |
+| `knowledgeFullIn` | {n, plural, one{Full in under an epoch at this pace.} other{Full in about {n} epochs at this pace.}} | {n, plural, one{Llena en menos de una época a este ritmo.} other{Llena en unas {n} épocas a este ritmo.}} | 60 | new (CR-09); `caption` under the knowledge row of the Stage tab; `n` int, rounded up |
+| `knowledgeTooSlow` | Too slow for this era. Genes can speed it up. | Demasiado lento para esta era. Algunos genes lo aceleran. | 60 | new (CR-09); same place. While it is stopped: `societyKnowledgeStopped` or `societyKnowledgeNoTraits` |
 | `stageCheckCohesion` | Cohesion {required} · you have {current} | Cohesión {required} · tienes {current} | 50 | new row: the snapshot already has this check. Same number format as the Society tab |
 | `stageComplexUnlocks` | Stronger genes are open. The path to a society begins. | Se abren genes más potentes. Empieza el camino a una sociedad. | 80 | changed: tiers have no number on screen, and in Spanish «nivel 3» meant a trait's level |
 | `stageSocietyUnlocks` | The last genes are open. Keep it together and knowledge will grow. | Se abren los últimos genes. Mantenla unida y el conocimiento crecerá. | 80 | changed, same reason |

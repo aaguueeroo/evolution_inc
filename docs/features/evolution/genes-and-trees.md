@@ -20,7 +20,7 @@ How the player's species evolves.
 - **Dropping** (`DropGene`, GENE-7): removes the trait's top level after `DROP_PERCENT` of its development time; no EP back; impossible while another owned gene requires it; combination genes and, through them, their parents' chains are pinned.
 - **EP** (docs/design/01-systems-spec.md §5.10): income from population (`sqrt`) and harsh places each tick; a bonus for reaching a stage (`EpBonus`); and the pickups a player collects on the map (CR-07, spec PICK): one for the first population in each region, which pays itself if left, and small natural-selection ones, which fade.
 - **Free mutations** (OFFER, §5.9): each epoch a chance `K_FREE` of an offer of an eligible gene with a drawback (six kinds in `balance.json`), open for `OFFER_TTL_TICKS`; `AnswerOffer(accept)` re-checks GENE-4 conditions 2–5 and withdraws the offer if one fails; accepted genes develop without a slot. Rivals get offers too, without drawbacks (OFFER-4).
-- **Fit preview** (CR-04, PREVIEW-1 in docs/design/02-architecture.md §9): for every revealed gene not owned, and the offered gene, how many player populations it would help, leave unchanged or hurt now.
+- **Fit preview** (CR-04, PREVIEW-1 in docs/design/02-architecture.md §9): for every revealed gene not owned, and the offered gene, how many player populations it would help, leave unchanged or hurt now; and from Complex life on, what it does for the society (CR-09).
 
 ## How to test
 

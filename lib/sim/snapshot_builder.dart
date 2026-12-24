@@ -176,6 +176,7 @@ final class SnapshotBuilder {
     final owned = display == GeneDisplay.owned;
     final trait = gene.trait;
     final canDrop = owned && trait != null && genes.dropTarget(trait, s, c).gene?.id == gene.id;
+    final preview = buyable ? previews.of(gene) : null;
     final requiredBy = owned ? genes.holderOf(gene.id, sp, c) : null;
     return GeneView(
       id: gene.id,
@@ -187,7 +188,8 @@ final class SnapshotBuilder {
       progress: progress?.done ?? 0,
       ticksLeft: progress?.ticksLeft,
       devTicks: buyable ? genes.devTicksFor(gene, s.origin) : null,
-      preview: buyable ? _preview(previews, gene) : null,
+      preview: preview == null ? null : _preview(preview),
+      society: preview?.society ?? (canDrop ? previews.dropping(gene) : SocietyEffect.none),
       canDrop: canDrop,
       requiredBy: requiredBy,
       dropTicks: owned && trait != null ? genes.dropTicksFor(gene, s.origin, b) : null,
@@ -199,6 +201,7 @@ final class SnapshotBuilder {
     if (offer == null) return null;
     final gene = c.geneById[offer.gene]!;
     final blockedBy = genes.eligibility(gene, s, c, first: 2, last: 5);
+    final preview = previews.of(gene);
     return OfferView(
       gene: offer.gene,
       drawback: offer.drawback,
@@ -206,35 +209,25 @@ final class SnapshotBuilder {
       ticksLeft: offer.expiresAt - s.tick,
       acceptable: blockedBy == null,
       blockedBy: blockedBy,
-      preview: _preview(previews, gene),
+      preview: _preview(preview),
+      society: preview.society,
     );
   }
 
-  GenePreview _preview(genes.PreviewBase previews, GeneDef gene) {
-    final p = previews.of(gene);
-    return GenePreview(
+  GenePreview _preview(genes.GeneFit p) => GenePreview(
       helped: p.helped,
       unchanged: p.unchanged,
       hurt: p.hurt,
       helpedRegions: p.helpedRegions,
       hurtRegions: p.hurtRegions,
     );
-  }
 
   /// SOC-2/3 as of the last tick: each population's start-of-tick size and
   /// fed ratio from its last report, with today's genome.
   SocietyView? _society(RunState s, Genome genome) {
     final society = s.society;
     if (society == null) return null;
-    final inputs = <SocietyInput>[
-      for (final p in s.playerSpecies.populations)
-        if (p.last case final last? when last.sizeLastTick > 0)
-          (
-            size: last.sizeLastTick,
-            fed: last.fed,
-            fedRef: fedReference(sigmaStar(genome, unitValues(genome, s.origin, effectiveDials(s, s.region(p.region.id), b), b), b)),
-          ),
-    ];
+    final inputs = societyInputs(s, genome, b);
     final terms = cohesionTerms(inputs, genome, settledRegions(s), b);
     final total = inputs.fold(0.0, (a, p) => a + p.size);
     final double perTick;
@@ -246,6 +239,7 @@ final class SnapshotBuilder {
     } else {
       perTick = -society.knowledge * b.kDecay;
     }
+    final ticksLeft = society.status == SocietyStatus.civilized ? null : ticksToCivilization(society.knowledge, perTick, b);
     return SocietyView(
       status: society.status,
       cohesion: society.cohesion,
@@ -254,6 +248,8 @@ final class SnapshotBuilder {
       knowledge: society.knowledge,
       knowledgeMax: b.kCiv,
       knowledgePerTick: perTick,
+      knowledgeTicksLeft: ticksLeft,
+      knowledgeInTime: ticksLeft != null && ticksLeft <= b.eraTicks - s.tick,
       cohesionTerms: [
         CohesionTerm(CohesionTermKind.base, terms.base),
         CohesionTerm(CohesionTermKind.cooperation, terms.cooperation),
@@ -277,11 +273,7 @@ final class SnapshotBuilder {
           ),
         ],
       Stage.complexLife => [
-          for (final (trait, needed) in [
-            (Traits.intelligence, b.socInt),
-            (Traits.cooperation, b.socCoop),
-            (Traits.communication, b.socComm),
-          ])
+          for (final (trait, needed) in societyNeeds(b))
             StageCheck(
               kind: StageCheckKind.trait,
               required: needed.toDouble(),

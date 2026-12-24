@@ -2060,5 +2060,35 @@
       }
     }
   },
-  "titleSaveIncompatibleShort": "Your saved era is from an older version and can't continue. You can start a new one."
+  "titleSaveIncompatibleShort": "Your saved era is from an older version and can't continue. You can start a new one.",
+  "societyNeedsIt": "A society needs it",
+  "societyKnowledgeFaster": "Knowledge {pct} faster",
+  "@societyKnowledgeFaster": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "societyKnowledgeSlower": "Knowledge {pct} slower",
+  "@societyKnowledgeSlower": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "societyStartsKnowledge": "Starts knowledge",
+  "societyRaisesCohesion": "Raises cohesion",
+  "societyLowersCohesion": "Lowers cohesion",
+  "legendSociety": "Society mark: it brings the next stage closer",
+  "knowledgeFullIn": "{n, plural, one{Full in under an epoch at this pace.} other{Full in about {n} epochs at this pace.}}",
+  "@knowledgeFullIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "knowledgeTooSlow": "Too slow for this era. Genes can speed it up."
 }

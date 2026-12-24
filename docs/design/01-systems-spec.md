@@ -545,6 +545,14 @@ The drop takes `max(1, ceilDiv(devTicks · DROP_PERCENT · speedPercent, 10000))
 
 Modifier keys (closed): `upkeep` (DER-1), `births` (GROW-1), `starvation` (GROW-2), `stress_deaths` (GROW-2), `migration` (MIG-3), `transit_loss` (MIG-5), `predation_loss` (PRED-1), `knowledge` (SOC-3), `cohesion` (SOC-2 gain terms). `M_key` = product of the factors of every owned gene and every active timed modifier with that key (1 if none). Free-mutation drawbacks reuse the same keys (OFFER-3).
 
+**PREVIEW-1 What a gene would do now** (CR-04, CR-09; read-only, never saved, no balance effect). For every revealed gene the player doesn't own, and for the gene on offer:
+
+1. **Fit:** each player population is *helped*, *unchanged* or *hurt* by comparing GROW-3's rate with and without the gene, with last tick's gathered and prey food held fixed (`PREVIEW_EPS`, `sim/limits.dart`).
+2. **For the society** (from Complex life until Civilization; also for an owned gene that can be dropped, where «with the gene» means «without it»). It uses SOC-1..3 on today's populations. Hunger and spread are held as they are, because a gene's upkeep changes them only until the populations settle again:
+   - **Requirement of the next stage** it brings nearer (dropped: takes away). A SOC-1 trait below its level comes first. In Society, then knowledge, if it grows faster or starts; then cohesion, if it rises while it is under `C_MIN` or heading there.
+   - **Knowledge:** the change in SOC-3's rate, as a share of today's (the population cancels out). «Starts» if knowledge doesn't grow and isn't about to, and it would: SOC-1 holds and `C*` reaches `C_MIN`. −100% if the gene is what stops it.
+   - **Cohesion:** whether `C*` goes up, down or stays. None before there is a society.
+
 ### 5.9 OFFER — free mutations
 
 **OFFER-1 Offer** (epoch boundary `e ≥ 1`, run running, no offer pending), stream `offers`: with probability `K_FREE`, pick uniformly a gene that passes GENE-4 conditions 2–5 (ignoring revealed, slots and EP); if none, no offer. Pick a drawback from `offerDrawbacks` by weight. Emit `OfferMade(gene, drawback, expiresAt = t + OFFER_TTL_TICKS)`. The gene is revealed if it was not.

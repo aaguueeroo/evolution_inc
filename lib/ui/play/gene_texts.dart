@@ -48,6 +48,23 @@ final class GeneTexts {
     ];
   }
 
+  /// What a gene does for the society (CR-09), the most important first and
+  /// two at most; [up] is good news. With [dropped], what losing it does.
+  List<({String text, bool up})> societyFacts(SocietyEffect e, {bool dropped = false}) {
+    final pct = (e.knowledge.abs() * 100).round();
+    return [
+      if (e.requirement == StageCheckKind.trait) (text: l10n.societyNeedsIt, up: !dropped),
+      if (e.startsKnowledge)
+        (text: l10n.societyStartsKnowledge, up: true)
+      else if (pct > 0)
+        e.knowledge > 0
+            ? (text: l10n.societyKnowledgeFaster(names.formats.percent(e.knowledge)), up: true)
+            : (text: l10n.societyKnowledgeSlower(names.formats.percent(-e.knowledge)), up: false),
+      if (e.cohesion != 0)
+        e.cohesion > 0 ? (text: l10n.societyRaisesCohesion, up: true) : (text: l10n.societyLowersCohesion, up: false),
+    ].take(2).toList();
+  }
+
   static GameIcon _modifierIcon(ModifierKey key) => switch (key) {
         ModifierKey.births => GameIcon.genes,
         ModifierKey.starvation || ModifierKey.upkeep => GameIcon.food,

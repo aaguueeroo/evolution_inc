@@ -264,6 +264,7 @@ final class GeneView {
     required this.ticksLeft,
     required this.devTicks,
     required this.preview,
+    this.society = SocietyEffect.none,
     this.canDrop = false,
     this.requiredBy,
     this.dropTicks,
@@ -298,6 +299,10 @@ final class GeneView {
   /// Development time if bought now, with origin speed-ups (CR-04).
   final int? devTicks;
   final GenePreview? preview;
+
+  /// What it would do for the society: developed, for a gene the player could
+  /// have; dropped, for one that can be (CR-09).
+  final SocietyEffect society;
 }
 
 final class OfferView {
@@ -309,6 +314,7 @@ final class OfferView {
     required this.acceptable,
     required this.blockedBy,
     required this.preview,
+    required this.society,
   });
 
   final GeneId gene;
@@ -320,6 +326,9 @@ final class OfferView {
   final bool acceptable;
   final RejectionReason? blockedBy;
   final GenePreview? preview;
+
+  /// What it would do for the society (CR-09).
+  final SocietyEffect society;
 }
 
 /// EP waiting on a region (spec PICK).
@@ -369,6 +378,8 @@ final class SocietyView {
     required this.knowledge,
     required this.knowledgeMax,
     required this.knowledgePerTick,
+    this.knowledgeTicksLeft,
+    this.knowledgeInTime = false,
     required List<CohesionTerm> cohesionTerms,
   }) : cohesionTerms = List.unmodifiable(cohesionTerms);
 
@@ -382,11 +393,15 @@ final class SocietyView {
   final double knowledgeMax;
   final double knowledgePerTick;
 
+  /// Until it is full at this pace; null while it doesn't grow.
+  final int? knowledgeTicksLeft;
+
+  /// Full before the era ends, at this pace.
+  final bool knowledgeInTime;
+
   /// They add up to [cohesionTarget] before its clamp to 0..1.
   final List<CohesionTerm> cohesionTerms;
 }
-
-enum StageCheckKind { population, settledRegions, trait, knowledge, cohesion }
 
 final class StageCheck {
   const StageCheck({required this.kind, required this.required, required this.current, this.trait});

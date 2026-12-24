@@ -338,10 +338,8 @@ final class CompetentPolicy with _OfferOnce implements Policy {
   }
 }
 
-/// Genes that speed knowledge or raise cohesion (SOC-2, SOC-3).
-bool servesSociety(GeneDef g) =>
-    const {Traits.intelligence, Traits.communication, Traits.cooperation}.contains(g.trait) ||
-    g.modifiers.any((m) => (m.key == ModifierKey.cohesion || m.key == ModifierKey.knowledge) && m.factor > 1);
+/// Whether the preview says a gene is good for the society (CR-09).
+bool servesSociety(SocietyEffect e) => e.requirement != null || e.startsKnowledge || e.knowledge > 0 || e.cohesion > 0;
 
 /// A first-time player who trusts the gene sheet: buys the affordable gene
 /// whose preview helps the most populations net, else one the next stage's
@@ -353,8 +351,7 @@ final class ReaderPolicy with _OfferOnce implements Policy {
 
   final ContentCatalog content;
 
-  /// Also told what the previews leave out: in Society, which genes speed
-  /// knowledge or raise cohesion. The measure of CR-09.
+  /// Also reads what the preview says a gene does for the society (CR-09).
   final bool guided;
 
   @override
@@ -367,10 +364,10 @@ final class ReaderPolicy with _OfferOnce implements Policy {
       for (final k in s.stageProgress.checks)
         if (k.kind == StageCheckKind.trait && !k.met) k.trait,
     };
-    bool needed(GeneId id) => missing.contains(content.geneById[id]!.trait) || (guided && s.stage == Stage.society && servesSociety(content.geneById[id]!));
+    bool needed(GeneId id, SocietyEffect e) => missing.contains(content.geneById[id]!.trait) || (guided && servesSociety(e));
     if (s.offer case final o? when o.acceptable && _fresh(o)) {
       final p = o.preview;
-      out.add(AnswerOffer(accept: needed(o.gene) || (p != null && p.helped > 0 && p.helped >= p.hurt)));
+      out.add(AnswerOffer(accept: needed(o.gene, o.society) || (p != null && p.helped > 0 && p.helped >= p.hurt)));
     }
     // Looks at the Genes screen every 10 s or so.
     if (s.tick % 10 != 0) return out;
@@ -383,7 +380,7 @@ final class ReaderPolicy with _OfferOnce implements Policy {
         best = g;
       }
     }
-    best ??= s.genes.where((g) => g.affordable && needed(g.id)).firstOrNull;
+    best ??= s.genes.where((g) => g.affordable && needed(g.id, g.society)).firstOrNull;
     if (best != null) out.add(BuyGene(best.id));
     return out;
   }

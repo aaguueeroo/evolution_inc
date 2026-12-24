@@ -1,5 +1,5 @@
 // What a gene does, for the Genes screen and the free mutation card (06 §8):
-// EffectList and FitPreview.
+// EffectList, FitPreview and SocietyLine.
 
 import 'package:flutter/material.dart';
 
@@ -112,6 +112,56 @@ final class _FitPreviewState extends State<FitPreview> {
           if (p.hurtRegions.isNotEmpty) Text(l10n.geneHurtsIn(list(p.hurtRegions)), style: caption),
         ],
       ],
+    );
+  }
+}
+
+/// What a gene would do for the society (CR-09), or with [dropped] what losing
+/// it would: up to two facts beside the society's icon. Nothing to say, no
+/// line.
+final class SocietyLine extends StatelessWidget {
+  const SocietyLine({super.key, required this.effect, this.dropped = false});
+
+  final SocietyEffect effect;
+  final bool dropped;
+
+  static const _icon = 14.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final facts = GeneTexts(context).societyFacts(effect, dropped: dropped);
+    if (facts.isEmpty) return const SizedBox.shrink();
+    final style = AppType.caption.copyWith(fontWeight: FontWeight.w600);
+    return Semantics(
+      container: true,
+      label: facts.map((f) => f.text).join(', '),
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.only(top: AppSpace.xs),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: GameIconView(
+                GameIcon.society,
+                color: facts.first.up ? AppColors.accent : AppColors.danger,
+                size: _icon,
+              ),
+            ),
+            const SizedBox(width: AppSpace.s),
+            Expanded(
+              child: Wrap(
+                spacing: AppSpace.s,
+                children: [
+                  for (final f in facts)
+                    Text('${f.up ? '▲' : '▼'} ${f.text}', style: style.copyWith(color: f.up ? AppColors.accent : AppColors.danger)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

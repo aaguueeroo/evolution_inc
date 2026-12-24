@@ -798,6 +798,17 @@ final class GeneView {
   final int? ticksLeft;             // while developing or dropping (CR-04)
   final int? devTicks;              // if bought now, with origin speed-ups (CR-04)
   final GenePreview? preview;       // revealed genes not yet owned (CR-04)
+  final SocietyEffect society;      // CR-09: developed, or dropped if it can be
+}
+
+/// CR-09: PREVIEW-1's facts for the society (`run_types.dart`). `none` before
+/// Complex life and after Civilization. `OfferView.society` too.
+final class SocietyEffect {
+  final StageCheckKind? requirement; // trait, knowledge or cohesion the next stage needs
+  final TraitId? trait;             // for a trait
+  final double knowledge;           // change of its rate, share of today's (−1 stops it)
+  final bool startsKnowledge;
+  final int cohesion;               // where C* goes: 1, −1 or 0
 }
 
 /// CR-04 (phase 3): what a gene would do to the player's populations if it were
@@ -817,11 +828,13 @@ final class StartRegionView {
 final class SocietyView {
   final SocietyStatus status;
   final double cohesion, cohesionTarget, knowledge, knowledgeMax, knowledgePerTick;
+  final int? knowledgeTicksLeft;    // at this pace; null while it doesn't grow (CR-09)
+  final bool knowledgeInTime;       // before the era ends
   final List<Cause> cohesionTerms;  // base, cooperation, communication, hunger below normal (SOC-2), spread
 }
 ```
 
-**PREVIEW-1 (CR-04).** For a revealed gene the player doesn't own (and the offered gene), the simulation applies the gene's level and modifiers to a copy of each player population's derived values (fit, reach, need, modifiers) and recomputes the growth rate GROW-3 would give with last tick's food share scaled by the change in need. A population is *helped* if the rate rises by more than `PREVIEW_EPS` (engineering limit, `sim/limits.dart`), *hurt* if it falls by more, *unchanged* otherwise. Deterministic, read-only, never stored in the save; computed when the snapshot is built, so its cost is bounded by 26 genes × 7 populations.
+**PREVIEW-1 (CR-04, CR-09; the rule is in 01 §5.8).** For a revealed gene the player doesn't own (and the offered gene), the simulation applies the gene's level and modifiers to a copy of each player population's derived values (fit, reach, need, modifiers) and recomputes the growth rate GROW-3 would give with last tick's food share scaled by the change in need. A population is *helped* if the rate rises by more than `PREVIEW_EPS` (engineering limit, `sim/limits.dart`), *hurt* if it falls by more, *unchanged* otherwise. Deterministic, read-only, never stored in the save; computed when the snapshot is built, so its cost is bounded by 26 genes × 7 populations. `rules/society.dart` works out the society's part (`societyEffect`) with the functions T10 uses.
 
 Interpolation: the snapshot carries `sizeLastTick` and the previous stock, so Flame can animate between ticks without keeping history.
 

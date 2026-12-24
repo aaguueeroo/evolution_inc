@@ -313,6 +313,7 @@ final class GeneNode extends StatelessWidget {
             developed: owned,
             combination: gene.combination,
             selected: selected,
+            badge: _serves ? const _SocietyMark() : null,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -377,6 +378,9 @@ final class GeneNode extends StatelessWidget {
     );
   }
 
+  /// It brings the next stage nearer (CR-09).
+  bool get _serves => view.display == GeneDisplay.revealed && view.society.requirement != null;
+
   /// «Thrift Cells, Efficiency level 2, 92 EP, you can develop it, needs Slow
   /// Burn»; a gene that can't be developed says why. Only the parents already
   /// found are named.
@@ -390,10 +394,23 @@ final class GeneNode extends StatelessWidget {
     final state = [
       if (view.affordable) l10n.a11yGeneAffordable(texts.names.formats.whole(view.cost ?? 0)) else reason ?? status,
       if (view.blockedBy != RejectionReason.needsParent) ...needs,
+      if (_serves) ?texts.societyFacts(view.society).firstOrNull?.text,
     ].join(', ');
     final name = context.tr(gene.name);
     return trait == null ? '$name, $state' : l10n.a11yGeneNode(name, texts.names.trait(trait), '${texts.levelGiven(gene)}', state);
   }
+}
+
+/// On the corner of a gene that brings the next stage nearer: filled, unlike
+/// the marks of the gene's own state inside the node.
+final class _SocietyMark extends StatelessWidget {
+  const _SocietyMark();
+
+  @override
+  Widget build(BuildContext context) => const DecoratedBox(
+        decoration: BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
+        child: Center(child: GameIconView(GameIcon.society, color: AppColors.canvas, size: 14)),
+      );
 }
 
 /// A node's status. In a narrow node its mark gives way to the word, and the

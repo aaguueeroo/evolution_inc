@@ -2887,6 +2887,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your saved era is from an older version and can\'t continue. You can start a new one.'**
   String get titleSaveIncompatibleShort;
+
+  /// No description provided for @societyNeedsIt.
+  ///
+  /// In en, this message translates to:
+  /// **'A society needs it'**
+  String get societyNeedsIt;
+
+  /// No description provided for @societyKnowledgeFaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge {pct} faster'**
+  String societyKnowledgeFaster(String pct);
+
+  /// No description provided for @societyKnowledgeSlower.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge {pct} slower'**
+  String societyKnowledgeSlower(String pct);
+
+  /// No description provided for @societyStartsKnowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts knowledge'**
+  String get societyStartsKnowledge;
+
+  /// No description provided for @societyRaisesCohesion.
+  ///
+  /// In en, this message translates to:
+  /// **'Raises cohesion'**
+  String get societyRaisesCohesion;
+
+  /// No description provided for @societyLowersCohesion.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowers cohesion'**
+  String get societyLowersCohesion;
+
+  /// No description provided for @legendSociety.
+  ///
+  /// In en, this message translates to:
+  /// **'Society mark: it brings the next stage closer'**
+  String get legendSociety;
+
+  /// No description provided for @knowledgeFullIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Full in under an epoch at this pace.} other{Full in about {n} epochs at this pace.}}'**
+  String knowledgeFullIn(int n);
+
+  /// No description provided for @knowledgeTooSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Too slow for this era. Genes can speed it up.'**
+  String get knowledgeTooSlow;
 }
 
 class _AppLocalizationsDelegate

@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
@@ -23,6 +24,11 @@ CohesionTermKind? largestLoss(SocietyView v) {
   }
   return worst?.kind;
 }
+
+/// Why knowledge doesn't grow: a dormant society, for its missing traits, not
+/// for cohesion.
+String knowledgeStopped(AppLocalizations l10n, SocietyView v) =>
+    v.status == SocietyStatus.dormant ? l10n.societyKnowledgeNoTraits : l10n.societyKnowledgeStopped;
 
 final class SocietyTab extends StatelessWidget {
   const SocietyTab({super.key, required this.snapshot, required this.onSeeStage});
@@ -119,8 +125,7 @@ final class _Society extends StatelessWidget {
                 Text(
                   rate > 0
                       ? l10n.societyKnowledgeRate(f.oneDecimal(rate))
-                      // Dormant: it stops for its missing traits, not for cohesion.
-                      : (v.status == SocietyStatus.dormant ? l10n.societyKnowledgeNoTraits : l10n.societyKnowledgeStopped),
+                      : knowledgeStopped(l10n, v),
                   style: AppType.caption.copyWith(color: rate > 0 ? AppColors.textSecondary : AppColors.warning),
                 ),
               if (loss == CohesionTermKind.hunger || loss == CohesionTermKind.spread) ...[
