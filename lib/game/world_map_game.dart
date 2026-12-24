@@ -294,7 +294,9 @@ final class WorldMapGame extends FlameGame {
     final nextTick = _shownTick != null && s.tick > _shownTick!;
     final scene = MapScene.of(s, atlas, content, before: nextTick ? before : null, progress: _tickProgress.clamp(0, 1));
     _tickProgress = nextTick ? 0 : 1;
-    if (before == null && s.tick == 0 && !look.reduceMotion) _appear = 0;
+    // Placement and the era share one map: life is new when the last scene had none.
+    final hadLife = before?.lands.any((l) => l.marks.any((m) => m.species == SpeciesId.player)) ?? false;
+    if (!hadLife && s.tick == 0 && !look.reduceMotion) _appear = 0;
     _pickups.show(s.pickups, _time, arriving: nextTick);
     _shownTick = s.tick;
     _scene = scene;
