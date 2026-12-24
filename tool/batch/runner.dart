@@ -9,7 +9,11 @@ import 'package:evolution_inc/sim/sim.dart';
 
 import 'policies.dart';
 
+/// The batch report's policies (`tool/simulate.dart`).
 const policyNames = ['random', 'greedy', 'competent', 'idle'];
+
+/// With the first-time players of the pacing report (`tool/pacing.dart`).
+const pacingPolicyNames = ['random', 'greedy', 'competent', 'reader', 'guided', 'idle'];
 
 final class Job {
   const Job(this.origin, this.policy, this.build, this.seed, {this.difficulty = Difficulty.gentle, this.collect, this.collectLate = false});
@@ -155,6 +159,8 @@ Policy policyFor(Job j, ContentCatalog c) => switch (j.policy) {
       'random' => RandomPolicy(),
       'greedy' => GreedyPolicy(),
       'competent' => CompetentPolicy(c, OriginId(j.origin), j.build),
+      'reader' => ReaderPolicy(c),
+      'guided' => ReaderPolicy(c, guided: true),
       'idle' => IdlePolicy(),
       final p => throw ArgumentError('unknown policy $p'),
     };

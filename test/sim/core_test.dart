@@ -97,7 +97,8 @@ void main() {
   });
 
   test('an era ends after its last tick and counts every epoch', () {
-    final sim = newRun(content)..submit(const PlaceLife(RegionId('brimming_basin')));
+    // Seed 11: with nothing bought, this start outlives both Long Winters.
+    final sim = newRun(content, seed: 11)..submit(const PlaceLife(RegionId('brimming_basin')));
     final b = content.balance;
     StepResult? last;
     for (var i = 0; i < b.eraTicks; i++) {

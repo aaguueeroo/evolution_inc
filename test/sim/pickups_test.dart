@@ -83,7 +83,7 @@ void main() {
   });
 
   test('natural selection: at each beat, on a settled region, one at a time, worth that tick\'s income', () {
-    final sim = started(c: always);
+    final sim = started(c: always, seed: 11); // outlives both Long Winters
     var seen = 0;
     while (sim.snapshot.status == RunStatus.running) {
       final settled = [for (final p in sim.state.playerSpecies.populations) if (p.settled) p.region.id];

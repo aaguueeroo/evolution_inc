@@ -244,19 +244,19 @@ abstract class AppLocalizations {
   /// No description provided for @difficultyGentleHelp.
   ///
   /// In en, this message translates to:
-  /// **'Rivals come later; hunger, heat and cold kill less.'**
+  /// **'Fewer rivals; heat, cold and predators kill less.'**
   String get difficultyGentleHelp;
 
   /// No description provided for @difficultyNormalHelp.
   ///
   /// In en, this message translates to:
-  /// **'Stronger rivals, more events. Survival takes care.'**
+  /// **'More numerous rivals, more events. Survival takes care.'**
   String get difficultyNormalHelp;
 
   /// No description provided for @difficultyHarshHelp.
   ///
   /// In en, this message translates to:
-  /// **'Rivals come soon and in numbers. Hunger kills faster.'**
+  /// **'Rivals come early, in great numbers, and hunt far more.'**
   String get difficultyHarshHelp;
 
   /// No description provided for @a11yDifficulty.

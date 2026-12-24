@@ -239,7 +239,7 @@ void main() {
     final c = s.controller;
     final st = debugStateOf(c.simulation!);
     for (final r in ['folded_ridges', 'chill_drift']) {
-      st.playerSpecies.addPopulation(c.content.regionById[RegionId(r)]!, 200).reportedSize = 200;
+      st.playerSpecies.addPopulation(c.content.regionById[RegionId(r)]!, 260).reportedSize = 260;
     }
     c.advance(1);
     await tester.pump();

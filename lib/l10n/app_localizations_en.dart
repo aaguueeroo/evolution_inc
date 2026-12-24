@@ -104,15 +104,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get difficultyGentleHelp =>
-      'Rivals come later; hunger, heat and cold kill less.';
+      'Fewer rivals; heat, cold and predators kill less.';
 
   @override
   String get difficultyNormalHelp =>
-      'Stronger rivals, more events. Survival takes care.';
+      'More numerous rivals, more events. Survival takes care.';
 
   @override
   String get difficultyHarshHelp =>
-      'Rivals come soon and in numbers. Hunger kills faster.';
+      'Rivals come early, in great numbers, and hunt far more.';
 
   @override
   String a11yDifficulty(String level) {

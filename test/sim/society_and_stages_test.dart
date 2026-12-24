@@ -121,8 +121,8 @@ void main() {
     final sim = placed()..closeAllRoutes();
     own(sim, thinkers);
     sim
-      ..put(0, 'folded_ridges', 200)
-      ..put(0, 'chill_drift', 200);
+      ..put(0, 'folded_ridges', 260)
+      ..put(0, 'chill_drift', 260);
     final reached = <Stage>[];
     final bonuses = <String>[];
     sim.run(3, (r) {

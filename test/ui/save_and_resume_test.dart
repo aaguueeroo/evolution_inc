@@ -31,7 +31,7 @@ void main() {
   final perEpoch = testContent.balance.ticksPerEpoch;
 
   /// A dot never starts a line.
-  const card = 'Saved era\u00a0· Water\u00a0· Epoch 4 of 24\u00a0· Cells';
+  const card = 'Saved era\u00a0· Water\u00a0· Epoch 4 of 24\u00a0· Complex life';
 
   /// The app on the Title, with a Water run three epochs in in the slot.
   Future<AppServices> titleWithSave(WidgetTester tester, {SaveRepository? saves}) async {
@@ -55,7 +55,7 @@ void main() {
     final handle = tester.ensureSemantics();
     final s = await titleWithSave(tester);
     expect(find.text(card), findsOneWidget);
-    expect(find.bySemanticsLabel('Saved era, Water, Epoch 4 of 24, Cells'), findsOneWidget);
+    expect(find.bySemanticsLabel('Saved era, Water, Epoch 4 of 24, Complex life'), findsOneWidget);
     expect(find.widgetWithText(PrimaryButton, 'Continue'), findsOneWidget);
     expect(find.widgetWithText(SecondaryButton, 'New era'), findsOneWidget);
 
