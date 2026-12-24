@@ -11,6 +11,8 @@ import '../../app/map_controller.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../sounds.dart';
+import '../widgets/tap_ink.dart';
 
 @immutable
 final class NewsItem {
@@ -113,10 +115,11 @@ final class NewsArea extends StatelessWidget {
                       onDismissed: (_) => queue.dismiss(),
                       child: NewsLine(
                         item: item,
-                        onTap: () {
+                        // The land it opens has its own sound.
+                        onTap: context.withSound(() {
                           queue.dismiss();
                           item.onTap?.call();
-                        },
+                        }, item.onTap == null ? SoundCue.tap : null)!,
                       ),
                     ),
             );
@@ -229,8 +232,8 @@ final class StageMoment extends StatelessWidget {
               side: const BorderSide(color: AppColors.accent),
             ),
             clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
+            child: TapInk(
+              onTap: context.withSound(onTap, SoundCue.open),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: AppSpace.m),
                 child: Row(

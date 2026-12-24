@@ -13,6 +13,7 @@ import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../names.dart';
 import '../widgets/side_panel.dart';
+import '../widgets/tap_ink.dart';
 
 /// The log lines that have a line in the Log, oldest first. A rival's
 /// settling in the region it arrives in is told by the arrival's line;
@@ -271,7 +272,7 @@ final class LogTile extends StatelessWidget {
           color: AppColors.surfaceRaised,
           borderRadius: BorderRadius.circular(AppRadius.card),
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
+          child: TapInk(
             onTap: onTap,
             child: Container(
               constraints: const BoxConstraints(minHeight: AppSize.touchTarget),

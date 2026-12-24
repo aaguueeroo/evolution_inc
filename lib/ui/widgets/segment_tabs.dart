@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/tokens.dart';
 import 'labelled_button.dart';
+import 'tap_ink.dart';
 
 @immutable
 final class SegmentTab<T> {
@@ -63,7 +64,7 @@ final class SegmentTabs<T> extends StatelessWidget {
       selected: on,
       label: t.semanticsLabel ?? t.label,
       onTap: () => onTab(t.value),
-      builder: (onTap) => InkWell(
+      builder: (onTap) => TapInk(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.chip),
         child: Container(

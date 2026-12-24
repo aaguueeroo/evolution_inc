@@ -9,7 +9,9 @@ import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../names.dart';
+import '../sounds.dart';
 import '../widgets/labelled_button.dart';
+import '../widgets/tap_ink.dart';
 
 /// Map chrome follows the system's text size up to 130% (08 §7.2).
 Widget _chrome(Widget child) => MediaQuery.withClampedTextScaling(maxScaleFactor: AppSize.maxTextScaleHud, child: child);
@@ -48,6 +50,7 @@ final class CornerButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LabelledButton(
         label: semantics,
+        sound: SoundCue.open,
         onTap: onTap,
         builder: (onTap) => _chrome(
           SizedBox(
@@ -66,7 +69,7 @@ final class CornerButton extends StatelessWidget {
                       side: const BorderSide(color: AppColors.outline, width: 1.5),
                     ),
                     clipBehavior: Clip.antiAlias,
-                    child: InkWell(
+                    child: TapInk(
                       onTap: onTap,
                       highlightColor: AppColors.surfaceRaised,
                       child: Row(
@@ -205,7 +208,7 @@ final class MapViewButton extends StatelessWidget {
               side: const BorderSide(color: AppColors.outline, width: 1.5),
             ),
             clipBehavior: Clip.antiAlias,
-            child: InkWell(
+            child: TapInk(
               onTap: onTap,
               highlightColor: AppColors.surfaceRaised,
               child: SizedBox.square(
@@ -230,6 +233,7 @@ final class WorldConditionChip extends StatelessWidget {
     final name = Names(context).event(event);
     return LabelledButton(
       label: context.l10n.a11yWorldCondition(name),
+      sound: SoundCue.open,
       onTap: onTap,
       builder: (onTap) => GestureDetector(
         behavior: HitTestBehavior.opaque,

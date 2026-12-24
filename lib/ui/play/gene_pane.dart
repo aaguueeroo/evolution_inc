@@ -11,7 +11,7 @@ import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
-import '../haptics.dart';
+import '../sounds.dart';
 import '../widgets/buttons.dart';
 import '../widgets/confirm_card.dart';
 import '../widgets/game_frame.dart';
@@ -53,7 +53,7 @@ final class _Pane extends StatelessWidget {
                     if (onClose != null)
                       IconButton(
                         tooltip: context.l10n.a11yClose,
-                        onPressed: onClose,
+                        onPressed: context.withSound(onClose, SoundCue.close),
                         constraints: const BoxConstraints.tightFor(width: AppSize.touchTarget, height: AppSize.touchTarget),
                         icon: const GameIconView(GameIcon.close, color: AppColors.textPrimary),
                       ),
@@ -212,7 +212,8 @@ final class GenePane extends StatelessWidget {
           PrimaryButton(
             label: reason ?? l10n.geneDevelop(texts.names.formats.whole(v.cost ?? 0)),
             detail: large ? null : ready,
-            onPressed: reason == null ? () => _develop(context) : null,
+            sound: null,
+            onPressed: reason == null ? () => context.readServices.controller.submit(BuyGene(id)) : null,
           ),
           [
             if (large && ready != null) Text(ready.text, semanticsLabel: ready.spoken, style: caption),
@@ -261,11 +262,6 @@ final class GenePane extends StatelessWidget {
     }
   }
 
-  void _develop(BuildContext context) {
-    final r = context.readServices.controller.submit(BuyGene(id));
-    if (r.events.any((e) => e is GeneDevelopmentStarted)) haptic(context, Haptic.light);
-  }
-
   Future<void> _drop(BuildContext context, GeneTexts texts, GeneDef gene, GeneView v) async {
     final l10n = context.l10n;
     final yes = await showConfirmCard(
@@ -274,10 +270,10 @@ final class GenePane extends StatelessWidget {
       body: l10n.dialogDropBody(texts.epochs(v.dropTicks ?? 0, snapshot)),
       keep: l10n.dialogDropCancel,
       confirm: l10n.dialogDropConfirm,
+      confirmSound: null,
     );
     if (yes != true || !context.mounted) return;
     context.readServices.controller.submit(DropGene(gene.trait!));
-    haptic(context, Haptic.light);
   }
 }
 

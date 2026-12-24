@@ -13,6 +13,7 @@ import '../context_ext.dart';
 import '../play/gene_pane.dart';
 import '../play/gene_texts.dart';
 import '../play/gene_tree.dart';
+import '../sounds.dart';
 import '../widgets/game_frame.dart';
 import '../widgets/segment_tabs.dart';
 import '../widgets/text_width.dart';
@@ -160,7 +161,7 @@ final class _Strip extends StatelessWidget {
             IconButton(
               tooltip: l10n.genesLegend,
               isSelected: legend,
-              onPressed: onLegend,
+              onPressed: context.withSound(onLegend, legend ? SoundCue.close : SoundCue.tap),
               icon: GameIconView(GameIcon.why, color: legend ? AppColors.accent : AppColors.textSecondary, size: 20),
             ),
             Text.rich(

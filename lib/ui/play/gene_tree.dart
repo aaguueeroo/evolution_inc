@@ -11,6 +11,7 @@ import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../sounds.dart';
 import '../widgets/game_frame.dart';
 import '../widgets/labelled_button.dart';
 import '../widgets/text_width.dart';
@@ -277,7 +278,7 @@ final class _CrossParent extends StatelessWidget {
         child: ExcludeSemantics(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: onTap,
+            onTap: context.withSound(onTap),
             child: Padding(
               padding: const EdgeInsets.all(AppSpace.s),
               child: Container(

@@ -14,6 +14,7 @@ import '../widgets/food_bar.dart';
 import '../widgets/labelled_button.dart';
 import '../widgets/side_panel.dart';
 import '../widgets/species_bits.dart';
+import '../widgets/tap_ink.dart';
 
 final class RegionPanel extends StatelessWidget {
   const RegionPanel({super.key, required this.snapshot, required this.region, required this.onRegion, required this.onClose});
@@ -223,7 +224,7 @@ final class _PopulationCardState extends State<_PopulationCard> {
                 '${p.fedBand == FedBand.atCapacity ? l10n.a11yFedAtCapacity : f.fedBand(p.fedBand)}, '
                 '${_open ? l10n.a11yWhyHide : l10n.a11yWhyShow}',
             onTap: () => setState(() => _open = !_open),
-            builder: (onTap) => InkWell(
+            builder: (onTap) => TapInk(
               borderRadius: BorderRadius.circular(AppRadius.card),
               onTap: onTap,
               child: Padding(
@@ -339,8 +340,9 @@ final class _RouteRow extends StatelessWidget {
     }
     return LabelledButton(
       label: l10n.a11yRoute(names.region(from), names.region(other), state),
+      sound: null, // the land it selects has its own
       onTap: () => onRegion(other),
-      builder: (onTap) => InkWell(
+      builder: (onTap) => TapInk(
         borderRadius: BorderRadius.circular(AppRadius.chip),
         onTap: onTap,
         child: ConstrainedBox(

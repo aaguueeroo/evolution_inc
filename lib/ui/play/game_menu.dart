@@ -15,7 +15,8 @@ import '../widgets/pointing_card.dart';
 
 enum MenuChoice { resume, howToPlay, settings, endRun, saveQuit }
 
-/// Null when it was closed without choosing.
+/// Null when it was closed without choosing. Whoever opens it gives it the
+/// sounds of opening and closing, Resume's too.
 Future<MenuChoice?> showGameMenu(BuildContext context, Snapshot snapshot) => showGameCard<MenuChoice>(
       context,
       scrim: true,
@@ -38,7 +39,7 @@ final class _GameMenu extends StatelessWidget {
     void pick(MenuChoice c) => Navigator.of(context).pop(c);
     final secondary = AppType.label.copyWith(color: AppColors.textSecondary);
     final buttons = [
-      PrimaryButton(label: l10n.pauseResume, onPressed: () => pick(MenuChoice.resume)),
+      PrimaryButton(label: l10n.pauseResume, sound: null, onPressed: () => pick(MenuChoice.resume)),
       SecondaryButton(label: l10n.pauseHowToPlay, onPressed: () => pick(MenuChoice.howToPlay)),
       SecondaryButton(label: l10n.pauseSettings, onPressed: () => pick(MenuChoice.settings)),
       SecondaryButton(label: l10n.pauseSaveQuit, onPressed: () => pick(MenuChoice.saveQuit)),
@@ -115,6 +116,7 @@ Future<bool> confirmEndRun(BuildContext context) async {
     body: l10n.dialogEndRunBody,
     keep: l10n.dialogEndRunCancel,
     confirm: l10n.dialogEndRunConfirm,
+    confirmSound: null,
   );
   return yes ?? false;
 }

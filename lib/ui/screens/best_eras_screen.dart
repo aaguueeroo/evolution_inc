@@ -14,6 +14,7 @@ import '../routes.dart';
 import '../widgets/buttons.dart';
 import '../widgets/labelled_button.dart';
 import '../widgets/screen_header.dart';
+import '../widgets/tap_ink.dart';
 import 'summary_screen.dart';
 
 final class BestErasScreen extends StatefulWidget {
@@ -102,7 +103,7 @@ final class _Filter extends StatelessWidget {
       builder: (onTap) => Material(
         color: selected ? AppColors.accent : AppColors.surfaceRaised,
         borderRadius: BorderRadius.circular(AppRadius.chip),
-        child: InkWell(
+        child: TapInk(
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadius.chip),
           child: Container(
@@ -150,7 +151,7 @@ final class LeaderboardRow extends StatelessWidget {
         color: AppColors.surfaceRaised,
         borderRadius: BorderRadius.circular(AppRadius.card),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: TapInk(
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(AppSpace.m),

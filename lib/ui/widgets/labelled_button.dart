@@ -3,6 +3,8 @@
 
 import 'package:flutter/widgets.dart';
 
+import '../sounds.dart';
+
 final class LabelledButton extends StatelessWidget {
   const LabelledButton({
     super.key,
@@ -11,6 +13,7 @@ final class LabelledButton extends StatelessWidget {
     required this.builder,
     this.selected,
     this.expanded,
+    this.sound = SoundCue.tap,
   });
 
   final String label;
@@ -26,14 +29,20 @@ final class LabelledButton extends StatelessWidget {
   final bool? selected;
   final bool? expanded;
 
+  /// Null: what it does sounds by itself.
+  final SoundCue? sound;
+
   @override
-  Widget build(BuildContext context) => Semantics(
-        button: onTap != null,
-        label: label,
-        selected: selected,
-        expanded: expanded,
-        onTap: onTap,
-        excludeSemantics: true,
-        child: builder(onTap),
-      );
+  Widget build(BuildContext context) {
+    final tap = context.withSound(onTap, sound);
+    return Semantics(
+      button: tap != null,
+      label: label,
+      selected: selected,
+      expanded: expanded,
+      onTap: tap,
+      excludeSemantics: true,
+      child: builder(tap),
+    );
+  }
 }

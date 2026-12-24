@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'tokens.dart';
 
+/// Buttons don't click as Android's own do: the game has its sounds.
 ThemeData buildAppTheme() {
   const scheme = ColorScheme.dark(
     primary: AppColors.accent,
@@ -38,6 +39,7 @@ ThemeData buildAppTheme() {
     extensions: const [GameColors.standard],
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
+        enableFeedback: false,
         backgroundColor: AppColors.accent,
         foregroundColor: AppColors.onAccent,
         disabledBackgroundColor: AppColors.surfaceRaised,
@@ -50,6 +52,7 @@ ThemeData buildAppTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
+        enableFeedback: false,
         foregroundColor: AppColors.textPrimary,
         side: const BorderSide(color: AppColors.outline),
         minimumSize: const Size.fromHeight(AppSize.buttonHeight),
@@ -58,8 +61,10 @@ ThemeData buildAppTheme() {
         shape: buttonShape,
       ),
     ),
+    iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(enableFeedback: false)),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
+        enableFeedback: false,
         foregroundColor: AppColors.textPrimary,
         minimumSize: const Size(AppSize.touchTarget, AppSize.textButtonHeight),
         textStyle: AppType.label,

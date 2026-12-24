@@ -15,9 +15,11 @@ import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../sounds.dart';
 import '../widgets/game_frame.dart';
 import '../widgets/labelled_button.dart';
 import '../widgets/species_bits.dart';
+import '../widgets/tap_ink.dart';
 import '../widgets/text_width.dart';
 
 /// The whole species' direction over the last tick.
@@ -188,6 +190,7 @@ final class _Readings extends StatelessWidget {
                       society.cohesion >= society.cohesionNeeded ? l10n.a11yCohesionOk : l10n.a11yCohesionLow,
                       f.percent(society.knowledge / society.knowledgeMax),
                     ),
+              sound: SoundCue.open,
               onTap: strip.onStage,
               builder: (onTap) => StageChip(
                 key: strip.stageKey,
@@ -278,8 +281,9 @@ final class _Tappable extends StatelessWidget {
         type: MaterialType.transparency,
         child: LabelledButton(
           label: label,
+          sound: SoundCue.open,
           onTap: onTap,
-          builder: (onTap) => InkWell(
+          builder: (onTap) => TapInk(
             onTap: onTap,
             borderRadius: BorderRadius.circular(AppRadius.chip),
             child: ConstrainedBox(
@@ -330,7 +334,7 @@ final class StageChip extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.chip),
                 side: const BorderSide(color: AppColors.outline),
               ),
-              child: InkWell(
+              child: TapInk(
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(AppRadius.chip),
                 child: Container(
@@ -383,7 +387,7 @@ final class SpeedControl extends StatelessWidget {
           selected: selected,
           label: label,
           onTap: onTap,
-          builder: (onTap) => InkWell(
+          builder: (onTap) => TapInk(
             onTap: onTap,
             borderRadius: BorderRadius.circular(AppRadius.chip),
             child: SizedBox.square(

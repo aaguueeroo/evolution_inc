@@ -8,6 +8,7 @@ import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../widgets/labelled_button.dart';
+import '../widgets/tap_ink.dart';
 import 'gene_texts.dart';
 
 /// The effects of a gene, each with its icon; what it costs to keep comes
@@ -73,7 +74,7 @@ final class _FitPreviewState extends State<FitPreview> {
           label: l10n.a11yGenePreview(total, '${p.helped}', '${p.unchanged}', '${p.hurt}'),
           expanded: opens ? _open : null,
           onTap: opens ? () => setState(() => _open = !_open) : null,
-          builder: (onTap) => InkWell(
+          builder: (onTap) => TapInk(
             borderRadius: BorderRadius.circular(AppRadius.chip),
             onTap: onTap,
             child: ConstrainedBox(
