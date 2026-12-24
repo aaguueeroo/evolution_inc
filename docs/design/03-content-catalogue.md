@@ -9,7 +9,7 @@ inputs:
   - docs/design/01-systems-spec.md v1.1, 02-architecture.md v1.1, schemas/ (V-01..V-19), 01a-spike-report.md (approved G1; CR-01..03 applied after the phase 2 review)
   - docs/design/open-issues.md (OI-11, OI-18, OI-21, OI-29 in particular)
   - wiki/docs/ (elemental origins, genetics, mutation–environment worksheet, P04, P16, failure pressures), sketches D1 and D2
-data: assets/data/world.json, origins.json, traits.json, genes.json, events.json, rivals.json, balance.json (contentVersion 0.1.0)
+data: assets/data/world.json, origins.json, traits.json, genes.json, events.json, rivals.json, balance.json (contentVersion 0.5.0; written for 0.1.0, values updated by 04c and 04d)
 evidence: docs/design/04-balance-report.md, tool/balance/
 ---
 
@@ -68,7 +68,7 @@ Cold north at the top, hot south at the bottom of a portrait map, on a three-col
 | `folded_ridges` | Folded Ridges / Crestas Plegadas | 0 Mild | 2 Rugged | 4 | 0.0, 0.46 | Rich but hard to reach (reach 50% at Mobility 0). Earth's home: Rock Feeding works here. |
 | `brimming_basin` | Brimming Basin / Cuenca Rebosante | 0 Mild | 0 Open | 5 | 0.5, 0.34 | The hub: richest region, five routes, contested by both rivals. Water's home; Air may start here too. |
 | `cinder_terraces` | Cinder Terraces / Terrazas de Ceniza | +1 Hot | 1 Broken | 3 | 0.5, 0.74 | Hot, broken. Fire's home; the Cinder Stalkers' usual entry. |
-| `glare_flats` | Glare Flats / Llanos Cegadores | 0 Mild | 0 Open | 3 | 1.0, 0.56 | Mild, open and poor: an Air start. Cut from the basin by the Great Flood. |
+| `glare_flats` | Glare Flats / Llanos Cegadores | 0 Mild | 0 Open | 4 | 1.0, 0.56 | Mild and open (food 3 until content 0.4.0): an Air start. Cut from the basin by the Great Flood. |
 | `furnace_spires` | Furnace Spires / Agujas del Horno | +2 Scorching | 3 Extreme | 2 | 0.0, 0.92 | Extreme on both dials: only Heat resistance 2 + Mobility 3 (or Earth's Rock Feeding) make it worth holding. |
 
 Total base Food 23 (capacity 2,300). One plain species with the right thermal level holds about 577 individuals across the world (balance report §3.1).
@@ -99,11 +99,12 @@ Costs: 1 between neighbors on easy ground, 2 into or out of the frozen crown and
 | 10 ± 1, 4 epochs | **Long Winter** | Global climate −1: Mild → Cold, Hot → Mild, the crown to −3 |
 | 10–13 | Cinder Stalkers arrive (rival, §7) | During or just after the winter |
 | 15 ± 1, 4 epochs | **Great Flood** | `basin_flats` closed |
-| 18 ± 1, 3 epochs | **Warm Pulse** | Global climate +1: Mild → Hot, the spires to +3 |
+| 15 ± 1, 3 epochs | **Warm Pulse** | Global climate +1: Mild → Hot, the spires to +3 |
+| 20 ± 1, 4 epochs | **Long Winter** (second, content 0.5.0) | The same event again, in the last third |
 | every 3 epochs | Local climate shift (spec ENV-2) | One region's Temperature or Food moves ±1 (at most 1 from normal; 70% chance to move back) |
 | from epoch 3 | Deck draw, 50% per epoch | §6.2 |
 
-The schedule gives every era the same story shape (calm start, a cold middle, a hot end) with seed jitter, so experienced players can plan but not script.
+The schedule gives every era the same story shape (calm start, a cold middle, a hot turn, a second winter to answer or pay for) with seed jitter, so experienced players can plan but not script.
 
 ## 3. Origins
 
@@ -111,7 +112,7 @@ The schedule gives every era the same story shape (calm start, a cold middle, a 
 |---|---|---|---|---|
 | **Air** / Aire | Chill Drift, Brimming Basin, Glare Flats (`terrain ≤ 0`) | Mobility +1 | **Windseed** / Semilla de Viento (`spores`): migrants cross closed routes and reach regions two routes away | `sporeRate` 0.4 |
 | **Fire** / Fuego | Cinder Terraces, Furnace Spires (`temperature ≥ +1`) | Heat resistance +1 | **Heat Feeding** / Sustento de Calor (`private_food`): heat covers part of need where it is hot | `temperature` ≥ +1, `shareOfNeed` 0.2 |
-| **Earth** / Tierra | Folded Ridges, Furnace Spires (`terrain ≥ 2`) | Strength +1 | **Rock Feeding** / Sustento de Roca (`private_food`): rock covers part of need on rugged ground | `terrain` ≥ 2, `shareOfNeed` 0.4 |
+| **Earth** / Tierra | Folded Ridges, Furnace Spires (`terrain ≥ 2`) | Strength +1 | **Rock Feeding** / Sustento de Roca (`private_food`): rock covers part of need on rugged ground | `terrain` ≥ 2, `shareOfNeed` 0.45 |
 | **Water** / Agua | Brimming Basin, Folded Ridges (`temperature = 0`, `food ≥ 4`) | Efficiency +1 | **Fluid Shape** / Forma Fluida (`dev_speed`): Heat and Cold resistance genes develop and drop twice as fast | `percent` 50 |
 
 Each origin's context, in one line:
@@ -120,7 +121,7 @@ Each origin's context, in one line:
 |---|---|---|
 | Air | The map is cut: it settles Chill Drift before the Land Bridge, crosses the Great Flood, and re-seeds regions two routes away after a disaster. Starting in the Drift gives the highest peak population of any start. | It has no food bonus; from the Drift its first gene goes to Cold resistance and the Pale Drifters enter next door; from the basin it shares the hub with Water and both rivals. |
 | Fire | It is hot: its start needs no gene, and its food bonus covers 20% of need in two regions (five during the Warm Pulse). | The Long Winter switches Heat Feeding off everywhere but the spires, its home is small and broken (reach 75%), and the Cinder Stalkers enter there. |
-| Earth | It holds rugged ground: Rock Feeding (40% of need) works there whatever the climate, and its Strength bias answers rivals and the predator. | Its home reaches only half its food until it buys Mobility, and only two regions feed it. |
+| Earth | It holds rugged ground: Rock Feeding (45% of need) works there whatever the climate, and its Strength bias answers rivals and the predator. | Its home reaches only half its food until it buys Mobility, and only two regions feed it. |
 | Water | The climate turns: thermal genes arrive in 20–25 ticks, so it can answer a warned event late and drop the gene as soon as it passes. | Its home is the hub both rivals converge on, and the basin gives no harsh-places EP. |
 
 `shareOfNeed` stays below the normal fed level σ* (0.733, or 0.558 at the lowest, with Cooperation 2, Thrift Cells and Common Larder): at `shareOfNeed ≥ σ*` a population would grow without limit. The checker enforces `shareOfNeed` < σ*_min − 0.1 = 0.458 (CR-03; balance report §3.7).
@@ -286,7 +287,7 @@ The competitor arrives first (one rival at a time to learn) and the predator lan
 
 ## 8. Free mutations
 
-`K_FREE` 0.3 per epoch (about 6–7 offers per era, each open for 30 ticks). The offered gene is free and needs no slot (OFFER-2); the drawback is drawn by weight:
+`K_FREE` 0.2 per epoch (about 4–5 offers per era, each open for 30 ticks). The offered gene is free and needs no slot (OFFER-2); the drawback is drawn by weight:
 
 | Drawback (EN / ES) | Kind | Effect | Weight |
 |---|---|---|---|
@@ -305,12 +306,12 @@ No drawback touches migration, so `M_MIG_MAX` stays at 1.25. Every drawback bite
 |---|---|---|
 | `TICK_SECONDS`, `TICKS_PER_EPOCH`, `EPOCHS_PER_ERA` | 1 s, 60, 24 | 1 epoch = 1 minute; era = 24 minutes at 1× (E2) |
 | `EP_START` | 25 | The first tier-1 gene is affordable at placement (E1) |
-| `K_EP` | 0.065 | EP/tick = 0.065 × √P: 0.65 at P 100, 1.13 at 300, 1.45 at 500 |
-| `K_HARSH`, `HARSH_MAX` | 0.3, 2 | Up to +0.3 EP/tick when every population lives in harsh but survivable places (harshness 1–2) |
+| `K_EP` | 0.052 | EP/tick = 0.052 × √P: 0.52 at P 100, 0.90 at 300, 1.16 at 500 (0.065 before pickups, CR-07) |
+| `K_HARSH`, `HARSH_MAX` | 0.24, 2 | Up to +0.24 EP/tick when every population lives in harsh but survivable places (harshness 1–2) |
 | `EP_COLONY` | 10 | First settlement of each region |
 | `EP_STAGE` | 40 / 60 / 40 | Complex life / Society / Civilization |
 | `TIER_COST` | 25, 50, 80, 110 | Base cost by tier |
-| `K_COMPLEX` | 0.15 | Each gene owned or developing raises prices 15% |
+| `K_COMPLEX` | 0.11 | Each gene owned or developing raises prices 11% (0.15 until content 0.4.0) |
 | `DEV_SLOTS` | 2 | Two genes develop at once: enough to answer a warned climate event with two levels |
 | `DROP_PERCENT` | 50 | Dropping takes half the development time |
 
@@ -322,7 +323,7 @@ A competent run earns about 1,500 EP over the era and spends it on about 15 gene
 
 | Constant | Value | Effect |
 |---|---|---|
-| `P_COMPLEX`, `COMPLEX_REGIONS` | 350, 2 (core) | Complex life at about epoch 3.5 for any policy, random included (E4) |
+| `P_COMPLEX`, `COMPLEX_REGIONS` | 450, 2 (core) | Complex life at about epoch 3.5 for any policy, random included (E4) |
 | `SOC_INT`, `SOC_COOP`, `SOC_COMM` | 3, 1, 1 (core) | Society |
 | `C_START` | 0.65 | Cohesion when the society forms |
 | `C_BASE` | 0.38 | Cohesion target before genes and pressures (was 0.5 before CR-01) |
@@ -354,7 +355,7 @@ Typical scores: Survivor ≈ 1,860 (Complex life + 24 epochs + peak), Society �
 | `K_COOP` | 0.2 | Cooperation 1 at capacity: +1% net (it pays its own upkeep) |
 | `K_PRED`, `PRED_HALF`, `PRED_MAX_SHARE`, `K_DEF`, `K_PREY_FOOD` | 0.03, 100, 0.02, 0.5, 1.5 | The predator takes 0.5–1% of its prey per tick; Strength 2 cuts that by a third; prey covers 10–20% of its need |
 | `K_MIG`, `K_MOB`, `MIG_MARGIN`, `MIG_MAX_SHARE`, `K_TRANSIT` | 0.15, 0.3, 0.05, 0.15, 0.15 | `MIG_GAIN` worst case 0.591 (stress 1, Mobility 3, Trail Song; aim ≤ 0.6, V-15). `K_MIG` was 0.2 before review round 1 (worst case 0.79) |
-| `P_START`, `P_FOUND`, `P_MIN`, `P_COLONY` | 10, 0.5, 1, 10 | Spike values |
+| `P_START`, `P_FOUND`, `P_MIN`, `P_COLONY` | 30, 0.5, 1, 10 | `P_START` 30 fills the first region an epoch sooner (content 0.5.0); the rest are spike values |
 | `CROWDING_CAP`, `REPORT_THRESHOLD` | 3, 0.1 | Blight math; E8 |
 | `SHIFT_*`, `DECK_*`, `BAND_EDGES`, `RIVAL_DEV_TICKS`, `OFFER_TTL_TICKS` | 3 epochs, 0.5, 0.7, 1; epoch 3, 0.5; 0.33, 0.67; 60; 30 | §2.3, §6, §7, §8 |
 

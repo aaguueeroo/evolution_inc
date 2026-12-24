@@ -472,7 +472,7 @@ Mockups 22, 45, 46. Strip: back, title, origin filters, then the **difficulty sw
 
 ### 6.13 Coach marks
 
-Mockup 23. `CoachMark` 270 wide, `accent` border, pointer toward its target, «Skip tutorial» left, **Next** right (48 targets). It never covers its target, the corner buttons, a population, or the name of the land it speaks of, and covers as little of that land as it can. If the map is zoomed in, that land is framed first. Preferred side: right of the target; left if there isn't room, then above the land pointing down; above for the corner buttons; below for the strip.
+Mockup 23. `CoachMark` 270 wide, `accent` border, pointer toward its target, «Skip tutorial» left, **Next** right (48 targets). It never covers its target, the corner buttons, a population, or the name of the land it speaks of, and covers as little of that land as it can. If the map is zoomed in, that land is framed first. The marks of the corner buttons (Map, Genes) stand where their button is and may cover a population when nothing else fits. Preferred side: right of the target; left if there isn't room, then above the land pointing down; above for the corner buttons; below for the strip.
 
 | # | Points at | Side | While it shows |
 |---|---|---|---|

@@ -40,7 +40,7 @@ final class PickupCollector {
   PickupCollector({required this.probability, required this.late});
 
   /// Of each policy, unless the command line overrides it.
-  static const byPolicy = {'random': 0.5, 'greedy': 0.8, 'competent': 0.9, 'idle': 0.0};
+  static const byPolicy = {'random': 0.5, 'greedy': 0.8, 'competent': 0.9, 'reader': 0.8, 'guided': 0.8, 'idle': 0.0};
   static const _delayTicks = 5;
 
   final double probability;
@@ -145,7 +145,8 @@ final class CompetentPolicy with _OfferOnce implements Policy {
   final ContentCatalog content;
   final OriginId origin;
 
-  /// tall, wide, strong, or auto (by origin).
+  /// tall, wide, strong, or auto: the build that suits the origin best on
+  /// Normal (docs/design/04d-pacing-audit.md §6).
   final String build;
 
   @override
@@ -170,9 +171,9 @@ final class CompetentPolicy with _OfferOnce implements Policy {
   String get resolvedBuild {
     if (build != 'auto') return build;
     return switch (origin.value) {
-      'air' => 'wide',
-      'earth' || 'fire' => 'strong',
-      _ => 'tall',
+      'air' => 'tall',
+      'water' => 'wide',
+      _ => 'strong',
     };
   }
 
@@ -334,6 +335,57 @@ final class CompetentPolicy with _OfferOnce implements Policy {
       for (final (trait, want) in [(Traits.heatResistance, heat), (Traits.coldResistance, cold)])
         if (_level(s, trait) > (want > (bias == trait ? 1 : 0) ? want : (bias == trait ? 1 : 0))) DropGene(trait),
     ];
+  }
+}
+
+/// Genes that speed knowledge or raise cohesion (SOC-2, SOC-3).
+bool servesSociety(GeneDef g) =>
+    const {Traits.intelligence, Traits.communication, Traits.cooperation}.contains(g.trait) ||
+    g.modifiers.any((m) => (m.key == ModifierKey.cohesion || m.key == ModifierKey.knowledge) && m.factor > 1);
+
+/// A first-time player who trusts the gene sheet: buys the affordable gene
+/// whose preview helps the most populations net, else one the next stage's
+/// checklist asks for; otherwise waits. Never drops; takes an offer only when
+/// its card helps at least as many populations as it hurts. This is how the
+/// first full playtest went (docs/design/04d-pacing-audit.md §2).
+final class ReaderPolicy with _OfferOnce implements Policy {
+  ReaderPolicy(this.content, {this.guided = false});
+
+  final ContentCatalog content;
+
+  /// Also told what the previews leave out: in Society, which genes speed
+  /// knowledge or raise cohesion. The measure of CR-09.
+  final bool guided;
+
+  @override
+  String get name => guided ? 'guided' : 'reader';
+
+  @override
+  List<Command> decide(Snapshot s, List<SimEvent> events, PolicyRandom r) {
+    final out = <Command>[];
+    final missing = {
+      for (final k in s.stageProgress.checks)
+        if (k.kind == StageCheckKind.trait && !k.met) k.trait,
+    };
+    bool needed(GeneId id) => missing.contains(content.geneById[id]!.trait) || (guided && s.stage == Stage.society && servesSociety(content.geneById[id]!));
+    if (s.offer case final o? when o.acceptable && _fresh(o)) {
+      final p = o.preview;
+      out.add(AnswerOffer(accept: needed(o.gene) || (p != null && p.helped > 0 && p.helped >= p.hurt)));
+    }
+    // Looks at the Genes screen every 10 s or so.
+    if (s.tick % 10 != 0) return out;
+    GeneView? best;
+    var top = 0;
+    for (final g in s.genes.where((g) => g.affordable)) {
+      final p = g.preview;
+      if (p != null && p.helped - p.hurt > top) {
+        top = p.helped - p.hurt;
+        best = g;
+      }
+    }
+    best ??= s.genes.where((g) => g.affordable && needed(g.id)).firstOrNull;
+    if (best != null) out.add(BuyGene(best.id));
+    return out;
   }
 }
 

@@ -393,7 +393,11 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       await s.runs.save();
       await Future<void>.delayed(Duration.zero);
-      expect(s.runs.lastEraNews!.achievements, isEmpty);
+      // A short era keeps what it earned, though it isn't ranked.
+      expect(
+        [for (final a in s.runs.lastEraNews!.achievements) a.id],
+        [if (s.controller.snapshot.value!.stage != Stage.cells) 'complex_life'],
+      );
       return s.runs.lastEra.value!;
     }
 
@@ -551,12 +555,23 @@ void main() {
     final era = s.runs.lastEra.value!.$1;
     final stored = EraRecord.fromJson((await s.bestEras.loadAll()).single.toJson());
     final b = testContent.balance;
-    final settled = s.controller.snapshot.value!.regions
-        .where((r) => r.populations.any((p) => p.species == SpeciesId.player && p.settled))
-        .length;
-    expect([for (final n in stored.needs) (n.kind, n.required, n.current)], [
-      (StageCheckKind.population, b.pComplex, era.peakPopulation),
-      (StageCheckKind.settledRegions, b.complexRegions, settled),
+    expect(era.maxStage, Stage.complexLife);
+    expect([for (final n in stored.needs) (n.kind, n.trait, n.required, n.current)], [
+      (StageCheckKind.trait, Traits.intelligence, b.socInt, 0),
+      (StageCheckKind.trait, Traits.cooperation, b.socCoop, 0),
+      (StageCheckKind.trait, Traits.communication, b.socComm, 0),
+    ]);
+
+    // Still in Cells: the most it had, not what was left.
+    final (young, _) = await placed();
+    young.controller
+      ..advance(perEpoch)
+      ..submit(const EndRun());
+    await Future<void>.delayed(Duration.zero);
+    final cells = young.runs.lastEra.value!.$1;
+    expect([for (final n in cells.needs) (n.kind, n.required, n.current)], [
+      (StageCheckKind.population, b.pComplex, cells.peakPopulation),
+      (StageCheckKind.settledRegions, b.complexRegions, 1),
     ]);
     expect(EraRecord.fromJson(stored.toJson()..remove('needs')).needs, isEmpty);
 

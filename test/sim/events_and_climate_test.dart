@@ -53,10 +53,12 @@ void main() {
   test('the schedules become jittered instances at run start, the same for the same seed', () {
     for (var seed = 1; seed <= 40; seed++) {
       final s = newRun(content, seed: seed).state;
+      final winters = [for (final e in s.events) if (e.def.id.value == 'long_winter') e.startEpoch];
       final starts = {for (final e in s.events) e.def.id.value: (e.startEpoch, e.target, e.phase)};
-      expect(starts.keys, ['long_winter', 'warm_pulse', 'land_bridge', 'great_flood']);
-      expect(starts['long_winter']!.$1, inInclusiveRange(9, 11));
-      expect(starts['warm_pulse']!.$1, inInclusiveRange(17, 19));
+      expect([for (final e in s.events) e.def.id.value], ['long_winter', 'warm_pulse', 'long_winter', 'land_bridge', 'great_flood']);
+      expect(winters.first, inInclusiveRange(9, 11));
+      expect(starts['warm_pulse']!.$1, inInclusiveRange(14, 16));
+      expect(winters.last, inInclusiveRange(19, 21));
       expect(starts['land_bridge']!.$1, inInclusiveRange(7, 9));
       expect(starts['land_bridge']!.$2, const EventTargetRef.route(RouteId('drift_basin')));
       expect(starts['great_flood']!.$2, const EventTargetRef.route(RouteId('basin_flats')));

@@ -480,9 +480,9 @@ A bonus that fades says nothing.
 | `difficultyGentle` | Gentle | Apacible | 10 | new |
 | `difficultyNormal` | Normal | Normal | 10 | new |
 | `difficultyHarsh` | Harsh | Hostil | 10 | new |
-| `difficultyGentleHelp` | Rivals come later; hunger, heat and cold kill less. | Los rivales tardan más; hambre, calor y frío matan menos. | 60 | new |
-| `difficultyNormalHelp` | Stronger rivals, more events. Survival takes care. | Rivales más fuertes, más eventos. Sobrevivir cuesta. | 60 | new |
-| `difficultyHarshHelp` | Rivals come soon and in numbers. Hunger kills faster. | Los rivales llegan pronto y son muchos. El hambre mata más. | 60 | new |
+| `difficultyGentleHelp` | Fewer rivals; heat, cold and predators kill less. | Menos rivales; el calor, el frío y la caza matan menos. | 60 | new |
+| `difficultyNormalHelp` | More numerous rivals, more events. Survival takes care. | Rivales más numerosos, más eventos. Sobrevivir cuesta. | 60 | new |
+| `difficultyHarshHelp` | Rivals come early, in great numbers, and hunt far more. | Los rivales llegan antes, son muchos más y cazan más. | 60 | new |
 | `a11yDifficulty` | Difficulty, {level} | Dificultad, {level} | | new; the chip |
 | `a11yDifficultyRow` | {level}{selected, select, true{, selected} other{}}, {help} | {level}{selected, select, true{, seleccionada} other{}}, {help} | | new; a row of the picker («seleccionada» agrees with «dificultad») |
 | `a11yOriginCard` | {origin}, {index} of {count}{selected, select, true{, selected} other{}} | {origin}, {index} de {count}{selected, select, true{, seleccionado} other{}} | | new; the card's texts follow («seleccionado» agrees with «origen») |

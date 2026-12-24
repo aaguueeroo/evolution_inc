@@ -5,7 +5,7 @@ tags: [feature, project/evolution-inc]
 status: shipped
 milestone: M1
 depends: ["[[save-format]]"]
-updated: 2026-12-05
+updated: 2026-12-24
 ---
 
 # Batch simulator
@@ -16,6 +16,7 @@ A command-line tool that plays thousands of runs headless with scripted players,
 
 - `dart run tool/simulate.dart --seeds N [--origin o] [--policy p] [--build b]` (docs/design/02-architecture.md §18): seeds × origins × policies, in parallel isolates, using only `lib/sim/sim.dart`.
 - **Policies:** random, greedy and competent (tall, strong, wide builds), as described in `docs/design/04-balance-report.md` §2.3; each with its own random stream, separate from the world's.
+- **Pacing report:** `dart run tool/pacing.dart` with the same options, `--data dir` (another content folder), `--set file.path.to.key=json` (try a value without editing the file; repeatable) and `--timeline no`. Per epoch and policy: EP in and unspent, genes affordable and with a reason, buys and drops, population, deaths by cause, offers and how many tempt, events, stage arrivals. Adds two first-time players: `reader` trusts the previews and the stage checklist; `guided` is also told what each gene does for the society (`docs/design/04d-pacing-audit.md`).
 - **Report** (markdown and CSV): stage reached and tier rates, epochs survived, peak, EP income against gene costs over the era (E3), Civilization rate per policy and origin (E5, E6), distinct winning builds (E7), the explainability check (E8), extinction risk.
 - **Replaces** the throwaway `tool/balance/` model for phase 7, which compares both once and then deletes `tool/balance/` and `tool/spike/`.
 
