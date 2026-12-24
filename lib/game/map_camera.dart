@@ -188,6 +188,15 @@ final class MapFrame {
     return intoView(MapPose(zoom, pose.center), area);
   }
 
+  /// Zoomed in with [point] where [pose] shows it, or at the nearest place of
+  /// the free area.
+  MapPose closeUp(MapPose pose, Offset point) {
+    final at = camera(pose).toScreen(point);
+    final room = free.deflate(math.min(MapCameraSize.landMargin, free.shortestSide / 2));
+    final inFree = Offset(at.dx.clamp(room.left, room.right), at.dy.clamp(room.top, room.bottom));
+    return clamp(_put(point, inFree, MapCameraSize.closeZoom));
+  }
+
   /// [zoom] with [point] in the middle of the free area, within the limits.
   MapPose centeredOn(Offset point, double zoom) => clamp(_put(point, free.center, zoom));
 

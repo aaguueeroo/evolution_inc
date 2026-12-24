@@ -57,8 +57,9 @@ void main() {
         final pose = frame.clamp(frame.panBy(MapPose(2, frame.home.center), push));
         final view = frame.camera(pose).rectToWorld(frame.free);
         expect(sea.expandToInclude(view), sea);
-        // It reaches the limit on both sides.
-        expect(view.left < 0 || view.right > atlas.size.width, isTrue);
+        // It reaches the limit on the side it is pushed to.
+        expect(push.dx > 0 ? view.left - sea.left : sea.right - view.right, closeTo(0, 0.01));
+        expect(push.dy > 0 ? view.top - sea.top : sea.bottom - view.bottom, closeTo(0, 0.01));
       }
     });
 
@@ -168,6 +169,106 @@ void main() {
       expect(driver.pose, _near(before));
     });
 
+    test('a card with a panel open and nothing selected gives the camera back, moving all the way', () {
+      map
+        ..cover.value = _withPanel
+        ..moveCamera(const FrameRegions({_basin, _flats}, minZoom: 0.8, restore: true));
+      settle();
+      expect(driver.pose.zoom, lessThan(1));
+      final framed = driver.pose;
+      map.moveCamera(const ReleaseFrame());
+      driver.update(1 / 600);
+      expect(driver.pose, isNot(_near(driver.frame!.home)), reason: 'it moves, not jumps');
+      expect((driver.pose.center - framed.center).distance, lessThan(20));
+      settle();
+      expect(driver.pose, _near(driver.frame!.home));
+    });
+
+    test('a card that closes while the camera is still on its way turns it back from there', () {
+      map.moveCamera(const ZoomIn());
+      settle();
+      final before = driver.pose;
+      map.moveCamera(const FrameRegions({_flats}, restore: true));
+      for (var i = 0; i < 5; i++) {
+        driver.update(1 / 60);
+      }
+      final midway = driver.pose;
+      expect(midway, isNot(_near(before)));
+      map.moveCamera(const ReleaseFrame());
+      driver.update(1 / 600);
+      expect((driver.pose.center - midway.center).distance, lessThan(5));
+      settle();
+      expect(driver.pose, _near(before));
+    });
+
+    test('a card gives back the view the player chose with a panel open, and only that', () {
+      map
+        ..moveCamera(const ZoomIn())
+        ..tap(_basin)
+        ..cover.value = _withPanel;
+      settle();
+      drag(const Offset(40, 20));
+      final chosen = driver.pose;
+      const card = FrameRegions({_crown}, minZoom: 0.8, restore: true);
+      map
+        ..tapSea()
+        ..moveCamera(card);
+      settle();
+      expect(driver.pose, isNot(_near(chosen)));
+      map.moveCamera(const ReleaseFrame());
+      settle();
+      expect(driver.pose, _near(chosen));
+      // Moved during the card: the player's again.
+      map.moveCamera(card);
+      settle();
+      drag(const Offset(-50, 0));
+      final moved = driver.pose;
+      map.moveCamera(const ReleaseFrame());
+      settle();
+      expect(driver.pose, _near(moved));
+    });
+
+    test('a card that opens during a drag gets its lands in view', () {
+      map.moveCamera(const ZoomIn());
+      settle();
+      driver
+        ..hold()
+        ..pull(_box.center(Offset.zero), const Offset(-60, 0), 1);
+      map
+        ..cover.value = _withPanel
+        ..moveCamera(const FrameRegions({_crown}, minZoom: 0.8, restore: true));
+      driver
+        ..pull(_box.center(Offset.zero), const Offset(-60, 0), 1)
+        ..update(1 / 60)
+        ..release(const Offset(-900, 0));
+      settle();
+      expect(inFree(_crown), isTrue);
+    });
+
+    test('a request made before the map has a size is carried out when it has one', () {
+      driver.dispose();
+      driver = MapCameraDriver(map: map, world: atlas, reduceMotion: () => still, mainRegion: () => _basin, wake: () {});
+      map.moveCamera(const ZoomIn());
+      driver.resize(_box);
+      settle();
+      expect(map.zoom.value, 2);
+    });
+
+    test('a reset takes a live camera home at once, and forgets its card', () {
+      map
+        ..moveCamera(const ZoomIn())
+        ..moveCamera(const FrameRegions({_crown}, restore: true));
+      settle();
+      map.reset();
+      driver.update(1 / 60);
+      expect(driver.pose, _near(driver.frame!.home));
+      map
+        ..moveCamera(const ReleaseFrame())
+        ..cover.value = _chrome;
+      settle();
+      expect(driver.pose, _near(driver.frame!.home));
+    });
+
     test('a frame without restore stays, and never goes under its zoom', () {
       map.moveCamera(const ZoomIn());
       settle();
@@ -208,11 +309,11 @@ void main() {
     test('a double tap zooms to 2 at the point, and back to 1; the wheel zooms round the pointer', () {
       const at = Offset(250, 200);
       final point = driver.camera.toWorld(at);
-      driver.doubleTap(at);
+      driver.doubleTap(point);
       settle();
       expect(driver.pose.zoom, 2);
       expect((driver.camera.toScreen(point) - at).distance, lessThan(1e-6));
-      driver.doubleTap(at);
+      driver.doubleTap(point);
       settle();
       expect(driver.pose, _near(driver.frame!.home));
 
