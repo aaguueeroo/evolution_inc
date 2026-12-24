@@ -1207,11 +1207,11 @@
   "tierSurvivor": "Survivor",
   "tierSociety": "Society",
   "tierCivilization": "Civilization",
-  "legendUnknown": "? Not found yet",
-  "legendLock": "Lock: not available yet; tap it to see why",
-  "legendRing": "Ring: developing",
-  "legendCheck": "Check: developed",
-  "legendDouble": "Double border: combination gene, permanent",
+  "legendUnknown": "Not found yet",
+  "legendLock": "Not available yet; tap it to see why",
+  "legendRing": "Developing",
+  "legendCheck": "Developed",
+  "legendDouble": "Combination gene, permanent",
   "a11yMap": "Map, {count} regions",
   "@a11yMap": {
     "placeholders": {
@@ -2147,7 +2147,7 @@
   "societyStartsKnowledge": "Starts knowledge",
   "societyRaisesCohesion": "Raises cohesion",
   "societyLowersCohesion": "Lowers cohesion",
-  "legendSociety": "Society mark: it brings the next stage closer",
+  "legendSociety": "Brings the next stage closer",
   "knowledgeFullIn": "{n, plural, one{Full in under an epoch at this pace.} other{Full in about {n} epochs at this pace.}}",
   "@knowledgeFullIn": {
     "placeholders": {

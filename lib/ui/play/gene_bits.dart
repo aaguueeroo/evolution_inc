@@ -11,8 +11,16 @@ import '../widgets/labelled_button.dart';
 import '../widgets/tap_ink.dart';
 import 'gene_texts.dart';
 
-/// The effects of a gene, each with its icon; what it costs to keep comes
-/// last, quieter.
+/// «▲ » for good news, «▼ » for bad, before a text that says it in words: the
+/// screen reader skips it.
+TextSpan directionMark({required bool good}) => TextSpan(
+      text: good ? '▲ ' : '▼ ',
+      semanticsLabel: '',
+      style: TextStyle(color: good ? AppColors.accent : AppColors.danger),
+    );
+
+/// The effects of a gene, each with its icon and whether it is good or bad;
+/// what it costs to keep comes last, quieter.
 final class EffectList extends StatelessWidget {
   const EffectList({super.key, required this.gene, this.style = AppType.body, this.main});
 
@@ -37,7 +45,13 @@ final class EffectList extends StatelessWidget {
                     GameIconView(e.icon, color: e.upkeep ? AppColors.textSecondary : AppColors.textPrimary, size: _icon),
                     const SizedBox(width: AppSpace.s),
                     Expanded(
-                      child: Text(e.text, style: style.copyWith(color: e.upkeep ? AppColors.textSecondary : AppColors.textPrimary)),
+                      child: Text.rich(
+                        TextSpan(children: [
+                          if (e.good case final good?) directionMark(good: good),
+                          TextSpan(text: e.text),
+                        ]),
+                        style: style.copyWith(color: e.upkeep ? AppColors.textSecondary : AppColors.textPrimary),
+                      ),
                     ),
                   ],
                 ),

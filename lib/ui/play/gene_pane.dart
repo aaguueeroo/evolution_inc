@@ -7,13 +7,16 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../sim/sim.dart';
+import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../widgets/buttons.dart';
 import '../widgets/confirm_card.dart';
+import '../widgets/gene_layout.dart';
 import '../widgets/reading_pane.dart';
 import 'gene_bits.dart';
 import 'gene_texts.dart';
+import 'gene_tree.dart';
 import 'species_panel.dart';
 
 /// One gene: what it does, when it pays, and the one thing to do with it now.
@@ -47,6 +50,7 @@ final class GenePane extends StatelessWidget {
     // Very large text would leave no room to read above the action: only the
     // control stays pinned.
     final large = MediaQuery.textScalerOf(context).scale(1) > AppSize.maxTextScaleHud;
+    final needed = v.display == GeneDisplay.revealed && v.society.requirement != null;
     final (control, notes) = _action(context, texts, gene, v, large: large);
     return ReadingPane(
       title: context.tr(gene.name),
@@ -70,11 +74,13 @@ final class GenePane extends StatelessWidget {
           decoration: BoxDecoration(color: AppColors.surfaceRaised, borderRadius: BorderRadius.circular(AppRadius.card)),
           child: EffectList(gene: gene),
         ),
+        // What opens the next stage is said before what it hurts today.
+        if (needed) SocietyLine(effect: v.society),
         if (v.preview case final p? when p.helped + p.unchanged + p.hurt > 0) ...[
           const SizedBox(height: AppSpace.xs),
           FitPreview(preview: p, regions: true),
         ],
-        if (v.display == GeneDisplay.revealed) SocietyLine(effect: v.society),
+        if (!needed && v.display == GeneDisplay.revealed) SocietyLine(effect: v.society),
         if (warned != null && v.devTicks != null)
           Builder(builder: (context) {
             final before = v.devTicks! <= warned.startEpoch * snapshot.ticksPerEpoch - snapshot.tick;
@@ -242,8 +248,36 @@ final class GenesLegendPane extends StatelessWidget {
       takeFocus: true,
       onClose: onClose,
       children: [
-        for (final line in [l10n.legendUnknown, l10n.legendLock, l10n.legendRing, l10n.legendCheck, l10n.legendDouble, l10n.legendSociety])
-          Padding(padding: const EdgeInsets.only(bottom: AppSpace.m), child: Text(line, style: AppType.body)),
+        for (final (mark, text) in [
+          (const GeneFrameMark.unknown(), l10n.legendUnknown),
+          (const GameIconView(GameIcon.lock, color: AppColors.textSecondary, size: 16), l10n.legendLock),
+          (
+            const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(
+                value: 0.6,
+                strokeWidth: 2,
+                strokeAlign: BorderSide.strokeAlignInside,
+                color: AppColors.accent,
+                backgroundColor: AppColors.outline,
+              ),
+            ),
+            l10n.legendRing,
+          ),
+          (const GameIconView(GameIcon.check, color: AppColors.accent, size: 16), l10n.legendCheck),
+          (const GeneFrameMark.combination(), l10n.legendDouble),
+          (const SizedBox.square(dimension: GeneNodeFrame.badgeSize, child: SocietyMark()), l10n.legendSociety),
+        ])
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpace.m),
+            child: Row(
+              children: [
+                ExcludeSemantics(child: SizedBox.square(dimension: 24, child: Center(child: mark))),
+                const SizedBox(width: AppSpace.m),
+                Expanded(child: Text(text, style: AppType.label)),
+              ],
+            ),
+          ),
       ],
     );
   }

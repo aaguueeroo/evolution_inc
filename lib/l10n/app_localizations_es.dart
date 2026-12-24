@@ -1279,20 +1279,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tierCivilization => 'Civilización';
 
   @override
-  String get legendUnknown => '? Aún sin descubrir';
+  String get legendUnknown => 'Aún sin descubrir';
 
   @override
-  String get legendLock =>
-      'Candado: aún no disponible; tócalo para ver por qué';
+  String get legendLock => 'Aún no disponible; tócalo para ver por qué';
 
   @override
-  String get legendRing => 'Anillo: en desarrollo';
+  String get legendRing => 'En desarrollo';
 
   @override
-  String get legendCheck => 'Marca: desarrollado';
+  String get legendCheck => 'Desarrollado';
 
   @override
-  String get legendDouble => 'Doble borde: gen combinado, permanente';
+  String get legendDouble => 'Gen combinado, permanente';
 
   @override
   String a11yMap(String count) {
@@ -2064,7 +2063,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get societyLowersCohesion => 'Baja la cohesión';
 
   @override
-  String get legendSociety => 'Marca de sociedad: acerca la siguiente etapa';
+  String get legendSociety => 'Acerca la siguiente etapa';
 
   @override
   String knowledgeFullIn(int n) {

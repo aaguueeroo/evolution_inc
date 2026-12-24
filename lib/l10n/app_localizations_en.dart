@@ -1277,19 +1277,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tierCivilization => 'Civilization';
 
   @override
-  String get legendUnknown => '? Not found yet';
+  String get legendUnknown => 'Not found yet';
 
   @override
-  String get legendLock => 'Lock: not available yet; tap it to see why';
+  String get legendLock => 'Not available yet; tap it to see why';
 
   @override
-  String get legendRing => 'Ring: developing';
+  String get legendRing => 'Developing';
 
   @override
-  String get legendCheck => 'Check: developed';
+  String get legendCheck => 'Developed';
 
   @override
-  String get legendDouble => 'Double border: combination gene, permanent';
+  String get legendDouble => 'Combination gene, permanent';
 
   @override
   String a11yMap(String count) {
@@ -2062,7 +2062,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get societyLowersCohesion => 'Lowers cohesion';
 
   @override
-  String get legendSociety => 'Society mark: it brings the next stage closer';
+  String get legendSociety => 'Brings the next stage closer';
 
   @override
   String knowledgeFullIn(int n) {

@@ -1950,31 +1950,31 @@ abstract class AppLocalizations {
   /// No description provided for @legendUnknown.
   ///
   /// In en, this message translates to:
-  /// **'? Not found yet'**
+  /// **'Not found yet'**
   String get legendUnknown;
 
   /// No description provided for @legendLock.
   ///
   /// In en, this message translates to:
-  /// **'Lock: not available yet; tap it to see why'**
+  /// **'Not available yet; tap it to see why'**
   String get legendLock;
 
   /// No description provided for @legendRing.
   ///
   /// In en, this message translates to:
-  /// **'Ring: developing'**
+  /// **'Developing'**
   String get legendRing;
 
   /// No description provided for @legendCheck.
   ///
   /// In en, this message translates to:
-  /// **'Check: developed'**
+  /// **'Developed'**
   String get legendCheck;
 
   /// No description provided for @legendDouble.
   ///
   /// In en, this message translates to:
-  /// **'Double border: combination gene, permanent'**
+  /// **'Combination gene, permanent'**
   String get legendDouble;
 
   /// No description provided for @a11yMap.
@@ -2974,7 +2974,7 @@ abstract class AppLocalizations {
   /// No description provided for @legendSociety.
   ///
   /// In en, this message translates to:
-  /// **'Society mark: it brings the next stage closer'**
+  /// **'Brings the next stage closer'**
   String get legendSociety;
 
   /// No description provided for @knowledgeFullIn.
