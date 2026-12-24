@@ -38,7 +38,7 @@ final class SocietyTab extends StatelessWidget {
         children: switch (snapshot.society) {
           final view? => [_Society(snapshot: snapshot, view: view)],
           null => [
-              Text(context.l10n.societyNotYet, style: AppType.body.copyWith(color: AppColors.textSecondary)),
+              Text(context.l10n.societyNotYet('${context.services.content.balance.socInt}'), style: AppType.body.copyWith(color: AppColors.textSecondary)),
               const SizedBox(height: AppSpace.l),
               SecondaryButton(label: context.l10n.societySeeStage, onPressed: onSeeStage),
             ],
@@ -91,7 +91,7 @@ final class _Society extends StatelessWidget {
               if (v.status == SocietyStatus.civilized && civEpoch != null)
                 Text(l10n.stageCivSince('$civEpoch'), style: AppType.body.copyWith(color: AppColors.accent)),
               const SizedBox(height: AppSpace.m),
-              Text(l10n.societyCohesion(_fixed2(v.cohesion, l10n.localeName), _fixed2(v.cohesionNeeded, l10n.localeName)), style: AppType.bodyStrong),
+              Text(l10n.societyCohesion(f.twoDecimals(v.cohesion), f.twoDecimals(v.cohesionNeeded)), style: AppType.bodyStrong),
               const SizedBox(height: AppSpace.xs),
               _Bar(value: v.cohesion, mark: v.cohesionNeeded, color: low ? AppColors.warning : AppColors.accent),
               const SizedBox(height: AppSpace.m),
@@ -102,7 +102,7 @@ final class _Society extends StatelessWidget {
                     children: [
                       Expanded(child: Text(term(t), style: AppType.body)),
                       Text(
-                        '${t.value >= 0 ? '+' : '−'}${_fixed2(t.value.abs(), l10n.localeName)}',
+                        '${t.value >= 0 ? '+' : '−'}${f.twoDecimals(t.value.abs())}',
                         style: AppType.numberSmall.copyWith(
                           color: t.value > 0 ? AppColors.accent : (t.value < 0 ? AppColors.danger : AppColors.textSecondary),
                         ),
@@ -117,7 +117,10 @@ final class _Society extends StatelessWidget {
               const SizedBox(height: AppSpace.xs),
               if (v.status != SocietyStatus.civilized)
                 Text(
-                  rate > 0 ? l10n.societyKnowledgeRate(f.oneDecimal(rate)) : l10n.societyKnowledgeStopped,
+                  rate > 0
+                      ? l10n.societyKnowledgeRate(f.oneDecimal(rate))
+                      // Dormant: it stops for its missing traits, not for cohesion.
+                      : (v.status == SocietyStatus.dormant ? l10n.societyKnowledgeNoTraits : l10n.societyKnowledgeStopped),
                   style: AppType.caption.copyWith(color: rate > 0 ? AppColors.textSecondary : AppColors.warning),
                 ),
               if (loss == CohesionTermKind.hunger || loss == CohesionTermKind.spread) ...[
@@ -138,12 +141,6 @@ int? civilizationEpoch(Snapshot s) => s.log
     .whereType<CivilizationReached>()
     .map((e) => e.tick ~/ s.ticksPerEpoch + 1)
     .firstOrNull;
-
-/// Two decimals in the app's language («0.56», «0,56»).
-String _fixed2(double x, String locale) {
-  final text = x.toStringAsFixed(2);
-  return locale.startsWith('es') ? text.replaceAll('.', ',') : text;
-}
 
 final class _Bar extends StatelessWidget {
   const _Bar({required this.value, required this.color, this.mark});

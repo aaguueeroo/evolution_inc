@@ -77,11 +77,15 @@ final class _CoachMarkState extends State<CoachMark> {
         boxShadow: AppElevation.shadow,
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpace.s),
-            child: Text(widget.text, style: AppType.body.copyWith(color: AppColors.textPrimary)),
+          // The text scrolls when large; its buttons are always in reach.
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(right: AppSpace.s),
+              child: Text(widget.text, style: AppType.body.copyWith(color: AppColors.textPrimary)),
+            ),
           ),
           OverflowBar(
             alignment: MainAxisAlignment.spaceBetween,
@@ -109,7 +113,7 @@ final class _CoachMarkState extends State<CoachMark> {
         container: true,
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: widget.pointUp ? [pointer, card] : [card, pointer],
+          children: widget.pointUp ? [pointer, Flexible(child: card)] : [Flexible(child: card), pointer],
         ),
       ),
     );

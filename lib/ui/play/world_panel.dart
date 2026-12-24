@@ -90,7 +90,7 @@ final class _Tabs extends StatelessWidget {
                 child: Semantics(
                   button: true,
                   selected: t == tab,
-                  label: t == WorldTab.log && logUnseen ? l10n.a11yLogUnseen : label,
+                  label: t == WorldTab.log && logUnseen ? l10n.a11yWorldTabLogNew : label,
                   excludeSemantics: true,
                   child: InkWell(
                     onTap: () => onTab(t),

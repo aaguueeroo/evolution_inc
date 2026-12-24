@@ -56,8 +56,10 @@ final class _GameScreenState extends State<GameScreen> {
   _Panel? _panel;
   WorldTab _worldTab = WorldTab.stage;
 
-  /// Where a touch on the map began.
-  Offset? _mapDown;
+  /// Where each finger on the map began, and whether two were ever down
+  /// together: then it was a pinch, not a tap.
+  final Map<int, Offset> _fingers = {};
+  bool _pinched = false;
 
   // The stage moment, and one that waits behind a card.
   (String, String, int)? _stageMoment;
@@ -182,7 +184,8 @@ final class _GameScreenState extends State<GameScreen> {
   }
 
   /// Beats 1 and 2 hold the game paused; the rest show while it runs. None
-  /// starts while a card or a stage moment is up.
+  /// starts while a card or a stage moment is up, and one that was up hides
+  /// until they are gone.
   void _nextBeat() {
     if (_beats.isEmpty || _beat != null || _showingCards || _stageMoment != null) return;
     final beat = _beats.removeAt(0);
@@ -192,7 +195,11 @@ final class _GameScreenState extends State<GameScreen> {
       _tutorialPaused = true;
     }
     setState(() => _beat = beat);
+    _holdNews();
   }
+
+  /// One thing at a time: news waits behind cards and coach marks.
+  void _holdNews() => _news.held = _showingCards || _beat != null;
 
   /// The land a beat is about, lit.
   void _lightBeat(int beat) {
@@ -211,6 +218,7 @@ final class _GameScreenState extends State<GameScreen> {
       _beatRegions.clear();
     }
     setState(() => _beat = null);
+    _holdNews();
     // The game stays paused only while another paused beat follows.
     final pausedNext = _beats.isNotEmpty && _beats.first <= 2;
     if (_tutorialPaused && !pausedNext) {
@@ -257,26 +265,26 @@ final class _GameScreenState extends State<GameScreen> {
       pointUp: beat != 2,
     );
     final frame = GameFrame.of(context);
+    // Between the strip and the corner buttons, beside an open panel; there
+    // it takes the height it needs, and scrolls its text past that.
     const width = AppSize.coachMarkWidth + 2 * AppSpace.screenMargin;
-    if (beat == 2) {
-      return Positioned(
-        left: frame.side - AppSpace.s,
-        bottom: frame.cornerBottom + AppSize.cornerButtonHeight,
-        width: width,
-        child: mark,
-      );
-    }
-    // A region's beat goes on the other half of the map from the region.
     final region = _beatRegions[beat];
     final layout = _map.layout.value;
+    final covered = _panelOpen ? frame.panelTotal : 0.0;
+    // A region's beat goes on the other half of the map from the region.
     final rect = region == null ? null : layout?.$2[region];
-    final right = region != null && (rect == null || rect.center.dx < layout!.$1.width / 2);
+    final right = region != null && (rect == null || rect.center.dx < (layout!.$1.width - covered) / 2);
+    final aboveCorner = frame.cornerBottom + AppSize.cornerButtonHeight;
     return Positioned(
       top: frame.stripBottom,
+      bottom: right && !_panelOpen ? aboveCorner + AppSpace.s + AppSize.touchTarget : aboveCorner,
       left: right ? null : frame.side - AppSpace.s,
-      right: right ? frame.side - AppSpace.s : null,
+      right: right ? (_panelOpen ? covered : frame.side) - AppSpace.s : null,
       width: width,
-      child: mark,
+      child: Align(
+        alignment: beat == 2 ? Alignment.bottomLeft : Alignment.topLeft,
+        child: mark,
+      ),
     );
   }
 
@@ -304,7 +312,6 @@ final class _GameScreenState extends State<GameScreen> {
     if (!mounted) return;
     final names = Names(context);
     final l10n = context.l10n;
-    final epColony = context.readServices.content.balance.epColony;
     String inRegion(EventTargetRef t) => names.place(t) == null ? '' : ' ${l10n.bannerInRegion(names.place(t)!)}';
     NewsItem? news;
     switch (e) {
@@ -341,7 +348,7 @@ final class _GameScreenState extends State<GameScreen> {
       case SpeciesExtinct(:final species) when species != SpeciesId.player:
         news = NewsItem(kind: 'extinct', text: l10n.bannerRivalExtinct(names.rival(RivalId(species.value))));
       case RegionSettled(:final region, :final species, firstTimeForPlayer: true) when species == SpeciesId.player:
-        news = NewsItem(kind: 'settled', text: l10n.bannerSettled(names.region(region), names.formats.whole(epColony)));
+        news = NewsItem(kind: 'settled', text: l10n.bannerSettled(names.region(region)));
         // Beat 3 is about migrating: the placed population settling in its
         // own region is not it.
         if (region != _homeRegion) _queueBeat(3, region: region);
@@ -392,7 +399,7 @@ final class _GameScreenState extends State<GameScreen> {
   /// at the previous speed (05 §6).
   Future<void> _drainCards() async {
     setState(() => _showingCards = true);
-    _news.held = true;
+    _holdNews();
     _stageTimer?.cancel(); // a stage moment starts over after the cards
     final c = _c;
     final pauseFor = context.readServices.settings.value.pauseForDecisions;
@@ -407,7 +414,7 @@ final class _GameScreenState extends State<GameScreen> {
     }
     if (!mounted) return;
     setState(() => _showingCards = false);
-    _news.held = false;
+    _holdNews();
     if (paused && c.snapshot.value?.status == RunStatus.running) c.play();
     if (_beat case final beat?) _lightBeat(beat); // it waited behind the cards
     if (_stageMoment != null) {
@@ -453,7 +460,7 @@ final class _GameScreenState extends State<GameScreen> {
         final offer = s.controller.snapshot.value?.offer;
         if (offer == null) return; // answered or gone meanwhile
         final regions = {if (offer.acceptable) ...?offer.preview?.helpedRegions};
-        await _pointingAt(regions, () => showOfferCard(context, places: [for (final r in regions) names.region(r)]));
+        await _pointingAt(regions, () => showOfferCard(context, places: [for (final r in regions) names.region(r)]), outlined: false);
       case _CardKind.civilization:
         haptic(context, Haptic.success);
         final regions = {
@@ -464,20 +471,22 @@ final class _GameScreenState extends State<GameScreen> {
           regions,
           () => showCivilizationCard(context, places: [for (final r in regions) names.region(r)]),
           docked: false,
+          outlined: false,
         );
         if (choice == CivChoice.endNow) s.controller.submit(const EndRun());
     }
   }
 
-  /// Shows a card with [regions] lit; a [docked] one brings them into the
-  /// map left of it, and gives the view back when it closes.
-  Future<T?> _pointingAt<T>(Set<RegionId> regions, Future<T?> Function() show, {bool docked = true}) async {
+  /// Shows a card with [regions] lit, [outlined] when they are in danger; a
+  /// [docked] one brings them into the map left of it, and gives the view
+  /// back when it closes.
+  Future<T?> _pointingAt<T>(Set<RegionId> regions, Future<T?> Function() show, {bool docked = true, bool outlined = true}) async {
     if (docked) {
       setState(() => _docked = true);
       _map.cover.value = _cover();
     }
     if (regions.isNotEmpty) {
-      _map.highlight.value = MapHighlight(MapHighlightKind.regions, regions);
+      _map.highlight.value = MapHighlight(MapHighlightKind.regions, regions, outlined);
       if (docked) _map.moveCamera(FrameRegions(regions, minZoom: _cardMinZoom, restore: true));
     }
     final choice = await show();
@@ -604,8 +613,15 @@ final class _GameScreenState extends State<GameScreen> {
   /// the whole map again, a land brings its own panel. Dragging the map
   /// leaves the panel.
   void _onMapUp(PointerUpEvent e) {
-    final down = _mapDown;
-    if (_panel != null && down != null && (e.position - down).distance < kTouchSlop) setState(() => _setPanel(null));
+    final down = _fingers.remove(e.pointer);
+    if (_panel == null || _pinched || down == null) return;
+    if ((e.position - down).distance < kTouchSlop) setState(() => _setPanel(null));
+  }
+
+  void _onMapDown(PointerDownEvent e) {
+    if (_fingers.isEmpty) _pinched = false;
+    _fingers[e.pointer] = e.position;
+    if (_fingers.length > 1) _pinched = true;
   }
 
   Widget? _panelView(Snapshot snap) {
@@ -665,7 +681,8 @@ final class _GameScreenState extends State<GameScreen> {
     final frame = GameFrame.of(context);
     final corner = CornerButton.widthOf(context);
     final panel = _showingCards ? null : _panelView(snap);
-    final right = panel == null ? frame.side : frame.panelTotal + AppSpace.s;
+    final covered = panel == null ? 0.0 : frame.panelTotal;
+    final right = panel == null ? frame.side : covered + AppSpace.s;
     final unseen = _logUnseen(snap);
     final world = snap.events.where((e) => e.phase == EventPhase.active && e.target.isWorld).firstOrNull;
     final extinct = _ending && snap.outcome?.outcome == RunOutcome.extinct;
@@ -681,8 +698,9 @@ final class _GameScreenState extends State<GameScreen> {
           child: ordered(
             3,
             Listener(
-              onPointerDown: (e) => _mapDown = e.position,
+              onPointerDown: _onMapDown,
               onPointerUp: _onMapUp,
+              onPointerCancel: (e) => _fingers.remove(e.pointer),
               child: map == null ? const SizedBox.expand() : map(context),
             ),
           ),
@@ -697,12 +715,18 @@ final class _GameScreenState extends State<GameScreen> {
           ),
         ),
         if (!_showingCards) ...[
-          if (world != null && _beat == null)
+          if (_beat == null)
             Positioned(
-              left: frame.side,
-              // The chip is 10 under the strip, inside its touch height.
               top: frame.stripBottom,
-              child: ordered(2, WorldConditionChip(event: world.event, onTap: () => _openWorld(WorldTab.log))),
+              left: 0,
+              right: covered,
+              child: TopChips(
+                side: frame.side,
+                condition: world == null
+                    ? null
+                    : ordered(2, WorldConditionChip(event: world.event, onTap: () => _openWorld(WorldTab.log))),
+                paused: clock.paused && snap.status == RunStatus.running && moment == null,
+              ),
             ),
           Positioned(
             left: frame.side,
@@ -760,18 +784,11 @@ final class _GameScreenState extends State<GameScreen> {
           right: 0,
           child: ordered(4, SidePanelSlot(panel: panel)),
         ),
-        if (clock.paused && snap.status == RunStatus.running && !_showingCards && _beat == null && moment == null)
-          Positioned(
-            top: frame.stripBottom + 10,
-            left: 0,
-            right: panel == null ? 0 : frame.panelTotal,
-            child: const IgnorePointer(child: Center(child: PausedChip())),
-          ),
         if (moment != null)
           Positioned(
             top: frame.stripBottom,
             left: 0,
-            right: 0,
+            right: covered,
             child: ClipRect(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(frame.side, AppSpace.s, frame.side, AppSpace.xl),
@@ -798,7 +815,7 @@ final class _GameScreenState extends State<GameScreen> {
               ),
             ),
           ),
-        if (_beat != null && !_showingCards) _coachMark(),
+        if (_beat != null && !_showingCards && moment == null) _coachMark(),
         Positioned(
           top: 0,
           left: 0,

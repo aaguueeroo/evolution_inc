@@ -27,6 +27,8 @@ The moments the game asks for attention.
 
 `docs/design/08-landscape-ux.md` §2.3, §6.8; which event gets which presentation, in `docs/design/05-ux-ui-spec.md` §5.10.
 
+Cards that need an answer (the offer, Civilization) close only with their buttons (`PointingCard.needsAnswer`); warnings and rivals also close with back.
+
 Components: `PointingCard` (docked, or `.centered` for Civilization), `ButtonPair`, `NewsLine`.
 
 ## Screens

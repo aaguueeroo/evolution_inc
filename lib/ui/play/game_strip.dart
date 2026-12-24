@@ -63,12 +63,19 @@ final class GameStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final frame = GameFrame.of(context);
+    // Large text on a small phone needs the strip's own margins too.
+    final tight = !frame.wide && MediaQuery.textScalerOf(context).scale(1) > 1;
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: AppSize.maxTextScaleHud,
       child: Container(
         color: AppColors.surface,
         height: frame.padding.top + AppSize.stripHeight,
-        padding: EdgeInsets.fromLTRB(frame.inset > 0 ? frame.inset : AppSpace.m, frame.padding.top, frame.side, 0),
+        padding: EdgeInsets.fromLTRB(
+          frame.inset > 0 ? frame.inset : (tight ? AppSpace.s : AppSpace.m),
+          frame.padding.top,
+          tight ? frame.inset : frame.side,
+          0,
+        ),
         child: Row(
           children: [
             Expanded(
@@ -167,15 +174,12 @@ final class _Readings extends StatelessWidget {
             sortKey: const OrdinalSortKey(2),
             button: true,
             label: society == null
-                ? stage
-                : [
-                    // The meter's text already says «Society».
-                    if (s.stage != Stage.society) stage,
-                    l10n.a11yHudSociety(
-                      society.cohesion >= society.cohesionNeeded ? l10n.a11yCohesionOk : l10n.a11yCohesionLow,
-                      f.percent(society.knowledge / society.knowledgeMax),
-                    ),
-                  ].join(', '),
+                ? l10n.a11yStage(stage)
+                : l10n.a11yStageSociety(
+                    stage,
+                    society.cohesion >= society.cohesionNeeded ? l10n.a11yCohesionOk : l10n.a11yCohesionLow,
+                    f.percent(society.knowledge / society.knowledgeMax),
+                  ),
             excludeSemantics: true,
             child: StageChip(
               key: strip.stageKey,
@@ -309,10 +313,16 @@ final class StageChip extends StatelessWidget {
   static const _icon = 18.0;
   static const _padding = AppSpace.m;
 
+  /// Without its name it is short of room: everything closer.
+  static const _tightPadding = AppSpace.s;
+  static const _tightIconGap = 6.0;
+
   /// Its width with a name [nameWidth] wide (null: without it).
   static double widthFor(double? nameWidth, bool society) {
-    final content = math.max(nameWidth ?? 0, society ? SocietyMeter.width : 0);
-    return 2 * _padding + _icon + (content > 0 ? AppSpace.s + content : 0);
+    if (nameWidth == null) {
+      return math.max(AppSize.touchTarget, 2 * _tightPadding + _icon + (society ? _tightIconGap + SocietyMeter.width : 0));
+    }
+    return 2 * _padding + _icon + AppSpace.s + math.max(nameWidth, society ? SocietyMeter.width : 0);
   }
 
   @override
@@ -335,13 +345,14 @@ final class StageChip extends StatelessWidget {
                 child: Container(
                   height: AppSize.stageChipHeight,
                   constraints: const BoxConstraints(minWidth: AppSize.touchTarget),
-                  padding: const EdgeInsets.symmetric(horizontal: _padding),
+                  padding: EdgeInsets.symmetric(horizontal: name == null ? _tightPadding : _padding),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       GameIconView(society == null ? GameIcon.stage : GameIcon.society, color: AppColors.textPrimary, size: _icon),
                       if (name != null || society != null) ...[
-                        const SizedBox(width: AppSpace.s),
+                        SizedBox(width: name == null ? _tightIconGap : AppSpace.s),
                         Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,

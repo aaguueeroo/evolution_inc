@@ -57,6 +57,7 @@ enum GameIcon {
   menu,
   zoomIn,
   wholeWorld,
+  warning,
 }
 
 /// The icon for a content id: origins, traits and events.
@@ -366,6 +367,17 @@ void _draw(Canvas c, GameIcon icon, Paint s, Paint f) {
     case GameIcon.wholeWorld:
       c.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(3, 5, 18, 14), const Radius.circular(3)), s);
       circle(12, 12, 2.5, f);
+    case GameIcon.warning:
+      c.drawPath(
+        Path()
+          ..moveTo(12, 3.5)
+          ..lineTo(21.5, 20.5)
+          ..lineTo(2.5, 20.5)
+          ..close(),
+        s,
+      );
+      line(12, 10, 12, 14.5);
+      circle(12, 17.4, 1, f);
   }
 }
 

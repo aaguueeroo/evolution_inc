@@ -8,7 +8,7 @@ import 'test_app.dart';
 
 void main() {
   testWidgets('a tap opens the region panel; your own «Why?» is open, with causes that add up to the change', (tester) async {
-    final (s, _) = await pumpGame(tester);
+    final (s, _) = await pumpGame(tester, settings: played);
     s.controller.advance(30);
     await tester.pump();
     await tester.tap(find.text('Brimming Basin'));
@@ -23,13 +23,13 @@ void main() {
     final sum = p.lastTick.fold(0.0, (a, c) => a + c.amount);
     expect(sum, closeTo(p.size - p.sizeLastTick, 1e-9));
     expect(find.text('Births'), findsOneWidget);
-    await scrollTo(tester, find.textContaining('Food received:'));
-    expect(find.textContaining('Fit '), findsOneWidget);
+    await scrollTo(tester, find.textContaining('of the food it needs'));
+    expect(find.textContaining('Suits the climate: '), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('a region under a warned event shows the warning at the top; a route swaps the panel', (tester) async {
-    final (s, _) = await pumpGame(tester);
+    final (s, _) = await pumpGame(tester, settings: played);
     final c = s.controller;
     debugStateOf(c.simulation!).events.add(EventInstance(
       id: 50,

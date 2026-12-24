@@ -126,6 +126,7 @@ Future<CivChoice?> showCivilizationCard(BuildContext context, {List<String> plac
           label: _label(l10n.civTitle, places),
           width: AppSize.centeredCardWidth,
           highlighted: true,
+          needsAnswer: true,
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -202,6 +203,7 @@ final class _OfferCard extends StatelessWidget {
           ), snapshot, short: false) ?? (offer.blockedBy == RejectionReason.alreadyHas ? l10n.geneOwned : null);
     final secondary = AppType.label.copyWith(color: AppColors.textSecondary);
     return PointingCard(
+      needsAnswer: true,
       label: _label('${l10n.offerTitle}: ${context.tr(gene.name)}', places),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -234,9 +236,9 @@ final class _OfferCard extends StatelessWidget {
               Wrap(
                 spacing: AppSpace.m,
                 children: [
-                  Text('▲ ${l10n.geneHelps('${p.helped}')}', style: secondary.copyWith(color: AppColors.accent)),
-                  Text('● ${l10n.geneUnchanged('${p.unchanged}')}', style: secondary),
-                  Text('▼ ${l10n.geneHurts('${p.hurt}')}', style: secondary.copyWith(color: AppColors.danger)),
+                  Text('▲ ${l10n.genePreviewHelps('${p.helped}')}', style: secondary.copyWith(color: AppColors.accent)),
+                  Text('● ${l10n.genePreviewSame('${p.unchanged}')}', style: secondary),
+                  Text('▼ ${l10n.genePreviewHurts('${p.hurt}')}', style: secondary.copyWith(color: AppColors.danger)),
                 ],
               ),
             ],

@@ -34,7 +34,7 @@ void main() {
     c.submit(const DropGene(Traits.communication)); // republishes the snapshot
     await tester.pump();
     expect(find.text('Society'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'^Society: cohesion enough, knowledge 10%')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Stage, Society, cohesion enough, knowledge 10%')), findsOneWidget);
     expect(tester.takeException(), isNull);
     handle.dispose();
   });
@@ -162,15 +162,15 @@ void main() {
     c.advance(1);
     await tester.pump();
     expect(find.text('Complex life'), findsWidgets);
-    expect(find.text('Tier 3 genes are open. The path to a society begins.'), findsOneWidget);
+    expect(find.text('Stronger genes are open. The path to a society begins.'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Tier 3 genes are open. The path to a society begins.'), findsNothing);
+    expect(find.text('Stronger genes are open. The path to a society begins.'), findsNothing);
 
     await tester.tap(find.text('Complex life'));
     await tester.pumpAndSettle();
-    expect(find.text('Tier 3 genes are open. The path to a society begins.'), findsOneWidget);
-    expect(find.textContaining('Tier 4 genes'), findsNothing, reason: 'that is what Society opens');
+    expect(find.text('Stronger genes are open. The path to a society begins.'), findsOneWidget);
+    expect(find.textContaining('The last genes'), findsNothing, reason: 'that is what Society opens');
     expect(find.text('Next: Society'), findsOneWidget);
     expect(find.text('Cooperation 1 · you have 0'), findsOneWidget);
     // A trait it needs opens Genes on its tree.

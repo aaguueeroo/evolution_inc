@@ -1,8 +1,11 @@
 // What floats over the map's corners (08 §2): Genes and World, the map view
 // button, the world condition chip and the «Paused» chip.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
+import '../../l10n/formats.dart';
 import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
@@ -140,6 +143,7 @@ final class GenesButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final f = Formats(l10n);
     final slots = context.services.content.balance.devSlots;
     final running = [
       for (final d in snapshot.species.first.developing)
@@ -151,7 +155,10 @@ final class GenesButton extends StatelessWidget {
       iconColor: AppColors.accent,
       label: l10n.dockGenes,
       badge: newGenes == 0 ? null : (free ? badgeCount(newGenes) : ''),
-      semantics: '${l10n.a11yGenesBadge(free ? newGenes : 0)}. ${l10n.a11yGenesSlots('${running.length}', '$slots')}',
+      semantics: [
+        l10n.a11yGenesBadge(free ? newGenes : 0),
+        l10n.a11yGenesSlots(running.length, '$slots', f.list([for (final g in running) f.percent(g.progress)])),
+      ].join(', '),
       onTap: onTap,
       below: Row(
         mainAxisSize: MainAxisSize.min,
@@ -242,6 +249,54 @@ final class WorldConditionChip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The chips under the strip: the world condition at the left, and «Paused»
+/// centered, or beside it when the center is taken.
+final class TopChips extends StatelessWidget {
+  const TopChips({super.key, required this.side, required this.condition, required this.paused});
+
+  /// The free space at each side.
+  final double side;
+  final Widget? condition;
+  final bool paused;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: AppSize.touchTarget,
+        child: CustomMultiChildLayout(
+          delegate: _TopChipsLayout(side),
+          children: [
+            if (condition != null) LayoutId(id: _TopChip.condition, child: condition!),
+            if (paused) LayoutId(id: _TopChip.paused, child: const IgnorePointer(child: PausedChip())),
+          ],
+        ),
+      );
+}
+
+enum _TopChip { condition, paused }
+
+final class _TopChipsLayout extends MultiChildLayoutDelegate {
+  _TopChipsLayout(this.side);
+
+  final double side;
+
+  @override
+  void performLayout(Size size) {
+    var left = side;
+    if (hasChild(_TopChip.condition)) {
+      final chip = layoutChild(_TopChip.condition, BoxConstraints.loose(size));
+      positionChild(_TopChip.condition, Offset(side, (size.height - chip.height) / 2));
+      left += chip.width + AppSpace.s;
+    }
+    if (hasChild(_TopChip.paused)) {
+      final chip = layoutChild(_TopChip.paused, BoxConstraints.loose(size));
+      positionChild(_TopChip.paused, Offset(math.max(left, (size.width - chip.width) / 2), (size.height - chip.height) / 2));
+    }
+  }
+
+  @override
+  bool shouldRelayout(_TopChipsLayout old) => old.side != side;
 }
 
 /// «Paused», while the player holds the game (08 §6.4).

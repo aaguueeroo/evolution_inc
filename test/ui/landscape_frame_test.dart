@@ -11,6 +11,7 @@ import 'package:evolution_inc/app/settings.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:evolution_inc/sim/state/run_state.dart';
+import 'package:evolution_inc/theme/tokens.dart';
 import 'package:evolution_inc/ui/play/coach_mark.dart';
 import 'package:evolution_inc/ui/play/game_strip.dart';
 import 'package:evolution_inc/ui/play/map_chrome.dart';
@@ -76,16 +77,30 @@ void main() {
         // The widest strip: Society, with five live numbers.
         debugStateOf(c.simulation!)
           ..stage = Stage.society
+          ..tick = 20 * testContent.balance.ticksPerEpoch + 5
           ..player.ep = 1042
+          ..species.first.populations.first.size = 888
           ..society = SocietyState(status: SocietyStatus.active, cohesion: 0.4, knowledge: 300);
         warn(s, 'long_winter', const EventTargetRef.world(), phase: EventPhase.active);
         warn(s, 'drought', const EventTargetRef.region(RegionId('brimming_basin')));
         await tester.pumpAndSettle();
         void fits(String what) => expect(tester.takeException(), isNull, reason: what);
         fits('the strip and the corners');
-        // Numbers are never scaled down or cut.
-        final strip = tester.getSize(find.byType(GameStrip));
-        expect(strip.width, size.width);
+        expect(tester.getSize(find.byType(GameStrip)).width, size.width);
+        expect(find.textContaining(language == 'en' ? '888k' : '888 mil'.replaceAll(' ', '\u00a0')), findsWidgets);
+        // Numbers are never scaled down or cut (08 §2.1).
+        for (final number in find.descendant(of: find.byType(GameStrip), matching: find.byType(RichText)).evaluate()) {
+          final box = number.renderObject! as RenderBox;
+          expect(box.getTransformTo(null).getMaxScaleOnAxis(), moreOrLessEquals(1, epsilon: 0.001), reason: '$number');
+        }
+        // Paused, with a world-wide event: its chip and «Paused» side by side.
+        void chipsApart() {
+          final condition = tester.getRect(find.byType(WorldConditionChip)), paused = tester.getRect(find.byType(PausedChip));
+          expect(condition.right, lessThan(paused.left));
+          expect(paused.right, lessThanOrEqualTo(size.width - s.map.cover.value.right));
+        }
+
+        chipsApart();
         expect(tester.getRect(find.byTooltip(language == 'en' ? 'Menu' : 'Menú')).right, lessThanOrEqualTo(size.width - insets.left));
         for (final t in [find.byType(StageChip), find.byType(GenesButton), find.byType(MapViewButton), find.byType(WorldConditionChip)]) {
           expect(tester.getSize(t).height, greaterThanOrEqualTo(48));
@@ -102,6 +117,7 @@ void main() {
         await tester.drag(find.byType(RegionPanel), const Offset(0, -300));
         await tester.pumpAndSettle();
         fits('the region panel');
+        chipsApart();
         await tester.tap(find.byType(StageChip));
         await tester.pumpAndSettle();
         expect(find.byType(RegionPanel), findsNothing);
@@ -149,6 +165,129 @@ void main() {
     }
   }
 
+  for (final (size, insets) in [(smallPhone, EdgeInsets.zero), (largePhone, const EdgeInsets.only(left: 59, bottom: 21))]) {
+    for (final language in ['en', 'es']) {
+      testWidgets('coach marks and the stage moment fit ${size.width.round()}×${size.height.round()}, $language at 200%, off an open panel',
+          (tester) async {
+        final (s, _) = await pumpGame(
+          tester,
+          settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {5}),
+          size: size,
+          insets: insets,
+          language: language,
+          textScale: 2,
+        );
+        final next = language == 'en' ? 'Next' : 'Siguiente', skip = language == 'en' ? 'Skip tutorial' : 'Saltar tutorial';
+        Future<void> frames() => settleFrames(tester);
+        void inPlace(Rect r, String what) {
+          expect(tester.takeException(), isNull, reason: what);
+          expect(r.top, greaterThanOrEqualTo(51), reason: what);
+          expect(r.bottom, lessThanOrEqualTo(size.height - insets.bottom), reason: what);
+          expect(r.left, greaterThanOrEqualTo(0), reason: what);
+          expect(r.right, lessThanOrEqualTo(size.width - (find.byType(RegionPanel).evaluate().isEmpty ? 0 : s.map.cover.value.right)), reason: what);
+        }
+
+        void markInPlace(String what) {
+          inPlace(tester.getRect(find.byType(CoachMark)).deflate(AppSpace.s), what); // the card, without its margin
+          for (final button in [next, skip]) {
+            final f = find.descendant(of: find.byType(CoachMark), matching: find.text(button));
+            inPlace(tester.getRect(f), '$what: $button');
+            expect(f.hitTestable(), findsOneWidget, reason: '$what: $button');
+          }
+          for (final corner in find.byType(CornerButton).evaluate()) {
+            final buttons = tester.getRect(find.byWidget(corner.widget));
+            final card = tester.getRect(find.byType(CoachMark)).deflate(8);
+            expect(card.overlaps(buttons), isFalse, reason: '$what covers a corner button');
+          }
+        }
+
+        markInPlace('beat 1');
+        await tester.tap(find.text(next));
+        await frames();
+        markInPlace('beat 2');
+        await tester.tap(find.text(next));
+        await frames();
+        await tester.binding.handlePopRoute(); // Genes, which it opens
+        await frames();
+        s.controller.pause();
+        for (final (region, panel) in [('folded_ridges', false), ('glare_flats', false), ('glare_flats', true)]) {
+          await s.settings.update((v) => v.copyWith(tutorialSeen: {1, 2, 5}));
+          if (panel) s.map.tap(RegionId(region));
+          s.controller.debugPublish([RegionSettled(RegionId(region), SpeciesId.player, firstTimeForPlayer: true)]);
+          await frames();
+          markInPlace('beat 3 for $region${panel ? ' beside a panel' : ''}');
+          await tester.tap(find.text(next));
+          await frames();
+        }
+        for (final stage in [Stage.complexLife, Stage.society]) {
+          s.controller.debugPublish([StageReached(stage)]);
+          await tester.pump();
+          await tester.pump();
+          inPlace(tester.getRect(find.byType(StageMoment)), '$stage');
+          await tester.pump(const Duration(seconds: 3));
+          await frames();
+          markInPlace('the beat of $stage');
+          await tester.tap(find.text(next));
+          await frames();
+        }
+      });
+    }
+  }
+
+  testWidgets('a card that needs an answer closes only with its buttons; a warning closes with back', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played, content: alwaysOffers, beforeOpening: (c) => c.advance(61));
+    await tester.pumpAndSettle();
+    Future<void> tryToLeave() async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      if (find.byType(PointingCard).evaluate().isNotEmpty) await tester.tapAt(const Offset(20, 200));
+      await tester.pumpAndSettle();
+    }
+
+    while (find.text('Got it').evaluate().isNotEmpty) {
+      await tryToLeave();
+    }
+    await tryToLeave();
+    expect(find.text('A free mutation'), findsOneWidget);
+    expect(s.controller.snapshot.value!.offer, isNotNull);
+    await tester.tap(find.text('Decline'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PointingCard), findsNothing);
+
+    s.controller.debugPublish([const EventWarned(90, EventId('long_winter'), EventTargetRef.world(), 1)]);
+    await tester.pumpAndSettle();
+    expect(find.text('Long Winter'), findsWidgets);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(PointingCard), findsNothing);
+
+    s.controller.debugPublish([const CivilizationReached(0)]);
+    await tester.pumpAndSettle();
+    await tryToLeave();
+    expect(find.text('Keep going'), findsOneWidget);
+    await tester.tap(find.text('Keep going'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PointingCard), findsNothing);
+  });
+
+  testWidgets('pinching the map leaves World open, whichever finger lifts last; a tap closes it', (tester) async {
+    await pumpGame(tester, settings: played);
+    await tester.tap(find.text('World'));
+    await tester.pumpAndSettle();
+    for (final stillFirst in [true, false]) {
+      final still = await tester.startGesture(const Offset(150, 200), pointer: stillFirst ? 11 : 12);
+      final moving = await tester.startGesture(const Offset(220, 200), pointer: stillFirst ? 12 : 11);
+      await moving.moveBy(const Offset(60, 0));
+      await (stillFirst ? moving : still).up();
+      await (stillFirst ? still : moving).up();
+      await tester.pumpAndSettle();
+      expect(find.byType(WorldPanel), findsOneWidget);
+    }
+    await tester.tapAt(const Offset(4, 70));
+    await tester.pumpAndSettle();
+    expect(find.byType(WorldPanel), findsNothing);
+  });
+
   testWidgets('one panel at a time; back closes it, then opens the menu; a tap on the map closes World', (tester) async {
     final (s, _) = await pumpGame(tester, settings: played);
     s.map.tap(const RegionId('glare_flats'));
@@ -181,7 +320,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Society'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('See what it needs'));
+    await tester.tap(find.text('See what\'s missing'));
     await tester.pumpAndSettle();
     expect(find.text('Next: Complex life'), findsOneWidget);
   });
@@ -191,42 +330,53 @@ void main() {
       tester,
       settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 5}),
     );
+    /// The only one of the four on screen.
+    void only(Type type) {
+      for (final t in [PointingCard, CoachMark, NewsLine, StageMoment]) {
+        expect(find.byType(t), t == type ? findsOneWidget : findsNothing, reason: '$t while only $type may show');
+      }
+    }
+
+    Future<void> after(Duration d) async {
+      await tester.pump(d);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
     s.controller.debugPublish([const RegionSettled(RegionId('glare_flats'), SpeciesId.player, firstTimeForPlayer: true)]);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byType(CoachMark), findsOneWidget);
-    expect(find.byType(NewsLine), findsOneWidget);
-    final news = tester.widget<NewsLine>(find.byType(NewsLine)).item.text;
+    await after(Duration.zero);
+    only(CoachMark);
+
+    // The stage moment takes the coach mark's place, and gives it back.
+    s.controller.debugPublish([const StageReached(Stage.complexLife)]);
+    await after(Duration.zero);
+    only(StageMoment);
+    await after(AppMotion.stageMoment);
+    only(CoachMark);
 
     s.controller.debugPublish([
       RivalWarned(s.content.rivals.first.id, 1),
       const EventWarned(90, EventId('long_winter'), EventTargetRef.world(), 1),
-      const StageReached(Stage.complexLife),
       const EventStarted(91, EventId('drought'), EventTargetRef.region(RegionId('glare_flats'))),
     ]);
     // However long the cards take, nothing else shows with them.
     for (var i = 0; i < 2; i++) {
-      await tester.pump(const Duration(seconds: 5));
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byType(PointingCard), findsOneWidget);
-      expect(find.byType(CoachMark), findsNothing);
-      expect(find.byType(NewsLine), findsNothing);
-      expect(find.byType(StageMoment), findsNothing);
+      await after(const Duration(seconds: 5));
+      only(PointingCard);
       await tester.tap(find.text('Got it'));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
     }
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byType(PointingCard), findsNothing);
-    expect(find.byType(CoachMark), findsOneWidget);
+    await after(Duration.zero);
+    only(CoachMark);
     expect(s.map.highlight.value.regions, {const RegionId('glare_flats')});
-    expect(tester.widget<NewsLine>(find.byType(NewsLine)).item.text, news, reason: 'the interrupted one starts over');
-    expect(find.byType(StageMoment), findsOneWidget);
-    await tester.pump(const Duration(seconds: 3)); // the stage moment ends
-    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('Next'));
-    await tester.pump();
+    await after(Duration.zero);
+    only(CoachMark);
     expect(find.textContaining('Tap here to see what a society needs'), findsOneWidget, reason: "the stage's beat follows");
+    await tester.tap(find.text('Next'));
+    await after(Duration.zero);
+    only(NewsLine);
+    expect(find.text('New region: Glare Flats'), findsOneWidget, reason: 'the news waited, in order');
     await tester.pumpAndSettle();
   });
 
@@ -261,12 +411,16 @@ void main() {
           startEpoch: 1,
           phase: EventPhase.warned,
         ));
+        debugStateOf(c.simulation!).log.add(LogEntry(0, RivalWarned(c.content.rivals.first.id, 1)));
         c.submit(const DropGene(Traits.communication));
       },
     );
     await tester.pumpAndSettle();
     expect(find.text('Great Flood'), findsOneWidget);
     expect(again.map.highlight.value.kind, MapHighlightKind.regions);
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
+    expect(find.text(again.content.rivals.first.name.en), findsOneWidget, reason: 'the rival on its way, after it');
   });
 
   testWidgets('a failed autosave is news; Save and quit that fails asks, and quitting is still possible', (tester) async {
@@ -278,7 +432,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     var seen = false;
     for (var i = 0; i < 6 && !seen; i++) {
-      seen = find.text("Your era couldn't be saved.").evaluate().isNotEmpty;
+      seen = find.text("Your era couldn't be saved. The game will try again.").evaluate().isNotEmpty;
       if (!seen) await tester.pump(const Duration(seconds: 4));
       await tester.pump(const Duration(milliseconds: 300));
     }
@@ -297,7 +451,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text("Your era isn't saved"), findsOneWidget, reason: 'still full');
     expect(s.controller.simulation, isNotNull);
-    await tester.tap(find.text('Quit anyway'));
+    await tester.tap(find.text('Quit without saving'));
     await tester.pumpAndSettle();
     expect(find.byType(GameScreen), findsNothing);
     expect(s.controller.simulation, isNull);

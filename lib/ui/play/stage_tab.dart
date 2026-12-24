@@ -31,6 +31,7 @@ final class StageTab extends StatelessWidget {
     final population = check(StageCheckKind.population);
     final regions = check(StageCheckKind.settledRegions);
     final knowledge = check(StageCheckKind.knowledge);
+    final cohesion = check(StageCheckKind.cohesion);
     // What the current stage opened; the first one opened nothing.
     final unlocked = switch (snapshot.stage) {
       Stage.complexLife => l10n.stageComplexUnlocks,
@@ -73,7 +74,16 @@ final class StageTab extends StatelessWidget {
               onTap: () => onTrait(c.trait!),
             ),
           if (knowledge != null)
-            _CheckRow(text: l10n.stageCheckKnowledge, met: knowledge.met && (check(StageCheckKind.cohesion)?.met ?? true)),
+            _CheckRow(
+              // Rounded down, so it never says 100% too early.
+              text: l10n.stageCheckKnowledge(f.percent(1), f.percent((knowledge.current / knowledge.required * 100).floor() / 100)),
+              met: knowledge.met,
+            ),
+          if (cohesion != null)
+            _CheckRow(
+              text: l10n.stageCheckCohesion(f.twoDecimals(cohesion.required), f.twoDecimals(cohesion.current)),
+              met: cohesion.met,
+            ),
         ],
       ],
     );

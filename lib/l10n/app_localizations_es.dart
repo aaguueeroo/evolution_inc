@@ -185,11 +185,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get a11yTrendFlat => 'estable';
 
   @override
-  String a11yHudSociety(String cohesionState, String pct) {
-    return 'Sociedad: cohesión $cohesionState, conocimiento al $pct del camino a la Civilización';
-  }
-
-  @override
   String get a11yCohesionOk => 'suficiente';
 
   @override
@@ -330,27 +325,39 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String whyFit(String pct, String reason) {
-    return 'Encaje $pct$reason';
+    return 'Encaje con el clima: $pct$reason';
   }
 
   @override
-  String whyFitReasonCold(String n) {
-    return '(frío $n)';
+  String whyFitReasonCold(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '(sobran $n grados de frío)',
+      one: '(sobra 1 grado de frío)',
+    );
+    return '$_temp0';
   }
 
   @override
-  String whyFitReasonHeat(String n) {
-    return '(calor $n)';
+  String whyFitReasonHeat(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '(sobran $n grados de calor)',
+      one: '(sobra 1 grado de calor)',
+    );
+    return '$_temp0';
   }
 
   @override
   String whyReach(String pct) {
-    return 'Alcance $pct';
+    return 'Alcanza el $pct del alimento de aquí';
   }
 
   @override
   String whyFood(String pct) {
-    return 'Alimento recibido: $pct de lo necesario';
+    return 'Recibe el $pct del alimento que necesita';
   }
 
   @override
@@ -615,8 +622,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String bannerSettled(String region, String ep) {
-    return 'Nueva región: $region · +$ep PE';
+  String bannerSettled(String region) {
+    return 'Nueva región: $region';
   }
 
   @override
@@ -634,14 +641,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get stageComplexUnlocks =>
-      'Se abren los genes de nivel 3. Empieza el camino a una sociedad.';
+      'Se abren genes más potentes. Empieza el camino a una sociedad.';
 
   @override
   String get stageSocietyTitle => 'Sociedad';
 
   @override
   String get stageSocietyUnlocks =>
-      'Se abren los genes de nivel 4. Mantenla unida y el conocimiento crecerá.';
+      'Se abren los últimos genes. Mantenla unida y el conocimiento crecerá.';
 
   @override
   String stageSheetNext(String stage) {
@@ -664,8 +671,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get stageCheckKnowledge =>
-      'Conocimiento lleno mientras la cohesión aguante';
+  String stageCheckKnowledge(String required, String current) {
+    return 'Conocimiento $required · tienes $current';
+  }
 
   @override
   String get stageCheckDone => 'hecho';
@@ -676,7 +684,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get societyStatusForming => 'Formándose';
+  String get societyStatusForming => 'Estancada';
 
   @override
   String get societyStatusHolding => 'Se mantiene unida';
@@ -703,11 +711,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get societyTipHunger =>
-      'Tus poblaciones pasan hambre. Menos bocas o más alimento la estabilizarán.';
+      'El hambre es lo que más cohesión resta ahora. Eficiencia o Cooperación la alivian.';
 
   @override
   String get societyTipSpread =>
-      'Tu especie está muy repartida. Menos regiones, Cooperación o Comunicación la estabilizarán.';
+      'Vivir en tantas regiones es lo que más cohesión resta. Cooperación y Comunicación lo compensan.';
 
   @override
   String get civTitle => 'Civilización';
@@ -1155,7 +1163,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cohesionTermCommunication => 'Comunicación';
 
   @override
-  String get cohesionTermHunger => 'Hambre por debajo de lo normal';
+  String get cohesionTermHunger => 'Hambre';
 
   @override
   String cohesionTermSpread(String n) {
@@ -1415,22 +1423,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dockWorld => 'Mundo';
 
   @override
-  String a11yGenesSlots(String used, String total) {
-    return '$used de $total genes en desarrollo';
+  String a11yGenesSlots(int used, String total, String progress) {
+    String _temp0 = intl.Intl.pluralLogic(
+      used,
+      locale: localeName,
+      other: 'desarrollando $used de $total, $progress',
+      zero: 'nada en desarrollo',
+    );
+    return '$_temp0';
   }
 
   @override
   String get a11yMenu => 'Menú';
 
   @override
-  String get a11yZoomIn => 'Acercar';
+  String get a11yZoomIn => 'Acercar el mapa';
 
   @override
   String get a11yWholeWorld => 'Ver el mundo entero';
 
   @override
   String a11yWorldCondition(String event) {
-    return '$event en todo el mundo';
+    return '$event en el mundo entero';
   }
 
   @override
@@ -1443,39 +1457,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get worldTabLog => 'Registro';
 
   @override
-  String get a11yLogUnseen => 'Registro, entradas nuevas';
-
-  @override
-  String get societyNotYet =>
-      'Tu especie aún no tiene sociedad. Hacen falta mentes que piensen y trabajen juntas.';
-
-  @override
-  String get societySeeStage => 'Ver qué necesita';
-
-  @override
-  String geneHelps(String n) {
-    return 'Ayuda a $n';
+  String societyNotYet(String level) {
+    return 'Una sociedad necesita Inteligencia $level, Cooperación y Comunicación: genes de Mente.';
   }
 
   @override
-  String geneUnchanged(String n) {
-    return 'Sin cambio $n';
-  }
+  String get societySeeStage => 'Ver lo que falta';
 
   @override
-  String geneHurts(String n) {
-    return 'Perjudica a $n';
-  }
+  String get saveFailed =>
+      'No se ha podido guardar tu era. Se intentará otra vez.';
 
   @override
-  String get saveFailed => 'No se ha podido guardar tu era.';
-
-  @override
-  String get saveFailedTitle => 'Tu era no está guardada';
+  String get saveFailedTitle => 'Tu era no se ha guardado';
 
   @override
   String get saveFailedBody =>
-      'Si sales ahora, pierdes lo que ha pasado desde la última vez que se guardó.';
+      'Si sales ahora, pierdes lo ocurrido desde el último guardado. Liberar espacio en el teléfono puede ayudar.';
 
   @override
   String get saveFailedRetry => 'Reintentar';
@@ -1488,10 +1486,57 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: ', $n entradas nuevas',
-      one: ', 1 entrada nueva',
+      other: ', $n entradas nuevas en el registro',
+      one: ', 1 entrada nueva en el registro',
       zero: '',
     );
     return 'Mundo$_temp0';
+  }
+
+  @override
+  String a11yStage(String stage) {
+    return 'Etapa, $stage';
+  }
+
+  @override
+  String a11yStageSociety(String stage, String cohesionState, String pct) {
+    return 'Etapa, $stage, cohesión $cohesionState, conocimiento al $pct del camino a la Civilización';
+  }
+
+  @override
+  String get a11yWorldTabLogNew => 'Registro, entradas nuevas';
+
+  @override
+  String stageCheckCohesion(String required, String current) {
+    return 'Cohesión $required · tienes $current';
+  }
+
+  @override
+  String get societyKnowledgeNoTraits =>
+      'Detenido: falta un rasgo que tu sociedad necesita';
+
+  @override
+  String pauseEpoch(String epoch, String total, String stage) {
+    return 'Época $epoch de $total · $stage';
+  }
+
+  @override
+  String genePreviewHelps(String n) {
+    return 'Ayuda a $n';
+  }
+
+  @override
+  String genePreviewSame(String n) {
+    return 'Igual $n';
+  }
+
+  @override
+  String genePreviewHurts(String n) {
+    return 'Daña a $n';
+  }
+
+  @override
+  String listAnd(String items, String last) {
+    return '$items y $last';
   }
 }

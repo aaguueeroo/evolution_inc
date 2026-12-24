@@ -207,8 +207,8 @@ final class _PopulationCardState extends State<_PopulationCard> {
     final names = widget.names;
     final f = names.formats;
     final reason = p.stressCold > 0
-        ? l10n.whyFitReasonCold('${p.stressCold}')
-        : (p.stressHeat > 0 ? l10n.whyFitReasonHeat('${p.stressHeat}') : '');
+        ? l10n.whyFitReasonCold(p.stressCold)
+        : (p.stressHeat > 0 ? l10n.whyFitReasonHeat(p.stressHeat) : '');
     final caption = AppType.caption.copyWith(color: AppColors.textSecondary);
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpace.s),

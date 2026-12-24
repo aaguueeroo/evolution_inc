@@ -35,7 +35,7 @@ Future<T?> showGameCard<T>(BuildContext context, {required WidgetBuilder builder
 
 final class PointingCard extends StatelessWidget {
   /// Docked at the right, between the strip and the bottom.
-  const PointingCard({super.key, required this.label, required this.body, required this.actions})
+  const PointingCard({super.key, required this.label, required this.body, required this.actions, this.needsAnswer = false})
       : _centeredWidth = null,
         highlighted = false;
 
@@ -47,12 +47,16 @@ final class PointingCard extends StatelessWidget {
     required this.actions,
     required double width,
     this.highlighted = false,
+    this.needsAnswer = false,
   }) : _centeredWidth = width;
 
   /// Read when the card opens: its title and the places it is about.
   final String label;
   final Widget body;
   final Widget actions;
+
+  /// Only its buttons close it: back does nothing.
+  final bool needsAnswer;
 
   /// An accent border, for good news.
   final bool highlighted;
@@ -62,7 +66,7 @@ final class PointingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final f = GameFrame.of(context);
     final centered = _centeredWidth != null;
-    return Padding(
+    final card = Padding(
       padding: EdgeInsets.fromLTRB(f.side, f.stripBottom + AppSpace.s, centered ? f.side : f.cardMargin, f.bottom + AppSpace.s),
       child: Align(
         alignment: centered ? Alignment.center : Alignment.centerRight,
@@ -103,5 +107,6 @@ final class PointingCard extends StatelessWidget {
         ),
       ),
     );
+    return needsAnswer ? PopScope(canPop: false, child: card) : card;
   }
 }

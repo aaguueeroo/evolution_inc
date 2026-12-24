@@ -171,7 +171,7 @@ void main() {
     final expected = mark.unseen(visibleLog(s.controller.snapshot.value!.log)) - 1; // LifePlaced was there on opening
     expect(expected, greaterThanOrEqualTo(3));
     expect(badge(expected > 9 ? '9+' : '$expected'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('^World, $expected new entries')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^World, $expected new log entries')), findsOneWidget);
 
     await addLines(tester, s, [for (var i = 0; i < 10; i++) EventEnded(i, const EventId('drought'), EventTargetRef.region(r))]);
     expect(badge('9+'), findsOneWidget);

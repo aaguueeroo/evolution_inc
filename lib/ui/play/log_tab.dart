@@ -109,7 +109,6 @@ LogItem logItem(BuildContext context, SimEvent e) {
   final l10n = context.l10n;
   final names = Names(context);
   final f = names.formats;
-  final services = context.services;
   String inPlace(EventTargetRef t) => names.place(t) == null ? '' : ' ${l10n.bannerInRegion(names.place(t)!)}';
   String signed(double units) => '${units > 0 ? '+' : '−'}${f.population(units.abs())}';
   return switch (e) {
@@ -135,7 +134,7 @@ LogItem logItem(BuildContext context, SimEvent e) {
     RegionSettled(:final region, :final species, :final firstTimeForPlayer) => species == SpeciesId.player
         ? LogItem(
             text: firstTimeForPlayer
-                ? l10n.bannerSettled(names.region(region), f.whole(services.content.balance.epColony))
+                ? l10n.bannerSettled(names.region(region))
                 : l10n.logBack(names.region(region)),
             icon: _species(context),
             region: region,

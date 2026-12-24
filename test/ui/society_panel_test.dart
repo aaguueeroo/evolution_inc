@@ -48,11 +48,11 @@ void main() {
     expect(find.textContaining('Spread over'), findsOneWidget);
     final loss = largestLoss(v);
     expect(loss, isNotNull);
-    await scrollTo(tester, find.textContaining('will steady it'));
+    await scrollTo(tester, find.textContaining('the most cohesion'));
     expect(
       find.text(loss == CohesionTermKind.spread
-          ? 'Your species is spread thin. Fewer regions, Cooperation or Communication will steady it.'
-          : 'Your populations are going hungry. Fewer mouths or more food will steady it.'),
+          ? 'Living in so many regions costs the most cohesion. Cooperation and Communication make up for it.'
+          : 'Hunger costs the most cohesion now. Efficiency or Cooperation eases it.'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

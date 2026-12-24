@@ -89,7 +89,7 @@ void main() {
   });
 
   testWidgets('the Species panel opens from the strip with traits, upkeep and income', (tester) async {
-    final (s, _) = await pumpGame(tester);
+    final (s, _) = await pumpGame(tester, settings: played);
     s.controller.advance(5);
     await tester.pump();
     await tester.tap(find.bySemanticsLabel(RegExp(r'^Your species:')));
