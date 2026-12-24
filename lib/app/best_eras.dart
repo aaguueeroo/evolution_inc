@@ -57,10 +57,12 @@ final class EraRecord {
     this.genes,
     this.lastLoss,
     this.markers = const [],
+    this.needs = const [],
   });
 
-  /// A run that just ended, from its last snapshot and log.
-  factory EraRecord.ended(Snapshot s, {required String contentVersion, required DateTime endedAt}) {
+  /// A run that just ended, from its last snapshot and log. [knowledge] is
+  /// the most the era had; null when it isn't known.
+  factory EraRecord.ended(Snapshot s, {required String contentVersion, required DateTime endedAt, double? knowledge}) {
     final o = s.outcome!;
     int epochOf(int tick) => min(tick ~/ s.ticksPerEpoch + 1, s.epochsPerEra);
     var endTick = s.tick;
@@ -106,6 +108,15 @@ final class EraRecord {
       genes: s.genes.where((g) => g.display == GeneDisplay.owned || g.display == GeneDisplay.dropping).length,
       lastLoss: lastLoss,
       markers: markers,
+      needs: [
+        for (final c in s.stageProgress.checks)
+          ...switch (c.kind) {
+            StageCheckKind.population => [c.having(o.peakPopulation)],
+            StageCheckKind.settledRegions || StageCheckKind.trait => [c],
+            StageCheckKind.knowledge => [if (knowledge != null) c.having(knowledge)],
+            StageCheckKind.cohesion => const <StageCheck>[],
+          },
+      ],
     );
   }
 
@@ -144,6 +155,7 @@ final class EraRecord {
         markers: [
           for (final m in (j['markers'] as List?) ?? const []) EraMarker.fromJson((m as Map).cast<String, Object?>()),
         ],
+        needs: [for (final n in (j['needs'] as List?) ?? const []) _needFromJson((n as Map).cast<String, Object?>())],
       );
 
   final int score;
@@ -171,6 +183,15 @@ final class EraRecord {
   final Cause? lastLoss;
   final List<EraMarker> markers;
 
+  /// What the stage after [maxStage] asks for, as the rules were then, and
+  /// what the era had of it: the most population and knowledge it reached, and
+  /// its regions and trait levels at the end. Empty in Civilization, and in
+  /// eras from before it was kept.
+  final List<StageCheck> needs;
+
+  /// The run it is, whatever its score: seeds are drawn from 32 random bits.
+  bool isSameRun(EraRecord other) => seed == other.seed && origin == other.origin && difficulty == other.difficulty;
+
   /// Whether it can enter Best eras (RANK-1): it ended on its own, or lasted
   /// [minEraEpochs] before the player closed it.
   bool get counts =>
@@ -194,8 +215,23 @@ final class EraRecord {
         if (genes != null) 'genes': genes,
         if (lastLoss != null) 'lastLoss': lastLoss!.toJson(),
         if (markers.isNotEmpty) 'markers': [for (final m in markers) m.toJson()],
+        if (needs.isNotEmpty) 'needs': [for (final n in needs) _needToJson(n)],
       };
 }
+
+StageCheck _needFromJson(Map<String, Object?> j) => StageCheck(
+      kind: StageCheckKind.values.byName(j['kind']! as String),
+      required: (j['required']! as num).toDouble(),
+      current: (j['current']! as num).toDouble(),
+      trait: j['trait'] == null ? null : TraitId(j['trait']! as String),
+    );
+
+Map<String, Object?> _needToJson(StageCheck c) => {
+      'kind': c.kind.name,
+      'required': c.required,
+      'current': c.current,
+      if (c.trait != null) 'trait': c.trait!.value,
+    };
 
 final class BestEras {
   BestEras(this._repository);
@@ -226,10 +262,12 @@ final class BestEras {
 
   /// Adds [era] and keeps the best [leaderboardSize] of its level. Returns its
   /// rank among them (1 is best), or null when it didn't make the list
-  /// or doesn't count.
+  /// or doesn't count. The same run recorded before gives way: the app was
+  /// killed before its save was cleared, and the player ended it again.
   Future<int?> record(EraRecord era) async {
     if (!era.counts) return null;
-    final (read: all, :unread) = await _all();
+    final (:read, :unread) = await _all();
+    final all = read.where((e) => !e.isSameRun(era)).toList();
     final kept = ([for (final e in all) if (e.difficulty == era.difficulty) e, era]..sort(_byScore)).take(leaderboardSize).toList();
     await _repository.store([
       for (final e in all) if (e.difficulty != era.difficulty) e.toJson(),

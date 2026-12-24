@@ -1,6 +1,8 @@
 // What the observer remembers of the era in play (ACH-2). It travels inside
 // the run's save, so after a kill the run and its tally are of the same tick.
 
+import 'dart:math' show max;
+
 import '../../sim/sim.dart';
 import 'achievement_defs.dart';
 
@@ -13,7 +15,8 @@ final class EraTally {
       ..rebuilt = true
       // A full log has dropped its oldest lines.
       ..complete = s.log.length < logSize
-      ..peak = s.playerTotal;
+      ..peak = s.playerTotal
+      ..knowledge = s.society == null ? 0 : null;
     for (final line in s.log) {
       tally.add(line.event, content);
     }
@@ -26,7 +29,8 @@ final class EraTally {
       ..complete = j['complete']! as bool
       ..rebuilt = j['rebuilt']! as bool
       ..peak = (j['peak']! as num).toDouble()
-      ..low = (j['low'] as num?)?.toDouble();
+      ..low = (j['low'] as num?)?.toDouble()
+      ..knowledge = (j['knowledge'] as num?)?.toDouble();
     for (final m in j['moments']! as List) {
       final [what as String, ref as String] = m as List;
       tally.moments.add(Happening(HappeningKind.values.firstWhere((k) => k.id == what), ref));
@@ -52,6 +56,9 @@ final class EraTally {
   /// The lowest since [peak], from Complex life on; null before.
   double? low;
 
+  /// The most knowledge so far, for the summary; null when a save doesn't say.
+  double? knowledge = 0;
+
   /// Remembers [event] if a condition can ask about it.
   void add(SimEvent event, ContentCatalog content) {
     Happening? ofGene(HappeningKind what, GeneId gene) => switch (content.geneById[gene]?.trait) {
@@ -74,8 +81,9 @@ final class EraTally {
     if (happening != null) moments.add(happening);
   }
 
-  /// Follows the population (ACH-3 step 5).
+  /// Follows the population (ACH-3 step 5) and the knowledge.
   void follow(Snapshot s) {
+    if (knowledge case final most?) knowledge = max(most, s.society?.knowledge ?? 0);
     final total = s.playerTotal;
     if (total > peak) {
       peak = total;
@@ -95,5 +103,6 @@ final class EraTally {
     ],
     'peak': peak,
     'low': low,
+    if (knowledge != null) 'knowledge': knowledge,
   };
 }

@@ -970,7 +970,7 @@ Two steps, because the two changes ship in different phases; if they ship togeth
 | Store | Interface | Implementation | Contents |
 |---|---|---|---|
 | Save slot | `SaveRepository` | JSON file in app documents (`path_provider`), atomic write | §11 |
-| Leaderboard | `LeaderboardRepository` | JSON file `leaderboard.json` with `schemaVersion`; top `LEADERBOARD_SIZE` entries by score **for each difficulty level** (spec DIFF-4) | difficulty (missing in older entries: `gentle`), score, tier, maxStage, epochsSurvived, peakPopulation, origin, seed, contentVersion, endedAt (from the injected `Clock`) |
+| Leaderboard | `LeaderboardRepository` | JSON file `leaderboard.json` with `schemaVersion`; top `LEADERBOARD_SIZE` entries by score **for each difficulty level** (spec DIFF-4) | difficulty (missing in older entries: `gentle`), score, tier, maxStage, epochsSurvived, peakPopulation, origin, seed, contentVersion, endedAt (from the injected `Clock`), what the next stage needed and what the era had of it (`needs`; missing in older entries). One entry per run (seed, origin, difficulty): an era ended again after a kill replaces itself |
 | Field notebook | `NotebookRepository` | JSON file `notebook.json` with `schemaVersion`, atomic write; the file before it stays as `notebook.bak.json`, and one that can't be read is put aside as `notebook.unreadable.json` | achievements earned, genes, origins, rivals and events met, when it was last opened, the last nudge (10-achievements.md §6) |
 | Settings | `SettingsRepository` | `shared_preferences` | language, reduce motion, haptics, tutorial done, collect pickups automatically, last difficulty chosen |
 

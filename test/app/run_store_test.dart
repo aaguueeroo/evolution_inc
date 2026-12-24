@@ -1,16 +1,19 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:evolution_inc/app/achievements/era_tally.dart';
 import 'package:evolution_inc/app/app_limits.dart';
 import 'package:evolution_inc/app/app_scope.dart';
 import 'package:evolution_inc/app/best_eras.dart';
 import 'package:evolution_inc/app/persistence/repositories.dart';
 import 'package:evolution_inc/app/run_store.dart';
 import 'package:evolution_inc/sim/sim.dart';
+import 'package:evolution_inc/sim/state/run_state.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../ui/test_app.dart';
+import 'achievements/era_harness.dart';
 
 /// A save slot in memory that counts its writes, and can fail them.
 final class CountingSaves implements SaveRepository {
@@ -291,7 +294,7 @@ void main() {
 
   test('Best eras keeps the best $leaderboardSize of each level by score, earlier first on a tie', () async {
     final eras = BestEras(MemoryLeaderboardRepository());
-    EraRecord era(int score, int day, [Difficulty difficulty = Difficulty.gentle]) => EraRecord(
+    EraRecord era(int score, int day, {Difficulty difficulty = Difficulty.gentle, int? seed}) => EraRecord(
           score: score,
           tier: Tier.survivor,
           maxStage: Stage.complexLife,
@@ -299,12 +302,12 @@ void main() {
           peakPopulation: 100,
           origin: const OriginId('air'),
           difficulty: difficulty,
-          seed: day,
+          seed: seed ?? day,
           contentVersion: '1.0.0',
           endedAt: DateTime.utc(2026, 1, day),
         );
     for (var i = 0; i < leaderboardSize; i++) {
-      await eras.record(era(100 + i, 1));
+      await eras.record(era(100 + i, 1, seed: 100 + i));
     }
     expect(await eras.record(era(50, 2)), isNull, reason: 'below the list');
     expect(await eras.record(era(1000, 3)), 1);
@@ -314,10 +317,51 @@ void main() {
     expect([for (final e in list.take(3)) e.score], [1000, 1000, 100 + leaderboardSize - 1]);
 
     // Another level has its own list: it ranks and trims apart.
-    expect(await eras.record(era(10, 5, Difficulty.harsh)), 1);
+    expect(await eras.record(era(10, 5, difficulty: Difficulty.harsh)), 1);
     expect(await eras.load(Difficulty.harsh), hasLength(1));
     expect(await eras.load(Difficulty.gentle), hasLength(leaderboardSize));
     expect(await eras.load(Difficulty.normal), isEmpty);
+  });
+
+  test('killed after Best eras is written and before the slot is cleared: the era is recorded once', () async {
+    final (s, saves) = await placed();
+    s.controller.advance(perEpoch * 3 + 1);
+    await s.runs.save();
+    final slot = saves.saved;
+    s.controller.submit(const EndRun());
+    await Future<void>.delayed(Duration.zero);
+    final first = s.runs.lastEra.value!.$1;
+    s.runs.dispose();
+
+    /// The app again over the same files, with the slot as the kill left it.
+    Future<AppServices> reopened(Map<String, Object?>? slot) async {
+      saves.saved = slot;
+      final again = testServices(saves: saves, leaderboard: s.leaderboard);
+      await again.runs.start();
+      return again;
+    }
+
+    // Continue, and a longer end.
+    final again = await reopened(slot);
+    again.runs.resumeSaved();
+    again.controller
+      ..advance(perEpoch)
+      ..submit(const EndRun());
+    await Future<void>.delayed(Duration.zero);
+    expect(again.runs.lastEra.value!.$2, 1);
+    final kept = (await again.bestEras.loadAll()).single;
+    expect(kept.epochsSurvived, first.epochsSurvived + 1, reason: 'the era as the player ended it');
+
+    // New era over the save, and an update the save doesn't survive.
+    await (await reopened(slot)).runs.replaceSaved();
+    expect(await again.bestEras.loadAll(), hasLength(1));
+    final major = int.parse(testContent.contentVersion.split('.').first);
+    await reopened({...slot!, 'contentVersion': '${major + 1}.0.0'});
+    expect(await again.bestEras.loadAll(), hasLength(1));
+
+    // Another world of the same origin and level is another era.
+    await again.bestEras.record(EraRecord.fromJson({...first.toJson(), 'seed': first.seed + 1}));
+    expect(await again.bestEras.loadAll(), hasLength(2));
   });
 
   test('an era this version cannot read stays in the file, out of the list', () async {
@@ -341,6 +385,47 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     final stored = s.runs.lastEra.value!.$1.toJson()..remove('difficulty');
     expect(EraRecord.fromJson(stored).difficulty, Difficulty.gentle);
+  });
+
+  test('an era keeps what the next stage needed and what it had of it; an older one says nothing', () async {
+    final (s, _) = await placed();
+    s.controller
+      ..advance(perEpoch * 3 + 1)
+      ..submit(const EndRun());
+    await Future<void>.delayed(Duration.zero);
+    final era = s.runs.lastEra.value!.$1;
+    final stored = EraRecord.fromJson((await s.bestEras.loadAll()).single.toJson());
+    final b = testContent.balance;
+    final settled = s.controller.snapshot.value!.regions
+        .where((r) => r.populations.any((p) => p.species == SpeciesId.player && p.settled))
+        .length;
+    expect([for (final n in stored.needs) (n.kind, n.required, n.current)], [
+      (StageCheckKind.population, b.pComplex, era.peakPopulation),
+      (StageCheckKind.settledRegions, b.complexRegions, settled),
+    ]);
+    expect(EraRecord.fromJson(stored.toJson()..remove('needs')).needs, isEmpty);
+
+    // Knowledge shrinks when cohesion fails: the era's most is what counts.
+    final society = StagedEra();
+    void knowing(double k) {
+      society.state
+        ..stage = Stage.society
+        ..society = SocietyState(status: SocietyStatus.values.first, cohesion: 1, knowledge: k);
+      society.see();
+    }
+
+    knowing(b.kCiv * 0.8);
+    knowing(b.kCiv * 0.3);
+    final tally = EraTally.fromJson(society.observer.tally!.toJson());
+    society.end(RunOutcome.endedByPlayer);
+    EraRecord record(double? knowledge) => EraRecord.ended(
+      society.sim.snapshot,
+      contentVersion: '1.0.0',
+      endedAt: DateTime.utc(2026),
+      knowledge: knowledge,
+    );
+    expect(record(tally.knowledge).needs.single.current, closeTo(b.kCiv * 0.8, 1e-9));
+    expect(record(null).needs, isEmpty, reason: 'an era that did not keep it');
   });
 
   test('a played era keeps its story and timeline through Best eras', () async {
