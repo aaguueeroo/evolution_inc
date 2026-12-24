@@ -84,7 +84,7 @@ Left group, in this order, 10 apart (18 from 740 wide): **epoch** (`number`, «/
 
 ### 2.3 News line
 
-`AppBanner` in a new place: one line of news at a time between the corner buttons, 4 s (8 s above 130% text), icon 20 + `label`, up to two lines (then 48 high); warnings have the 4 pt `warning` left edge. Tap (touch height 48) → the place it names; swipe down → dismiss. A touch on a bonus under it takes the bonus. It is transient: nothing on the map depends on what's under it, and no name or temperature chip lies there at zoom 1. With a panel open it centers in the space left of the map view button; under 200 pt of room it takes two lines.
+`AppBanner` in a new place: one line of news at a time between the corner buttons, 4 s (8 s above 130% text), icon 20 + `label`, up to two lines (then 48 high); warnings have the 4 pt `warning` left edge. Tap (touch height 48) → the place it names; swipe down → dismiss. A touch on a bonus under it takes the bonus. It is transient: nothing on the map depends on what's under it, and at zoom 1 no bonus lies there, not even with two lines at 130%. With a panel open it centers in the space left of the map view button; under 200 pt of room it takes two lines.
 
 ### 2.4 World condition chip
 
@@ -96,7 +96,7 @@ While a **world-wide** event is active (Long Winter, Warm Pulse), a chip sits at
 |---|---|
 | Zoom 1 (default) | The world rectangle of `map.json` fits the **free map area** and is centered: `scale = min(freeWidth / world.width, freeHeight / world.height)` |
 | Range | 1 to 3 by hand. Cards may use 0.8–1 for a moment (§6.8) |
-| Drag | Pans 1:1, with inertia. The free area can't leave the world rectangle grown by 80 units. At zoom 1 the world gives up to 24 pt and springs back |
+| Drag | Pans 1:1, with inertia. The free area can't leave the world rectangle grown by 80 units, at least half of it always shows that rectangle, and its center stays among the lands (inside the convex shape round all of them), so land is always in view. At zoom 1 the world gives up to 24 pt and springs back |
 | Pinch | Zooms round the fingers |
 | Double tap | Zooms to 2 at that point; from any zoom above 1.2, back to 1 |
 | Map view button | Always there. At zoom 1 it shows a magnifier «+» and zooms to 2 on the selected region, or the player's largest population; above 1 it shows the whole-world icon and returns to 1. It makes zoom possible with one finger and with a screen reader |
@@ -135,7 +135,7 @@ Order from bottom to top: sea → chart grid → shallows → islets → land br
 | Temperature | Chip: thermometer + band name; ▲/▼ and `warning` border when moved from normal | same |
 | Terrain | Peaks only | Peaks + chip with the number |
 | Populations | Shape + fed ring + glyph | 1.25× larger, with the size under each («310k», `chip` 11) |
-| Food | — (panel) | Food bar, 5 pt high: track 16 pt per Food step, fill = stock ÷ capacity in `textPrimary` on `canvas` |
+| Food | — (panel) | Food icon 11 + bar, 5 pt high, on a plate like the temperature chip's, 16 high: track in `outline`, 16 pt per Food step; fill = stock ÷ capacity in `textPrimary` |
 | Event badge, pickup, route state, migration | Yes | Yes |
 
 - **Labels keep their size in pt.** Only positions scale. Under the label anchor, the chip sits at its own anchor or 17 pt under the name's center, whichever is lower; marks at theirs or 28 pt under the chip (except where `marks` and `chip` are side by side, as in Furnace Spires).
@@ -252,7 +252,7 @@ Display only; no rule reads it. `world.json` stays the source for names, dials, 
 
 - **Smooth shapes:** a uniform Catmull–Rom spline through the points, as cubic Béziers. For points p₀ p₁ p₂ p₃, the piece p₁→p₂ has controls `p₁ + (p₂ − p₀) / 6` and `p₂ − (p₃ − p₁) / 6`. Outlines, bridges and islets wrap round; paths and seams repeat their end points.
 - **The loader checks** (and a content test keeps): ids and order equal `world.json`; no outline crosses itself; no two lands overlap (gap ≥ 3 units); each path starts inside `a` and ends inside `b`; every anchor is inside its land; every `border` has a `seam`. The shipped file passes all of them, sampled at 12 points per curve.
-- **Reserved corners:** no land enters x < 205 or x > 800 below y 385, where the corner buttons are at 667×375. Names, chips and marks keep above y 410, clear of the news line.
+- **Reserved corners:** no land enters x < 205 or x > 800 below y 385, where the corner buttons are at 667×375. Names, chips and marks keep above y 410, clear of the news line; bonuses above y 363, clear of two lines of news at 130% text.
 
 ## 6. Screens
 
@@ -412,7 +412,7 @@ Mockups 12, 13, 14.
 
 ### 6.9 Menu
 
-Mockup 21. Opened with ☰: pauses. Centered card 520 wide (560) over the 60% scrim, two columns. Left: «Paused», origin · difficulty, epoch · stage; at the bottom «End this era» (`danger` text, 48), far from the thumb's path. Right: **Resume**, How to play, Settings, Save and quit (48 each, 8 apart). A tap outside, back or ✕ closes the menu and returns to the state before it: a game the player had paused stays paused. Only **Resume** plays a paused game (LX-02). Confirmations as in 6.1.
+Mockup 21. Opened with ☰: pauses. Centered card 520 wide (560) over the 60% scrim, two columns. Left: «Paused», origin · difficulty, epoch · stage; at the bottom «End this era» (`danger` text, 48), far from the thumb's path. Right: **Resume**, How to play, Settings, Save and quit (48 each, 8 apart). A tap outside, back or ✕ closes the menu and returns to the state before it: a game the player had paused stays paused. Only **Resume** plays a paused game (LX-02). Back from How to play or Settings returns to the menu, which was under them. Confirmations as in 6.1.
 
 ### 6.10 Summary
 
@@ -472,7 +472,7 @@ Mockups 22, 45, 46. Strip: back, title, origin filters, then the **difficulty sw
 
 ### 6.13 Coach marks
 
-Mockup 23. `CoachMark` 270 wide, `accent` border, pointer toward its target, «Skip tutorial» left, **Next** right (48 targets). It never covers its target, the corner buttons, a population, or the name of the land it speaks of, and covers as little of that land as it can. If the map is zoomed in, that land is framed first. The marks of the corner buttons (Map, Genes) stand where their button is and may cover a population when nothing else fits. Preferred side: right of the target; left if there isn't room, then above the land pointing down; above for the corner buttons; below for the strip.
+Mockup 23. `CoachMark` 270 wide, `accent` border, pointer toward its target, «Skip tutorial» left, **Next** right (48 targets). It never covers its target, the corner buttons, a population, or the name of the land it speaks of, and covers as little of that land as it can. If the map is zoomed in, that land is framed first. While a side panel is open, the marks that speak of the map (1, Map, 3) wait, unlit, until it closes; those of Genes and the stage stand beside it. A mark's light on a land goes when a card or the stage moment hides it. The marks of the corner buttons (Map, Genes) stand where their button is and may cover a population when nothing else fits. Preferred side: right of the target; left if there isn't room, then above the land pointing down; above for the corner buttons; below for the strip.
 
 | # | Points at | Side | While it shows |
 |---|---|---|---|

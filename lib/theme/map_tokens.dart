@@ -62,6 +62,10 @@ abstract final class MapCameraSize {
   /// Units of sea the player can see past the world's edge.
   static const seaMargin = 80.0;
 
+  /// And never more than this share of the view on each side, so at least half
+  /// of the view shows the world in a corner too: 1 − √½.
+  static const seaShare = 0.29;
+
   /// How far the world gives when pulled at zoom 1.
   static const give = 24.0;
 
@@ -136,6 +140,9 @@ abstract final class MapSize {
 
   static const foodPerStep = 16.0;
   static const foodHeight = 5.0;
+  static const foodPlate = 16.0;
+  static const foodIcon = 11.0;
+  static const foodGap = 5.0;
   static const foodDrop = 10.0;
 
   static const route = 2.5;

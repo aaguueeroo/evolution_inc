@@ -174,7 +174,7 @@ void main() {
     (largePhone, const EdgeInsets.only(left: 59, bottom: 21)),
   ]) {
     for (final language in ['en', 'es']) {
-      testWidgets('coach marks and the stage moment fit ${size.width.round()}×${size.height.round()}, $language at 200%, off an open panel',
+      testWidgets('coach marks and the stage moment fit ${size.width.round()}×${size.height.round()}, $language at 200%, after an open panel',
           (tester) async {
         final (s, _) = await pumpGame(
           tester,
@@ -191,7 +191,7 @@ void main() {
           expect(r.top, greaterThanOrEqualTo(51), reason: what);
           expect(r.bottom, lessThanOrEqualTo(size.height - insets.bottom), reason: what);
           expect(r.left, greaterThanOrEqualTo(0), reason: what);
-          expect(r.right, lessThanOrEqualTo(size.width - (find.byType(RegionPanel).evaluate().isEmpty ? 0 : s.map.cover.value.right)), reason: what);
+          expect(r.right, lessThanOrEqualTo(size.width), reason: what);
         }
 
         void markInPlace(String what) {
@@ -228,9 +228,10 @@ void main() {
         expect(tester.getCenter(find.byType(CoachMarkPointer)).dy, closeTo(view.center.dy, 1));
         s.map.tap(const RegionId('glare_flats'));
         await frames();
-        markInPlace('the map\'s beat beside a panel');
+        expect(find.byType(CoachMark), findsNothing, reason: 'it waits for the panel');
         s.map.tapSea();
         await frames();
+        markInPlace('the map\'s beat after a panel');
         await tester.tap(find.text(next));
         await frames();
         markInPlace('the Genes beat');
@@ -244,7 +245,12 @@ void main() {
           if (panel) s.map.tap(RegionId(region));
           s.controller.debugPublish([RegionSettled(RegionId(region), SpeciesId.player, firstTimeForPlayer: true)]);
           await frames();
-          markInPlace('beat 3 for $region${panel ? ' beside a panel' : ''}');
+          if (panel) {
+            expect(find.byType(CoachMark), findsNothing, reason: 'it waits for the panel');
+            s.map.tapSea();
+            await frames();
+          }
+          markInPlace('beat 3 for $region${panel ? ' after a panel' : ''}');
           await tester.tap(find.text(next));
           await frames();
         }

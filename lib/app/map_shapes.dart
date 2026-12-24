@@ -2,7 +2,6 @@
 // cubic Béziers, and the plain geometry (inside, distance) the map's checks
 // and taps need on its sampled outline.
 
-import 'dart:math' as math;
 import 'dart:ui';
 
 /// Points sampled on each curve of a smooth line, for checks and taps.
@@ -68,17 +67,62 @@ bool insidePolygon(List<Offset> polygon, Offset p) {
 }
 
 /// The distance from [p] to the outline of the closed [polygon].
-double distanceToOutline(List<Offset> polygon, Offset p) {
-  var best = double.infinity;
+double distanceToOutline(List<Offset> polygon, Offset p) => (_nearestOnOutline(polygon, p) - p).distance;
+
+Offset _nearestOnOutline(List<Offset> polygon, Offset p) {
+  var nearest = polygon.first, best = double.infinity;
   for (var i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
     final a = polygon[j], ab = polygon[i] - a;
     final l2 = ab.distanceSquared;
     final t = l2 == 0 ? 0.0 : (((p - a).dx * ab.dx + (p - a).dy * ab.dy) / l2).clamp(0.0, 1.0);
-    final d = (p - a - ab * t).distanceSquared;
-    if (d < best) best = d;
+    final at = a + ab * t, d = (p - at).distanceSquared;
+    if (d < best) (nearest, best) = (at, d);
   }
-  return math.sqrt(best);
+  return nearest;
 }
+
+/// The corners of the smallest convex shape round [points], in order.
+List<Offset> convexHull(Iterable<Offset> points) {
+  final sorted = points.toList()..sort((a, b) => a.dx == b.dx ? a.dy.compareTo(b.dy) : a.dx.compareTo(b.dx));
+  List<Offset> half(Iterable<Offset> way) {
+    final kept = <Offset>[];
+    for (final p in way) {
+      while (kept.length > 1 && _side(kept[kept.length - 2], kept.last, p) <= 0) {
+        kept.removeLast();
+      }
+      kept.add(p);
+    }
+    return kept..removeLast();
+  }
+
+  return [...half(sorted), ...half(sorted.reversed)];
+}
+
+/// The part of the convex [polygon] inside [rect]; empty when they don't meet.
+List<Offset> clipConvex(List<Offset> polygon, Rect rect) {
+  var kept = polygon;
+  for (final (inwards, limit) in [
+    (const Offset(1, 0), rect.left),
+    (const Offset(-1, 0), -rect.right),
+    (const Offset(0, 1), rect.top),
+    (const Offset(0, -1), -rect.bottom),
+  ]) {
+    double depth(Offset p) => p.dx * inwards.dx + p.dy * inwards.dy - limit;
+    final from = kept;
+    kept = [
+      for (final (i, a) in from.indexed) ...[
+        if (depth(a) >= 0) a,
+        if (depth(a) * depth(from[(i + 1) % from.length]) < 0)
+          Offset.lerp(a, from[(i + 1) % from.length], depth(a) / (depth(a) - depth(from[(i + 1) % from.length])))!,
+      ],
+    ];
+  }
+  return kept;
+}
+
+/// The point of the closed [polygon], inside or on its outline, nearest to
+/// [p].
+Offset nearestIn(List<Offset> polygon, Offset p) => insidePolygon(polygon, p) ? p : _nearestOnOutline(polygon, p);
 
 /// Whether two sides of the closed [polygon] that aren't neighbors cross.
 bool crossesItself(List<Offset> polygon) {
@@ -93,6 +137,8 @@ bool crossesItself(List<Offset> polygon) {
 }
 
 bool _cross(Offset a, Offset b, Offset c, Offset d) {
-  double side(Offset p, Offset q, Offset r) => (q.dx - p.dx) * (r.dy - p.dy) - (q.dy - p.dy) * (r.dx - p.dx);
-  return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+  return _side(a, b, c) * _side(a, b, d) < 0 && _side(c, d, a) * _side(c, d, b) < 0;
 }
+
+/// On which side of the line from [a] to [b] [p] is, by its sign.
+double _side(Offset a, Offset b, Offset p) => (b.dx - a.dx) * (p.dy - a.dy) - (b.dy - a.dy) * (p.dx - a.dx);

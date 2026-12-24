@@ -140,6 +140,9 @@ final class NewsArea extends StatelessWidget {
               duration: (context.reduceMotion ? AppMotion.fast : AppMotion.medium) * 2,
               switchInCurve: _secondHalf,
               switchOutCurve: _secondHalf,
+              // Without the default's key: news held just after it came leaves
+              // two empty places, or the same line twice, on their way out.
+              transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: child),
               child: item == null
                   ? idle ?? const SizedBox.shrink()
                   : Dismissible(

@@ -8,6 +8,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show EdgeInsets, Offset, Rect, Size;
 
+import '../app/map_shapes.dart';
 import '../theme/map_tokens.dart';
 
 /// What the camera looks at: a zoom (1 = the whole world) and the map point
@@ -49,7 +50,7 @@ final class MapCamera {
 
 /// The map's box, what the screen covers of it, and the world to frame.
 final class MapFrame {
-  MapFrame({required this.box, required this.cover, required this.world})
+  MapFrame({required this.box, required this.cover, required this.world, this.heartland = const []})
     : base = _inside(box, _withoutPanel(cover)),
       free = _inside(box, cover) {
     fitScale = math.min(
@@ -61,6 +62,10 @@ final class MapFrame {
   final Size box;
   final EdgeInsets cover;
   final Size world;
+
+  /// The lands and the sea between them, a convex shape in map units; empty:
+  /// the camera only keeps to the world's own box.
+  final List<Offset> heartland;
 
   /// The free area while no panel is open: zoom 1 fits the world here, so
   /// opening a panel never changes the zoom.
@@ -112,24 +117,25 @@ final class MapFrame {
   /// centered), wholly from a little above it or with a panel open.
   double _freedom(double zoom) => panelOpen ? 1 : ((zoom - 1) / (MapCameraSize.wholeWorldUpTo - 1)).clamp(0.0, 1.0);
 
-  /// The nearest pose within the limits: the free area never leaves the world
-  /// grown by a margin of sea.
+  /// The nearest pose within the limits: at least half of the free area shows
+  /// the world's own box, with no more than a margin of sea past its edge, and
+  /// its middle is among the lands, so there is always land in view.
   MapPose clamp(MapPose pose) {
-    final scale = scaleOf(pose), freedom = _freedom(pose.zoom), sea = _worldRect.inflate(MapCameraSize.seaMargin);
-    double axis(double center, double home, double seaLow, double seaHigh, double freeLow, double freeHigh) {
-      var low = seaLow - freeLow / scale, high = seaHigh - freeHigh / scale;
+    final scale = scaleOf(pose), freedom = _freedom(pose.zoom), home = this.home.center;
+    // Where the middle of the free area may be, along one side.
+    (double, double) side(double world, double view, double home) {
+      final sea = math.min(MapCameraSize.seaMargin, view * MapCameraSize.seaShare);
+      var low = view / 2 - sea, high = world + sea - view / 2;
       if (low > high) low = high = (low + high) / 2;
-      return center.clamp(lerpDouble(home, low, freedom)!, lerpDouble(home, high, freedom)!);
+      return (lerpDouble(home, low, freedom)!, lerpDouble(home, high, freedom)!);
     }
 
-    final c = base.center, h = home.center;
-    return MapPose(
-      pose.zoom,
-      Offset(
-        axis(pose.center.dx, h.dx, sea.left, sea.right, free.left - c.dx, free.right - c.dx),
-        axis(pose.center.dy, h.dy, sea.top, sea.bottom, free.top - c.dy, free.bottom - c.dy),
-      ),
-    );
+    final toFree = (free.center - base.center) / scale, at = pose.center + toFree;
+    final (left, right) = side(world.width, free.width / scale, home.dx);
+    final (top, bottom) = side(world.height, free.height / scale, home.dy);
+    final kept = clipConvex(heartland, Rect.fromLTRB(left, top, right, bottom));
+    final middle = kept.isEmpty ? Offset(at.dx.clamp(left, right), at.dy.clamp(top, bottom)) : nearestIn(kept, at);
+    return MapPose(pose.zoom, middle - toFree);
   }
 
   /// Within the limits, and never smaller than the whole world.

@@ -91,6 +91,9 @@ final class _GameScreenState extends State<GameScreen> {
   TutorialBeat? _beat;
   bool _tutorialPaused = false;
 
+  /// The land lit for the beat on screen.
+  RegionId? _litByBeat;
+
   @override
   void initState() {
     super.initState();
@@ -153,6 +156,7 @@ final class _GameScreenState extends State<GameScreen> {
     setState(() {
       if (_map.selected.value != null) _setPanel(null);
     });
+    _followBeat();
   }
 
   void _onSaveFailed() {
@@ -170,6 +174,7 @@ final class _GameScreenState extends State<GameScreen> {
   void _setPanel(_Panel? panel) {
     if (_logOpen) _markLogRead();
     _panel = panel;
+    _followBeat();
   }
 
   bool get _logOpen => _panel == _Panel.world && _worldTab == WorldTab.log;
@@ -215,24 +220,33 @@ final class _GameScreenState extends State<GameScreen> {
   void _nextBeat() {
     if (_beats.isEmpty || _beat != null || _showingCards || _stageMoment != null) return;
     final beat = _beats.removeAt(0);
-    _lightBeat(beat);
     if (beat.opening) {
       _c.pause();
       _tutorialPaused = true;
     }
     setState(() => _beat = beat);
-    _holdNews();
+    _followBeat();
   }
+
+  /// Whether the beat is on screen: cards and the stage moment hide it, and an
+  /// open panel one that speaks of the map.
+  bool get _beatShown => _beat != null && !_showingCards && _stageMoment == null && !(_beat!.onMap && _panelOpen);
 
   /// One thing at a time: news waits behind cards, the stage moment, coach
   /// marks and Genes.
-  void _holdNews() => _news.held = _showingCards || _stageMoment != null || _beat != null || _inGenes;
+  void _holdNews() => _news.held = _showingCards || _stageMoment != null || _beatShown || _inGenes;
 
-  /// The land a beat is about, brought into view and lit, but not outlined:
+  /// After anything that shows or hides the beat. While it is on screen, and
+  /// only then, the land it is about is in view and lit, but not outlined:
   /// nothing threatens it.
-  void _lightBeat(TutorialBeat beat) {
-    final region = _beatRegions[beat];
-    if (region != null) _pointAt({region}, outlined: false);
+  void _followBeat() {
+    final region = _beatShown ? _beatRegions[_beat] : null;
+    if (region != _litByBeat) {
+      if (_litByBeat != null) _pointAway();
+      _litByBeat = region;
+      if (region != null) _pointAt({region}, outlined: false);
+    }
+    _holdNews();
   }
 
   /// Lights [regions], and brings them into the free part of the map until
@@ -252,14 +266,14 @@ final class _GameScreenState extends State<GameScreen> {
   void _beatDone({bool skip = false}) {
     final beat = _beat;
     if (beat == null) return;
-    if (_beatRegions.remove(beat) != null) _pointAway();
+    _beatRegions.remove(beat);
     context.readServices.settings.update((s) => s.copyWith(tutorialSeen: skip ? TutorialBeat.all : {...s.tutorialSeen, beat.id}));
     if (skip) {
       _beats.clear();
       _beatRegions.clear();
     }
     setState(() => _beat = null);
-    _holdNews();
+    _followBeat();
     // The game stays paused only while another paused beat follows.
     final pausedNext = _beats.isNotEmpty && _beats.first.opening;
     if (_tutorialPaused && !pausedNext) {
@@ -277,6 +291,13 @@ final class _GameScreenState extends State<GameScreen> {
   void _play([int? speed]) {
     _c.play(speed);
     if (_beat?.opening ?? false) _beatDone();
+    _showHoldingBeat();
+  }
+
+  /// The game can't go on: the beat that holds it comes back from under the
+  /// panel, or nothing on screen would say why.
+  void _showHoldingBeat() {
+    if (_tutorialPaused && _beat != null && !_beatShown && _panelOpen) _closePanel();
   }
 
   /// A player who drags or zooms the map doesn't need to be told how.
@@ -375,7 +396,7 @@ final class _GameScreenState extends State<GameScreen> {
     };
 
     switch (beat) {
-      case TutorialBeat.map when !_panelOpen:
+      case TutorialBeat.map:
         // Down to the World button, which is under it.
         CoachMarkPlace wide(double width) => CoachMarkPlace(
               Rect.fromLTRB(math.max(left, mapView.left - near - CoachMarkPointer.depth - width), top, mapView.left - near, genes.top - gap),
@@ -387,9 +408,6 @@ final class _GameScreenState extends State<GameScreen> {
                 .where((p) => !lives.values.any(p.card(CoachMark.heightsAt(context, _beatText(beat), p.room.width).whole).overlaps))
                 .firstOrNull ??
             wide(width);
-      case TutorialBeat.map:
-        final area = Rect.fromLTRB(right - width, top, right, mapView.top - near);
-        return CoachMarkPlace(area, pointer: AxisDirection.down, target: mapView.center);
       case TutorialBeat.genes:
         final area = Rect.fromLTRB(left, top, left + width, genes.top - near);
         return CoachMarkPlace(area, pointer: AxisDirection.down, target: genes.center);
@@ -419,7 +437,7 @@ final class _GameScreenState extends State<GameScreen> {
           // It says to tap the bonus, which comes a moment after it.
           if (beat == TutorialBeat.migration) stands.bonus,
         ],
-        ranges: [(left, right), (genes.right + gap, right - (_panelOpen ? 0 : corner + gap))],
+        ranges: [(left, right), (genes.right + gap, right - corner - gap)],
         column: column,
         widths: {width, width * AppSize.coachMarkMinWidth / AppSize.coachMarkWidth, math.min(width, AppSize.coachMarkWidth)},
         mayScroll: context.largeText,
@@ -430,7 +448,7 @@ final class _GameScreenState extends State<GameScreen> {
     // No room beside it: the other half of the map, clear of the buttons at
     // the right, which stand one over the other.
     final farSide = land == null || land.center.dx < (left + right) / 2;
-    final from = farSide ? math.max(left, right - (_panelOpen ? 0 : corner + gap) - width) : left;
+    final from = farSide ? math.max(left, right - corner - gap - width) : left;
     return CoachMarkPlace(column(from, from + width));
   }
 
@@ -454,7 +472,7 @@ final class _GameScreenState extends State<GameScreen> {
     _earned?.cancel();
     _stageTimer?.cancel();
     _epTimer?.cancel();
-    if (_beatRegions.isNotEmpty) _map.highlight.value = MapHighlight.none;
+    if (_litByBeat != null) _map.highlight.value = MapHighlight.none;
     _news.dispose();
     super.dispose();
   }
@@ -561,7 +579,7 @@ final class _GameScreenState extends State<GameScreen> {
   /// at the previous speed (05 §6).
   Future<void> _drainCards() async {
     setState(() => _showingCards = true);
-    _holdNews();
+    _followBeat();
     _stageTimer?.cancel(); // a stage moment starts over after the cards
     final c = _c;
     final pauseFor = context.readServices.settings.value.pauseForDecisions;
@@ -576,9 +594,8 @@ final class _GameScreenState extends State<GameScreen> {
     }
     if (!mounted) return;
     setState(() => _showingCards = false);
-    _holdNews();
+    _followBeat();
     if (paused && c.snapshot.value?.status == RunStatus.running) c.play();
-    if (_beat case final beat?) _lightBeat(beat); // it waited behind the cards
     if (_stageMoment != null) {
       _timeStageMoment();
     } else {
@@ -685,7 +702,7 @@ final class _GameScreenState extends State<GameScreen> {
     setState(() => _stageMoment = stage == Stage.complexLife
         ? (l10n.stageComplexTitle, l10n.stageComplexUnlocks, stage)
         : (l10n.stageSocietyTitle, l10n.stageSocietyUnlocks, stage));
-    _holdNews();
+    _followBeat();
     if (!_showingCards) _timeStageMoment();
   }
 
@@ -702,7 +719,7 @@ final class _GameScreenState extends State<GameScreen> {
     setState(() => _stageMoment = null);
     if (_beatOf(moment.$3) case final beat?) _queueBeat(beat);
     _nextBeat();
-    _holdNews();
+    _followBeat();
   }
 
   /// Extinct: the map fades and the summary opens after 2 s; otherwise a short
@@ -743,12 +760,8 @@ final class _GameScreenState extends State<GameScreen> {
         }
       case MenuChoice.saveQuit:
         if (await _saveAndQuit()) return;
-      case MenuChoice.howToPlay:
-        await Routes.howToPlay(context);
-      case MenuChoice.settings:
-        await Routes.settings(context);
       case MenuChoice.resume:
-        if (!_tutorialPaused) c.play(); // else back to the beat that holds it
+        _tutorialPaused ? _showHoldingBeat() : c.play();
       case null:
         break;
     }
@@ -870,7 +883,7 @@ final class _GameScreenState extends State<GameScreen> {
     final world = snap.events.where((e) => e.phase == EventPhase.active && e.target.isWorld).firstOrNull;
     final extinct = _ending && snap.outcome?.outcome == RunOutcome.extinct;
     final moment = _showingCards ? null : _stageMoment;
-    final paused = clock.paused && snap.status == RunStatus.running && moment == null && _beat == null;
+    final paused = clock.paused && snap.status == RunStatus.running && moment == null && !_beatShown;
 
     // The reader's order (08 §7.3), whatever is painted over what.
     Widget ordered(double order, Widget child) => ReadingOrder(order, child: child);
@@ -896,7 +909,7 @@ final class _GameScreenState extends State<GameScreen> {
           ),
         ),
         if (!_showingCards) ...[
-          if (_beat == null && world != null)
+          if (!_beatShown && world != null)
             Positioned(
               key: const ValueKey('condition'),
               top: frame.stripBottom,
@@ -1007,7 +1020,7 @@ final class _GameScreenState extends State<GameScreen> {
             ),
           ),
         // It follows the land it points at when the map moves.
-        if (_beat != null && !_showingCards && moment == null)
+        if (_beatShown)
           Positioned.fill(
             key: const ValueKey('coach mark'),
             child: ListenableBuilder(listenable: _map.layout, builder: (context, _) => _coachMark(frame)),

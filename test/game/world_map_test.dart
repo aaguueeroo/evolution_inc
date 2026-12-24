@@ -146,6 +146,8 @@ void main() {
       ),
     ));
     await tester.pump(const Duration(milliseconds: 100));
+    // The names are laid out for the map's size a frame after it has one.
+    await tester.pump(const Duration(milliseconds: 100));
     return services;
   }
 

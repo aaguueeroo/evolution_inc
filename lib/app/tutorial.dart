@@ -2,21 +2,24 @@
 // shows once; the settings keep which ones were seen.
 
 enum TutorialBeat {
-  species(1, opening: true),
-  map(7, opening: true),
+  species(1, opening: true, onMap: true),
+  map(7, opening: true, onMap: true),
   genes(2, opening: true),
-  migration(3),
+  migration(3, onMap: true),
   complexLife(4),
   climate(5),
   society(6);
 
-  const TutorialBeat(this.id, {this.opening = false});
+  const TutorialBeat(this.id, {this.opening = false, this.onMap = false});
 
   /// How it is saved: never change one, nor give it to another beat.
   final int id;
 
   /// It greets a first era: the game waits while it shows.
   final bool opening;
+
+  /// It speaks of the map: it waits while a side panel is open over it.
+  final bool onMap;
 
   /// Whether a player with [seen] is done with it. The map's beat came later
   /// than the rest: whoever went past the one that follows it had a tutorial

@@ -98,15 +98,16 @@ void main() {
     ('dragging the map', (t) => t.dragFrom(const Offset(300, 120), const Offset(-80, 0))),
     ('the map view button', (t) => t.tap(find.byType(MapViewButton))),
   ]) {
-    testWidgets('$how ends the beat that explains it; opening a region doesn\'t, and the beat stays beside its panel', (tester) async {
+    testWidgets('$how ends the beat that explains it; opening a region only hides it until its panel closes', (tester) async {
       final (s, _) = await pumpGame(tester, settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1}));
       await settle(tester);
       s.map.tap(const RegionId('glare_flats'));
       await settle(tester);
+      expect(find.byType(RegionPanel), findsOneWidget);
+      expect(find.byType(CoachMark), findsNothing);
+      s.map.tapSea();
+      await settle(tester);
       expect(find.text(mapBeat), findsOneWidget);
-      final mark = tester.getRect(find.byType(CoachMark)), pointer = tester.getRect(find.byType(CoachMarkPointer));
-      expect(mark.overlaps(tester.getRect(find.byType(RegionPanel))), isFalse);
-      expect(pointer.center.dx, closeTo(tester.getCenter(find.byType(MapViewButton)).dx, 1));
       await move(tester);
       await settle(tester);
       expect(find.text(mapBeat), findsNothing);
@@ -244,6 +245,62 @@ void main() {
     expect(land(), before);
   });
 
+  testWidgets('a tip about the map waits while a panel is open, without its light; cards and the stage moment have only their own', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 5}));
+    await settle(tester);
+    const flats = RegionId('glare_flats');
+    final lit = s.map.highlight;
+    s.map.tap(const RegionId('folded_ridges'));
+    await settle(tester);
+    s.controller.debugPublish([const RegionSettled(flats, SpeciesId.player, firstTimeForPlayer: true)]);
+    await settle(tester);
+    expect(find.byType(CoachMark), findsNothing);
+    expect(lit.value, MapHighlight.none);
+    await tester.tap(find.byTooltip('Close'));
+    await settle(tester);
+    expect(find.byType(CoachMark), findsOneWidget);
+    expect(lit.value.regions, {flats});
+    await tester.tap(find.text('World'));
+    await settle(tester);
+    expect(find.byType(CoachMark), findsNothing);
+    expect(lit.value, MapHighlight.none);
+    await tester.tap(find.byTooltip('Close'));
+    await settle(tester);
+
+    s.controller.debugPublish([RivalWarned(s.content.rivals.first.id, 1)]);
+    await settle(tester);
+    expect(find.text('Got it'), findsOneWidget);
+    expect(lit.value, MapHighlight.none, reason: 'a rival has no land yet');
+    await tester.tap(find.text('Got it'));
+    await settle(tester);
+    expect(lit.value.regions, {flats});
+    s.controller.debugPublish([const StageReached(Stage.complexLife)]);
+    await settle(tester);
+    expect(lit.value, MapHighlight.none);
+  });
+
+  testWidgets('Resume and Play bring back from under a panel the beat that holds the game', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: firstRun);
+    await settle(tester);
+    s.map.tap(const RegionId('glare_flats'));
+    await settle(tester);
+    expect(find.byType(CoachMark), findsNothing);
+    s.controller.pause();
+    await tester.tap(find.byTooltip('Menu'));
+    await settle(tester);
+    await tester.tap(find.text('Resume'));
+    await settle(tester);
+    expect(find.byType(RegionPanel), findsNothing);
+    expect(find.byType(CoachMark), findsOneWidget);
+    s.map.tap(const RegionId('glare_flats'));
+    await settle(tester);
+    await tester.tap(find.text('2×'));
+    await settle(tester);
+    expect(find.byType(RegionPanel), findsNothing);
+    expect(find.text(mapBeat), findsOneWidget, reason: 'Play was the Next of the one before');
+    expect(s.controller.clock.value.paused, isTrue);
+  });
+
   testWidgets('the menu\'s Resume comes back to the paused beat, and a speed or Play is its Next and stays', (tester) async {
     final (s, _) = await pumpGame(tester, settings: firstRun);
     await settle(tester);
@@ -335,7 +392,26 @@ void main() {
     expect(again.settings.value.tutorialAgain, isTrue, reason: 'it waits for the next era');
   });
 
-  testWidgets('How to play from the menu: the goal first, and back to the paused game', (tester) async {
+  testWidgets('Settings from the menu: back leads to the menu, and the menu to the game as it was', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played);
+    s.controller.play(2);
+    await settle(tester);
+    await tester.tap(find.byTooltip('Menu'));
+    await settle(tester);
+    await tester.tap(find.text('Settings'));
+    await settle(tester);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.text('Resume'), findsOneWidget);
+    expect(s.controller.clock.value.paused, isTrue);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.text('Resume'), findsNothing);
+    expect((s.controller.clock.value.paused, s.controller.clock.value.speed), (false, 2));
+    s.controller.pause();
+  });
+
+  testWidgets('How to play from the menu: the goal first, and back to the menu of the paused game', (tester) async {
     final (s, _) = await pumpGame(tester, settings: played);
     s.controller.pause();
     await settle(tester);
@@ -349,6 +425,7 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await settle(tester);
     expect(find.byType(HowToPlayScreen), findsNothing);
+    expect(find.text('Resume'), findsOneWidget, reason: 'the menu it was opened from');
     expect(s.controller.clock.value.paused, isTrue);
   });
 }

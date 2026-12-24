@@ -1,9 +1,12 @@
+import 'package:evolution_inc/app/map_controller.dart';
 import 'package:evolution_inc/app/settings.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/ui/play/news.dart';
+import 'package:evolution_inc/theme/map_tokens.dart';
 import 'package:evolution_inc/ui/play/map_chrome.dart';
 import 'package:evolution_inc/ui/play/world_panel.dart';
 import 'package:evolution_inc/ui/screens/genes_screen.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,7 +15,7 @@ import 'test_app.dart';
 
 /// The bonuses on the map (08 §4.8), from the tap to the points.
 void main() {
-  const basin = RegionId('brimming_basin'), crown = RegionId('pale_crown');
+  const basin = RegionId('brimming_basin'), crown = RegionId('pale_crown'), terraces = RegionId('cinder_terraces');
 
   testWidgets('a tap takes a bonus, paused too, and nothing else: not its land, not a zoom, not the open panel', (tester) async {
     final (s, _) = await pumpGame(tester, settings: played);
@@ -55,8 +58,15 @@ void main() {
 
   testWidgets('a bonus under the news can be taken; the rest of the line still dismisses it', (tester) async {
     final (s, _) = await pumpGame(tester, settings: played);
-    const terraces = RegionId('cinder_terraces');
     await leaveBonus(tester, s, terraces);
+    // At zoom 1 none is there; closer in, the map can be dragged under it.
+    s.map.moveCamera(const ZoomIn());
+    await settleFrames(tester);
+    gameOf(tester).driver
+      ..hold()
+      ..pull(const Offset(300, 150), const Offset(333, 345) - bonusAt(tester, terraces), 1)
+      ..release(Offset.zero);
+    await settleFrames(tester);
     s.controller.debugPublish(const [RegionSettled(crown, SpeciesId.player, firstTimeForPlayer: true)]);
     await settleFrames(tester);
     final news = find.byType(NewsLine);
@@ -69,6 +79,31 @@ void main() {
     await settleFrames(tester);
     expect(news, findsNothing);
   });
+
+  for (final (size, insets) in [
+    (smallPhone, EdgeInsets.zero),
+    (const Size(844, 390), const EdgeInsets.only(left: 47, bottom: 21)),
+    (largePhone, const EdgeInsets.only(left: 59, bottom: 21)),
+  ]) {
+    for (final (language, scale) in [('en', 1.0), ('es', 1.0), ('en', 1.3), ('es', 1.3)]) {
+      testWidgets('no land\'s bonus is under the longest news, ${size.width.round()}×${size.height.round()}, $language at ${(scale * 100).round()}%',
+          (tester) async {
+        final (s, _) = await pumpGame(tester, settings: played, size: size, insets: insets, language: language, textScale: scale);
+        s.controller.debugPublish([
+          scale == 1
+              ? const CommandRejected(DropGene(Traits.communication), RejectionReason.requiredBy, 'quiet_metabolism')
+              : const RegionLost(terraces, SpeciesId.player, [Cause(CauseKind.predation, -1, 'cinder_stalkers')]),
+        ]);
+        await settleFrames(tester);
+        final line = tester.getRect(find.descendant(of: find.byType(NewsLine), matching: find.byType(Container)));
+        expect(line.height, greaterThan(40), reason: 'two lines');
+        for (final land in gameOf(tester).atlas.lands) {
+          final ring = Rect.fromCircle(center: bonusAt(tester, land.id), radius: MapSize.pickupRing);
+          expect(ring.overlaps(line), isFalse, reason: '${land.id.value}: $ring under $line');
+        }
+      });
+    }
+  }
 
   testWidgets('the first bonus ever shows its tip until it is gone, and no other does', (tester) async {
     final (s, _) = await pumpGame(tester, settings: played);

@@ -74,7 +74,7 @@ Each content file starts with `"$schema": "../../docs/design/schemas/<file>.sche
 | M-04 | Each route's path starts inside its land `a` and ends inside its land `b`. |
 | M-05 | Every anchor is inside its land. |
 | M-06 | Every `border` route has a `seam`. |
-| M-07 | No land enters x < 205 or x > 800 below y 385 (the corner buttons); names, chips and marks stay above y 410 (the news line). |
+| M-07 | No land enters x < 205 or x > 800 below y 385 (the corner buttons); names, chips and marks stay above y 410 and bonuses above y 363 (the news line, of one line and of two large ones). |
 
 ### Achievements
 

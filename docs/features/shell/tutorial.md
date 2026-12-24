@@ -27,6 +27,7 @@ A first run that teaches by doing.
 | Society | Knowledge, and the cohesion that holds it | After the stage moment; points at the stage | Running |
 
 - During a paused beat, Play or a speed counts as Next and keeps that speed; opening the menu and tapping Resume comes back to the paused beat.
+- The marks about the map (Species, Map, Migration) wait while a side panel is open and come back when it closes; Play and Resume close it when one of them holds the game.
 - The land a mark speaks of is brought into view first, if the map is zoomed in.
 - A mark never covers a population or its land's name, and covers as little of that land as it can. Large text scrolls inside it, with its buttons always in reach.
 - Closing the app between beats goes on with the next one; closed while a stage beat shows, it shows again on Continue.
@@ -58,7 +59,7 @@ A first run that teaches by doing.
 ## How to test
 
 1. A new player goes from New era to their first developed gene in under 60 s following the marks (E1).
-2. The map beat ends with Next, dragging, pinching, double tap or the zoom button; opening a region leaves it on screen.
+2. The map beat ends with Next, dragging, pinching, double tap or the zoom button; opening a region hides it, and closing the region's panel brings it back.
 3. Start with each origin and on each start land: the species mark stands beside its circle and never over it.
 4. The climate tip shows on the first Long Winter, Warm Pulse or similar, and never on a land bridge or hail.
 5. Skipping ends every remaining mark; «Show the tutorial again» restarts them on the next era. Close the app after each beat and come back.
@@ -70,6 +71,7 @@ A first run that teaches by doing.
 
 - **Beats:** `TutorialBeat` (`lib/app/tutorial.dart`) holds them in order, with the id saved in `AppSettings.tutorialSeen`. Never reuse or change an id. The map's beat has id 7 and counts as seen once the Genes beat is, so whoever went past the opening of the six-beat tutorial doesn't get it.
 - **Who shows them:** `GameScreen` queues them and decides the place (`_coachMarkPlace`); `CoachMarkLayer` (`lib/ui/play/coach_mark.dart`) lays the card and its pointer out, and `CoachMarkPlace.card` says beforehand where that will be. The map's beat ends with `MapController.playerMoves` or the map view button.
+- **On screen or not:** `_beatShown` says it in one place, and `_followBeat` lights or puts out its land to match. Call it after anything that shows or hides a beat; never set a beat's highlight elsewhere, or it leaks into the next card. A beat that speaks of the map has `onMap`.
 - **A region's beat** is placed by `coachMarkByLand` (`lib/ui/play/coach_mark_place.dart`), which tries every side and width and keeps the one that costs least: never over its circle or its name, then off the other populations (and the bonus, for the migration), then with all its text in sight (only up to 130% text), then over the least land. The map says where those stand (`MapController.standsOn`). `test/ui/first_mark_test.dart` checks it for every origin and start land.
 - **Paused beats:** `_tutorialPaused` is on while an opening beat holds the game. Anything new that plays the game from the strip goes through `GameScreen._play`, so it counts as Next.
 - **The tutorial again:** Settings only saves the request (`AppSettings.tutorialAgain`); `SettingsController.beginEra`, called when life is placed, clears the beats seen.
