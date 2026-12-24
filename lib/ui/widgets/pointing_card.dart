@@ -3,6 +3,8 @@
 // while there is more below; its buttons don't. And the centered cards: the
 // same surface over the middle.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../theme/tokens.dart';
@@ -11,7 +13,8 @@ import 'game_frame.dart';
 import 'scroll_fade.dart';
 
 /// Opens a card over the game: nothing below reacts until it closes. Without
-/// [scrim] the map stays in full light.
+/// [scrim] the map stays in full light. At first it takes no touches: they
+/// were meant for what was there before.
 Future<T?> showGameCard<T>(BuildContext context, {required WidgetBuilder builder, bool scrim = false, bool dismissible = false}) =>
     showGeneralDialog<T>(
       context: context,
@@ -32,8 +35,42 @@ Future<T?> showGameCard<T>(BuildContext context, {required WidgetBuilder builder
                 ),
         );
       },
-      pageBuilder: (context, _, _) => builder(context),
+      pageBuilder: (context, _, _) => _HeldAtFirst(child: Builder(builder: builder)),
     );
+
+/// Takes every touch itself for [AppMotion.cardHold]. An [AbsorbPointer] would
+/// also hold a screen reader's actions, which are never meant for another card.
+final class _HeldAtFirst extends StatefulWidget {
+  const _HeldAtFirst({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_HeldAtFirst> createState() => _HeldAtFirstState();
+}
+
+final class _HeldAtFirstState extends State<_HeldAtFirst> {
+  bool _held = true;
+  late final Timer _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(AppMotion.cardHold, () => setState(() => _held = false));
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        fit: StackFit.expand,
+        children: [widget.child, if (_held) const Listener(behavior: HitTestBehavior.opaque)],
+      );
+}
 
 final class PointingCard extends StatelessWidget {
   /// Docked at the right, between the strip and the bottom.

@@ -407,6 +407,7 @@ Mockups 12, 13, 14.
 | Civilization | Your lands | Centered, 420 wide, `accent` border, society icon 48, text · End the era now · **Keep going** |
 
 - `motionMedium`: slides 24 pt from the right and fades in; reduce motion: fades.
+- **No touch goes to the wrong card:** a card (also the menu and the confirmations) takes no touches for 350 ms after it opens (`AppMotion.cardHold`), whatever the motion setting, so a double tap on the one before it, or a tap as that one closes by itself, answers nothing. A screen reader's actions aren't held.
 - With «Pause for offers and warnings» off, the same card shows while time runs; the offer's timer moves, and a warning's card closes by itself when what it warns of starts (one still waiting is never shown: the news and the Log tell it).
 - **The drawback is read whole before Accept:** at 667 × 375 and 100% text everything down to «fit now» is in sight without scrolling, for every drawback and in both languages; so is the whole climate warning with its tip. If it doesn't fit, tighten what comes after the drawback.
 - One-region warnings stay as news + badge; tapping opens the region panel.
@@ -475,7 +476,7 @@ Mockups 22, 45, 46. Strip: back, title, origin filters, then the **difficulty sw
 
 ### 6.13 Coach marks
 
-Mockup 23. `CoachMark` 270 wide, `accent` border, pointer toward its target, «Skip tutorial» left, **Next** right (48 targets). It never covers its target, the corner buttons, a population, or the name of the land it speaks of, and covers as little of that land as it can. If the map is zoomed in, that land is framed first. While a side panel is open, the marks that speak of the map (1, Map, 3) wait, unlit, until it closes; those of Genes and the stage stand beside it. A mark's light on a land goes when a card or the stage moment hides it. The marks of the corner buttons (Map, Genes) stand where their button is and may cover a population when nothing else fits. Preferred side: right of the target; left if there isn't room, then above the land pointing down; above for the corner buttons; below for the strip.
+Mockup 23. `CoachMark` 270 wide, `accent` border, pointer toward its target, «Skip tutorial» left, **Next** right (48 targets). It never covers its target, the corner buttons, a population, or the name of the land it speaks of, and covers as little of that land as it can. If the map is zoomed in, that land is framed first. While a side panel is open, the marks that speak of the map (1, Map, 3) wait, unlit, until it closes (3 is dropped unseen if its land was lost meanwhile: the next one settled brings it); those of Genes and the stage stand beside it. A mark's light on a land goes when a card or the stage moment hides it, and when the era ends. The marks of the corner buttons (Map, Genes) stand where their button is and may cover a population when nothing else fits. Preferred side: right of the target; left if there isn't room, then above the land pointing down; above for the corner buttons; below for the strip.
 
 | # | Points at | Side | While it shows |
 |---|---|---|---|

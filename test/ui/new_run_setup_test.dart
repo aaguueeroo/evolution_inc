@@ -68,7 +68,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.bySemanticsLabel('Difficulty, Gentle'));
-    await tester.pumpAndSettle();
+    await settleCard(tester);
     expect(find.bySemanticsLabel(RegExp('^Gentle, selected, ')), findsOneWidget);
     await tap(tester, 'Harsh');
     expect(find.bySemanticsLabel('Difficulty, Harsh'), findsOneWidget);

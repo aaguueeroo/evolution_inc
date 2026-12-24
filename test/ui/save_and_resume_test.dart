@@ -69,7 +69,7 @@ void main() {
 
     // Save and quit returns to the Title, with the run on its card.
     await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
+    await settleCard(tester);
     await tester.tap(find.text('Save and quit'));
     await tester.pumpAndSettle();
     expect(find.byType(GameScreen), findsNothing);
@@ -146,7 +146,7 @@ void main() {
     final s = await titleWithSave(tester, saves: slot);
     Future<void> tap(String text) async {
       await tester.tap(find.text(text));
-      await tester.pumpAndSettle();
+      await settleCard(tester);
     }
 
     const failed = "Your saved era couldn't be ended and is still here. Freeing space on your phone may help.";
@@ -160,7 +160,7 @@ void main() {
     expect(s.controller.snapshot.value!.status, RunStatus.running);
 
     await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
+    await settleCard(tester);
     await tap('Save and quit');
     await tap('New era');
     slot.stuck = false;

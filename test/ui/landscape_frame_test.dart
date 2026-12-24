@@ -243,7 +243,7 @@ void main() {
         for (final (region, panel) in [('folded_ridges', false), ('glare_flats', false), ('glare_flats', true)]) {
           await s.settings.update((v) => v.copyWith(tutorialSeen: {1, 2, 5}));
           if (panel) s.map.tap(RegionId(region));
-          s.controller.debugPublish([RegionSettled(RegionId(region), SpeciesId.player, firstTimeForPlayer: true)]);
+          settleIn(s, RegionId(region));
           await frames();
           if (panel) {
             expect(find.byType(CoachMark), findsNothing, reason: 'it waits for the panel');
@@ -395,7 +395,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
 
-    s.controller.debugPublish([const RegionSettled(RegionId('glare_flats'), SpeciesId.player, firstTimeForPlayer: true)]);
+    settleIn(s, const RegionId('glare_flats'));
     await after(Duration.zero);
     only(CoachMark);
 
@@ -440,7 +440,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
 
-    s.controller.debugPublish([const RegionSettled(RegionId('glare_flats'), SpeciesId.player, firstTimeForPlayer: true)]);
+    settleIn(s, const RegionId('glare_flats'));
     await after(Duration.zero);
     expect(find.byType(NewsLine), findsOneWidget);
     s.controller.debugPublish([
