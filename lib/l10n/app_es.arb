@@ -476,5 +476,6 @@
   "a11yGenePreviewDuring": "Durante {event}: ayuda a {helped}, igual {unchanged}, daña a {hurt}",
   "stageSpreadTip": "La vida se extiende sola cuando tiene hambre o estrés. La movilidad ayuda.",
   "stageNeedKnowledge": "Una sociedad que llene su conocimiento",
-  "societyStopsKnowledge": "Detiene el conocimiento"
+  "societyStopsKnowledge": "Detiene el conocimiento",
+  "societyLacksCohesion": "Cohesión baja para el conocimiento"
 }

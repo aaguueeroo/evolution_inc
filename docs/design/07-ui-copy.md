@@ -550,6 +550,7 @@ All other `region*`, `route*`, `cause*` and `fedBand*` keys: unchanged. None nam
 | `societyKnowledgeSlower` | Knowledge {pct} slower | Conocimiento un {pct} más lento | 34 | new (CR-09) |
 | `societyStopsKnowledge` | Stops knowledge | Detiene el conocimiento | 34 | new (CR-09); when nothing of today's rate would be left |
 | `societyStartsKnowledge` | Starts knowledge | Inicia el conocimiento | 34 | new (CR-09); instead of the two above |
+| `societyLacksCohesion` | Cohesion too low for knowledge | Cohesión baja para el conocimiento | 34 | new (CR-09); on the last trait a society needs, when the species is too spread out or hungry for knowledge to grow |
 | `societyRaisesCohesion` | Raises cohesion | Sube la cohesión | 34 | new (CR-09) |
 | `societyLowersCohesion` | Lowers cohesion | Baja la cohesión | 34 | new (CR-09) |
 | `legendSociety` | Society mark: it brings the next stage closer | Marca de sociedad: acerca la siguiente etapa | 80 | new (CR-09) |

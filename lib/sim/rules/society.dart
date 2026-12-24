@@ -124,8 +124,11 @@ SocietyEffect societyEffect(
   // Whether knowledge grows, or is about to by itself; and with [then]. A
   // society already on its way below C_MIN isn't stopped by the gene.
   final grows0 = society != null && societyPrerequisites(now, b) && (cohesion >= b.cMin || target0 >= b.cMin);
-  final grows1 = societyPrerequisites(then, b) && (target1 >= b.cMin || (target0 < b.cMin && cohesion >= b.cMin));
+  final grows1 =
+      societyPrerequisites(then, b) && (target1 >= b.cMin || (grows0 && target0 < b.cMin && cohesion >= b.cMin));
   final starts = grows1 && !grows0;
+  // The last trait a society needs, of a species that wouldn't hold together.
+  final lacksCohesion = !grows1 && societyPrerequisites(then, b) && !societyPrerequisites(now, b);
   // K_KNOW and the population cancel out.
   final knowledge = !grows0 ? 0.0 : (grows1 ? knowledgeGain(1, then, b) / knowledgeGain(1, now, b) - 1 : -1.0);
 
@@ -148,7 +151,14 @@ SocietyEffect societyEffect(
   } else {
     requirement = null;
   }
-  return SocietyEffect(requirement: requirement, trait: trait, knowledge: knowledge, startsKnowledge: starts, cohesion: trend);
+  return SocietyEffect(
+    requirement: requirement,
+    trait: trait,
+    knowledge: knowledge,
+    startsKnowledge: starts,
+    lacksCohesion: lacksCohesion,
+    cohesion: trend,
+  );
 }
 
 /// Ticks until knowledge is full if it goes on growing by [perTick]; null

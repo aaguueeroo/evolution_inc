@@ -262,6 +262,17 @@ void main() {
     expect(sim.state.playerSpecies.surcharges, isEmpty);
   });
 
+  test('closing an offer that can not be taken is no «no»: the gene may come again', () {
+    final sim = placed();
+    own(sim, ['frost_lattice']);
+    sim.state.player.offer = PendingOffer(const GeneId('ice_mantle'), const DrawbackId('heavy_gene'), 30);
+    sim.submit(const DropGene(Traits.coldResistance));
+    final r = sim.submit(const AnswerOffer(accept: false));
+    expect(r.events.single, isA<OfferResolved>().having((e) => e.result, 'result', OfferResult.withdrawn));
+    expect(sim.state.player.offer, isNull);
+    expect(sim.state.player.declined, isEmpty);
+  });
+
   test('an accepted offer develops without a slot or EP, counts as committed, and applies its drawback', () {
     final sim = placed()..state.player.ep = 1000;
     sim
