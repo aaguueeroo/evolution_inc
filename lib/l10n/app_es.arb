@@ -458,8 +458,8 @@
   "titleSaveIncompatibleShort": "Tu era guardada es de una versión anterior y no puede continuar. Puedes empezar una nueva.",
   "summaryStoryCivExtinct": "Tu especie de {origin} construyó una civilización en la época {epoch}. Se extinguió en la época {end}: {cause}.",
   "summaryShapedTitle": "Lo que la marcó",
-  "summaryBestEpoch": "Mejor época: la {n}, +{pct}{regions, plural, =0{} one{ · 1 región nueva} other{ · {regions} regiones nuevas}}",
-  "summaryHardestEpoch": "Época más dura: la {n}, −{pct}",
-  "summaryHardestEpochCause": "Época más dura: la {n}, −{pct}, sobre todo por {cause}",
+  "summaryBestEpoch": "Mejor época: la {n}, +{people}{regions, plural, =0{} one{ · 1 región nueva} other{ · {regions} regiones nuevas}}",
+  "summaryHardestEpoch": "Época más dura: la {n}, −{people}",
+  "summaryHardestEpochCause": "Época más dura: la {n}, −{people}, sobre todo por {cause}",
   "summaryHardestHunters": "los {rival}"
 }

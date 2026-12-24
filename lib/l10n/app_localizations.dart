@@ -2908,20 +2908,20 @@ abstract class AppLocalizations {
   /// No description provided for @summaryBestEpoch.
   ///
   /// In en, this message translates to:
-  /// **'Best epoch: {n}, +{pct}{regions, plural, =0{} one{ · 1 new region} other{ · {regions} new regions}}'**
-  String summaryBestEpoch(String n, String pct, int regions);
+  /// **'Best epoch: {n}, +{people}{regions, plural, =0{} one{ · 1 new region} other{ · {regions} new regions}}'**
+  String summaryBestEpoch(String n, String people, int regions);
 
   /// No description provided for @summaryHardestEpoch.
   ///
   /// In en, this message translates to:
-  /// **'Hardest epoch: {n}, −{pct}'**
-  String summaryHardestEpoch(String n, String pct);
+  /// **'Hardest epoch: {n}, −{people}'**
+  String summaryHardestEpoch(String n, String people);
 
   /// No description provided for @summaryHardestEpochCause.
   ///
   /// In en, this message translates to:
-  /// **'Hardest epoch: {n}, −{pct}, mostly {cause}'**
-  String summaryHardestEpochCause(String n, String pct, String cause);
+  /// **'Hardest epoch: {n}, −{people}, mostly {cause}'**
+  String summaryHardestEpochCause(String n, String people, String cause);
 
   /// No description provided for @summaryHardestHunters.
   ///

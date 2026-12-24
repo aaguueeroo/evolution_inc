@@ -35,22 +35,22 @@ void main() {
   EraEpochs epochsOf(StagedEra e) =>
       EraTally.fromJson((jsonDecode(jsonEncode(e.observer.tally!.toJson())) as Map).cast<String, Object?>()).epochs!;
   (int, double, int, Cause?)? told(EpochChange? c) =>
-      c == null ? null : (c.epoch, double.parse(c.change.toStringAsFixed(3)), c.regions, c.cause);
+      c == null ? null : (c.epoch, c.people, c.regions, c.cause);
 
-  test('an era is told by the epoch it grew the most in and the one it lost the most in, never the first', () {
+  test('an era is told by the epoch it gained the most people in and the one it lost the most in, never the first', () {
     final e = StagedEra();
     live(e, 1, 100, const [], [settled]);
     expect((epochsOf(e).best, epochsOf(e).hardest), (null, null), reason: 'everything grows at first');
     live(e, 2, 109);
     live(e, 3, 100);
     expect((epochsOf(e).best, epochsOf(e).hardest), (null, null), reason: 'under 10%');
-    live(e, 4, 150, const [Cause(CauseKind.births, 50)], [settled, settled]);
-    live(e, 5, 90, const [Cause(CauseKind.births, 10), Cause(CauseKind.hunger, -20), Cause(CauseKind.cold, -50)]);
-    live(e, 6, 108);
-    live(e, 7, 80, const [Cause(CauseKind.hunger, -28)]);
+    live(e, 4, 200); // twice as many, but fewer people than the next
+    live(e, 5, 340, const [Cause(CauseKind.births, 140)], [settled, settled]);
+    live(e, 6, 100, const [Cause(CauseKind.births, 20), Cause(CauseKind.hunger, -60), Cause(CauseKind.cold, -200)]);
+    live(e, 7, 10, const [Cause(CauseKind.hunger, -90)]); // nearly all that were left
     final epochs = epochsOf(e);
-    expect(told(epochs.best), (4, 0.5, 2, null));
-    expect(told(epochs.hardest), (5, -0.4, 0, const Cause(CauseKind.cold, -50)));
+    expect(told(epochs.best), (5, 140, 2, null));
+    expect(told(epochs.hardest), (6, -240, 0, const Cause(CauseKind.cold, -200)));
 
     // As the record keeps it, and an older one without it.
     final record = EraRecord.ended(
@@ -71,7 +71,7 @@ void main() {
       live(e, 1, 100);
       live(e, 2, left, causes, events);
       final hardest = epochsOf(e).hardest!;
-      expect(hardest.change, closeTo(left / 100 - 1, 1e-9));
+      expect(hardest.people, left - 100);
       return hardest.cause;
     }
 

@@ -78,7 +78,7 @@ void main() {
   });
 
   testWidgets('the summary tells what shaped the era, live and from Best eras, in both languages', (tester) async {
-    const best = EpochChange(7, 0.456, regions: 2);
+    const best = EpochChange(7, 182.4, regions: 2);
     Future<void> expectLines(EpochChange? best, EpochChange? hardest, String language, List<String> lines, {bool readOnly = false}) async {
       final phone = (size: smallPhone, insets: EdgeInsets.zero, language: language, textScale: 1.0);
       await pumpScreen(tester, SummaryView(record: era(best: best, hardest: hardest), readOnly: readOnly), phone: phone);
@@ -90,22 +90,22 @@ void main() {
       expect(shown, lines);
     }
 
-    const hunger = EpochChange(12, -0.997, cause: Cause(CauseKind.hunger, -90));
-    await expectLines(best, hunger, 'en', ['What shaped it', 'Best epoch: 7, +45% · 2 new regions', 'Hardest epoch: 12, −99%, mostly hunger']);
+    const hunger = EpochChange(12, -90.04, cause: Cause(CauseKind.hunger, -90));
+    await expectLines(best, hunger, 'en', ['What shaped it', 'Best epoch: 7, +182k · 2 new regions', 'Hardest epoch: 12, −90k, mostly hunger']);
     await expectLines(best, hunger, 'es', [
       'Lo que la marcó',
-      'Mejor época: la 7, +45 % · 2 regiones nuevas',
-      'Época más dura: la 12, −99 %, sobre todo por hambre',
+      'Mejor época: la 7, +182 mil · 2 regiones nuevas',
+      'Época más dura: la 12, −90 mil, sobre todo por hambre',
     ], readOnly: true);
-    final hunted = EpochChange(12, -1, cause: Cause(CauseKind.predation, -90, rival.id.value));
-    await expectLines(null, hunted, 'en', ['What shaped it', 'Hardest epoch: 12, −100%, mostly the $rivalName']);
-    const hail = EpochChange(12, -0.2, cause: Cause(CauseKind.event, -90, 'burning_hail'));
-    await expectLines(const EpochChange(3, 1.5, regions: 1), hail, 'en', [
+    final hunted = EpochChange(12, -1234, cause: Cause(CauseKind.predation, -90, rival.id.value));
+    await expectLines(null, hunted, 'en', ['What shaped it', 'Hardest epoch: 12, −1.23M, mostly the $rivalName']);
+    const hail = EpochChange(12, -9.84, cause: Cause(CauseKind.event, -90, 'burning_hail'));
+    await expectLines(const EpochChange(3, 150, regions: 1), hail, 'en', [
       'What shaped it',
-      'Best epoch: 3, +150% · 1 new region',
-      'Hardest epoch: 12, −20%, mostly Burning Hail',
+      'Best epoch: 3, +150k · 1 new region',
+      'Hardest epoch: 12, −9.84k, mostly Burning Hail',
     ]);
-    await expectLines(const EpochChange(3, 1.5), const EpochChange(12, -0.2), 'en', ['What shaped it', 'Best epoch: 3, +150%', 'Hardest epoch: 12, −20%']);
+    await expectLines(const EpochChange(3, 150), const EpochChange(12, -9.84), 'en', ['What shaped it', 'Best epoch: 3, +150k', 'Hardest epoch: 12, −9.84k']);
     await expectLines(null, null, 'en', []);
   });
 
@@ -250,7 +250,7 @@ void main() {
 
   testWidgets('a screen reader hears how the era ended, its score, its record, then what to do next', (tester) async {
     final handle = tester.ensureSemantics();
-    final record = era(score: 4862, best: const EpochChange(7, 0.4), markers: const [EraMarker(3, EraMarkerKind.stage, 'complex_life')]);
+    final record = era(score: 4862, best: const EpochChange(7, 40), markers: const [EraMarker(3, EraMarkerKind.stage, 'complex_life')]);
     for (final size in [smallPhone, largePhone]) {
       for (final scale in [1.0, 2.0]) {
         for (final readOnly in [false, true]) {
@@ -410,8 +410,8 @@ void main() {
           StageCheck(kind: StageCheckKind.trait, required: 3, current: 2, trait: TraitId('intelligence')),
           StageCheck(kind: StageCheckKind.trait, required: 1, current: 0, trait: TraitId('communication')),
         ],
-        best: const EpochChange(2, 1.42, regions: 2),
-        hardest: EpochChange(11, -1, cause: Cause(CauseKind.predation, -90, rival.id.value)),
+        best: const EpochChange(2, 1420, regions: 2),
+        hardest: EpochChange(11, -1234, cause: Cause(CauseKind.predation, -90, rival.id.value)),
       );
       final s = testServices(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on));
       Future<void> check(Widget screen, String what) async {

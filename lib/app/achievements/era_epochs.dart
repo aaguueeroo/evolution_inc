@@ -1,16 +1,16 @@
-// What shaped an era: the epoch its species grew the most in, and the one it
-// lost the most in and why. Worked out tick by tick from what the engine
+// What shaped an era: the epoch its species gained the most people in, and
+// the one it lost the most in and why. Worked out tick by tick from what the engine
 // reports, as part of the era's tally.
 
 import '../../sim/sim.dart';
 
 /// How the species' total changed in one epoch.
 final class EpochChange {
-  const EpochChange(this.epoch, this.change, {this.regions = 0, this.cause});
+  const EpochChange(this.epoch, this.people, {this.regions = 0, this.cause});
 
   factory EpochChange.fromJson(Map<String, Object?> j) => EpochChange(
     j['epoch']! as int,
-    (j['change']! as num).toDouble(),
+    (j['people']! as num).toDouble(),
     regions: (j['regions'] as int?) ?? 0,
     cause: j['cause'] == null ? null : Cause.fromJson((j['cause']! as Map).cast<String, Object?>()),
   );
@@ -22,8 +22,8 @@ final class EpochChange {
   /// 1-based.
   final int epoch;
 
-  /// Of the population it began with: 0.4 is 40% more, -1 is extinction.
-  final double change;
+  /// Gained, or lost if negative.
+  final double people;
 
   /// Settled in it for the first time.
   final int regions;
@@ -33,7 +33,7 @@ final class EpochChange {
 
   Map<String, Object?> toJson() => {
     'epoch': epoch,
-    'change': change,
+    'people': people,
     if (regions > 0) 'regions': regions,
     if (cause != null) 'cause': cause!.toJson(),
   };
@@ -51,7 +51,8 @@ final class EraEpochs {
     .._regions = j['regions']! as int
     .._causes.addAll([for (final c in j['causes']! as List) Cause.fromJson((c as Map).cast<String, Object?>())]);
 
-  /// A smaller change shapes nothing.
+  /// A change of less than this share of what the epoch began with shapes
+  /// nothing.
   static const _least = 0.1;
 
   /// What a player can be told a species died of. Any other loss (old age
@@ -72,11 +73,11 @@ final class EraEpochs {
 
   /// Of the whole era so far, the epoch in play included. Of equals, the first.
   EpochChange? get best => switch (_current) {
-    final now? when now.change > (_best?.change ?? 0) => now,
+    final now? when now.people > (_best?.people ?? 0) => now,
     _ => _best,
   };
   EpochChange? get hardest => switch (_current) {
-    final now? when now.change < (_hardest?.change ?? 0) => now,
+    final now? when now.people < (_hardest?.people ?? 0) => now,
     _ => _hardest,
   };
 
@@ -123,9 +124,9 @@ final class EraEpochs {
   /// Null for the first epoch, when everything grows.
   EpochChange? get _current {
     if (_epoch == 1 || _start <= 0) return null;
-    final change = _total / _start - 1;
-    if (change.abs() < _least) return null;
-    return EpochChange(_epoch, change, regions: _regions, cause: change < 0 ? _mainLoss : null);
+    final people = _total - _start;
+    if (people.abs() < _least * _start) return null;
+    return EpochChange(_epoch, people, regions: _regions, cause: people < 0 ? _mainLoss : null);
   }
 
   Cause? get _mainLoss {
