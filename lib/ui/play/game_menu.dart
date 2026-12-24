@@ -73,8 +73,11 @@ final class _GameMenu extends StatelessWidget {
                           children: [
                             Semantics(header: true, child: Text(l10n.pauseTitle, style: AppType.title)),
                             const SizedBox(height: AppSpace.s),
-                            if (origin != null) Text(names.origin(origin), style: secondary),
-                            Text(l10n.pauseEpoch(epoch, '${snapshot.epochsPerEra}', names.formats.stage(snapshot.stage)), style: secondary),
+                            for (final line in [
+                              if (origin != null) l10n.pauseEra(names.origin(origin), names.formats.difficulty(snapshot.difficulty)),
+                              l10n.pauseEpoch(epoch, '${snapshot.epochsPerEra}', names.formats.stage(snapshot.stage)),
+                            ])
+                              Text(line, style: secondary, semanticsLabel: spoken(line)),
                             const SizedBox(height: AppSpace.m),
                             const Spacer(),
                             AppTextButton(label: l10n.pauseEndRun, destructive: true, onPressed: () => pick(MenuChoice.endRun)),

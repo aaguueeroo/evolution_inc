@@ -20,6 +20,13 @@ abstract final class AppColors {
   static const textDisabled = Color(0xFF6B7090);
   static const accent = Color(0xFF3DDBB7);
   static const onAccent = Color(0xFF062A22);
+
+  /// `surface` at 80%: a tile over the Title's map.
+  static const surfaceOverMap = Color(0xCC171A2E);
+
+  /// `accent` at 10% over `surface`: a chosen card or row.
+  static const accentFill = Color(0xFF1B2D3C);
+
   static const warning = Color(0xFFFFC857);
   static const danger = Color(0xFFFF6B78);
 
@@ -131,6 +138,15 @@ abstract final class AppSize {
   static const genePaneWidthWide = 300.0;
   static const buttonHeight = 48.0;
   static const textButtonHeight = 48.0;
+
+  // The way into an era (08 §6.1, §6.2).
+  static const titleColumnWidth = 292.0;
+  static const titleColumnWidthWide = 320.0;
+  static const titleTileHeight = 52.0;
+  static const chooseButtonWidth = 180.0;
+  static const chooseButtonWidthWide = 220.0;
+  static const difficultyCardWidth = 320.0;
+  static const difficultyRowHeight = 60.0;
 
   /// What fades at the edge of a list that goes on.
   static const scrollFade = 16.0;

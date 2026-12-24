@@ -22,16 +22,14 @@ abstract final class Routes {
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GameScreen()));
 
   static Future<void> newRun(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CenteredPage(child: OriginPickScreen())));
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OriginPickScreen()));
 
   static Future<void> placement(BuildContext context) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PlacementScreen()));
 
-  /// The run has begun: the game replaces the setup screens, over the Title.
-  static Future<void> startGame(BuildContext context) => Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const GameScreen()),
-        (route) => route.isFirst,
-      );
+  /// The run has begun where it was placed: the origin pick below goes, so
+  /// leaving the game leads to the Title.
+  static void begun(BuildContext context) => Navigator.of(context).removeRouteBelow(ModalRoute.of(context)!);
 
   /// The run summary, replacing the game, which it dims: its background
   /// follows the route's animation, and the rest comes in on its own.
@@ -46,17 +44,17 @@ abstract final class Routes {
   /// there leads to the origin pick.
   static Future<void> again(BuildContext context, OriginId origin, Difficulty difficulty) {
     final s = context.readServices;
-    s.settings.update((v) => v.copyWith(lastOrigin: origin.value));
+    s.settings.update((v) => v.copyWith(lastOrigin: origin.value, lastDifficulty: difficulty));
     s.controller.newRun(origin, difficulty);
     final navigator = Navigator.of(context)
       ..pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const CenteredPage(child: OriginPickScreen())),
+        MaterialPageRoute(builder: (_) => const OriginPickScreen()),
         (route) => route.isFirst,
       );
     return navigator.push(MaterialPageRoute(builder: (_) => const PlacementScreen()));
   }
 
-  /// The field notebook. What is new is new until this visit.
+  /// The field notebook (08 §6.15). What is new is new until this visit.
   static Future<void> notebook(BuildContext context, {NotebookOpening opening = const OpenOnNews()}) {
     final view = context.readServices.notebook.openNotebook();
     return Navigator.of(context).push(MaterialPageRoute(builder: (_) => NotebookScreen(view: view, opening: opening)));

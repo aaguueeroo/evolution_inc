@@ -49,7 +49,7 @@ final class _BestErasScreenState extends State<BestErasScreen> {
         eras.fold<EraRecord?>(null, (a, e) => a == null || e.endedAt.isAfter(a.endedAt) ? e : a);
     setState(() {
       _eras = eras;
-      _level = last?.difficulty ?? Difficulty.normal;
+      _level = last?.difficulty ?? s.settings.value.lastDifficulty;
     });
   }
 

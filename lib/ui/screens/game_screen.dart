@@ -9,7 +9,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart' show OrdinalSortKey;
 
 import '../../app/achievements/achievement_defs.dart' show AchievementDef;
 import '../../app/game_controller.dart';
@@ -35,10 +34,15 @@ import '../play/world_panel.dart';
 import '../routes.dart';
 import '../widgets/game_frame.dart';
 import '../widgets/notebook_marks.dart';
+import '../widgets/reading_order.dart';
 import '../widgets/side_panel.dart';
 
 final class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  const GameScreen({super.key, this.mapKey});
+
+  /// The map of the placement that began this era: it stays the same one, so
+  /// the world doesn't jump (08 §6.3).
+  final GlobalKey? mapKey;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -735,15 +739,14 @@ final class _GameScreenState extends State<GameScreen> {
     final moment = _showingCards ? null : _stageMoment;
 
     // The reader's order (08 §7.3), whatever is painted over what.
-    Widget ordered(double order, Widget child) =>
-        Semantics(container: true, explicitChildNodes: true, sortKey: OrdinalSortKey(order), child: child);
+    Widget ordered(double order, Widget child) => ReadingOrder(order, child: child);
 
     return Stack(
       children: [
         Positioned.fill(
           child: ordered(
             3,
-            map == null ? const SizedBox.expand() : map(context),
+            map == null ? const SizedBox.expand() : KeyedSubtree(key: widget.mapKey, child: map(context)),
           ),
         ),
         // Extinct: the lands lose their color before the summary.

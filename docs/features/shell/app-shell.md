@@ -52,3 +52,6 @@ The app's frame: it starts, looks like Evolution Inc., speaks English or Spanish
 - Space Grotesk's license file ships with the font in `assets/fonts/`.
 - Landscape both ways is set in three places that must agree: `lib/main.dart`, `AndroidManifest.xml` (`sensorLandscape`) and `Info.plist` (both orientation keys; `UIRequiresFullScreen`, or an iPad ignores the lock).
 - Screens not yet designed for landscape sit in `CenteredPage`, a centered column; each gets its own layout in a later run.
+- The Title's map is `WorldBackdrop` (`lib/game`, injected as `AppServices.backdropBuilder`): the game's own drawing with a map controller and a world of its own, never the saved era's. It drifts as a finished picture; the map isn't drawn again.
+- New era is disabled until the save slot is read (`runs.saved` is null before), or it could replace an era without asking. The rest of the Title works from the first frame.
+- `Routes.notebook` is null until the notebook exists; the Title's tile appears when it isn't.

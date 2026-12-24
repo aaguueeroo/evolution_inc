@@ -1,21 +1,28 @@
-// Start placement (05 §5.3): the map with the origin's start regions lit;
-// tapping one opens a peek sheet with its dials, fit lines and «Place life»;
-// tapping another shakes it with a hint.
+// Placement (08 §6.3): the world with the origin's start regions lit; tapping
+// one opens its panel beside the map, with how the life fits there and «Place
+// life here»; another one shakes, and the strip says why.
+//
+// Placing turns this very route into the game, over the same map: the panel
+// leaves and the world stays where it is.
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 
 import '../../app/map_controller.dart';
-import '../../l10n/formats.dart';
 import '../../sim/sim.dart';
 import '../../theme/dial_chip.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../names.dart';
 import '../routes.dart';
 import '../widgets/buttons.dart';
-import '../widgets/screen_header.dart';
-import '../widgets/food_bar.dart';
 import '../widgets/game_frame.dart';
+import '../widgets/page_strip.dart';
+import '../widgets/reading_order.dart';
+import '../widgets/side_panel.dart';
+import 'game_screen.dart';
 
 final class PlacementScreen extends StatefulWidget {
   const PlacementScreen({super.key});
@@ -25,103 +32,142 @@ final class PlacementScreen extends StatefulWidget {
 }
 
 final class _PlacementScreenState extends State<PlacementScreen> {
-  RegionId? _chosen;
-  bool _refused = false;
-
+  final _mapKey = GlobalKey();
   late final MapController _map;
+  late final Set<RegionId> _starts;
 
-  Snapshot get _snap => context.readServices.controller.snapshot.value!;
+  /// The strip says for a moment that a tapped region can't be used.
+  Timer? _refusal;
+  bool get _refused => _refusal?.isActive ?? false;
 
-  Set<RegionId> get _starts => {for (final r in _snap.startRegions) r.region};
+  bool _placed = false;
 
   @override
   void initState() {
     super.initState();
-    _map = context.readServices.map
+    final s = context.readServices;
+    _starts = {for (final r in s.controller.snapshot.value!.startRegions) r.region};
+    _map = s.map
       ..reset()
-      ..highlight.value = MapHighlight(MapHighlightKind.startRegions, _starts);
+      ..highlight.value = MapHighlight(MapHighlightKind.startRegions, _starts)
+      // A choice of one is already made.
+      ..selected.value = _starts.length == 1 ? _starts.first : null;
     _map.taps.addListener(_onTap);
+    _map.selected.addListener(_onSelected);
   }
 
   @override
   void dispose() {
-    _map.taps.removeListener(_onTap);
+    _stopListening();
+    _refusal?.cancel();
     super.dispose();
   }
 
+  void _stopListening() {
+    _map.taps.removeListener(_onTap);
+    _map.selected.removeListener(_onSelected);
+  }
+
+  /// The region whose panel is open. (While a tap is being refused, the map
+  /// has another one selected.)
+  RegionId? get _chosen => _starts.contains(_map.selected.value) ? _map.selected.value : null;
+
+  void _onSelected() => setState(() {
+        if (_chosen != null) _refusal?.cancel();
+      });
+
   void _onTap() {
     final region = _map.selected.value;
-    if (region == null) return;
-    if (_starts.contains(region)) {
-      setState(() {
-        _chosen = region;
-        _refused = false;
-      });
-    } else {
-      _map
-        ..selected.value = _chosen
-        ..shakeRegion(region);
-      setState(() => _refused = true);
-    }
+    if (region == null || _starts.contains(region)) return;
+    _map
+      ..selected.value = null
+      ..shakeRegion(region);
+    _refusal?.cancel();
+    setState(() => _refusal = Timer(AppMotion.banner, () => setState(() {})));
   }
 
-  void _close() {
-    _map.selected.value = null;
-    setState(() => _chosen = null);
-  }
+  void _close() => _map.selected.value = null;
 
-  void _place() {
+  void _place(RegionId region) {
     final s = context.readServices;
-    s.controller.submit(PlaceLife(_chosen!));
-    _map.reset();
+    _stopListening();
+    _refusal?.cancel();
+    _map
+      ..highlight.value = MapHighlight.none
+      ..selected.value = null
+      ..moveCamera(const ShowWholeWorld());
+    s.controller.submit(PlaceLife(region));
     // A first run opens paused for the tutorial's first beats (05 §5.3, §7).
     if (s.settings.value.tutorialSeen.containsAll(const {1, 2})) s.controller.play(1);
-    Routes.startGame(context);
+    setState(() => _placed = true);
+    Routes.begun(context);
   }
 
   @override
   Widget build(BuildContext context) {
+    final frame = GameFrame.of(context);
+    final chosen = _placed ? null : _chosen;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: ReadingOrder(1, child: _placed ? GameScreen(mapKey: _mapKey) : _placing(context, frame, chosen)),
+        ),
+        Positioned(
+          top: frame.stripBottom,
+          bottom: 0,
+          right: 0,
+          child: ReadingOrder(
+            2,
+            child: SidePanelSlot(
+              panel: chosen == null
+                  ? null
+                  : _StartPanel(key: ValueKey(chosen), region: chosen, onClose: _close, onPlace: () => _place(chosen)),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _placing(BuildContext context, GameFrame frame, RegionId? chosen) {
     final l10n = context.l10n;
     final s = context.services;
-    final origin = s.content.originById[s.controller.origin]!;
     final map = s.mapBuilder;
-    final frame = GameFrame.of(context);
+    // The map listens to its cover, so it hears of it after this build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_placed) _map.cover.value = frame.cover(right: chosen == null ? null : frame.panelTotal);
+    });
     return PopScope(
+      // The phone's back closes the panel first; the strip's arrow leaves.
+      canPop: chosen == null,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) _map.reset();
+        if (!didPop) _close();
       },
       child: Scaffold(
         body: Stack(
           children: [
-            SafeArea(
-              child: Column(
-                children: [
-                  ScreenHeader(title: l10n.placementTitle),
-                  Expanded(child: map == null ? const SizedBox.shrink() : map(context)),
-                  SizedBox(
-                    height: AppSize.stripHeight,
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: AppSpace.screenMargin),
-                        child: Text(
-                          _refused ? l10n.placementNotStart(context.tr(origin.name)) : l10n.placementHint,
-                          textAlign: TextAlign.center,
-                          style: AppType.body.copyWith(color: _refused ? AppColors.warning : AppColors.textSecondary),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+            Positioned.fill(
+              child: ReadingOrder(
+                2,
+                child: map == null ? const SizedBox.expand() : KeyedSubtree(key: _mapKey, child: map(context)),
               ),
             ),
-            // The region's sheet covers as little map as it can.
-            if (_chosen != null)
-              Positioned(
-                right: 0,
-                bottom: 0,
-                width: frame.panelTotal,
-                child: _PeekSheet(region: _chosen!, onClose: _close, onPlace: _place),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: ReadingOrder(
+                1,
+                child: PageStrip(
+                  // With larger text a refusal doesn't fit beside the title.
+                  title: _refused && MediaQuery.textScalerOf(context).scale(1) > 1 ? null : l10n.placementTitle,
+                  onBack: () => Navigator.of(context).pop(),
+                  trailing: _refused
+                      ? _Hint(l10n.placementNotStart(Names(context).origin(s.controller.origin!)), refusal: true)
+                      : (chosen == null ? _Hint(l10n.placementHint) : null),
+                ),
               ),
+            ),
           ],
         ),
       ),
@@ -129,8 +175,39 @@ final class _PlacementScreenState extends State<PlacementScreen> {
   }
 }
 
-final class _PeekSheet extends StatelessWidget {
-  const _PeekSheet({required this.region, required this.onClose, required this.onPlace});
+/// What to do, or why the last tap did nothing; two lines when it is long.
+final class _Hint extends StatelessWidget {
+  const _Hint(this.text, {this.refusal = false});
+
+  final String text;
+  final bool refusal;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        liveRegion: refusal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (refusal) ...[
+              const GameIconView(GameIcon.warning, color: AppColors.warning, size: 18),
+              const SizedBox(width: AppSpace.s),
+            ],
+            Flexible(
+              child: Text(
+                text,
+                textAlign: TextAlign.end,
+                style: AppType.label.copyWith(color: refusal ? AppColors.warning : AppColors.textSecondary),
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+/// A start region: its dials, how the life fits there and what the place is
+/// like.
+final class _StartPanel extends StatelessWidget {
+  const _StartPanel({super.key, required this.region, required this.onClose, required this.onPlace});
 
   final RegionId region;
   final VoidCallback onClose;
@@ -139,70 +216,54 @@ final class _PeekSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final f = Formats(l10n);
     final s = context.services;
+    final names = Names(context), f = names.formats;
     final snap = s.controller.snapshot.value!;
-    final view = snap.regions.firstWhere((r) => r.id == region);
+    final dials = snap.regions.firstWhere((r) => r.id == region).dials;
     final start = snap.startRegions.firstWhere((r) => r.region == region);
-    final name = context.tr(s.content.regionById[region]!.name);
-    final d = view.dials;
-    final frame = GameFrame.of(context);
-    final fit = [
-      if (start.stressCold > 0) l10n.placementFitCold,
-      if (start.stressHeat > 0) l10n.placementFitHeat,
-      if (start.reach < 1) l10n.placementFitReach(f.percent(start.reach)),
-      if (start.stressCold == 0 && start.stressHeat == 0 && start.reach >= 1) l10n.placementFitGood,
-    ];
-    final good = fit.length == 1 && start.stressCold == 0 && start.stressHeat == 0 && start.reach >= 1;
-    return Container(
-      width: double.infinity,
-      constraints: BoxConstraints(maxHeight: frame.size.height - frame.padding.top - AppSize.stripHeight),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.only(topLeft: Radius.circular(AppRadius.sheet)),
-        boxShadow: AppElevation.shadow,
-      ),
-      padding: EdgeInsets.fromLTRB(
-        AppSpace.screenMargin,
-        AppSpace.s,
-        AppSpace.screenMargin + frame.inset,
-        AppSpace.l + frame.bottom,
-      ),
-      child: SingleChildScrollView(child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final (fit, trouble) = switch (start) {
+      StartRegionView(stressCold: > 0) => (l10n.placementFitCold, GameIcon.coldResistance),
+      StartRegionView(stressHeat: > 0) => (l10n.placementFitHeat, GameIcon.heatResistance),
+      _ => (l10n.placementFitGood, null),
+    };
+    final secondary = AppType.label.copyWith(color: AppColors.textSecondary);
+    return SidePanel.titled(
+      title: names.region(region),
+      onClose: onClose,
+      footer: PrimaryButton(label: l10n.placementPlace, onPressed: onPlace),
+      child: ListView(
+        padding: SidePanel.contentPadding(context),
         children: [
-          Row(
-            children: [
-              Expanded(child: Text(name, style: AppType.title)),
-              IconButton(
-                tooltip: l10n.a11yClose,
-                onPressed: onClose,
-                icon: const GameIconView(GameIcon.close, color: AppColors.textSecondary),
-              ),
-            ],
-          ),
           Wrap(
             spacing: AppSpace.s,
             runSpacing: AppSpace.s,
             children: [
-              DialChip(icon: GameIcon.temperature, text: f.temperature(d.temperature), large: true),
-              DialChip(icon: GameIcon.terrain, text: f.terrain(d.terrain), large: true),
-              DialChip(icon: GameIcon.food, text: l10n.foodN('${d.food}'), large: true),
+              DialChip(icon: GameIcon.temperature, text: f.temperature(dials.temperature), large: true),
+              DialChip(icon: GameIcon.terrain, text: f.terrain(dials.terrain), large: true),
+              DialChip(icon: GameIcon.food, text: l10n.foodN('${dials.food}'), large: true),
             ],
           ),
           const SizedBox(height: AppSpace.m),
-          PanelFoodBar(share: view.capacity <= 0 ? 0 : view.stock / view.capacity),
-          const SizedBox(height: AppSpace.m),
-          for (final line in fit)
+          Row(
+            children: [
+              if (trouble != null) ...[
+                GameIconView(trouble, color: AppColors.warning, size: 20),
+                const SizedBox(width: AppSpace.s),
+              ],
+              Expanded(
+                child: Text(fit, style: AppType.bodyStrong.copyWith(color: trouble == null ? AppColors.accent : AppColors.warning)),
+              ),
+            ],
+          ),
+          if (start.reach < 1)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpace.xs),
-              child: Text(line, style: AppType.body.copyWith(color: good ? AppColors.accent : AppColors.warning)),
+              padding: const EdgeInsets.only(top: AppSpace.xs),
+              child: Text(l10n.placementFitReach(f.percent(start.reach)), style: secondary),
             ),
-          const SizedBox(height: AppSpace.s),
-          PrimaryButton(label: l10n.placementPlace(name), onPressed: onPlace),
+          const SizedBox(height: AppSpace.m),
+          Text(context.tr(s.content.regionById[region]!.description), style: secondary),
         ],
-      )),
+      ),
     );
   }
 }

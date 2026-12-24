@@ -12,6 +12,7 @@ import 'app/persistence/repositories.dart';
 import 'app/services.dart';
 import 'app/settings.dart';
 import 'app/sound/sound_engine.dart';
+import 'game/world_backdrop.dart';
 import 'game/world_map_view.dart';
 import 'ui/app.dart';
 import 'ui/launch_handover.dart';
@@ -53,6 +54,7 @@ Future<void> main() async {
     clock: const SystemClock(),
     soundEngine: soundEngineForPlatform(),
     mapBuilder: (context) => WorldMapView(services: AppScope.of(context)),
+    backdropBuilder: (context, cover) => WorldBackdrop(services: AppScope.of(context), cover: cover),
   );
   await loadLaunchMark();
   runApp(EvolutionIncApp(services: services));

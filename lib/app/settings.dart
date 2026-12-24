@@ -2,6 +2,8 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../sim/sim.dart' show Difficulty;
+
 enum LanguageSetting { system, english, spanish }
 
 enum ReduceMotionSetting { system, on, off }
@@ -17,6 +19,7 @@ final class AppSettings {
     this.reduceMotion = ReduceMotionSetting.system,
     this.tutorialSeen = const {},
     this.lastOrigin,
+    this.lastDifficulty = Difficulty.normal,
     this.hintsSeen = const {},
   });
 
@@ -38,8 +41,11 @@ final class AppSettings {
   /// Tutorial beats already shown (05 §7: each shows once).
   final Set<int> tutorialSeen;
 
-  /// The origin of the last run, shown first in the origin pick (05 §5.2).
+  /// The origin of the last run, already chosen in the origin pick (08 §6.2).
   final String? lastOrigin;
+
+  /// The last difficulty chosen: the next era's until another is picked.
+  final Difficulty lastDifficulty;
 
   AppSettings copyWith({
     LanguageSetting? language,
@@ -50,6 +56,7 @@ final class AppSettings {
     ReduceMotionSetting? reduceMotion,
     Set<int>? tutorialSeen,
     String? lastOrigin,
+    Difficulty? lastDifficulty,
     Set<String>? hintsSeen,
   }) =>
       AppSettings(
@@ -61,6 +68,7 @@ final class AppSettings {
         reduceMotion: reduceMotion ?? this.reduceMotion,
         tutorialSeen: tutorialSeen ?? this.tutorialSeen,
         lastOrigin: lastOrigin ?? this.lastOrigin,
+        lastDifficulty: lastDifficulty ?? this.lastDifficulty,
         hintsSeen: hintsSeen ?? this.hintsSeen,
       );
 
@@ -73,6 +81,7 @@ final class AppSettings {
         'reduceMotion': reduceMotion.name,
         'tutorialSeen': (tutorialSeen.toList()..sort()),
         'lastOrigin': lastOrigin,
+        'lastDifficulty': lastDifficulty.id,
         'hintsSeen': (hintsSeen.toList()..sort()),
       };
 
@@ -88,6 +97,7 @@ final class AppSettings {
       reduceMotion: byName(ReduceMotionSetting.values, j['reduceMotion'], ReduceMotionSetting.system),
       tutorialSeen: {for (final b in (j['tutorialSeen'] as List?) ?? const []) b as int},
       lastOrigin: j['lastOrigin'] as String?,
+      lastDifficulty: Difficulty.tryFromId('${j['lastDifficulty']}') ?? Difficulty.normal,
       hintsSeen: {for (final h in (j['hintsSeen'] as List?) ?? const []) h as String},
     );
   }

@@ -43,15 +43,14 @@ Epoch 15 of a Water run during the Long Winter (debug preview).
 ## How to test
 
 1. Whole world at 667×375 and 932×430, English and Spanish, text at 100% and 130%: every name and temperature reads, nothing covers a name, no land under the corner buttons.
-2. Drag, pinch, double tap, map view button: the point under the fingers stays there; ending a pinch doesn't throw the map; the world can't be lost.
+2. Drag, pinch, double tap (on every land, with and without reduce motion), map view button: the point under the fingers stays there; ending a pinch doesn't throw the map; the world can't be lost.
 3. Tap each land near its coast, near a border and at zoom 3; tap the sea.
 4. Select every land with its panel: it stays in view; closing returns the camera, unless the map was moved meanwhile. The same with a card, also with the World panel open.
 5. Epoch 8 (Land Bridge) and 15 (Great Flood): warned, then the bridge rises; the border floods and comes back.
 6. The Long Winter shows Glacial on Pale Crown and ▼ everywhere. Each event of 08 §4.7, warned and active.
-7. Bonuses: tap one, let one of each kind run out, tap while paused, at 4×, zoomed in and with a panel open; two quick taps collect once; the tip shows only the first time ever.
+7. Bonuses (§4.8): take one while running, paused, at 4×, zoomed and beside a panel; tap it twice fast; put two fingers on it; start a drag on it; lift the finger just as it runs out; let one fade and a new-region one pay itself; three species, a badge and a bonus on one land. The tip shows only the first time ever.
 8. A whole era zoomed in, at 4×: nothing flickers, no error in the log.
 9. 60 fps at 4× on a mid-range phone; the map sleeps while paused (E9).
-9. Bonuses (§4.8): take one while running, paused, zoomed and beside a panel; tap it twice fast; start a drag on it; let one fade and a new-region one pay itself; three species, a badge and a bonus on one land.
 10. Reduce motion, a color-blind simulation, VoiceOver and TalkBack.
 
 ---

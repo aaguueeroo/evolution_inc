@@ -9,6 +9,7 @@ import 'package:evolution_inc/ui/screens/summary_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'game_harness.dart';
+import 'test_app.dart' show testAchievements;
 
 void main() {
   testWidgets('the strip shows epoch, stage and society, also while paused', (tester) async {
@@ -113,6 +114,54 @@ void main() {
     await tester.pumpAndSettle();
     expect(c.snapshot.value!.status, RunStatus.ended);
     expect(find.byType(SummaryView), findsOneWidget);
+  });
+
+  testWidgets('quiet news waits for all the rest, even of its own tick, and none is lost', (tester) async {
+    final queue = NewsQueue();
+    final shown = <String>[];
+    queue.addListener(() {
+      if (queue.current case final item?) shown.add(item.text);
+    });
+    queue
+      ..add(const NewsItem(kind: 'noted:1', text: 'noted 1', quiet: true))
+      ..add(const NewsItem(kind: 'noted:2', text: 'noted 2', quiet: true))
+      ..add(const NewsItem(kind: 'a', text: 'a'));
+    await tester.pump();
+    queue.add(const NewsItem(kind: 'b', text: 'b'));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(queue.showFor);
+    }
+    expect(shown, ['a', 'b', 'noted 1', 'noted 2']);
+
+    // Two in one tick, and nothing else to say.
+    shown.clear();
+    queue
+      ..add(const NewsItem(kind: 'noted:3', text: 'noted 3', quiet: true))
+      ..add(const NewsItem(kind: 'noted:4', text: 'noted 4', quiet: true));
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(shown, ['noted 3']);
+    await tester.pump(queue.showFor);
+    expect(shown, ['noted 3', 'noted 4']);
+    queue.dispose();
+  });
+
+  testWidgets('what the era earns is noted in play, without a sound or a tap', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played);
+    while (s.notebook.book.achievements.isEmpty) {
+      s.controller.advance(1);
+    }
+    final id = s.notebook.book.achievements.first.key;
+    final name = testAchievements.all.firstWhere((a) => a.id == id).name.inLanguage('en');
+    final line = find.textContaining('Noted: $name', findRichText: true);
+    for (var i = 0; i < 20 && line.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(line, findsOneWidget);
+    await tester.tap(line, warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(line, findsOneWidget, reason: 'a tap does nothing');
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 500));
   });
 
   testWidgets('news show one at a time, a newer one of a kind replaces a queued one, and they time out', (

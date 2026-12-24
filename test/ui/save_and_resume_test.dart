@@ -5,12 +5,16 @@ import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/ui/app.dart';
 import 'package:evolution_inc/ui/screens/game_screen.dart';
 import 'package:evolution_inc/ui/widgets/buttons.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'test_app.dart';
 
 void main() {
   final perEpoch = testContent.balance.ticksPerEpoch;
+
+  /// A dot never starts a line.
+  const card = 'Saved era\u00a0· Water\u00a0· Epoch 4 of 24\u00a0· Cells';
 
   /// The app on the Title, with a Water run three epochs in in the slot.
   Future<AppServices> titleWithSave(WidgetTester tester) async {
@@ -30,7 +34,7 @@ void main() {
   testWidgets('with a save the Title shows its card and Continue, which opens the game paused', (tester) async {
     final handle = tester.ensureSemantics();
     final s = await titleWithSave(tester);
-    expect(find.text('Saved era · Water · Epoch 4 of 24 · Cells'), findsOneWidget);
+    expect(find.text(card), findsOneWidget);
     expect(find.bySemanticsLabel('Saved era, Water, Epoch 4 of 24, Cells'), findsOneWidget);
     expect(find.widgetWithText(PrimaryButton, 'Continue'), findsOneWidget);
     expect(find.widgetWithText(SecondaryButton, 'New era'), findsOneWidget);
@@ -49,7 +53,7 @@ void main() {
     await tester.tap(find.text('Save and quit'));
     await tester.pumpAndSettle();
     expect(find.byType(GameScreen), findsNothing);
-    expect(find.text('Saved era · Water · Epoch 4 of 24 · Cells'), findsOneWidget);
+    expect(find.text(card), findsOneWidget);
     handle.dispose();
   });
 
@@ -74,6 +78,17 @@ void main() {
     expect(best.single.outcome, RunOutcome.endedByPlayer);
   });
 
+  testWidgets('New era waits until the slot is read, so it never replaces an era without asking', (tester) async {
+    await titleWithSave(tester);
+    VoidCallback? newEra() => tester.widget<ButtonStyleButton>(
+          find.ancestor(of: find.text('New era'), matching: find.bySubtype<ButtonStyleButton>()),
+        ).onPressed;
+    expect(newEra(), isNotNull);
+    // The app opened again: before the slot is read.
+    await tester.pumpWidget(EvolutionIncApp(key: UniqueKey(), services: testServices()));
+    expect(newEra(), isNull);
+  });
+
   testWidgets('an unreadable save shows the error, hides Continue, and New era starts over', (tester) async {
     final s = testServices(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on));
     (s.saves as MemorySaveRepository).saved = {'format': 'evolution-inc-run', 'schemaVersion': 1};
@@ -88,19 +103,22 @@ void main() {
     expect((s.saves as MemorySaveRepository).saved, isNull);
   });
 
-  testWidgets('a save from an incompatible version says its score is in Best eras', (tester) async {
+  for (final (epochs, ranked) in [(3, true), (1, false)]) {
+    testWidgets('a save from an incompatible version, from epoch ${epochs + 1}, says whether its score is in Best eras', (tester) async {
     final s = testServices(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on));
     s.controller
       ..newRun(const OriginId('fire'), Difficulty.gentle)
       ..submit(PlaceLife(s.controller.snapshot.value!.startRegions.first.region))
-      ..advance(perEpoch * 3 + 1);
+      ..advance(perEpoch * epochs + 1);
     final major = int.parse(testContent.contentVersion.split('.').first);
     await s.saves.write({...s.controller.simulation!.toSave(), 'contentVersion': '${major + 1}.0.0'});
     s.controller.close();
     await tester.pumpWidget(EvolutionIncApp(services: s));
     await tester.pumpAndSettle();
-    expect(find.text("Your saved era is from an older version and can't continue. Its score is in Best eras."), findsOneWidget);
+    final next = ranked ? 'Its score is in Best eras.' : 'You can start a new one.';
+    expect(find.text("Your saved era is from an older version and can't continue. $next"), findsOneWidget);
     expect(find.text('Continue'), findsNothing);
-    expect((await s.bestEras.load(Difficulty.gentle)).single.origin, const OriginId('fire'));
+    expect((await s.bestEras.load(Difficulty.gentle)).map((e) => e.origin), [if (ranked) const OriginId('fire')]);
   });
+  }
 }

@@ -28,6 +28,7 @@ final class AppServices {
     required this.clock,
     this.soundEngine = const SilentEngine(),
     this.mapBuilder,
+    this.backdropBuilder,
   });
 
   final ContentCatalog content;
@@ -67,6 +68,10 @@ final class AppServices {
   /// Builds the world map (lib/game), injected by main.dart so lib/ui never
   /// imports lib/game.
   final WidgetBuilder? mapBuilder;
+
+  /// Builds the world as scenery behind the Title (lib/game), for a game
+  /// whose chrome covers `cover` of the map; injected like [mapBuilder].
+  final Widget Function(BuildContext context, EdgeInsets cover)? backdropBuilder;
 }
 
 final class AppScope extends InheritedWidget {

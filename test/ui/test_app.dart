@@ -10,6 +10,8 @@ import 'package:evolution_inc/app/persistence/repositories.dart';
 import 'package:evolution_inc/app/services.dart';
 import 'package:evolution_inc/app/settings.dart';
 import 'package:evolution_inc/app/sound/sound_engine.dart';
+import 'package:evolution_inc/game/world_backdrop.dart';
+import 'package:evolution_inc/game/world_map_view.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:flutter/widgets.dart' show Scrollable, Size;
 import 'package:flutter_test/flutter_test.dart';
@@ -53,6 +55,7 @@ final ContentCatalog testContent = shippedContent();
 
 final AchievementList testAchievements = AchievementList.parse(File('assets/data/$achievementsFileName').readAsStringSync());
 
+/// [map]: with the real world map, in the game and behind the Title.
 AppServices testServices({
   AppSettings settings = const AppSettings(),
   ManualTicks? ticks,
@@ -61,6 +64,7 @@ AppServices testServices({
   SaveRepository? saves,
   LeaderboardRepository? leaderboard,
   NotebookStore? notebook,
+  bool map = false,
   SoundEngine soundEngine = const SilentEngine(),
 }) {
   final stored = SettingsController(MemorySettingsRepository(settings), settings);
@@ -74,7 +78,9 @@ AppServices testServices({
     saves: saves ?? MemorySaveRepository(),
     leaderboard: leaderboard ?? MemoryLeaderboardRepository(),
     clock: time,
-      soundEngine: soundEngine,
+    soundEngine: soundEngine,
+    mapBuilder: map ? (context) => WorldMapView(services: AppScope.of(context)) : null,
+    backdropBuilder: map ? (context, cover) => WorldBackdrop(services: AppScope.of(context), cover: cover) : null,
   );
 }
 

@@ -2,10 +2,8 @@
 // origin → placement → a whole era on the real engine and map → summary →
 // Best eras → Title.
 
-import 'package:evolution_inc/app/app_scope.dart';
 import 'package:evolution_inc/app/run_store.dart';
 import 'package:evolution_inc/app/settings.dart';
-import 'package:evolution_inc/game/world_map_view.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/theme/tokens.dart';
 import 'package:evolution_inc/ui/app.dart';
@@ -39,18 +37,12 @@ void main() {
     ('Genes open', true),
   ]) {
     testWidgets('a whole era from the Title to the summary and Best eras, ending with $name', (tester) async {
-      final base = testServices(
-        settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 3, 4, 5, 6}),
-      );
-      final s = AppServices(
-        content: base.content,
-        controller: base.controller,
-        achievements: base.achievements,
-        settings: base.settings,
-        saves: base.saves,
-        leaderboard: base.leaderboard,
-        clock: base.clock,
-        mapBuilder: (context) => WorldMapView(services: AppScope.of(context)),
+      final s = testServices(
+        settings: const AppSettings(
+          reduceMotion: ReduceMotionSetting.on,
+          tutorialSeen: {1, 2, 3, 4, 5, 6},
+        ),
+        map: true,
       );
       onPhone(tester);
       await tester.pumpWidget(EvolutionIncApp(services: s));
@@ -63,7 +55,7 @@ void main() {
       final start = s.controller.snapshot.value!.startRegions.first.region;
       await tester.tap(find.text(s.content.regionById[start]!.name.en));
       await settle(tester);
-      await tester.tap(find.textContaining('Place life in'));
+      await tester.tap(find.text('Place life here'));
       await settle(tester);
       expect(find.byType(GameScreen), findsOneWidget);
       s.controller.pause();
@@ -89,16 +81,14 @@ void main() {
       expect(find.byType(SummaryView), findsOneWidget);
       expect(find.byType(GameScreen, skipOffstage: false), findsNothing, reason: 'the summary replaced the game');
       expect(find.text('Score'), findsOneWidget);
-      await scrollTo(tester, find.text('Your best era yet.'));
+      expect(find.text('Your best Normal era yet.'), findsOneWidget);
       expect(s.runs.saved.value, isA<NoSave>());
 
-      await scrollTo(tester, find.text('Best eras'));
       await tester.tap(find.text('Best eras'));
       await settle(tester);
       expect(find.byType(LeaderboardRow), findsOneWidget);
       await tester.tap(find.byTooltip('Back'));
       await settle(tester);
-      await scrollTo(tester, find.text('Back to title'));
       await tester.tap(find.text('Back to title'));
       await settle(tester);
       expect(find.text('Seed a world. Guide its genes. Let nature decide.'), findsOneWidget);

@@ -93,18 +93,26 @@ final class _SidePanelSlotState extends State<SidePanelSlot> with SingleTickerPr
 /// A panel's content: a [header] that stays, with the close button, over a
 /// [child] that scrolls itself with [SidePanel.contentPadding].
 final class SidePanel extends StatelessWidget {
-  const SidePanel({super.key, required this.header, required this.onClose, required this.child});
+  const SidePanel({super.key, required this.header, required this.onClose, required this.child, this.footer});
 
-  /// A panel with a plain title.
-  SidePanel.titled({super.key, required String title, required this.onClose, required this.child})
+  /// A panel with a plain title; it grows as far as a strip's does, so a long
+  /// word stays whole.
+  SidePanel.titled({super.key, required String title, required this.onClose, required this.child, this.footer})
       : header = Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpace.s),
-          child: Semantics(header: true, child: Text(title, style: AppType.title)),
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: AppSize.maxTextScaleHud,
+            child: Semantics(header: true, child: Text(title, style: AppType.title)),
+          ),
         );
 
   final Widget header;
   final VoidCallback onClose;
   final Widget child;
+
+  /// What stays at the bottom, under the scrolling content: the panel's one
+  /// action.
+  final Widget? footer;
 
   /// Content stops before the inset and the home indicator (08 §2).
   static EdgeInsets contentPadding(BuildContext context) {
@@ -113,29 +121,38 @@ final class SidePanel extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Material(
-        type: MaterialType.transparency,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(AppSpace.panel, AppSpace.xs, GameFrame.of(context).inset, 0),
-              child: Row(
-                children: [
-                  Expanded(child: header),
-                  IconButton(
-                    tooltip: context.l10n.a11yClose,
-                    onPressed: onClose,
-                    constraints: const BoxConstraints.tightFor(width: AppSize.touchTarget, height: AppSize.touchTarget),
-                    icon: const GameIconView(GameIcon.close, color: AppColors.textPrimary),
-                  ),
-                ],
-              ),
+  Widget build(BuildContext context) {
+    final frame = GameFrame.of(context);
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(AppSpace.panel, AppSpace.xs, frame.inset, 0),
+            child: Row(
+              children: [
+                Expanded(child: header),
+                IconButton(
+                  tooltip: context.l10n.a11yClose,
+                  onPressed: onClose,
+                  constraints: const BoxConstraints.tightFor(width: AppSize.touchTarget, height: AppSize.touchTarget),
+                  icon: const GameIconView(GameIcon.close, color: AppColors.textPrimary),
+                ),
+              ],
             ),
-            Expanded(child: child),
-          ],
-        ),
-      );
+          ),
+          Expanded(child: child),
+          if (footer case final footer?)
+            Container(
+              decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.outline))),
+              padding: EdgeInsets.fromLTRB(AppSpace.panel, AppSpace.s, AppSpace.panel + frame.inset, AppSpace.s + frame.bottom),
+              child: footer,
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// A section's heading inside a panel.
