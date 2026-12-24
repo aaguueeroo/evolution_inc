@@ -378,7 +378,6 @@
       }
     }
   },
-  "genesYourSpecies": "Your species",
   "genesNextAffordable": "Next gene affordable in about {epochs}.",
   "@genesNextAffordable": {
     "placeholders": {
@@ -426,7 +425,7 @@
       }
     }
   },
-  "geneEffectUpkeep": "Food need +{pct}",
+  "geneEffectUpkeep": "This gene's upkeep: +{pct} food need",
   "@geneEffectUpkeep": {
     "placeholders": {
       "pct": {
@@ -434,25 +433,17 @@
       }
     }
   },
-  "genePreview": "Helps {helped} · No change {unchanged} · Hurts {hurt}",
-  "@genePreview": {
+  "a11yGenePreview": "Effect now on {total, plural, one{your population} other{your {total} populations}}: helps {helped}, no change {unchanged}, hurts {hurt}",
+  "@a11yGenePreview": {
     "placeholders": {
+      "total": {
+        "type": "int"
+      },
       "helped": {
         "type": "String"
       },
       "unchanged": {
         "type": "String"
-      },
-      "hurt": {
-        "type": "String"
-      }
-    }
-  },
-  "a11yGenePreview": "Helps {helped, plural, one{1 of your populations} other{{helped} of your populations}}, hurts {hurt}",
-  "@a11yGenePreview": {
-    "placeholders": {
-      "helped": {
-        "type": "int"
       },
       "hurt": {
         "type": "String"
@@ -495,14 +486,6 @@
         "type": "String"
       },
       "parentB": {
-        "type": "String"
-      }
-    }
-  },
-  "geneDevelopsIn": "Develops in {epochs}",
-  "@geneDevelopsIn": {
-    "placeholders": {
-      "epochs": {
         "type": "String"
       }
     }
@@ -1000,26 +983,10 @@
       }
     }
   },
-  "blockedNeedsNode": "Needs {gene}",
-  "@blockedNeedsNode": {
-    "placeholders": {
-      "gene": {
-        "type": "String"
-      }
-    }
-  },
   "blockedNeeds": "Needs {gene}",
   "@blockedNeeds": {
     "placeholders": {
       "gene": {
-        "type": "String"
-      }
-    }
-  },
-  "blockedStageNode": "Opens at {stage}",
-  "@blockedStageNode": {
-    "placeholders": {
-      "stage": {
         "type": "String"
       }
     }
@@ -1032,7 +999,6 @@
       }
     }
   },
-  "blockedMaxedNode": "At its highest",
   "blockedMaxed": "{trait} is at its highest",
   "@blockedMaxed": {
     "placeholders": {
@@ -1041,16 +1007,7 @@
       }
     }
   },
-  "blockedSlotsNode": "Slots busy",
   "blockedSlots": "Both slots are busy",
-  "blockedEpNode": "{n} EP short",
-  "@blockedEpNode": {
-    "placeholders": {
-      "n": {
-        "type": "String"
-      }
-    }
-  },
   "blockedEp": "Needs {n} more EP",
   "@blockedEp": {
     "placeholders": {
@@ -1184,7 +1141,7 @@
     }
   },
   "legendUnknown": "? Not found yet",
-  "legendLock": "Lock: not available yet, the reason is shown",
+  "legendLock": "Lock: not available yet; tap it to see why",
   "legendRing": "Ring: developing",
   "legendCheck": "Check: developed",
   "legendDouble": "Double border: combination gene, permanent",
@@ -1632,6 +1589,64 @@
         "type": "String"
       },
       "last": {
+        "type": "String"
+      }
+    }
+  },
+  "geneLockedNode": "Locked",
+  "geneUnknownHelp": "Develop the genes that lead to it and it will show itself.",
+  "genePreviewTitle": "{n, plural, one{Effect now on your population} other{Effect now on your {n} populations}}",
+  "@genePreviewTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "geneHelpsIn": "Helps in: {regions}",
+  "@geneHelpsIn": {
+    "placeholders": {
+      "regions": {
+        "type": "String"
+      }
+    }
+  },
+  "geneHurtsIn": "Hurts in: {regions}",
+  "@geneHurtsIn": {
+    "placeholders": {
+      "regions": {
+        "type": "String"
+      }
+    }
+  },
+  "geneReadyInTime": "Ready in {epochs} ({seconds} s at 1×)",
+  "@geneReadyInTime": {
+    "placeholders": {
+      "epochs": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yGeneReadyInTime": "Ready in {epochs}, {seconds, plural, one{1 second} other{{seconds} seconds}} at normal speed",
+  "@a11yGeneReadyInTime": {
+    "placeholders": {
+      "epochs": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "genesTimeStopped": "Time stands still while you're here.",
+  "genesPriceNote": "Each gene you have makes the next ones cost more.",
+  "a11yGeneAffordable": "{cost} EP, you can develop it",
+  "@a11yGeneAffordable": {
+    "placeholders": {
+      "cost": {
         "type": "String"
       }
     }

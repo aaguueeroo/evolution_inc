@@ -111,8 +111,15 @@ abstract final class AppSize {
 
   /// A tablet by its shortest side.
   static const tabletShortestSide = 600.0;
-  static const geneNodeWidth = 108.0;
-  static const geneNodeHeight = 88.0;
+
+  /// The Genes screen (08 §6.6). Its nodes share the width of the tree.
+  static const geneNodeMinWidth = 104.0;
+  static const geneNodeMaxWidth = 144.0;
+  static const geneNodeHeight = 70.0;
+  static const geneNodeHeightTall = 76.0;
+  static const tallScreen = 400.0;
+  static const genePaneWidth = 264.0;
+  static const genePaneWidthWide = 300.0;
   static const buttonHeight = 48.0;
   static const textButtonHeight = 48.0;
   static const regionWidth = 106.0;

@@ -1,6 +1,6 @@
 // AppSheet (06 §8): a sheet from the bottom that scrolls inside; back closes
-// the top one. In the game it holds only Genes and How to play, until they
-// get their landscape screens (08 §6.6, §6.12); every other panel is a
+// the top one. In the game it holds only How to play, until it gets its
+// landscape screen (08 §6.12); every other panel is a
 // SidePanel.
 
 import 'package:flutter/material.dart';

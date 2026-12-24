@@ -2,6 +2,7 @@ import 'package:evolution_inc/app/game_controller.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:evolution_inc/sim/state/run_state.dart';
+import 'package:evolution_inc/ui/play/gene_pane.dart';
 import 'package:evolution_inc/ui/play/news.dart';
 import 'package:evolution_inc/ui/screens/game_screen.dart';
 import 'package:evolution_inc/ui/screens/summary_screen.dart';
@@ -173,10 +174,10 @@ void main() {
     expect(find.textContaining('The last genes'), findsNothing, reason: 'that is what Society opens');
     expect(find.text('Next: Society'), findsOneWidget);
     expect(find.text('Cooperation 1 · you have 0'), findsOneWidget);
-    // A trait it needs opens Genes on its tree.
+    // A trait it needs opens Genes on its first gene.
     await tester.tap(find.text('Intelligence 3 · you have 0'));
     await tester.pumpAndSettle();
-    expect(find.text('Spark Nodes'), findsOneWidget);
+    expect(find.descendant(of: find.byType(GenePane), matching: find.text('Spark Nodes')), findsOneWidget);
   });
 
   testWidgets('in Cells, the Stage tab promises nothing yet opened (QA 3)', (tester) async {

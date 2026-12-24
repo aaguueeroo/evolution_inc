@@ -5,15 +5,29 @@ import 'package:flutter/material.dart';
 import '../../theme/tokens.dart';
 
 final class PrimaryButton extends StatelessWidget {
-  const PrimaryButton({super.key, required this.label, required this.onPressed});
+  const PrimaryButton({super.key, required this.label, required this.onPressed, this.detail});
 
   final String label;
+
+  /// A smaller second line, and how a screen reader says it.
+  final ({String text, String spoken})? detail;
 
   /// Null disables it; then [label] should be the reason (05 §5.7).
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => FilledButton(onPressed: onPressed, child: Text(label, textAlign: TextAlign.center));
+  Widget build(BuildContext context) => FilledButton(
+        onPressed: onPressed,
+        child: detail == null
+            ? Text(label, textAlign: TextAlign.center)
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(label, textAlign: TextAlign.center),
+                  Text(detail!.text, semanticsLabel: detail!.spoken, textAlign: TextAlign.center, style: AppType.nodeStatus),
+                ],
+              ),
+      );
 }
 
 final class SecondaryButton extends StatelessWidget {

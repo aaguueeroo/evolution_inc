@@ -3,8 +3,10 @@
 
 import 'package:flutter/material.dart';
 
+import '../sim/sim.dart';
 import 'screens/best_eras_screen.dart';
 import 'screens/game_screen.dart';
+import 'screens/genes_screen.dart';
 import 'screens/origin_pick_screen.dart';
 import 'screens/placement_screen.dart';
 import 'screens/settings_screen.dart';
@@ -33,6 +35,10 @@ abstract final class Routes {
 
   static Future<void> leaderboard(BuildContext context) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CenteredPage(child: BestErasScreen())));
+
+  /// The gene trees over the game, on [gene] or [tree] if given.
+  static Future<void> genes(BuildContext context, {TreeId? tree, GeneId? gene}) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => GenesScreen(tree: tree, gene: gene)));
 
   static Future<void> settings(BuildContext context) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CenteredPage(child: SettingsScreen())));
