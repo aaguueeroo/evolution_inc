@@ -33,6 +33,7 @@ import '../play/species_panel.dart';
 import '../play/world_panel.dart';
 import '../routes.dart';
 import '../widgets/game_frame.dart';
+import '../widgets/map_first.dart';
 import '../widgets/side_panel.dart';
 
 final class GameScreen extends StatefulWidget {
@@ -769,12 +770,14 @@ final class _GameScreenState extends State<GameScreen> {
               bottom: frame.cornerBottom,
               child: ordered(
                 6,
-                CornerButton(
-                  icon: GameIcon.world,
-                  label: context.l10n.dockWorld,
-                  badge: unseen == 0 ? null : badgeCount(unseen),
-                  semantics: context.l10n.a11yWorldBadge(unseen),
-                  onTap: () => _openWorld(unseen > 0 ? WorldTab.log : _worldTab),
+                MapFirst(
+                  child: CornerButton(
+                    icon: GameIcon.world,
+                    label: context.l10n.dockWorld,
+                    badge: unseen == 0 ? null : badgeCount(unseen),
+                    semantics: context.l10n.a11yWorldBadge(unseen),
+                    onTap: () => _openWorld(unseen > 0 ? WorldTab.log : _worldTab),
+                  ),
                 ),
               ),
             ),
@@ -783,11 +786,13 @@ final class _GameScreenState extends State<GameScreen> {
             bottom: frame.cornerBottom + (panel == null ? AppSize.cornerButtonHeight + AppSpace.s : 0),
             child: ordered(
               7,
-              ValueListenableBuilder<double>(
-                valueListenable: _map.zoom,
-                builder: (context, zoom, _) => MapViewButton(
-                  zoomedIn: zoom > 1,
-                  onTap: () => _map.moveCamera(zoom > 1 ? const ShowWholeWorld() : const ZoomIn()),
+              MapFirst(
+                child: ValueListenableBuilder<double>(
+                  valueListenable: _map.zoom,
+                  builder: (context, zoom, _) => MapViewButton(
+                    zoomedIn: zoom > 1,
+                    onTap: () => _map.moveCamera(zoom > 1 ? const ShowWholeWorld() : const ZoomIn()),
+                  ),
                 ),
               ),
             ),
@@ -803,7 +808,7 @@ final class _GameScreenState extends State<GameScreen> {
           top: frame.stripBottom,
           bottom: 0,
           right: 0,
-          child: ordered(4, SidePanelSlot(panel: panel)),
+          child: ordered(4, MapFirst(child: SidePanelSlot(panel: panel))),
         ),
         if (moment != null)
           Positioned(

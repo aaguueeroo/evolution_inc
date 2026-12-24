@@ -4,8 +4,10 @@ import 'package:evolution_inc/app/map_controller.dart';
 import 'package:evolution_inc/app/settings.dart';
 import 'package:evolution_inc/game/world_map_view.dart';
 import 'package:evolution_inc/sim/sim.dart';
+import 'package:evolution_inc/theme/map_tokens.dart';
 import 'package:evolution_inc/ui/app.dart';
 import 'package:evolution_inc/ui/screens/game_screen.dart';
+import 'package:evolution_inc/ui/widgets/buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -89,6 +91,28 @@ void main() {
     // The tutorial's first beat lights the population just placed.
     expect(s.map.highlight.value, const MapHighlight(MapHighlightKind.regions, {RegionId('cinder_terraces')}, false));
     expect(find.text('This is your species. It grows and spreads on its own.'), findsOneWidget);
+  });
+
+  testWidgets('placement: the second of two quick taps on a land zooms, and never places life', (tester) async {
+    final s = services();
+    await openOriginPick(tester, s);
+    await tester.drag(find.byType(PageView), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Choose Fire'));
+    await tester.pumpAndSettle();
+    // Low on the land, where the sheet puts its button.
+    final (_, lands) = s.map.layout.value!;
+    final land = lands[const RegionId('cinder_terraces')]!.shift(tester.getTopLeft(find.byType(WorldMapView)));
+    final at = land.center + Offset(0, land.height * 0.3);
+    await touchAt(tester, at);
+    await tester.pump(const Duration(milliseconds: 150));
+    // The second finger lands a little lower, where the button came.
+    final button = tester.getRect(find.byType(PrimaryButton)).topLeft + const Offset(10, 6);
+    expect((button - at).distance, lessThan(MapCameraSize.doubleTapReach));
+    await touchAt(tester, button);
+    await tester.pumpAndSettle();
+    expect(s.map.zoom.value, 2);
+    expect(find.byType(GameScreen), findsNothing);
   });
 
   testWidgets('a returning player starts running at 1×', (tester) async {

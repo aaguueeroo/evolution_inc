@@ -5,7 +5,7 @@
 // move. The map never submits commands.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart' show EdgeInsets, Rect, Size;
+import 'package:flutter/painting.dart' show EdgeInsets, Offset, Rect, Size;
 
 import '../sim/sim.dart';
 
@@ -103,6 +103,11 @@ final class MapController {
   /// that box's size): the bounds of each land at the current camera. Screens
   /// place things beside a region without knowing the map.
   final ValueNotifier<(Size, Map<RegionId, Rect>)?> layout = ValueNotifier(null);
+
+  /// Where on the screen the second tap of a double tap may still come. What
+  /// the first tap opened or moved there leaves that touch to the map
+  /// (`MapFirst`). Null when none can. Set by the map.
+  Offset? secondTapAt;
 
   /// The part of the map's box that the screen's chrome covers on each side
   /// (the strip, an open side panel, the safe-area insets). The map is drawn

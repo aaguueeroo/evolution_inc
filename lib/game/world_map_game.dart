@@ -197,17 +197,22 @@ final class WorldMapGame extends FlameGame {
 
   /// The bonus a tap at [point] means: its touch area wins over its land's.
   int? pickupAt(Offset point) {
-    const reach = MapSize.pickupTouch / 2;
     int? nearest;
     var least = double.infinity;
     for (final p in snapshot.value?.pickups ?? const <PickupView>[]) {
-      final away = point - pickupSpot(p.region);
-      if (away.dx.abs() > reach || away.dy.abs() > reach || away.distance >= least) continue;
-      least = away.distance;
+      final away = (point - pickupSpot(p.region)).distance;
+      if (!_onPickup(point, p.region) || away >= least) continue;
+      least = away;
       nearest = p.id;
     }
     return nearest;
   }
+
+  /// Whether a bonus that is fading away is under [point].
+  bool pickupFadesAt(Offset point) => _pickups.justLeft(_time).any((region) => _onPickup(point, region));
+
+  bool _onPickup(Offset point, RegionId region) =>
+      Rect.fromCircle(center: pickupSpot(region), radius: MapSize.pickupTouch / 2).contains(point);
 
   /// Where the bonus of [region] stands now.
   Offset pickupSpot(RegionId region) => driver.camera.toScreen(atlas.lands.firstWhere((l) => l.id == region).geometry.pickup);

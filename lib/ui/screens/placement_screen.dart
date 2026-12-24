@@ -16,6 +16,7 @@ import '../widgets/buttons.dart';
 import '../widgets/screen_header.dart';
 import '../widgets/food_bar.dart';
 import '../widgets/game_frame.dart';
+import '../widgets/map_first.dart';
 
 final class PlacementScreen extends StatefulWidget {
   const PlacementScreen({super.key});
@@ -120,7 +121,7 @@ final class _PlacementScreenState extends State<PlacementScreen> {
                 right: 0,
                 bottom: 0,
                 width: frame.panelTotal,
-                child: _PeekSheet(region: _chosen!, onClose: _close, onPlace: _place),
+                child: MapFirst(child: _PeekSheet(region: _chosen!, onClose: _close, onPlace: _place)),
               ),
           ],
         ),
