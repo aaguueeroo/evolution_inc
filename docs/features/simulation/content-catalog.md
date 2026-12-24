@@ -23,7 +23,7 @@ The game reads its whole world from `assets/data/*.json` (world, origins, traits
 ## How to test
 
 1. The content test loads `assets/data/` and reports 0 errors and 0 warnings.
-2. Each rule V-01..V-21 has a failing fixture in `test/sim/fixtures/content/` that the validator rejects with that rule's id (docs/design/02-architecture.md §15 «Content»).
+2. Each rule V-01..V-22 has a failing fixture in `test/sim/fixtures/content/` that the validator rejects with that rule's id (docs/design/02-architecture.md §15 «Content»).
 3. Loading the same files twice gives the same `contentHash`; changing one byte changes it.
 4. Every `LocalizedText` has both languages; a missing Spanish text fails V-rules.
 

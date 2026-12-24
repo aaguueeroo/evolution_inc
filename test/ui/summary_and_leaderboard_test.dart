@@ -103,7 +103,7 @@ void main() {
     await expectLines(const EpochChange(3, 1.5, regions: 1), hail, 'en', [
       'What shaped it',
       'Best epoch: 3, +150% · 1 new region',
-      'Hardest epoch: 12, −20%, mostly Burning Hail',
+      'Hardest epoch: 12, −20%, mostly the Burning Hail',
     ]);
     await expectLines(const EpochChange(3, 1.5), const EpochChange(12, -0.2), 'en', ['What shaped it', 'Best epoch: 3, +150%', 'Hardest epoch: 12, −20%']);
     await expectLines(null, null, 'en', []);

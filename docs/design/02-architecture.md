@@ -70,7 +70,7 @@ lib/
       defs/                    RegionDef, RouteDef, OriginDef, AbilityDef, TraitDef,
                                GeneTreeDef, GeneDef, GeneEffect, EventDef, EventEffect,
                                TargetDef, DialFilter, RegionFilter, RivalDef, Balance, LocalizedText
-      content_validator.dart   cross-file rules V-01..V-21 (schemas/README.md)
+      content_validator.dart   cross-file rules V-01..V-22 (schemas/README.md)
     state/                     (internal) RunState and parts; state_codec.dart (save JSON)
     rules/                     (internal) pure formulas shared by systems and previews:
                                upkeep, stress, fit, reach, weight, water_fill, regrowth,
@@ -919,7 +919,7 @@ Two steps, because the two changes ship in different phases; if they ship togeth
 ## 12. Content loading and validation
 
 - `app/content/ContentRepository` reads the seven files from the asset bundle and calls `ContentCatalog.fromJson(Map<String, String> files)` (pure Dart). `tool/` and tests read the same files from disk.
-- `ContentCatalog.fromJson` parses into defs and fails fast with a `ContentException` listing every problem; `ContentValidator.validate(catalog)` applies the cross-file rules **V-01..V-21** in `schemas/README.md` and returns `List<ContentIssue>` (`error` or `warning`).
+- `ContentCatalog.fromJson` parses into defs and fails fast with a `ContentException` listing every problem; `ContentValidator.validate(catalog)` applies the cross-file rules **V-01..V-22** in `schemas/README.md` and returns `List<ContentIssue>` (`error` or `warning`).
 - The **content test** (`test/sim/content_test.dart`) loads `assets/data/` and expects no errors; one negative fixture per rule proves each check fires.
 - **Difficulty (CR-08, spec DIFF-1).** `ContentCatalog.effective(Difficulty)` is a pure function: same defs, with the levers applied to `Balance` and to the rivals' arrival, start population and base Strength. When every lever is neutral it returns `this`. `Simulation` calls it once and hands only the effective catalog to systems, rules, snapshot builder and codec, so nothing else knows levels exist. `contentVersion` and `contentHash` are those of the files at every level. The app keeps the neutral catalog for names, texts and definitions; a levered number on screen (knowledge needed, EP per second) comes from the snapshot.
 - The JSON Schemas in `docs/design/schemas/` are the contract for the content designer and for editors (each data file names its schema in `"$schema"`); the Dart validator implements the same rules, so the app needs no JSON-Schema library.
@@ -994,7 +994,7 @@ Each interface has an in-memory fake for tests. Stored files carry a `schemaVers
 | Life only by placement | Before `PlaceLife`, `step()` changes nothing; no population exists. |
 | Save → load → continue | Save at tick N, load, run M ticks: equals an uninterrupted N + M run. |
 | Explainability (E8) | Over a batch of seeded runs, every population change ≥ 10% between reports has a `PopulationChanged` whose causes sum to the change. |
-| Content | `assets/data/` passes V-01..V-21; each rule has a failing fixture. |
+| Content | `assets/data/` passes V-01..V-22; each rule has a failing fixture. |
 | Scenarios | The spike's three dynamics as scenario tests on fixture content (fixtures are test inputs, not balance). |
 | Benchmark | A full headless era < 1 s on a laptop; average step < 2 ms (budget §16). |
 | Controller (`test/app/`) | With a fake `TickSource`, `SeedSource`, `Clock` and fake repositories: speed changes, pause, commands while paused take effect at once, autosave on epoch and lifecycle, one snapshot notification per batch. |

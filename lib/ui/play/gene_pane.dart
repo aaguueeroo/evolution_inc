@@ -77,7 +77,7 @@ final class GenePane extends StatelessWidget {
         if (warned != null && v.devTicks != null)
           Builder(builder: (context) {
             final before = v.devTicks! <= warned.startEpoch * snapshot.ticksPerEpoch - snapshot.tick;
-            final event = names.event(warned.event);
+            final event = names.eventInSentence(warned.event);
             return Padding(
               padding: const EdgeInsets.only(top: AppSpace.xs),
               child: Text(

@@ -31,5 +31,6 @@ The world changes on its own, and big changes are warned one epoch ahead.
 
 ## Context for agents
 
+- **An event has two names:** `name` on its own (titles, chips, the news) and `nameInSentence`, with its article, inside a sentence and in the rows of causes (`Names.eventInSentence`, rule V-22). In Spanish write the sentence so that no «de» or «a» comes right before it: the code doesn't make «del» or «al».
 - Event and warning texts come from `events.json`; region names in log lines come from the event's target (OI-33).
 - Texts with numbers (durations, fractions) must match the data: balance report §9 lists them.

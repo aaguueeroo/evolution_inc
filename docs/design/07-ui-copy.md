@@ -144,7 +144,7 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 | `region.why` | row control | Why? | ¿Por qué? | 10 |
 | `region.youLabel` | your row's name | Your species | Tu especie | 20 |
 | `region.dialNormal` | a dial moved | {now} (normally {normal}) | {now} (normalmente {normal}) | 30 |
-| `region.dialCause` | under a moved dial | Because of {cause} | Por {cause} | 40 |
+| `region.dialCause` | under a moved dial; `{cause}`: the event with its article | Because of {cause} | Por {cause} | 40 |
 | `region.warnedBanner` | an event is warned here | {event} next epoch | {event} la próxima época | 40 |
 | `region.activeEvent` | an event is active here | {event} · ends in {epochs} | {event} · termina en {epochs} | 40 |
 | `fedBand.atCapacityHelp` | first time a band «At capacity» shows | At capacity is normal for a full region: births and deaths balance. | Al límite es normal en una región llena: nacimientos y muertes se equilibran. | 90 |
@@ -152,7 +152,7 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 | `why.fit.reason.cold` / `.heat` | | (cold {n}) / (heat {n}) | (frío {n}) / (calor {n}) | |
 | `why.reach` | breakdown | Reach {pct} | Alcance {pct} | 20 |
 | `why.food` | breakdown | Food received: {pct} of need | Alimento recibido: {pct} de lo necesario | 40 |
-| Cause rows (CauseKind) | breakdown | Births · Old age · Heat · Cold · Hunger · Hunted by {rival} · {event} · Arrived from {region} · Left for {region} · Lost on the way · Too few to last · Free mutation · Placed | Nacimientos · Vejez · Calor · Frío · Hambre · Cazada por {rival} · {event} · Llegada desde {region} · Marcha a {region} · Perdida por el camino · Demasiado pocas para durar · Mutación gratuita · Colocada | 30 |
+| Cause rows (CauseKind) | breakdown | Births · Old age · Heat · Cold · Hunger · Hunted by {rival} · {event in a sentence} · Arrived from {region} · Left for {region} · Lost on the way · Too few to last · Free mutation · Placed | Nacimientos · Vejez · Calor · Frío · Hambre · Cazada por {rival} · {event in a sentence} · Llegada desde {region} · Marcha a {region} · Perdida por el camino · Demasiado pocas para durar · Mutación gratuita · Colocada | 30 |
 | `a11y.cause` | screen reader | {cause}, {sign, select, plus{plus} other{minus}} {amount} | {cause}, {sign, select, plus{más} other{menos}} {amount} | |
 
 ## 8. Genes and the gene sheet
@@ -181,8 +181,8 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 | `gene.effect.modifier` | effects (OI-31), one per modifier key | Births · Hunger deaths · Deaths from heat and cold · Migration · Losses on the way · Cohesion gain · Knowledge · Upkeep, each {sign}{pct} | Nacimientos · Muertes por hambre · Muertes por calor y frío · Migración · Pérdidas por el camino · Cohesión ganada · Conocimiento · Mantenimiento, cada uno {sign}{pct} | 40 |
 | `gene.preview` | revealed, not owned | Helps {helped} · No change {unchanged} · Hurts {hurt} | Ayuda a {helped} · Sin cambio {unchanged} · Perjudica a {hurt} | 50 |
 | `a11y.gene.preview` | screen reader | Helps {helped, plural, one{1 of your populations} other{{helped} of your populations}}, hurts {hurt} | Ayuda a {helped, plural, one{1 de tus poblaciones} other{{helped} de tus poblaciones}}, perjudica a {hurt} | |
-| `gene.eventBefore` | an event is warned | Ready before {event} starts | Listo antes de que empiece {event} | 50 |
-| `gene.eventAfter` | | Ready after {event} starts | Listo después de que empiece {event} | 50 |
+| `gene.eventBefore` | an event is warned; `{event}` with its article | Ready before {event} starts | Listo antes de que empiece {event} | 50 |
+| `gene.eventAfter` | the same | Ready after {event} starts | Listo después de que empiece {event} | 50 |
 | `gene.goodWhen` | label (OI-36) | Good when | Conviene | 14 |
 | `gene.badWhen` | label (OI-36) | Bad when | No conviene | 14 |
 | `gene.permanent` | combination genes (OI-32) | Permanent. You can no longer drop {parentA} or {parentB}. | Permanente. Ya no podrás descartar {parentA} ni {parentB}. | 80 |
@@ -345,7 +345,7 @@ Rival names are plural in both languages (the Pale Drifters / los Errantes Páli
 | `a11y.summary.timeline` | timeline | Timeline: {items} | Cronología: {items} | |
 | `a11y.leaderboard.row` | row | Number {rank}: {tier}, {score} points, {origin}, {details}, {date} | Puesto {rank}: {tier}, {score} puntos, {origin}, {details}, {date} | |
 
-Extinction causes for `{cause}` use the region's last `RegionLost` cause: «the cold took its last population» / «el frío acabó con su última población»; «hunger took its last population» / «el hambre acabó con su última población»; «the {rival} hunted its last population» / «los {rival} cazaron su última población»; «{event} took its last population» / «{event} acabó con su última población»; «the heat took its last population» / «el calor acabó con su última población»; «too few were left to carry on» / «quedaron muy pocos para seguir adelante»; any other cause: «it lost its last population» / «perdió su última población» (`summary.cause.*`).
+Extinction causes for `{cause}` use the region's last `RegionLost` cause: «the cold took its last population» / «el frío acabó con su última población»; «hunger took its last population» / «el hambre acabó con su última población»; «the {rival} hunted its last population» / «los {rival} cazaron su última población»; «{event} took its last population» / «{event} acabó con su última población»; «the heat took its last population» / «el calor acabó con su última población»; «too few were left to carry on» / «quedaron muy pocos para seguir adelante»; any other cause: «it lost its last population» / «perdió su última población» (`summary.cause.*`). `{event}` here is the event with its article: «the Long Winter», «el Largo Invierno».
 
 ## 14. Settings, how to play and tutorial
 
@@ -635,7 +635,7 @@ The other `pause*` and `dialog*` keys: unchanged.
 | `summaryHardestHunters` | `{cause}`, hunted | the {rival} | los {rival} | |
 
 - One region: «1 new region» / «1 región nueva».
-- `{cause}`: hunger, heat and cold as in the cause rows, in lower case; an event by its name; predators with `summaryHardestHunters`. Any other main cause (old age, too few to last, lost on the way), or one the game can't be sure of, is left out.
+- `{cause}`: hunger, heat and cold as in the cause rows, in lower case; an event with its article («the Blight», «la Plaga»); predators with `summaryHardestHunters`. Any other main cause (old age, too few to last, lost on the way), or one the game can't be sure of, is left out.
 - `{pct}` is rounded **down**: −99.7% reads −99%, never −100%.
 - Never the first epoch, and never a change under 10%. An era recorded without them (older versions) has no section.
 
