@@ -216,7 +216,7 @@ A **light diamond in a ring**: neither a circle, nor a triangle, nor a yellow ba
 
 - While the game is paused the ring stands still, and pickups can still be collected.
 - One pickup per land; a new-region pickup replaces a points one, which is collected for the player.
-- They never appear on a land under an open card, and never move the camera. If a pickup is off-screen when zoomed in, nothing points to it: pickups are a treat, not a chore.
+- They never move the camera. If a pickup is off-screen when zoomed in, nothing points to it: pickups are a treat, not a chore.
 - Screen reader: §7.3.
 
 ## 5. Map data: `map.json`
