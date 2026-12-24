@@ -2941,6 +2941,23 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Too slow for this era. Genes can speed it up.'**
   String get knowledgeTooSlow;
+
+  /// No description provided for @genePreviewDuring.
+  ///
+  /// In en, this message translates to:
+  /// **'During {event}'**
+  String genePreviewDuring(String event);
+
+  /// No description provided for @a11yGenePreviewDuring.
+  ///
+  /// In en, this message translates to:
+  /// **'During {event}: helps {helped}, no change {unchanged}, hurts {hurt}'**
+  String a11yGenePreviewDuring(
+    String event,
+    String helped,
+    String unchanged,
+    String hurt,
+  );
 }
 
 class _AppLocalizationsDelegate

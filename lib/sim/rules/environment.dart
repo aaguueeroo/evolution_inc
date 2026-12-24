@@ -24,10 +24,27 @@ final class EffectiveDials {
 /// Active instances whose overlays apply now (phase active).
 Iterable<EventInstance> activeEvents(RunState s) => s.events.where((e) => e.phase == EventPhase.active);
 
-/// `G`: the clamped sum of active global climate effects (ENV-1).
-int globalClimate(RunState s) {
+/// What will be in force when [coming], a warned event, starts, as far as the
+/// player knows: it, what goes on past its start, and what starts by then.
+List<EventInstance> eventsDuring(RunState s, EventInstance coming) => [
+      for (final e in s.events)
+        if (e == coming ||
+            (e.phase != EventPhase.scheduled && e.startEpoch <= coming.startEpoch && (e.endEpoch > coming.startEpoch || _shiftsForGood(e))))
+          e,
+    ];
+
+/// A warned event that will change a dial for good, once.
+bool _shiftsForGood(EventInstance e) =>
+    e.phase == EventPhase.warned && e.def.effects.any((x) => x is DialDeltaEffect && x.permanent);
+
+/// Whether [def] moves a region's dials.
+bool movesDials(EventDef def) => def.effects.any((x) => x is GlobalClimateEffect || x is DialDeltaEffect);
+
+/// `G`: the clamped sum of active global climate effects (ENV-1), or of those
+/// of [events].
+int globalClimate(RunState s, {Iterable<EventInstance>? events}) {
   var g = 0;
-  for (final e in activeEvents(s)) {
+  for (final e in events ?? activeEvents(s)) {
     for (final x in e.def.effects) {
       if (x is GlobalClimateEffect) g += x.delta;
     }
@@ -35,24 +52,28 @@ int globalClimate(RunState s) {
   return clampInt(g, -2, 2);
 }
 
-/// Sum of active temporary dial deltas on [region] for [dial].
-int overlayDelta(RunState s, RegionId region, Dial dial) {
+/// Sum of active temporary dial deltas on [region] for [dial]; with [events],
+/// of theirs, and of the lasting ones still to come.
+int overlayDelta(RunState s, RegionId region, Dial dial, {Iterable<EventInstance>? events}) {
   var d = 0;
-  for (final e in activeEvents(s)) {
+  for (final e in events ?? activeEvents(s)) {
     if (!e.target.hits(region)) continue;
     for (final x in e.def.effects) {
-      if (x is DialDeltaEffect && !x.permanent && x.dial == dial) d += x.delta;
+      if (x is DialDeltaEffect && (!x.permanent || _shiftsForGood(e)) && x.dial == dial) d += x.delta;
     }
   }
   return d;
 }
 
-EffectiveDials effectiveDials(RunState s, RegionState r, Balance b, {int? g}) {
-  final gg = g ?? globalClimate(s);
+/// [r]'s dials now, or with [events] in force instead of the active ones
+/// ([eventsDuring]).
+EffectiveDials effectiveDials(RunState s, RegionState r, Balance b, {int? g, Iterable<EventInstance>? events}) {
+  final gg = g ?? globalClimate(s, events: events);
+  int overlay(Dial d) => overlayDelta(s, r.id, d, events: events);
   return EffectiveDials(
-    clampInt(r.temperature + overlayDelta(s, r.id, Dial.temperature) + gg, -b.tEffLimit, b.tEffLimit),
-    clampInt(r.terrain + overlayDelta(s, r.id, Dial.terrain), 0, 3),
-    clampInt(r.food + overlayDelta(s, r.id, Dial.food), 1, 5),
+    clampInt(r.temperature + overlay(Dial.temperature) + gg, -b.tEffLimit, b.tEffLimit),
+    clampInt(r.terrain + overlay(Dial.terrain), 0, 3),
+    clampInt(r.food + overlay(Dial.food), 1, 5),
   );
 }
 

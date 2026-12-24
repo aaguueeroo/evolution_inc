@@ -464,5 +464,7 @@
   "societyLowersCohesion": "Baja la cohesión",
   "legendSociety": "Marca de sociedad: acerca la siguiente etapa",
   "knowledgeFullIn": "{n, plural, one{Llena en menos de una época a este ritmo.} other{Llena en unas {n} épocas a este ritmo.}}",
-  "knowledgeTooSlow": "Demasiado lento para esta era. Algunos genes lo aceleran."
+  "knowledgeTooSlow": "Demasiado lento para esta era. Algunos genes lo aceleran.",
+  "genePreviewDuring": "Durante {event}",
+  "a11yGenePreviewDuring": "Durante {event}: ayuda a {helped}, igual {unchanged}, daña a {hurt}"
 }

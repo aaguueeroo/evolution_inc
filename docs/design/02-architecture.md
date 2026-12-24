@@ -816,6 +816,7 @@ final class SocietyEffect {
 final class GenePreview {
   final int helped, unchanged, hurt; // player populations whose growth rate rises, stays, falls
   final List<RegionId> helpedRegions, hurtRegions;
+  final ({EventId event, GenePreview preview})? during; // on the climate of a warned event, if it differs (CR-13)
 }
 
 /// CR-04: one per start region while awaiting placement.
@@ -834,7 +835,7 @@ final class SocietyView {
 }
 ```
 
-**PREVIEW-1 (CR-04, CR-09; the rule is in 01 §5.8).** For a revealed gene the player doesn't own (and the offered gene), the simulation applies the gene's level and modifiers to a copy of each player population's derived values (fit, reach, need, modifiers) and recomputes the growth rate GROW-3 would give with last tick's food share scaled by the change in need. A population is *helped* if the rate rises by more than `PREVIEW_EPS` (engineering limit, `sim/limits.dart`), *hurt* if it falls by more, *unchanged* otherwise. Deterministic, read-only, never stored in the save; computed when the snapshot is built, so its cost is bounded by 26 genes × 7 populations. `rules/society.dart` works out the society's part (`societyEffect`) with the functions T10 uses.
+**PREVIEW-1 (CR-04, CR-09, CR-13; the rule is in 01 §5.8).** For a revealed gene the player doesn't own (and the offered gene), the simulation applies the gene's level and modifiers to a copy of each player population's derived values (fit, reach, need, modifiers) and recomputes the growth rate GROW-3 would give with last tick's food share scaled by the change in need. A population is *helped* if the rate rises by more than `PREVIEW_EPS` (engineering limit, `sim/limits.dart`), *hurt* if it falls by more, *unchanged* otherwise. Deterministic, read-only, never stored in the save; computed when the snapshot is built, so its cost is bounded by 26 genes × 7 populations. `rules/society.dart` works out the society's part (`societyEffect`) with the functions T10 uses.
 
 Interpolation: the snapshot carries `sizeLastTick` and the previous stock, so Flame can animate between ticks without keeping history.
 

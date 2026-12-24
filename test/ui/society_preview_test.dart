@@ -93,6 +93,51 @@ void main() {
     });
   }
 
+  // CR-13: what a gene does under the climate that is coming.
+  for (final (language, today, during, spoken) in [
+    ('en', 'Effect now on your population', 'During Long Winter', 'During Long Winter: helps 1, no change 0, hurts 0'),
+    ('es', 'Efecto ahora en tu población', 'Durante Largo Invierno', 'Durante Largo Invierno: ayuda a 1, igual 0, daña a 0'),
+  ]) {
+    testWidgets('with the Long Winter warned, the pane shows both climates and a small offer card the one to come, $language', (tester) async {
+      final handle = tester.ensureSemantics();
+      final s = await society(tester, language: language, textScale: 1.3, stage: Stage.cells, owned: const []);
+      final st = debugStateOf(s.controller.simulation!);
+      st.events.removeWhere((e) => e.def.id.value == 'long_winter');
+      st.events.add(EventInstance(
+        id: 99,
+        def: s.content.eventById[const EventId('long_winter')]!,
+        target: const EventTargetRef.world(),
+        startEpoch: 1,
+        phase: EventPhase.warned,
+      ));
+      s.controller.submit(const DropGene(Traits.mobility));
+      await tester.pump();
+      await tester.tap(find.text('Genes'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(GeneNode, s.content.geneById[const GeneId('frost_lattice')]!.name.inLanguage(language)));
+      await tester.pumpAndSettle();
+      expect(find.text(today), findsOneWidget);
+      expect(find.text(during), findsOneWidget);
+      expect(find.bySemanticsLabel(spoken), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      final drawback = s.content.balance.offerDrawbacks.first.id;
+      st.player.offer = PendingOffer(const GeneId('frost_lattice'), drawback, st.tick + 30);
+      s.controller
+        ..submit(const DropGene(Traits.mobility))
+        ..debugPublish([OfferMade(const GeneId('frost_lattice'), drawback, st.tick + 30)]);
+      await settleFrames(tester);
+      expect(find.text(today), findsNothing);
+      await tester.ensureVisible(find.text(during));
+      await tester.tap(find.text(during));
+      await tester.pumpAndSettle();
+      expect(find.text(today), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      handle.dispose();
+    });
+  }
+
   testWidgets('in Complex life the tree marks the genes a society needs, to a screen reader too', (tester) async {
     final handle = tester.ensureSemantics();
     await society(tester, stage: Stage.complexLife, owned: thinkers.take(3).toList());

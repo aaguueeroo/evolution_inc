@@ -528,6 +528,8 @@ All other `region*`, `route*`, `cause*` and `fedBand*` keys: unchanged. None nam
 | `genePreviewHurts` | Hurts {n} | Daña a {n} | 12 | new |
 | `genePreview` | | | | removed: replaced by the four above, also on the free mutation card |
 | `a11yGenePreview` | Effect now on {total, plural, one{your population} other{your {total} populations}}: helps {helped}, no change {unchanged}, hurts {hurt} | Efecto ahora en {total, plural, one{tu población} other{tus {total} poblaciones}}: ayuda a {helped}, igual {unchanged}, daña a {hurt} | | changed; `total` int and `unchanged` are new; `helped` no longer needs a plural |
+| `genePreviewDuring` | During {event} | Durante {event} | 40 | new (CR-13); title of the second row of counts, under the first |
+| `a11yGenePreviewDuring` | During {event}: helps {helped}, no change {unchanged}, hurts {hurt} | Durante {event}: ayuda a {helped}, igual {unchanged}, daña a {hurt} | | new (CR-13) |
 | `geneHelpsIn` | Helps in: {regions} | Ayuda en: {regions} | 90 | new; `regions` joined with `listAnd`; hidden when there are none |
 | `geneHurtsIn` | Hurts in: {regions} | Daña en: {regions} | 90 | new; same |
 | `geneReadyInTime` | Ready in {epochs} ({seconds} s at 1×) | Listo en {epochs} ({seconds} s a 1×) | 42 | new: under «Develop for 92 EP» and beside the progress bar. «Ready in 0.3 epochs (18 s at 1×)» teaches what an epoch is where it matters |

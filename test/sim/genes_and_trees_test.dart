@@ -451,6 +451,57 @@ void main() {
     expect(preview.hurtRegions.toSet().intersection(stressed), isEmpty);
   });
 
+  test('under a warned change of climate the preview also gives the counts it will have then', () {
+    EventInstance event(String id, {EventTargetRef target = const EventTargetRef.world(), int start = 1}) =>
+        EventInstance(id: 1, def: content.eventById[EventId(id)]!, target: target, startEpoch: start, phase: EventPhase.warned);
+
+    Simulation warned(EventInstance e) {
+      final sim = placed(c: quietContent());
+      for (final r in ['glare_flats', 'cinder_terraces']) {
+        sim.put(0, r, 30);
+      }
+      sim.closeAllRoutes();
+      own(sim, ['frost_lattice']);
+      sim.state.player.revealed.addAll(content.genes.map((g) => g.id));
+      sim.run(10);
+      sim.state.events.add(e);
+      refresh(sim);
+      return sim;
+    }
+
+    (int, int, int) counts(GenePreview p) => (p.helped, p.unchanged, p.hurt);
+
+    final sim = warned(event('long_winter'));
+    final before = {for (final g in sim.snapshot.genes) if (g.preview case final p?) g.id: p};
+    // The same moment with the winter begun: what each gene does then.
+    sim.state.events.single.phase = EventPhase.active;
+    refresh(sim);
+    var differ = 0;
+    for (final g in sim.snapshot.genes.where((g) => g.preview != null)) {
+      final during = before[g.id]!.during;
+      expect(counts(during?.preview ?? before[g.id]!), counts(g.preview!), reason: g.id.value);
+      expect(during?.event, anyOf(isNull, const EventId('long_winter')));
+      expect(g.preview!.during, isNull, reason: 'it is the climate of today');
+      if (during != null) differ++;
+    }
+    expect(differ, greaterThan(0));
+
+    // The route events move no dial; and a gene ready when the winter is over
+    // has nothing to say about it.
+    final flood = warned(event('great_flood', target: EventTargetRef.route(content.routes.first.id)));
+    expect(flood.snapshot.genes.where((g) => g.preview?.during != null), isEmpty);
+    final late_ = warned(event('long_winter', start: 1));
+    late_.state.tick = late_.state.events.single.endEpoch * b.ticksPerEpoch - 5;
+    refresh(late_);
+    expect(late_.snapshot.genes.where((g) => g.preview?.during != null), isEmpty);
+
+    // A lasting change: more rough ground for good.
+    final uplift = warned(event('uplift', target: const EventTargetRef.region(RegionId('glare_flats'))));
+    final rowing = gene(uplift, 'rowing_cilia').preview!;
+    expect(rowing.helpedRegions, isNot(contains(const RegionId('glare_flats'))));
+    expect(rowing.during!.preview.helpedRegions, contains(const RegionId('glare_flats')));
+  });
+
   test('the snapshot says which owned gene can be dropped and which gene pins it', () {
     final sim = placed();
     own(sim, ['frost_lattice', 'ice_mantle', 'ember_skin', 'tempered_hide']);

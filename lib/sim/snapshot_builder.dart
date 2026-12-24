@@ -214,12 +214,18 @@ final class SnapshotBuilder {
     );
   }
 
-  GenePreview _preview(genes.GeneFit p) => GenePreview(
+  GenePreview _preview(genes.GeneFit fit) => _counts(
+        fit.now,
+        fit.during == null ? null : (event: fit.during!.event, preview: _counts(fit.during!.counts)),
+      );
+
+  GenePreview _counts(genes.GeneCounts p, [({EventId event, GenePreview preview})? during]) => GenePreview(
       helped: p.helped,
       unchanged: p.unchanged,
       hurt: p.hurt,
       helpedRegions: p.helpedRegions,
       hurtRegions: p.hurtRegions,
+      during: during,
     );
 
   /// SOC-2/3 as of the last tick: each population's start-of-tick size and

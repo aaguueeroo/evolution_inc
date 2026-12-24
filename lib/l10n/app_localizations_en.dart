@@ -2036,4 +2036,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get knowledgeTooSlow =>
       'Too slow for this era. Genes can speed it up.';
+
+  @override
+  String genePreviewDuring(String event) {
+    return 'During $event';
+  }
+
+  @override
+  String a11yGenePreviewDuring(
+    String event,
+    String helped,
+    String unchanged,
+    String hurt,
+  ) {
+    return 'During $event: helps $helped, no change $unchanged, hurts $hurt';
+  }
 }

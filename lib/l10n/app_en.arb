@@ -2090,5 +2090,30 @@
       }
     }
   },
-  "knowledgeTooSlow": "Too slow for this era. Genes can speed it up."
+  "knowledgeTooSlow": "Too slow for this era. Genes can speed it up.",
+  "genePreviewDuring": "During {event}",
+  "@genePreviewDuring": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yGenePreviewDuring": "During {event}: helps {helped}, no change {unchanged}, hurts {hurt}",
+  "@a11yGenePreviewDuring": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "helped": {
+        "type": "String"
+      },
+      "unchanged": {
+        "type": "String"
+      },
+      "hurt": {
+        "type": "String"
+      }
+    }
+  }
 }
