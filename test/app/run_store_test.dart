@@ -1,16 +1,19 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:evolution_inc/app/achievements/era_tally.dart';
 import 'package:evolution_inc/app/app_limits.dart';
 import 'package:evolution_inc/app/app_scope.dart';
 import 'package:evolution_inc/app/best_eras.dart';
 import 'package:evolution_inc/app/persistence/repositories.dart';
 import 'package:evolution_inc/app/run_store.dart';
 import 'package:evolution_inc/sim/sim.dart';
+import 'package:evolution_inc/sim/state/run_state.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../ui/test_app.dart';
+import 'achievements/era_harness.dart';
 
 /// A save slot in memory that counts its writes, and can fail them.
 final class CountingSaves implements SaveRepository {
@@ -61,6 +64,7 @@ void main() {
     final s = AppServices(
       content: base.content,
       controller: base.controller,
+      achievements: base.achievements,
       settings: base.settings,
       saves: saves,
       leaderboard: leaderboard ?? MemoryLeaderboardRepository(),
@@ -74,6 +78,9 @@ void main() {
   }
 
   String saveOf(AppServices s) => jsonEncode(s.controller.simulation!.toSave());
+
+  /// The run in the slot, without the era's tally.
+  String savedRun(CountingSaves saves) => jsonEncode({...saves.saved!}..remove('eraTally'));
 
   test('autosaves on every new epoch and when the app leaves the foreground, not before placement', () async {
     final (s, saves) = await placed();
@@ -105,6 +112,7 @@ void main() {
     s.controller.advance(perEpoch * 3);
     await s.runs.save();
     final atAutosave = saveOf(s);
+    s.runs.dispose(); // killed: nothing more reaches the slot
     s.controller
       ..play()
       ..advance(7); // lost with the kill
@@ -114,6 +122,7 @@ void main() {
     final reopened = AppServices(
       content: base.content,
       controller: base.controller,
+      achievements: base.achievements,
       settings: base.settings,
       saves: saves,
       leaderboard: MemoryLeaderboardRepository(),
@@ -134,7 +143,7 @@ void main() {
     s.controller.advance(perEpoch + 5);
     final now = saveOf(s);
     await s.runs.saveAndClose();
-    expect(jsonEncode(saves.saved), now);
+    expect(savedRun(saves), now);
     expect(s.controller.simulation, isNull);
     expect(s.runs.saved.value, isA<ReadySave>());
     s.runs.resumeSaved();
@@ -145,24 +154,24 @@ void main() {
     final (s, saves) = await placed();
     s.controller.advance(perEpoch);
     await s.runs.save();
-    final good = jsonEncode(saves.saved);
+    final good = savedRun(saves);
     saves.full = true;
     s.controller.advance(perEpoch);
     await s.runs.save();
     expect(s.runs.failedAutosaves.value, greaterThan(0));
-    expect(jsonEncode(saves.saved), good);
+    expect(savedRun(saves), good);
     saves.full = false;
     final failures = s.runs.failedAutosaves.value;
     await s.runs.save();
     expect(s.runs.failedAutosaves.value, failures);
-    expect(jsonEncode(saves.saved), saveOf(s));
+    expect(savedRun(saves), saveOf(s));
   });
 
   test('Save and quit that fails keeps the run open; quitting anyway offers the last good save', () async {
     final (s, saves) = await placed();
     s.controller.advance(perEpoch);
     await s.runs.save();
-    final good = jsonEncode(saves.saved);
+    final good = savedRun(saves);
     saves.full = true;
     s.controller.advance(5);
     expect(await s.runs.saveAndClose(), isFalse);
@@ -181,6 +190,7 @@ void main() {
     final s = AppServices(
       content: base.content,
       controller: base.controller,
+      achievements: base.achievements,
       settings: base.settings,
       saves: FileSaveRepository(dir),
       leaderboard: MemoryLeaderboardRepository(),
@@ -226,13 +236,25 @@ void main() {
     final major = int.parse(testContent.contentVersion.split('.').first);
     saves.saved = {...saves.saved!, 'contentVersion': '${major + 1}.0.0'};
     await s.runs.check();
-    expect(s.runs.saved.value, isA<IncompatibleSave>());
+    expect(s.runs.saved.value, isA<IncompatibleSave>().having((x) => x.counts, 'counts', isTrue));
     expect(saves.saved, isNull);
     final best = await s.bestEras.load(Difficulty.gentle);
     expect(best, hasLength(1));
     expect(best.single.origin, const OriginId('water'));
     expect(best.single.outcome, isNull);
     expect(best.single.epochsSurvived, greaterThanOrEqualTo(3));
+  });
+
+  test('an incompatible save closed too young is cleared without a place in Best eras, and says so', () async {
+    final (s, saves) = await placed();
+    s.controller.advance(perEpoch);
+    await s.runs.save();
+    final major = int.parse(testContent.contentVersion.split('.').first);
+    saves.saved = {...saves.saved!, 'contentVersion': '${major + 1}.0.0'};
+    await s.runs.check();
+    expect(s.runs.saved.value, isA<IncompatibleSave>().having((x) => x.counts, 'counts', isFalse));
+    expect(saves.saved, isNull);
+    expect(await s.bestEras.load(Difficulty.gentle), isEmpty);
   });
 
   test('Best eras that cannot be written keep the old save for the next start, and it is not unreadable', () async {
@@ -265,7 +287,7 @@ void main() {
 
   test('a finished era goes to Best eras with its rank, and the slot is cleared', () async {
     final (s, saves) = await placed();
-    s.controller.advance(perEpoch * 2);
+    s.controller.advance(perEpoch * 3 + 1);
     await s.runs.save();
     expect(saves.saved, isNotNull);
     s.controller.submit(const EndRun());
@@ -283,13 +305,56 @@ void main() {
 
   test('a new era over a saved run ends it and scores it', () async {
     final (s, saves) = await placed();
-    s.controller.advance(perEpoch * 2);
+    s.controller.advance(perEpoch * 3 + 1);
     await s.runs.saveAndClose();
     await s.runs.replaceSaved();
     expect(saves.saved, isNull);
     expect(s.runs.saved.value, isA<NoSave>());
     final best = await s.bestEras.load(Difficulty.gentle);
     expect(best.single.outcome, RunOutcome.endedByPlayer);
+  });
+
+  test('an era the player closes is ranked from its fourth epoch; one that ends on its own, always', () async {
+    Future<(EraRecord, int?)> closedAfter(int ticks) async {
+      final (s, _) = await placed();
+      s.controller.advance(ticks);
+      s.controller.submit(const EndRun());
+      await Future<void>.delayed(Duration.zero);
+      await s.runs.save();
+      await Future<void>.delayed(Duration.zero);
+      expect(s.runs.lastEraNews!.achievements, isEmpty);
+      return s.runs.lastEra.value!;
+    }
+
+    for (final (ticks, counts) in [(5, false), (perEpoch * 3 - 1, false), (perEpoch * 3, true)]) {
+      final (era, rank) = await closedAfter(ticks);
+      expect(era.counts, counts, reason: 'after $ticks ticks');
+      expect(rank, counts ? 1 : null, reason: 'after $ticks ticks');
+    }
+
+    // Over a young save.
+    final (young, _) = await placed();
+    young.controller.advance(perEpoch);
+    await young.runs.saveAndClose();
+    await young.runs.replaceSaved();
+    expect(await young.bestEras.load(Difficulty.gentle), isEmpty);
+
+    final eras = BestEras(MemoryLeaderboardRepository());
+    EraRecord early(RunOutcome? outcome) => EraRecord(
+          score: 10,
+          tier: Tier.extinct,
+          maxStage: Stage.cells,
+          epochsSurvived: 1,
+          peakPopulation: 5,
+          origin: const OriginId('air'),
+          difficulty: Difficulty.gentle,
+          seed: 1,
+          contentVersion: '1.0.0',
+          endedAt: DateTime.utc(2026),
+          outcome: outcome,
+        );
+    expect(await eras.record(early(RunOutcome.extinct)), 1);
+    expect(await eras.record(early(null)), isNull, reason: 'a save that cannot continue');
   });
 
   test('a saved run that cannot be replaced can still continue; trying again scores it once', () async {
@@ -342,11 +407,54 @@ void main() {
     expect(await eras.load(Difficulty.normal), isEmpty);
   });
 
+  test('killed after Best eras is written and before the slot is cleared: the era is recorded once', () async {
+    final (s, saves) = await placed();
+    s.controller.advance(perEpoch * 3 + 1);
+    await s.runs.save();
+    final slot = saves.saved;
+    s.controller.submit(const EndRun());
+    await Future<void>.delayed(Duration.zero);
+    final first = s.runs.lastEra.value!.$1;
+    s.runs.dispose();
+
+    /// The app again over the same files, with the slot as the kill left it.
+    Future<AppServices> reopened(Map<String, Object?>? slot) async {
+      saves.saved = slot;
+      final again = testServices(saves: saves, leaderboard: s.leaderboard);
+      await again.runs.start();
+      return again;
+    }
+
+    // Continue, and a longer end.
+    final again = await reopened(slot);
+    again.runs.resumeSaved();
+    again.controller
+      ..advance(perEpoch)
+      ..submit(const EndRun());
+    await Future<void>.delayed(Duration.zero);
+    expect(again.runs.lastEra.value!.$2, 1);
+    final kept = (await again.bestEras.loadAll()).single;
+    expect(kept.epochsSurvived, first.epochsSurvived + 1, reason: 'the era as the player ended it');
+
+    // New era over the save, and an update the save doesn't survive.
+    await (await reopened(slot)).runs.replaceSaved();
+    expect(await again.bestEras.loadAll(), hasLength(1));
+    final major = int.parse(testContent.contentVersion.split('.').first);
+    await reopened({...slot!, 'contentVersion': '${major + 1}.0.0'});
+    expect(await again.bestEras.loadAll(), hasLength(1));
+
+    // Another world of the same origin and level is another era.
+    await again.bestEras.record(EraRecord.fromJson({...first.toJson(), 'seed': first.seed + 1}));
+    expect(await again.bestEras.loadAll(), hasLength(2));
+  });
+
   test('an era this version cannot read stays in the file, out of the list', () async {
     final newer = {'score': 9000, 'difficulty': 'nightmare'};
     final repository = MemoryLeaderboardRepository()..entries = [newer];
     final (s, _) = await placed();
-    s.controller.submit(const EndRun());
+    s.controller
+      ..advance(perEpoch * 3 + 1)
+      ..submit(const EndRun());
     await Future<void>.delayed(Duration.zero);
     final eras = BestEras(repository);
     expect(await eras.record(s.runs.lastEra.value!.$1), 1);
@@ -361,6 +469,47 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     final stored = s.runs.lastEra.value!.$1.toJson()..remove('difficulty');
     expect(EraRecord.fromJson(stored).difficulty, Difficulty.gentle);
+  });
+
+  test('an era keeps what the next stage needed and what it had of it; an older one says nothing', () async {
+    final (s, _) = await placed();
+    s.controller
+      ..advance(perEpoch * 3 + 1)
+      ..submit(const EndRun());
+    await Future<void>.delayed(Duration.zero);
+    final era = s.runs.lastEra.value!.$1;
+    final stored = EraRecord.fromJson((await s.bestEras.loadAll()).single.toJson());
+    final b = testContent.balance;
+    final settled = s.controller.snapshot.value!.regions
+        .where((r) => r.populations.any((p) => p.species == SpeciesId.player && p.settled))
+        .length;
+    expect([for (final n in stored.needs) (n.kind, n.required, n.current)], [
+      (StageCheckKind.population, b.pComplex, era.peakPopulation),
+      (StageCheckKind.settledRegions, b.complexRegions, settled),
+    ]);
+    expect(EraRecord.fromJson(stored.toJson()..remove('needs')).needs, isEmpty);
+
+    // Knowledge shrinks when cohesion fails: the era's most is what counts.
+    final society = StagedEra();
+    void knowing(double k) {
+      society.state
+        ..stage = Stage.society
+        ..society = SocietyState(status: SocietyStatus.values.first, cohesion: 1, knowledge: k);
+      society.see();
+    }
+
+    knowing(b.kCiv * 0.8);
+    knowing(b.kCiv * 0.3);
+    final tally = EraTally.fromJson(society.observer.tally!.toJson());
+    society.end(RunOutcome.endedByPlayer);
+    EraRecord record(double? knowledge) => EraRecord.ended(
+      society.sim.snapshot,
+      contentVersion: '1.0.0',
+      endedAt: DateTime.utc(2026),
+      knowledge: knowledge,
+    );
+    expect(record(tally.knowledge).needs.single.current, closeTo(b.kCiv * 0.8, 1e-9));
+    expect(record(null).needs, isEmpty, reason: 'an era that did not keep it');
   });
 
   test('a played era keeps its story and timeline through Best eras', () async {

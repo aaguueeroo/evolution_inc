@@ -891,22 +891,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String summaryFacts(String origin, String seed, int genes) {
+  String summaryFacts(
+    String origin,
+    String difficulty,
+    String seed,
+    int genes,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       genes,
       locale: localeName,
       other: '$genes genes',
       one: '1 gene',
     );
-    return '$origin · seed $seed · $_temp0';
+    return '$origin · $difficulty · seed $seed · $_temp0';
   }
 
   @override
-  String get summaryNewBest => 'Your best era yet.';
+  String summaryNewBest(String difficulty) {
+    return 'Your best $difficulty era yet.';
+  }
 
   @override
-  String summaryRank(String rank) {
-    return 'Number $rank in Best eras.';
+  String summaryRank(String rank, String difficulty) {
+    return 'Number $rank in Best eras, $difficulty.';
   }
 
   @override
@@ -930,8 +937,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get leaderboardEmpty =>
-      'Finish an era and your score will appear here.';
+  String leaderboardEmpty(String difficulty) {
+    return 'Finish an era on $difficulty and your score will appear here.';
+  }
 
   @override
   String get leaderboardNewRun => 'Start an era';
@@ -1447,8 +1455,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get summaryCauseOther => 'it lost its last population';
 
   @override
-  String summaryFactsShort(String origin, String seed) {
-    return '$origin · seed $seed';
+  String summaryFactsShort(String origin, String difficulty, String seed) {
+    return '$origin · $difficulty · seed $seed';
   }
 
   @override
@@ -1657,4 +1665,335 @@ class AppLocalizationsEn extends AppLocalizations {
   String a11yGeneAffordable(String cost) {
     return '$cost EP, you can develop it';
   }
+
+  @override
+  String summaryMissingComplex(String population, String regions, String peak) {
+    return 'Complex life needs $population across $regions regions. Your peak was $peak.';
+  }
+
+  @override
+  String summaryMissingRegions(String population, String regions) {
+    return 'Complex life needs $population across $regions regions at the same time.';
+  }
+
+  @override
+  String summaryMissingSociety(String needs) {
+    return 'Missing for a society: $needs.';
+  }
+
+  @override
+  String summaryNeed(String trait, String level) {
+    return '$trait $level';
+  }
+
+  @override
+  String summaryNeedPartial(String trait, String level, String current) {
+    return '$trait $level (you had $current)';
+  }
+
+  @override
+  String summaryMissingCivilization(String pct) {
+    return 'Knowledge reached $pct of what a civilization needs.';
+  }
+
+  @override
+  String a11yLeaderboardLevel(String level, String selected) {
+    String _temp0 = intl.Intl.selectLogic(selected, {
+      'true': ', selected',
+      'other': '',
+    });
+    return 'Difficulty, $level$_temp0';
+  }
+
+  @override
+  String leaderboardEmptyOrigin(String origin, String difficulty) {
+    return 'No $origin eras on $difficulty yet. Finish one and it will appear here.';
+  }
+
+  @override
+  String a11yLeaderboardFilter(String origin, String selected) {
+    String _temp0 = intl.Intl.selectLogic(selected, {
+      'true': ', selected',
+      'other': '',
+    });
+    return '$origin eras$_temp0';
+  }
+
+  @override
+  String a11yNotebook(String hasNew) {
+    String _temp0 = intl.Intl.selectLogic(hasNew, {
+      'true': ', new entries',
+      'other': '',
+    });
+    return 'Notebook$_temp0';
+  }
+
+  @override
+  String get notebookAchievements => 'Achievements';
+
+  @override
+  String get notebookGenes => 'Genes';
+
+  @override
+  String get notebookWorld => 'World';
+
+  @override
+  String a11yNotebookTab(
+    String name,
+    String done,
+    String total,
+    String hasNew,
+    String selected,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(hasNew, {
+      'true': ', new entries',
+      'other': '',
+    });
+    String _temp1 = intl.Intl.selectLogic(selected, {
+      'true': ', selected',
+      'other': '',
+    });
+    return '$name, $done of $total$_temp0$_temp1';
+  }
+
+  @override
+  String a11yNotebookGroup(String name, String done, String total) {
+    return '$name, $done of $total';
+  }
+
+  @override
+  String get notebookOrigins => 'Origins';
+
+  @override
+  String get notebookRivals => 'Rivals';
+
+  @override
+  String get notebookEvents => 'Events';
+
+  @override
+  String get notebookNoted => 'Noted';
+
+  @override
+  String get notebookNew => 'new';
+
+  @override
+  String get notebookNotYet => 'Not yet';
+
+  @override
+  String get notebookHard => 'hard';
+
+  @override
+  String get notebookHidden => 'Hidden achievement';
+
+  @override
+  String get notebookHiddenHelp => 'It will show itself when it happens.';
+
+  @override
+  String get notebookDate => 'Date';
+
+  @override
+  String get notebookOrigin => 'Origin';
+
+  @override
+  String get notebookDifficulty => 'Difficulty';
+
+  @override
+  String get notebookEpoch => 'Epoch';
+
+  @override
+  String get notebookFromRecords => 'From your earlier eras';
+
+  @override
+  String notebookProgressOrigins(String n, String total) {
+    return '$n of $total origins';
+  }
+
+  @override
+  String notebookProgressGenes(String n, String total) {
+    return '$n of $total genes';
+  }
+
+  @override
+  String notebookProgressHarsh(String n, String total) {
+    return '$n of $total origins on Harsh';
+  }
+
+  @override
+  String a11yAchievement(
+    String name,
+    String earned,
+    String isNew,
+    String hard,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(earned, {
+      'true': ', noted',
+      'other': ', not yet',
+    });
+    String _temp1 = intl.Intl.selectLogic(isNew, {
+      'true': ', new',
+      'other': '',
+    });
+    String _temp2 = intl.Intl.selectLogic(hard, {
+      'true': ', hard',
+      'other': '',
+    });
+    return '$name$_temp0$_temp1$_temp2';
+  }
+
+  @override
+  String get notebookFirst => 'First time';
+
+  @override
+  String get notebookGeneSeen => 'Not developed yet';
+
+  @override
+  String notebookGrowsFrom(String genes) {
+    return 'Grows from $genes.';
+  }
+
+  @override
+  String notebookGrowsFromMore(String genes) {
+    return 'Grows from $genes and another gene.';
+  }
+
+  @override
+  String get notebookCombination => 'Combination gene';
+
+  @override
+  String a11yNotebookGene(
+    String gene,
+    String trait,
+    String developed,
+    String isNew,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(developed, {
+      'true': 'developed',
+      'other': 'not developed yet',
+    });
+    String _temp1 = intl.Intl.selectLogic(isNew, {
+      'true': ', new',
+      'other': '',
+    });
+    return '$gene, $trait, $_temp0$_temp1';
+  }
+
+  @override
+  String get a11yNotebookUnknownGene => 'Gene not found yet';
+
+  @override
+  String get notebookFarthest => 'Farthest stage reached';
+
+  @override
+  String get notebookNotPlayed => 'Nothing noted yet';
+
+  @override
+  String get notebookOriginUnknownHelp =>
+      'It\'s noted when you reach Complex life with this origin.';
+
+  @override
+  String get notebookRivalUnknown => 'Rival';
+
+  @override
+  String get notebookRivalUnknownHelp =>
+      'Other species reach your world as the era goes on.';
+
+  @override
+  String get notebookCategoryClimate => 'Climate';
+
+  @override
+  String get notebookCategoryFood => 'Food';
+
+  @override
+  String get notebookCategoryDisaster => 'Disaster';
+
+  @override
+  String get notebookCategoryRoute => 'Route';
+
+  @override
+  String get notebookCategoryDisease => 'Disease';
+
+  @override
+  String get notebookCategoryCosmic => 'Sky';
+
+  @override
+  String get notebookEventUnknownHelp =>
+      'It\'s noted when it happens in an era of yours.';
+
+  @override
+  String a11yNotebookEntry(String name, String noted, String isNew) {
+    String _temp0 = intl.Intl.selectLogic(noted, {
+      'true': '',
+      'other': ', not noted yet',
+    });
+    String _temp1 = intl.Intl.selectLogic(isNew, {
+      'true': ', new entry',
+      'other': '',
+    });
+    return '$name$_temp0$_temp1';
+  }
+
+  @override
+  String get notebookEmptyTitle => 'Nothing noted yet';
+
+  @override
+  String get notebookEmptyBody =>
+      'What your species does and meets is written here, era after era. Tap any mark to read about it.';
+
+  @override
+  String get notebookRecovered =>
+      'Your notebook couldn\'t be read. This is what was recovered.';
+
+  @override
+  String newsNoted(String name) {
+    return 'Noted: $name';
+  }
+
+  @override
+  String newsNotedMore(String name, String n) {
+    return 'Noted: $name and $n more';
+  }
+
+  @override
+  String get summaryNewHere => 'Noted in this era';
+
+  @override
+  String summaryNewEntries(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n new entries in your notebook',
+      one: '1 new entry in your notebook',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get summaryOpenNotebook => 'Open the notebook';
+
+  @override
+  String get summaryPartsTitle => 'How the score adds up';
+
+  @override
+  String summaryNudge(String name) {
+    return 'To try: $name.';
+  }
+
+  @override
+  String summaryTooShort(String n) {
+    return 'Not in Best eras: you closed it before epoch $n.';
+  }
+
+  @override
+  String summaryAgain(String origin) {
+    return '$origin again';
+  }
+
+  @override
+  String a11ySummaryAgain(String origin, String difficulty) {
+    return '$origin again, $difficulty, choose where life begins';
+  }
+
+  @override
+  String get titleSaveIncompatibleShort =>
+      'Your saved era is from an older version and can\'t continue. You can start a new one.';
 }

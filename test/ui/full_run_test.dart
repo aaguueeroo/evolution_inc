@@ -41,7 +41,6 @@ void main() {
         settings: const AppSettings(
           reduceMotion: ReduceMotionSetting.on,
           tutorialSeen: {1, 2, 3, 4, 5, 6},
-          lastDifficulty: Difficulty.gentle, // the only level Best eras lists until it has its tabs (08 §6.11)
         ),
         map: true,
       );
@@ -82,16 +81,14 @@ void main() {
       expect(find.byType(SummaryView), findsOneWidget);
       expect(find.byType(GameScreen, skipOffstage: false), findsNothing, reason: 'the summary replaced the game');
       expect(find.text('Score'), findsOneWidget);
-      await scrollTo(tester, find.text('Your best era yet.'));
+      expect(find.text('Your best Normal era yet.'), findsOneWidget);
       expect(s.runs.saved.value, isA<NoSave>());
 
-      await scrollTo(tester, find.text('Best eras'));
       await tester.tap(find.text('Best eras'));
       await settle(tester);
       expect(find.byType(LeaderboardRow), findsOneWidget);
       await tester.tap(find.byTooltip('Back'));
       await settle(tester);
-      await scrollTo(tester, find.text('Back to title'));
       await tester.tap(find.text('Back to title'));
       await settle(tester);
       expect(find.text('Seed a world. Guide its genes. Let nature decide.'), findsOneWidget);

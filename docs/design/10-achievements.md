@@ -1,7 +1,7 @@
 ---
 type: design
 document: D10 achievements and field notebook
-status: ready for design and build (CR-20, 2026-12-24); names and descriptions reviewed by the writer, screen texts in 07 §18 (2026-12-24)
+status: logic built, screens not (CR-20, 2026-12-24); names and descriptions reviewed by the writer, screen texts in 07 §18 (2026-12-24)
 owner: Game Systems Designer
 date: 2026-12-24
 inputs:
@@ -119,7 +119,7 @@ In content order, which is the curve and the order on screen: **6 first** (1–6
 
 Left out on purpose: collecting bonuses on the map (tapping is not a way to play, and the accessibility setting collects them alone), playing N eras or buying N genes (grind), free mutations (a chance offer), going extinct (a worse play for its own sake), scores (Best eras does that).
 
-`lighter_again` and `two_seasons` look at the trait, not at one gene: with two Cold resistance genes, dropping either counts.
+`lighter_again` and `two_seasons` look at the trait, not at one gene: with two Cold resistance genes, dropping either counts. They don't ask for the gene to be there all through the event, either: developed, dropped before it, developed again after it and dropped once more also counts. Accepted: it costs more than doing it right.
 
 ## 4. The field notebook
 
@@ -151,7 +151,7 @@ A written entry shows what the game already has for it (icon, name, flavor or de
 
 **An era the player closes counts for Best eras from its fourth epoch.** This settles QA's finding that an era ended in epoch 1 is ranked.
 
-**RANK-1.** An era enters Best eras when it ended on its own (`extinct`, `era_end`), or when `epochsSurvived ≥ MIN_ERA_EPOCHS`, **3**. That covers «End the era», New era over a save, and a save that can't continue (no outcome). `MIN_ERA_EPOCHS` lives with `leaderboardSize` in `lib/app/app_limits.dart`.
+**RANK-1.** An era enters Best eras when it ended on its own (`extinct`, `era_end`), or when the player closed it after epoch `MIN_ERA_EPOCHS`, **3**: from the moment epoch 4 begins, as the game shows it. That covers «End the era», New era over a save, and a save that can't continue (no outcome, nor last epoch: there, `epochsSurvived ≥ MIN_ERA_EPOCHS`). `MIN_ERA_EPOCHS` lives with `leaderboardSize` in `lib/app/app_limits.dart`.
 
 - Why 3: Complex life, the first thing worth ranking, comes during the fourth epoch, never earlier in any script measured.
 - The summary of such an era still shows its score; in place of the rank it says why it isn't ranked (§7.2).
@@ -342,7 +342,7 @@ Needs CR-08 merged (`Difficulty` in the snapshot, the outcome and `EraRecord`).
 | `lib/l10n/` | The texts of §7 (after the writer) |
 | Docs | `02-architecture.md` §11.1 (`eraTally`), §13.2 (the hook), §14 (the new store); `summary-and-leaderboard.md` (RANK-1) |
 
-No change in `lib/sim/`.
+No change in `lib/sim/`, beyond exporting `logSize` from `sim.dart` (ACH-7).
 
 ## 11. Tests
 

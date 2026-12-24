@@ -169,19 +169,22 @@ void main() {
     expect(await s.bestEras.load(Difficulty.gentle), hasLength(1));
   });
 
-  testWidgets('a save from an incompatible version says its score is in Best eras', (tester) async {
+  for (final (epochs, ranked) in [(3, true), (1, false)]) {
+    testWidgets('a save from an incompatible version, from epoch ${epochs + 1}, says whether its score is in Best eras', (tester) async {
     final s = testServices(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on));
     s.controller
       ..newRun(const OriginId('fire'), Difficulty.gentle)
       ..submit(PlaceLife(s.controller.snapshot.value!.startRegions.first.region))
-      ..advance(perEpoch * 2);
+      ..advance(perEpoch * epochs + 1);
     final major = int.parse(testContent.contentVersion.split('.').first);
     await s.saves.write({...s.controller.simulation!.toSave(), 'contentVersion': '${major + 1}.0.0'});
     s.controller.close();
     await tester.pumpWidget(EvolutionIncApp(services: s));
     await tester.pumpAndSettle();
-    expect(find.text("Your saved era is from an older version and can't continue. Its score is in Best eras."), findsOneWidget);
+    final next = ranked ? 'Its score is in Best eras.' : 'You can start a new one.';
+    expect(find.text("Your saved era is from an older version and can't continue. $next"), findsOneWidget);
     expect(find.text('Continue'), findsNothing);
-    expect((await s.bestEras.load(Difficulty.gentle)).single.origin, const OriginId('fire'));
+    expect((await s.bestEras.load(Difficulty.gentle)).map((e) => e.origin), [if (ranked) const OriginId('fire')]);
   });
+  }
 }

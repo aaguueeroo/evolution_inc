@@ -397,6 +397,9 @@ final class StageCheck {
   final TraitId? trait;
 
   bool get met => current >= required;
+
+  /// The same need, for a player who had [current] of it.
+  StageCheck having(double current) => StageCheck(kind: kind, required: required, current: current, trait: trait);
 }
 
 final class StageProgressView {

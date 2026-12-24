@@ -28,14 +28,24 @@ final class ClockState {
   int get hashCode => Object.hash(paused, speed);
 }
 
+/// Sees every step and command of the era in play, in order, before anything
+/// is published: a frame can run several steps, and an autosave follows the
+/// published events.
+abstract interface class StepObserver {
+  /// A new run awaits placement.
+  void eraBegan(OriginId origin);
+  void observe(StepResult r);
+}
+
 final class GameController {
-  GameController({required this.content, required this.seeds, required this.ticks, required this.settings})
+  GameController({required this.content, required this.seeds, required this.ticks, required this.settings, this.observer})
       : _scheduler = TickScheduler(tickSeconds: content.balance.tickSeconds);
 
   final ContentCatalog content;
   final SeedSource seeds;
   final TickSource ticks;
   final TickScheduler _scheduler;
+  final StepObserver? observer;
 
   /// Read before each tick: `collectPickups`.
   final ValueListenable<AppSettings> settings;
@@ -65,6 +75,7 @@ final class GameController {
     ticks.stop();
     this.origin = origin;
     _sim = Simulation.newRun(content, NewRunParams(origin: origin, difficulty: difficulty, seed: seed ?? seeds.nextSeed()));
+    observer?.eraBegan(origin);
     clock.value = const ClockState();
     snapshot.value = _sim!.snapshot;
   }
@@ -80,7 +91,7 @@ final class GameController {
 
   /// Applies [command] at once, paused or not (OI-26), and publishes.
   StepResult submit(Command command) {
-    final r = _sim!.submit(command);
+    final r = _observed(_sim!.submit(command));
     _answeringPlayer = true;
     try {
       _publish(r.snapshot, r.events);
@@ -115,12 +126,17 @@ final class GameController {
     if (sim.snapshot.status != RunStatus.running) _stopClock();
   }
 
+  StepResult _observed(StepResult r) {
+    observer?.observe(r);
+    return r;
+  }
+
   /// Runs up to [steps] ticks and publishes once.
   void _runSteps(Simulation sim, int steps) {
     final events = <SimEvent>[];
     for (var i = 0; i < steps && sim.snapshot.status == RunStatus.running; i++) {
       if (settings.value.collectPickups) events.addAll(_collectFading(sim));
-      events.addAll(sim.step().events);
+      events.addAll(_observed(sim.step()).events);
     }
     _publish(sim.snapshot, events);
   }
@@ -130,7 +146,7 @@ final class GameController {
   /// logged like taps, so replay needs no setting.
   List<SimEvent> _collectFading(Simulation sim) => [
         for (final p in sim.snapshot.pickups)
-          if (p.kind == PickupKind.naturalSelection && p.ticksLeft == 1) ...sim.submit(CollectPickup(p.id)).events,
+          if (p.kind == PickupKind.naturalSelection && p.ticksLeft == 1) ..._observed(sim.submit(CollectPickup(p.id))).events,
       ];
 
   /// Runs [ticks] ticks at once and publishes the result (debug preview,

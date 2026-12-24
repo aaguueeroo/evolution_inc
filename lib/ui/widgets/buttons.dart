@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../sounds.dart';
 
@@ -34,15 +35,18 @@ final class PrimaryButton extends StatelessWidget {
 }
 
 final class SecondaryButton extends StatelessWidget {
-  const SecondaryButton({super.key, required this.label, required this.onPressed, this.sound = SoundCue.tap});
+  const SecondaryButton({super.key, required this.label, required this.onPressed, this.icon, this.sound = SoundCue.tap});
 
   final String label;
+
+  /// Before the label.
+  final GameIcon? icon;
   final VoidCallback? onPressed;
   final SoundCue? sound;
 
   @override
   Widget build(BuildContext context) =>
-      OutlinedButton(onPressed: context.withSound(onPressed, sound), child: Text(label, textAlign: TextAlign.center));
+      OutlinedButton(onPressed: context.withSound(onPressed, sound), child: _IconLabel(label, icon));
 }
 
 /// Ends or loses something for good.
@@ -83,9 +87,12 @@ final class ButtonPair extends StatelessWidget {
 }
 
 final class AppTextButton extends StatelessWidget {
-  const AppTextButton({super.key, required this.label, required this.onPressed, this.destructive = false, this.sound = SoundCue.tap});
+  const AppTextButton({super.key, required this.label, required this.onPressed, this.icon, this.destructive = false, this.sound = SoundCue.tap});
 
   final String label;
+
+  /// Before the label.
+  final GameIcon? icon;
   final VoidCallback? onPressed;
   final SoundCue? sound;
   final bool destructive;
@@ -94,6 +101,29 @@ final class AppTextButton extends StatelessWidget {
   Widget build(BuildContext context) => TextButton(
         onPressed: context.withSound(onPressed, sound),
         style: destructive ? TextButton.styleFrom(foregroundColor: AppColors.danger) : null,
-        child: Text(label),
+        child: _IconLabel(label, icon),
       );
+}
+
+final class _IconLabel extends StatelessWidget {
+  const _IconLabel(this.label, this.icon);
+
+  final String label;
+  final GameIcon? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(label, textAlign: TextAlign.center);
+    if (icon case final icon?) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GameIconView(icon, color: AppColors.textPrimary, size: 20),
+          const SizedBox(width: AppSpace.s - 2),
+          Flexible(child: text),
+        ],
+      );
+    }
+    return text;
+  }
 }

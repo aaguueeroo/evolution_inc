@@ -10,6 +10,18 @@ import 'context_ext.dart';
 /// How a screen reader reads a line whose parts are set apart with «·».
 String spoken(String line) => line.replaceAll(RegExp(r'\s· '), ', ');
 
+/// [text] with [strong], which it contains, in semibold.
+TextSpan withStrong(String text, String strong) {
+  final at = text.indexOf(strong);
+  return TextSpan(
+    children: [
+      TextSpan(text: text.substring(0, at)),
+      TextSpan(text: strong, style: const TextStyle(fontWeight: FontWeight.w600)),
+      TextSpan(text: text.substring(at + strong.length)),
+    ],
+  );
+}
+
 final class Names {
   Names(BuildContext context)
       : _content = context.services.content,

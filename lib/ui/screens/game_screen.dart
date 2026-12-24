@@ -10,6 +10,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../app/achievements/achievement_defs.dart' show AchievementDef;
 import '../../app/game_controller.dart';
 import '../../app/map_controller.dart';
 import '../../app/tutorial.dart';
@@ -33,6 +34,7 @@ import '../routes.dart';
 import '../sounds.dart';
 import '../widgets/game_frame.dart';
 import '../widgets/map_first.dart';
+import '../widgets/notebook_marks.dart';
 import '../widgets/reading_order.dart';
 import '../widgets/side_panel.dart';
 
@@ -50,6 +52,7 @@ final class GameScreen extends StatefulWidget {
 final class _GameScreenState extends State<GameScreen> {
   final NewsQueue _news = NewsQueue();
   StreamSubscription<SimEvent>? _events;
+  StreamSubscription<List<AchievementDef>>? _earned;
   LogMark _logMark = LogMark.none;
 
   /// Genes within reach the player has seen (the Genes badge counts new ones).
@@ -99,6 +102,7 @@ final class _GameScreenState extends State<GameScreen> {
       ..playerMoves.addListener(_onMapMoved);
     _failedAutosaves = s.runs.failedAutosaves..addListener(_onSaveFailed);
     _events = s.controller.events.listen(_onEvent);
+    _earned = s.achievements.earned.listen(_onEarned);
     _logMark = LogMark.of(visibleLog(s.controller.snapshot.value?.log ?? const []));
     // Beat 1 on a first run: the population just placed (the game waits,
     // paused, from placement).
@@ -402,11 +406,26 @@ final class _GameScreenState extends State<GameScreen> {
       ..playerMoves.removeListener(_onMapMoved);
     _failedAutosaves.removeListener(_onSaveFailed);
     _events?.cancel();
+    _earned?.cancel();
     _stageTimer?.cancel();
     _epTimer?.cancel();
     if (_beatRegions.isNotEmpty) _map.highlight.value = MapHighlight.none;
     _news.dispose();
     super.dispose();
+  }
+
+  /// «Noted: Whole Era and 2 more» (08 §6.16).
+  void _onEarned(List<AchievementDef> earned) {
+    if (!mounted) return;
+    final first = earned.first;
+    final name = context.tr(first.name);
+    _news.add(NewsItem(
+      kind: 'noted:${first.id}',
+      mark: AchievementMark(first, earned: true, size: AppSize.markNews),
+      text: earned.length == 1 ? context.l10n.newsNoted(name) : context.l10n.newsNotedMore(name, '${earned.length - 1}'),
+      strong: name,
+      quiet: true,
+    ));
   }
 
   void _onEvent(SimEvent e) {
@@ -648,6 +667,7 @@ final class _GameScreenState extends State<GameScreen> {
       // summary replaces the game itself and back can't return to it.
       final game = ModalRoute.of(context);
       Navigator.of(context).popUntil((route) => route == game);
+      _map.showEnded();
       Routes.summary(context);
     });
   }

@@ -893,6 +893,8 @@ One slot: `<app documents>/saves/current_run.json`, written atomically (write `c
 
 Example values are illustrative, not content: tick 734 with 60 ticks per epoch is epoch 12, so the ice age warned at the boundary of epoch 12 starts at 13. `ticksPerEpoch` is stored only to detect a time-constant change on load (§11.3). `deck` holds every deck event's draw count and the epoch its cooldown ends (spec EVT-2). Each population also keeps its last tick's results (`last`: fed ratio, food by source, causes) and `player.epIncome` the last tick's EP by source: no rule reads them, but a resumed run then shows the same sheets before its first tick. There is no pending-command field: commands are applied when submitted (§6.1). The state is small (well under 50 KB).
 
+The app adds one more key when it writes the file, `eraTally` (`RunStore`, 10-achievements.md §6): what the achievements remember of the era. The engine ignores it, it isn't part of this schema, and a save without it still loads.
+
 ### 11.2 Schema versions
 
 `schemaVersion` changes only when the save shape changes. `app/persistence/save_migrator.dart` holds one pure function per step (`v1 → v2`, `v2 → v3`, …), applied in order on load; old steps are never edited. New fields are added with defaults; nothing a released version wrote is renamed or removed (compatibility rule).
@@ -947,8 +949,9 @@ Two steps, because the two changes ship in different phases; if they ship togeth
 - `submit(command)`: forwards to `Simulation.submit`, which applies it at once whether the clock runs or is paused (team-lead decision OI-26), then publishes the returned snapshot and events. A gene bought while paused shows as developing at once.
 - Automatic collection (CR-07, setting `collectPickups`, off by default, read from the injected `SettingsController`): before **each** `step()`, not once per frame, the controller submits `CollectPickup` for every natural-selection pickup with `ticksLeft == 1`. New-region pickups need nothing: they collect themselves. The commands are logged like taps, so replay needs no setting.
 - Time: wall-clock dates (leaderboard `endedAt`) come from the injected `Clock`. With `SeedSource`, `Clock`, `TickSource` and the repositories injected, the controller is fully testable without real time or randomness.
+- Observer (CR-20): an optional `StepObserver` sees every `StepResult`, of each `submit` (automatic collection included) and each `step()` inside a frame, before anything is published. The app injects `AchievementObserver` (`app/achievements/`); it only reads.
 - After each batch of steps: publishes the last snapshot once, then the events in order.
-- Autosave: on `EpochStarted` and on `AppLifecycleState.paused`/`inactive`. Built as `RunStore` (`app/run_store.dart`), beside the controller: it listens to the controller's events, the app root forwards lifecycle changes to it, and it owns the slot's state for the Title (no save, ready, unreadable, incompatible). Run end: writes the Best eras entry (`app/best_eras.dart`), clears the save. A run awaiting placement is not saved.
+- Autosave: on `EpochStarted` and on `AppLifecycleState.paused`/`inactive`. Built as `RunStore` (`app/run_store.dart`), beside the controller: it listens to the controller's events, the app root forwards lifecycle changes to it, and it owns the slot's state for the Title (no save, ready, unreadable, incompatible). Run end: writes the Best eras entry (`app/best_eras.dart`) if the era counts (RANK-1), clears the save. **Write order:** the notebook is written before each save and before the Best eras entry, so a kill in between plays the last stretch again and never loses what it earned (ACH-5). At start it also gives the notebook what Best eras proves (ACH-6). A run awaiting placement is not saved.
 
 ### 13.3 TickScheduler
 
@@ -967,7 +970,8 @@ Two steps, because the two changes ship in different phases; if they ship togeth
 | Store | Interface | Implementation | Contents |
 |---|---|---|---|
 | Save slot | `SaveRepository` | JSON file in app documents (`path_provider`), atomic write | §11 |
-| Leaderboard | `LeaderboardRepository` | JSON file `leaderboard.json` with `schemaVersion`; top `LEADERBOARD_SIZE` entries by score **for each difficulty level** (spec DIFF-4) | difficulty (missing in older entries: `gentle`), score, tier, maxStage, epochsSurvived, peakPopulation, origin, seed, contentVersion, endedAt (from the injected `Clock`) |
+| Leaderboard | `LeaderboardRepository` | JSON file `leaderboard.json` with `schemaVersion`; top `LEADERBOARD_SIZE` entries by score **for each difficulty level** (spec DIFF-4) | difficulty (missing in older entries: `gentle`), score, tier, maxStage, epochsSurvived, peakPopulation, origin, seed, contentVersion, endedAt (from the injected `Clock`), what the next stage needed and what the era had of it (`needs`; missing in older entries). One entry per run (seed, origin, difficulty): an era ended again after a kill replaces itself |
+| Field notebook | `NotebookRepository` | JSON file `notebook.json` with `schemaVersion`, atomic write; the file before it stays as `notebook.bak.json`, and one that can't be read is put aside as `notebook.unreadable.json` | achievements earned, genes, origins, rivals and events met, when it was last opened, the last nudge (10-achievements.md §6) |
 | Settings | `SettingsRepository` | `shared_preferences` | language, reduce motion, haptics, tutorial done, collect pickups automatically, last difficulty chosen |
 
 Each interface has an in-memory fake for tests. Stored files carry a `schemaVersion` and are read by migrators, so files from older versions keep loading.

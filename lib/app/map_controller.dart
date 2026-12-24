@@ -151,6 +151,13 @@ final class MapController {
   /// A tap on a bonus: it selects nothing and closes nothing.
   void tapPickup(int id) => pickup.value = (id, (pickup.value?.$2 ?? 0) + 1);
 
+  /// The era ended: the whole world, with nothing picked or lit.
+  void showEnded() {
+    selected.value = null;
+    highlight.value = MapHighlight.none;
+    moveCamera(const ShowWholeWorld());
+  }
+
   void reset() {
     selected.value = null;
     highlight.value = MapHighlight.none;

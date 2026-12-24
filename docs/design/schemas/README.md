@@ -89,6 +89,6 @@ Each content file starts with `"$schema": "../../docs/design/schemas/<file>.sche
 | A-05 | Content order is `first`, then `middle`, then `hard`; 5 or 6 are `first`, and none of those is hidden or has an `era` filter. |
 | A-06 | A `notebook` condition stands alone: moment `any`, no `era` filter, no other condition. |
 | A-07 | Names ≤ 20 characters and unique per language; descriptions ≤ 90; both languages present. |
-| A-08 | An `origin` filter and `include` name what the description names (by eye, writer's review: a renamed region or origin changes these texts too). |
+| A-08 | An `origin` filter and `include` name what the description names, by the name each language gives it (so renaming a region or origin fails here until these texts change too). |
 
 What validation cannot check and the batch simulator measures instead (phase 2 balance report): no origin stronger (E6), no single winning build (E7), decision rhythm (E3), skill matters (E5).

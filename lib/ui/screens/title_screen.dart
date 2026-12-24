@@ -94,14 +94,25 @@ final class _Column extends StatelessWidget {
                           SecondaryButton(label: newEra, onPressed: start),
                         ],
                       UnreadableSave() => [_SaveProblem(l10n.titleSaveError), PrimaryButton(label: newEra, onPressed: start)],
-                      IncompatibleSave() => [_SaveProblem(l10n.titleSaveIncompatible), PrimaryButton(label: newEra, onPressed: start)],
+                      IncompatibleSave(:final counts) => [
+                          _SaveProblem(counts ? l10n.titleSaveIncompatible : l10n.titleSaveIncompatibleShort),
+                          PrimaryButton(label: newEra, onPressed: start),
+                        ],
                       NoSave() || null => [PrimaryButton(label: newEra, onPressed: start)],
                     },
                     const SizedBox(height: AppSpace.s),
                     TitleTiles(
                       tiles: [
-                        if (Routes.notebook case final open?)
-                          TitleTile(icon: GameIcon.notebook, label: l10n.titleNotebook, onPressed: () => open(context)),
+                        ListenableBuilder(
+                          listenable: context.services.notebook,
+                          builder: (context, _) => TitleTile(
+                            icon: GameIcon.notebook,
+                            label: l10n.titleNotebook,
+                            isNew: context.services.notebook.hasNew,
+                            semanticsLabel: l10n.a11yNotebook('${context.services.notebook.hasNew}'),
+                            onPressed: () => Routes.notebook(context),
+                          ),
+                        ),
                         TitleTile(icon: GameIcon.leaderboard, label: l10n.titleLeaderboard, onPressed: () => Routes.leaderboard(context)),
                         TitleTile(icon: GameIcon.settings, label: l10n.titleSettings, onPressed: () => Routes.settings(context)),
                       ],
@@ -217,6 +228,7 @@ final class SaveCard extends StatelessWidget {
 void _debugPreview(BuildContext context) {
   final s = context.readServices;
   final c = s.controller..newRun(const OriginId('water'), s.settings.value.lastDifficulty, seed: 7);
+  s.achievements.stop(); // A sample run earns nothing.
   c.submit(const PlaceLife(RegionId('brimming_basin')));
   // Cold resistance first, so the Long Winter doesn't end the sample.
   const path = ['frost_lattice', 'ice_mantle', 'spark_nodes', 'kin_bonds', 'signal_glow', 'echo_loops', 'thought_web'];
