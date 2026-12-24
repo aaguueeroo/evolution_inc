@@ -109,6 +109,7 @@ final class SoundService {
   );
 
   StreamSubscription<SimEvent>? _events;
+  StreamSubscription<void>? _interruptions;
   final List<SoundCue> _burst = [];
   int _openCards = 0;
   bool _front = true;
@@ -132,6 +133,7 @@ final class SoundService {
     controller.snapshot.addListener(_onSnapshot);
     controller.clock.addListener(_updateAmbience);
     settings.addListener(_onSettings);
+    _safely(() async => _interruptions = engine.interruptionsOver.listen((_) => _startOver()));
     _soundOn = settings.value.sound;
     _prepare(all: false);
     _onSnapshot();
@@ -142,6 +144,7 @@ final class SoundService {
     if (_started) {
       _events!.cancel();
       _events = null;
+      _interruptions?.cancel();
       controller.snapshot.removeListener(_onSnapshot);
       controller.clock.removeListener(_updateAmbience);
       settings.removeListener(_onSettings);
@@ -169,6 +172,12 @@ final class SoundService {
   ///   hand; not when the game closes it.
   /// - [SoundCue.refused]: a land that can't be the start is tapped (where the
   ///   map shakes); its vibration comes with it.
+  ///
+  /// `haptic()` calls to remove then: the simulation's own sounds vibrate too,
+  /// so today these come twice.
+  /// - `game_screen.dart`: under `GeneDeveloped`, `CommandRejected` and
+  ///   `StageReached`.
+  /// - `gene_sheet.dart`: after developing and after dropping a gene.
   void ui(SoundCue cue) {
     assert(cue.isHand, '$cue belongs to the world');
     _feel(cue);
@@ -181,7 +190,8 @@ final class SoundService {
   /// Call sites still to add, around the call that shows each card when its
   /// turn in the queue comes (09 §6): [SoundCue.warning] (events without a
   /// region), [SoundCue.rival], [SoundCue.offer], [SoundCue.civilization].
-  /// They replace the `haptic()` calls next to them.
+  /// They replace the `haptic()` calls next to them; the calls that [ui] lists
+  /// are to be removed too.
   Future<T> card<T>(SoundCue cue, Future<T> Function() show) async {
     assert(!cue.isHand, '$cue belongs to the hand');
     _feel(cue);
@@ -202,6 +212,13 @@ final class SoundService {
     if (front == _front) return;
     _front = front;
     if (!front) _silence(Duration.zero);
+    _updateAmbience();
+  }
+
+  /// Like leaving and coming back: what plays now is forgotten, and ambience
+  /// asks again before it returns.
+  void _startOver() {
+    _silence(Duration.zero);
     _updateAmbience();
   }
 
@@ -239,10 +256,10 @@ final class SoundService {
     final audible = [for (final c in cues) if (!(_screenReader && c.readerSpeaks)) c];
     final decision = _mixer.offer(audible, clock.now(), speed: controller.clock.value.speed);
     for (final v in decision.stop) {
-      _safely(() => engine.stop(v.file, decision.fade));
+      _safely(() => engine.stop(v, decision.fade));
     }
     for (final v in decision.play) {
-      _safely(() => engine.play(v.file, v.cue.volume));
+      _safely(() => engine.play(v));
     }
   }
 
@@ -285,7 +302,7 @@ final class SoundService {
 
   void _silence(Duration fade) {
     for (final v in _mixer.clear()) {
-      _safely(() => engine.stop(v.file, fade));
+      _safely(() => engine.stop(v, fade));
     }
     _ambience.cut(fade);
   }

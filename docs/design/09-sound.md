@@ -179,9 +179,9 @@ There is no need for a limiter: the sum never comes near full scale.
 | Silent switch (iPhone) | Everything is silent: ambient audio category |
 | Silent mode (Android) | Games follow the media volume, not the ringer. We do as the phone does |
 | Their music or podcast | Keeps playing, never lowered. No ambience; effects on top |
-| A call, an alarm, Siri | The system takes the sound; ambience starts again when the app is back in front |
+| A call, an alarm, Siri | The system takes the sound; ambience starts again when it ends or the app is back in front, asking first about other audio |
 | App in the background, screen locked | Everything stops at once (ambience pauses, effects are cut). Nothing plays in the background |
-| Headphones pulled out | Nothing special: the levels are low |
+| Headphones pulled out | The iPhone pauses the ambience; it fades in again from the speaker, like after a call. Android: nothing special, the levels are low |
 | Screen reader on | `tap`, `select`, `open` and `close` are off (the reader makes its own), and so is ambience: speech needs the room. World sounds stay |
 | Reduce motion | No change |
 
@@ -219,7 +219,7 @@ The four kinds of 06 §6 stay; nothing needs a fifth. A vibration means one of t
 | **`audioplayers` ^6.8.1** | **Use this.** Flutter ≥ 3.44. Native players on both systems, AAC and WAV, one place to set the audio category |
 | `flame_audio` 2.12.2 | A thin layer over `audioplayers`. It would tie `lib/app/` to Flame, and its `Bgm` uses the `playback` category, which ignores the silent switch |
 | `flutter_soloud` 5.6.1 | Built for games: less latency, gapless loops, and it reads these files too. But it brings its own native engine and codecs into the app for 25 small sounds. Keep it for the day a phone test says taps lag |
-| **`audio_session` ^0.2.4** | **Use only to ask** whether other audio is playing. Never call `configure`: `audioplayers` owns the category |
+| **`audio_session` ^0.2.4** | **Use only to ask** whether other audio is playing, and to hear when an interruption ends. Never call `configure`: `audioplayers` owns the category |
 
 Checked on 2026-12-24 in a copy of this project: both resolve with Flame 1.38.2, `flutter analyze` is clean and the Linux build works. Neither adds an Android permission. **Not built for iOS or Android here.**
 
@@ -285,7 +285,7 @@ Vibration is `lib/app/haptics.dart`: the service asks it for the kind of each cu
 **On a phone (QA), iOS and Android**
 1. Start music in another app, open the game, play a minute: the music never stops, dips or restarts. No ambience, effects audible.
 2. iPhone silent switch: all silent. Back: sound returns.
-3. A call, an alarm and Siri in the middle of an era; lock the screen; switch apps. Nothing plays behind, and ambience returns.
+3. A call and an alarm (in a banner and full screen), Siri, and headphones pulled out in the middle of an era; lock the screen; switch apps. Nothing plays behind, and ambience returns.
 4. A whole era at 4×: no pile-ups, no stutter in the map when sounds play.
 5. Tap the speed control fast ten times: ten sounds, none late.
 6. Bluetooth headphones: taps will lag; check that nothing is cut.

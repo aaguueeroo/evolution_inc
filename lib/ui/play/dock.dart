@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/game_controller.dart';
+import '../../app/tick_scheduler.dart' show gameSpeeds;
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
@@ -117,7 +118,7 @@ final class SpeedControl extends StatelessWidget {
             onTap: clock.paused ? onPlay : onPause,
             child: GameIconView(clock.paused ? GameIcon.play : GameIcon.pause, color: AppColors.textPrimary, size: 20),
           ),
-          for (final speed in [1, 2, 4])
+          for (final speed in gameSpeeds)
             segment(
               selected: !clock.paused && clock.speed == speed,
               label: l10n.a11ySpeed('$speed×', (!clock.paused && clock.speed == speed).toString()),

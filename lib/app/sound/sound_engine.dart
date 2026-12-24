@@ -5,22 +5,24 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-// Only to ask about other audio: audioplayers owns the category (09 §9.1).
-import 'package:audio_session/audio_session.dart' show AVAudioSession, AndroidAudioManager;
+// Only to ask and to listen: audioplayers owns the category (09 §9.1).
+import 'package:audio_session/audio_session.dart' 
+    show AVAudioSession, AVAudioSessionInterruptionType, AVAudioSessionRouteChangeReason, AndroidAudioManager;
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 
 import 'sound_cue.dart';
+import 'sound_mixer.dart' show Voice;
 
 abstract interface class SoundEngine {
   /// Loads an effect, so [play] starts at once.
   Future<void> prepare(SoundFile file);
 
   /// Plays a prepared effect; one still loading is skipped, never late.
-  Future<void> play(SoundFile file, double volume);
+  Future<void> play(Voice voice);
 
-  /// Fades out every voice of [file].
-  Future<void> stop(SoundFile file, Duration fade);
+  /// Fades out [voice]; another one of the same file goes on.
+  Future<void> stop(Voice voice, Duration fade);
 
   /// Makes [file] the only ambience, reaching [volume] over [fade] while any
   /// other goes away; null for none.
@@ -29,6 +31,11 @@ abstract interface class SoundEngine {
   /// Whether another app is playing. On Android it also counts our own
   /// sounds, so ask in silence.
   Future<bool> otherAudioPlaying();
+
+  /// The phone had stopped our players while the app stayed in front (a call
+  /// or an alarm in a banner, headphones pulled out) and lets them go on.
+  /// They don't by themselves, nor say that they stopped.
+  Stream<void> get interruptionsOver;
 
   Future<void> dispose();
 }
@@ -48,16 +55,19 @@ final class SilentEngine implements SoundEngine {
   Future<void> prepare(SoundFile file) async {}
 
   @override
-  Future<void> play(SoundFile file, double volume) async {}
+  Future<void> play(Voice voice) async {}
 
   @override
-  Future<void> stop(SoundFile file, Duration fade) async {}
+  Future<void> stop(Voice voice, Duration fade) async {}
 
   @override
   Future<void> ambience(SoundFile? file, double volume, Duration fade) async {}
 
   @override
   Future<bool> otherAudioPlaying() async => false;
+
+  @override
+  Stream<void> get interruptionsOver => const Stream.empty();
 
   @override
   Future<void> dispose() async {}
@@ -106,12 +116,10 @@ final class AudioplayersEngine implements SoundEngine {
   }
 
   @override
-  Future<void> play(SoundFile file, double volume) async => _effects[file]?.next().restart(volume);
+  Future<void> play(Voice voice) async => _effects[voice.file]?.play(voice);
 
   @override
-  Future<void> stop(SoundFile file, Duration fade) async {
-    await Future.wait([for (final c in _effects[file]?.channels ?? const <_Channel>[]) c.fadeTo(0, fade)]);
-  }
+  Future<void> stop(Voice voice, Duration fade) async => _effects[voice.file]?.stop(voice, fade);
 
   @override
   Future<void> ambience(SoundFile? file, double volume, Duration fade) async {
@@ -134,6 +142,25 @@ final class AudioplayersEngine implements SoundEngine {
       ? AVAudioSession().secondaryAudioShouldBeSilencedHint
       : AndroidAudioManager().isMusicActive();
 
+  /// Only iOS stops players: on Android the game asks for no audio focus.
+  /// Listening needs no session of the package's own (09 §9.1).
+  @override
+  Stream<void> get interruptionsOver {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return const Stream.empty();
+    final session = AVAudioSession();
+    return Stream.multi((out) {
+      final heard = [
+        session.interruptionNotificationStream.listen((n) {
+          if (n.type == AVAudioSessionInterruptionType.ended) out.add(null);
+        }),
+        session.routeChangeStream.listen((r) {
+          if (r.reason == AVAudioSessionRouteChangeReason.oldDeviceUnavailable) out.add(null);
+        }),
+      ];
+      out.onCancel = () => Future.wait([for (final h in heard) h.cancel()]);
+    });
+  }
+
   @override
   Future<void> dispose() async {
     _ambienceCall++;
@@ -149,9 +176,22 @@ final class _Effect {
   _Effect(this.channels);
 
   final List<_Channel> channels;
+
+  /// What each channel played last.
+  late final List<Voice?> _voices = List.filled(channels.length, null);
   int _turn = 0;
 
-  _Channel next() => channels[_turn++ % channels.length];
+  Future<void> play(Voice voice) {
+    final i = _turn++ % channels.length;
+    _voices[i] = voice;
+    return channels[i].restart(voice.cue.volume);
+  }
+
+  /// Nothing if its channel plays a newer voice by now.
+  Future<void> stop(Voice voice, Duration fade) async {
+    final i = _voices.indexOf(voice);
+    if (i >= 0) await channels[i].fadeTo(0, fade);
+  }
 }
 
 /// One player and its volume.
@@ -165,7 +205,7 @@ final class _Channel {
   double _volume = 0;
   bool _playing = false;
 
-  /// The last fade or restart: an older fade gives up.
+  /// The last fade or restart: an older one still going on gives up.
   int _change = 0;
 
   static const _fadeStep = Duration(milliseconds: 50);
@@ -179,14 +219,17 @@ final class _Channel {
 
   /// From the beginning. The stop isn't optional: Android's low-latency
   /// players never report their end, and resuming alone would do nothing.
-  /// Several in a row keep their order.
+  /// Several in a row keep their order, and one that is no longer wanted when
+  /// its turn comes stays silent.
   Future<void> restart(double volume) {
-    _change++;
+    final change = ++_change;
     _volume = volume;
     _playing = true;
     return _restarted = _restarted.catchError((_) {}).then((_) async {
       await _player.stop();
+      if (change != _change) return;
       await _player.setVolume(volume);
+      if (change != _change) return;
       await _player.resume();
     });
   }

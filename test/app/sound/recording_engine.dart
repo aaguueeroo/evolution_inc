@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:evolution_inc/app/services.dart';
 import 'package:evolution_inc/app/sound/sound_cue.dart';
 import 'package:evolution_inc/app/sound/sound_engine.dart';
+import 'package:evolution_inc/app/sound/sound_mixer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Writes down what the phone would be asked to play.
@@ -20,10 +23,10 @@ final class RecordingEngine implements SoundEngine {
   Future<void> prepare(SoundFile file) async => prepared.add(file.name);
 
   @override
-  Future<void> play(SoundFile file, double volume) async => played.add(file.name);
+  Future<void> play(Voice voice) async => played.add(voice.file.name);
 
   @override
-  Future<void> stop(SoundFile file, Duration fade) async => stopped.add((file.name, fade));
+  Future<void> stop(Voice voice, Duration fade) async => stopped.add((voice.file.name, fade));
 
   @override
   Future<void> ambience(SoundFile? file, double volume, Duration fade) async =>
@@ -34,6 +37,12 @@ final class RecordingEngine implements SoundEngine {
     asked++;
     return otherAudio;
   }
+
+  /// Add to it when a call or an alarm ends.
+  final StreamController<void> interruptions = StreamController.broadcast();
+
+  @override
+  Stream<void> get interruptionsOver => interruptions.stream;
 
   @override
   Future<void> dispose() async {}
@@ -53,16 +62,19 @@ final class ThrowingEngine implements SoundEngine {
   Future<void> prepare(SoundFile file) => _fail();
 
   @override
-  Future<void> play(SoundFile file, double volume) => _fail();
+  Future<void> play(Voice voice) => _fail();
 
   @override
-  Future<void> stop(SoundFile file, Duration fade) => _fail();
+  Future<void> stop(Voice voice, Duration fade) => _fail();
 
   @override
   Future<void> ambience(SoundFile? file, double volume, Duration fade) => _fail();
 
   @override
   Future<bool> otherAudioPlaying() => _fail();
+
+  @override
+  Stream<void> get interruptionsOver => throw StateError('no session');
 
   @override
   Future<void> dispose() => _fail();

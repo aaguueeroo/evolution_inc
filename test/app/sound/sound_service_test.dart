@@ -279,6 +279,23 @@ void main() {
       expect(engine.ambiences.last, (file: 'ambient_calm.m4a', volume: 0.25, fade: const Duration(seconds: 3)));
     });
 
+    testWidgets('returns after a call or an alarm that never took the app from the front', (tester) async {
+      await boot(tester);
+      await play(tester);
+      final asked = engine.asked;
+      engine.interruptions.add(null);
+      await tester.pump();
+      expect(engine.ambiences.last, (file: null, volume: 0.0, fade: Duration.zero), reason: 'the phone had stopped it without a word');
+      await tester.pump(const Duration(seconds: 1));
+      expect(engine.asked, asked + 1);
+      expect(engine.ambiences.last, (file: 'ambient_calm.m4a', volume: 0.25, fade: const Duration(seconds: 3)));
+
+      s.sound.onLifecycle(AppLifecycleState.inactive);
+      engine.interruptions.add(null);
+      await tester.pump(const Duration(seconds: 5));
+      expect(engine.ambienceNow, isNull, reason: 'it ended in the background');
+    });
+
     testWidgets('the end of the era silences it fast, and the next era has its sounds back', (tester) async {
       await boot(tester);
       await play(tester);

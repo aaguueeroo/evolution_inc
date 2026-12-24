@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:evolution_inc/app/sound/sound_cue.dart';
 import 'package:evolution_inc/app/sound/sound_engine.dart';
+import 'package:evolution_inc/app/sound/sound_mixer.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,6 +21,7 @@ void main() {
 
   List<String> names(Iterable<MethodCall> calls) => [for (final c in calls) c.method];
   Object? arg(MethodCall c, String name) => (c.arguments as Map)[name];
+  Voice voice(SoundCue cue) => Voice(cue, cue.files.first, DateTime(2026));
 
   setUp(() async {
     calls = [];
@@ -41,8 +44,7 @@ void main() {
 
   test('mixes with other audio before any player exists, then plays from the start every time', () async {
     final engine = AudioplayersEngine();
-    final tap = SoundCue.tap.files.first;
-    await engine.prepare(tap);
+    await engine.prepare(SoundCue.tap.files.first);
     final context = calls.firstWhere((c) => c.method == 'setAudioContext');
     expect(calls.indexOf(context), lessThan(names(calls).indexOf('create')));
     // The test platform is Android: no audio focus, or the music would stop.
@@ -52,14 +54,42 @@ void main() {
         reason: 'the same copy at every launch, or they would pile up');
 
     calls.clear();
-    await engine.play(tap, 0.4);
-    await engine.play(tap, 0.4);
+    final first = voice(SoundCue.tap);
+    await engine.play(first);
+    await engine.play(voice(SoundCue.tap));
     expect(names(calls), ['stop', 'setVolume', 'resume', 'stop', 'setVolume', 'resume']);
     expect({for (final c in calls) arg(c, 'playerId')}, hasLength(2), reason: 'two players take turns');
 
+    final firstPlayer = arg(calls.first, 'playerId');
     calls.clear();
-    await engine.play(SoundCue.stage.files.first, 1);
+    await engine.stop(first, Duration.zero);
+    expect({for (final c in calls) arg(c, 'playerId')}, {firstPlayer}, reason: 'the other one goes on');
+    expect(names(calls).last, 'pause');
+
+    calls.clear();
+    await engine.play(voice(SoundCue.stage));
     expect(calls, isEmpty, reason: 'not loaded yet: skipped, never late');
+  });
+
+  test('on the iPhone, in the category that the silent switch mutes and other apps play over', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await AudioplayersEngine().prepare(SoundCue.tap.files.first);
+    final context = calls.firstWhere((c) => c.method == 'setAudioContext');
+    expect(arg(context, 'category'), 'ambient');
+    expect(arg(context, 'options'), isEmpty);
+  });
+
+  test('a sound cut while it is still starting never plays', () async {
+    final engine = AudioplayersEngine();
+    await engine.prepare(SoundCue.tap.files.first);
+    calls.clear();
+    final cut = voice(SoundCue.tap);
+    final playing = engine.play(cut);
+    await engine.stop(cut, Duration.zero);
+    await playing;
+    expect(names(calls), isNot(contains('resume')));
+    expect(arg(calls.lastWhere((c) => c.method == 'setVolume'), 'volume'), 0);
   });
 
   test('ambience fades in, crosses to the other, and goes away paused', () async {
@@ -78,7 +108,10 @@ void main() {
 
     // A newer order wins over a fade still going on.
     calls.clear();
-    final slow = engine.ambience(calm, 0.25, const Duration(seconds: 1));
+    final slow = engine.ambience(calm, 0.25, const Duration(milliseconds: 400));
+    while (calls.where((c) => c.method == 'setVolume').length < 3) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
     await engine.ambience(null, 0, Duration.zero);
     await slow;
     expect(names(calls).where((n) => n == 'resume' || n == 'pause').last, 'pause');
