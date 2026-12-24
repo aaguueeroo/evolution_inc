@@ -500,9 +500,9 @@ final class _GameScreenState extends State<GameScreen> {
           onTap: () => _tapLand(target.region!),
         );
       case EventStarted(:final event, :final target):
-        news = NewsItem(kind: 'started:${event.value}', icon: iconForId(event.value), text: l10n.bannerEventStarted(names.event(event), inRegion(target)));
+        news = NewsItem(kind: 'started:${event.value}', icon: iconForId(event.value), text: names.eventStarted(event, inRegion(target)));
       case EventEnded(:final event, :final target):
-        news = NewsItem(kind: 'ended:${event.value}', icon: iconForId(event.value), text: l10n.bannerEventEnded(names.event(event), inRegion(target)));
+        news = NewsItem(kind: 'ended:${event.value}', icon: iconForId(event.value), text: names.eventEnded(event, inRegion(target)));
       case RivalArrived(:final rival, :final region):
         news = NewsItem(kind: 'arrived', text: l10n.bannerRivalArrived(names.rival(rival), names.region(region)));
       case RivalEvolved(:final rival, :final trait):

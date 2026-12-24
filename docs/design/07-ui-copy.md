@@ -232,8 +232,8 @@ Note: the origin «shines / struggles» lines describe content. If origins ever 
 | `warning.ok` | button | Got it | Entendido | 20 |
 | `warning.rival` | rival card | A new species arrives next epoch. | Una nueva especie llega la próxima época. | 50 |
 | `banner.eventWarned` | regional warning | {event} next epoch: {region} | {event} la próxima época: {region} | 50 |
-| `banner.eventStarted` | | {event} has begun{inRegion} | Ha empezado {event}{inRegion} | 50 |
-| `banner.eventEnded` | | {event} is over{inRegion} | Terminó {event}{inRegion} | 50 |
+| `banner.eventStarted` | the event with its article | {event} has begun{inRegion} | Ha empezado {event}{inRegion} | 50 |
+| `banner.eventEnded` | the event with its article | {event} is over{inRegion} | Terminó {event}{inRegion} | 50 |
 | `banner.inRegion` | regional events | in {region} | en {region} | |
 | `banner.rivalArrived` | | The {rival} have arrived in {region}. | Los {rival} han llegado a {region}. | 60 |
 | `banner.rivalEvolved` | | The {rival} gained {trait}. | Los {rival} han ganado {trait}. | 50 |

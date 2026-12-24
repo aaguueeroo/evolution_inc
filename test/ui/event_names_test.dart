@@ -69,6 +69,15 @@ void main() {
         expect(find.text(starting), findsOneWidget, reason: '«Why?»');
         expect(find.bySemanticsLabel(RegExp('^$starting, ')), findsOneWidget);
         expect(logItem(context, PopulationChanged(home, SpeciesId.player, 80, 40, [cause])).detail, startsWith('$starting −'));
+        const place = EventTargetRef.region(home);
+        expect(
+          logItem(context, EventStarted(1, event.id, place)).text,
+          es ? 'Ha empezado $the en Cuenca Rebosante' : '$starting has begun in Brimming Basin',
+        );
+        expect(
+          logItem(context, EventEnded(1, event.id, place)).text,
+          es ? 'Terminó $the en Cuenca Rebosante' : '$starting is over in Brimming Basin',
+        );
         expect(
           logItem(context, RegionLost(home, SpeciesId.player, [cause])).text,
           es ? 'Has dejado Cuenca Rebosante: $the.' : "You've left Brimming Basin: $the.",

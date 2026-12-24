@@ -63,10 +63,13 @@ final class Names {
     return s.isEmpty ? s : s[0].toLowerCase() + s.substring(1);
   }
 
-  String _eventCause(String ref) {
-    final s = l10n.causeEvent(eventInSentence(EventId(ref)));
-    return s[0].toUpperCase() + s.substring(1);
-  }
+  String _eventCause(String ref) => _capital(l10n.causeEvent(eventInSentence(EventId(ref))));
+
+  static String _capital(String s) => s[0].toUpperCase() + s.substring(1);
+
+  /// The news that an event began, or ended: whole sentences.
+  String eventStarted(EventId id, String where) => _capital(l10n.bannerEventStarted(eventInSentence(id), where));
+  String eventEnded(EventId id, String where) => _capital(l10n.bannerEventEnded(eventInSentence(id), where));
 
   /// A cause row's label (07 §7).
   String cause(Cause c) {

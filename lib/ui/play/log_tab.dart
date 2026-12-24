@@ -166,12 +166,12 @@ LogItem logItem(BuildContext context, SimEvent e) {
         region: target.region,
       ),
     EventStarted(:final event, :final target) => LogItem(
-        text: l10n.bannerEventStarted(names.event(event), inPlace(target)),
+        text: names.eventStarted(event, inPlace(target)),
         icon: iconForId(event.value),
         region: target.region,
       ),
     EventEnded(:final event, :final target) => LogItem(
-        text: l10n.bannerEventEnded(names.event(event), inPlace(target)),
+        text: names.eventEnded(event, inPlace(target)),
         icon: iconForId(event.value),
         region: target.region,
       ),
