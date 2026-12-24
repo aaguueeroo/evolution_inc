@@ -6,6 +6,7 @@
 // the panel and the news wait behind it.
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
@@ -198,8 +199,9 @@ final class _GameScreenState extends State<GameScreen> {
     _holdNews();
   }
 
-  /// One thing at a time: news waits behind cards and coach marks.
-  void _holdNews() => _news.held = _showingCards || _beat != null;
+  /// One thing at a time: news waits behind cards, the stage moment and coach
+  /// marks.
+  void _holdNews() => _news.held = _showingCards || _stageMoment != null || _beat != null;
 
   /// The land a beat is about, lit.
   void _lightBeat(int beat) {
@@ -266,20 +268,28 @@ final class _GameScreenState extends State<GameScreen> {
     );
     final frame = GameFrame.of(context);
     // Between the strip and the corner buttons, beside an open panel; there
-    // it takes the height it needs, and scrolls its text past that.
-    const width = AppSize.coachMarkWidth + 2 * AppSpace.screenMargin;
+    // it takes the height it needs, and scrolls its text past that. At the
+    // right there are two buttons, one over the other: large text goes beside
+    // them, down to the bottom.
     final region = _beatRegions[beat];
     final layout = _map.layout.value;
     final covered = _panelOpen ? frame.panelTotal : 0.0;
     // A region's beat goes on the other half of the map from the region.
     final rect = region == null ? null : layout?.$2[region];
     final right = region != null && (rect == null || rect.center.dx < (layout!.$1.width - covered) / 2);
+    final scale = MediaQuery.textScalerOf(context).scale(1);
     final aboveCorner = frame.cornerBottom + AppSize.cornerButtonHeight;
+    final overButtons = right && !_panelOpen;
+    final beside = overButtons && scale > 1;
+    // It widens with the text, so its two buttons still share a row; beside
+    // the corner buttons it has the height instead.
+    final card = AppSize.coachMarkWidth * (beside ? 1 : math.min(scale, 1.5));
+    final width = math.min(card + 2 * AppSpace.screenMargin, frame.size.width - covered - frame.side + 2 * AppSpace.s);
     return Positioned(
       top: frame.stripBottom,
-      bottom: right && !_panelOpen ? aboveCorner + AppSpace.s + AppSize.touchTarget : aboveCorner,
+      bottom: beside ? frame.bottom : (overButtons ? aboveCorner + AppSpace.s + AppSize.touchTarget : aboveCorner),
       left: right ? null : frame.side - AppSpace.s,
-      right: right ? (_panelOpen ? covered : frame.side) - AppSpace.s : null,
+      right: right ? (_panelOpen ? covered : frame.side + (beside ? CornerButton.widthOf(context) + AppSpace.s : 0)) - AppSpace.s : null,
       width: width,
       child: Align(
         alignment: beat == 2 ? Alignment.bottomLeft : Alignment.topLeft,
@@ -510,6 +520,7 @@ final class _GameScreenState extends State<GameScreen> {
     setState(() => _stageMoment = stage == Stage.complexLife
         ? (l10n.stageComplexTitle, l10n.stageComplexUnlocks, 4)
         : (l10n.stageSocietyTitle, l10n.stageSocietyUnlocks, 6));
+    _holdNews();
     if (!_showingCards) _timeStageMoment();
   }
 
@@ -526,6 +537,7 @@ final class _GameScreenState extends State<GameScreen> {
     setState(() => _stageMoment = null);
     _queueBeat(moment.$3);
     _nextBeat();
+    _holdNews();
   }
 
   /// Extinct: the map fades and the summary opens after 2 s; otherwise a short
