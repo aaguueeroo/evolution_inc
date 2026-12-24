@@ -1,30 +1,17 @@
-import 'package:evolution_inc/app/app_scope.dart';
 import 'package:evolution_inc/app/settings.dart';
-import 'package:evolution_inc/game/world_map_game.dart';
 import 'package:evolution_inc/sim/sim.dart';
-import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
+import 'package:evolution_inc/ui/play/map_chrome.dart';
 import 'package:evolution_inc/ui/play/world_panel.dart';
-import 'package:flame/game.dart';
+import 'package:evolution_inc/ui/screens/genes_screen.dart';
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'game_harness.dart';
+import 'test_app.dart';
 
 /// The bonuses on the map (08 §4.8), from the tap to the points.
 void main() {
   const basin = RegionId('brimming_basin'), crown = RegionId('pale_crown');
-
-  /// Leaves a bonus on [region], as the simulation does.
-  Future<void> leaveBonus(WidgetTester tester, AppServices s, RegionId region, {double ep = 5, PickupKind kind = PickupKind.naturalSelection}) async {
-    final c = s.controller, sim = c.simulation!;
-    debugStateOf(sim).player.addPickup(kind, region, ep, tick: sim.snapshot.tick, ttlTicks: sim.content.balance.pickupTtlTicks);
-    c.submit(const DropGene(Traits.communication)); // a rejected command republishes the snapshot
-    await tester.pump(const Duration(milliseconds: 16));
-  }
-
-  WorldMapGame gameOf(WidgetTester tester) =>
-      tester.widget<GameWidget<WorldMapGame>>(find.byWidgetPredicate((w) => w is GameWidget<WorldMapGame>)).game!;
-  Offset at(WidgetTester tester, RegionId region) => gameOf(tester).pickupSpot(region);
 
   testWidgets('a tap takes a bonus, paused too, and nothing else: not its land, not a zoom, not the open panel', (tester) async {
     final (s, _) = await pumpGame(tester, settings: played);
@@ -36,7 +23,7 @@ void main() {
     final ep = c.snapshot.value!.ep;
 
     // The edge of its touch area: the land is under it.
-    final spot = at(tester, crown) + const Offset(20, 20);
+    final spot = bonusAt(tester, crown) + const Offset(20, 20);
     expect(gameOf(tester).landAt(spot), crown);
     // A drag that starts on it moves the map and takes nothing.
     await tester.dragFrom(spot, const Offset(15, 40));
@@ -46,7 +33,7 @@ void main() {
     final events = <SimEvent>[];
     addTearDown(c.events.listen(events.add).cancel);
     for (var i = 0; i < 3; i++) {
-      await tester.tapAt(at(tester, crown));
+      await touchAt(tester, bonusAt(tester, crown));
       await tester.pump(const Duration(milliseconds: 120));
     }
     expect(events, [isA<PickupCollected>()], reason: 'taken once, and nothing refused');
@@ -58,7 +45,7 @@ void main() {
 
     // Gone, the same place is its land again.
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.tapAt(at(tester, crown));
+    await touchAt(tester, bonusAt(tester, crown));
     await settleFrames(tester);
     expect(map.selected.value, crown);
     expect(find.byType(WorldPanel), findsNothing);
@@ -70,7 +57,7 @@ void main() {
     String? tip() => gameOf(tester).look.pickups.tip;
     await leaveBonus(tester, s, crown);
     expect(tip(), 'Tap to collect');
-    await tester.tapAt(at(tester, crown));
+    await touchAt(tester, bonusAt(tester, crown));
     await tester.pump();
     expect(tip(), isNull);
     await settleFrames(tester);
@@ -100,9 +87,19 @@ void main() {
     final (s, _) = await pumpGame(tester, settings: played);
     await leaveBonus(tester, s, crown);
     await leaveBonus(tester, s, basin, ep: 1, kind: PickupKind.newRegion);
+    List<String> heard() => [for (final a in tester.takeAnnouncements()) a.message];
+    expect(heard(), ['Bonus in Pale Crown, 5 Evolution Points', 'New region bonus in Brimming Basin, 1 Evolution Point']);
+    // Back from a full-screen page the bonuses are still there, and not news.
+    await tester.tap(find.byType(GenesButton));
+    await settleFrames(tester);
+    expect(find.byType(GenesScreen), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await settleFrames(tester);
+    expect(find.byType(GenesScreen), findsNothing);
+    expect(heard(), isEmpty);
     final bonus = find.bySemanticsLabel('Bonus in Pale Crown, 5 Evolution Points');
     expect(find.bySemanticsLabel('New region bonus in Brimming Basin, 1 Evolution Point'), findsOneWidget);
-    expect(tester.getSemantics(bonus), isSemantics(isButton: true, isLiveRegion: true, hasTapAction: true));
+    expect(tester.getSemantics(bonus), isSemantics(isButton: true, isLiveRegion: false, hasTapAction: true));
     double order(Finder f) => (tester.getSemantics(f).sortKey! as OrdinalSortKey).order;
     final land = order(find.bySemanticsLabel(RegExp('^Pale Crown, '))), next = order(find.bySemanticsLabel(RegExp('^Chill Drift, ')));
     expect(order(bonus), allOf(greaterThan(land), lessThan(next)));
@@ -110,9 +107,21 @@ void main() {
     tester.semantics.tap(find.semantics.byLabel('Bonus in Pale Crown, 5 Evolution Points'));
     await tester.pump(const Duration(milliseconds: 16));
     expect(bonus, findsNothing);
-    expect(tester.getSemantics(find.bySemanticsLabel('5 Evolution Points collected')), isSemantics(isLiveRegion: true));
+    expect(heard(), ['5 Evolution Points collected']);
+    handle.dispose();
+  });
+
+  testWidgets('where the platform takes no announcements (Android), a note says a bonus came, and goes', (tester) async {
+    final handle = tester.ensureSemantics();
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(supportsAnnounce: false);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final (s, _) = await pumpGame(tester, settings: played);
+    await leaveBonus(tester, s, crown);
+    final notes = find.semantics.byPredicate((n) => n.flagsCollection.isLiveRegion && n.label.startsWith('Bonus in Pale Crown'));
+    expect(notes, findsOne);
     await settleFrames(tester);
-    expect(find.bySemanticsLabel('5 Evolution Points collected'), findsNothing);
+    expect(notes, findsNothing);
+    expect(tester.takeAnnouncements(), isEmpty);
     handle.dispose();
   });
 }

@@ -72,6 +72,11 @@ final class PickupMarks {
   /// Whether anything is drawn on [region].
   bool on(RegionId region) => _here.any((p) => p.region == region) || _leaving.any((l) => l.event.region == region);
 
+  /// The regions whose bonus went away a moment ago and still fades: a touch
+  /// there was meant for it.
+  Iterable<RegionId> justLeft(double now) =>
+      _leaving.where((l) => now - l.since < _seconds(AppMotion.slow)).map((l) => l.event.region);
+
   /// What is on [region], at [center]. [progress] is how much of the current
   /// tick is over; tags keep inside [room].
   void paint(
