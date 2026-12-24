@@ -37,9 +37,15 @@ Components: `PointingCard` (docked, or `.centered` for Civilization), `ButtonPai
 
 ## Screens
 
-iOS, Spanish phone: the Great Flood warned at epoch 16, the game paused, both ends of the route lit behind the scrim.
+The cards on the small phone (667×375).
 
-![](event-cards-and-offers-screens/warning-card-es.png)
+| A warning that points at its lands | A new species on its way |
+|---|---|
+| ![](event-cards-and-offers-screens/card-warning.png) | ![](event-cards-and-offers-screens/card-rival.png) |
+
+| A free mutation | Civilization |
+|---|---|
+| ![](event-cards-and-offers-screens/card-offer.png) | ![](event-cards-and-offers-screens/card-civilization.png) |
 
 ## How to test
 

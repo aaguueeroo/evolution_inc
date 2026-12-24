@@ -38,11 +38,19 @@ Components (`lib/ui/play/`): `GameStrip` (`StageChip`, `SpeedControl`, `EraBar`,
 
 ## Screens
 
-iOS, Spanish phone, epoch 16 of a Water run (debug preview). The running shot predates the fix that runs the dock under the home indicator.
+On the small phone (667×375).
 
-| Running at 2×, with a banner | Paused | Pause menu | Stage sheet |
-|---|---|---|---|
-| ![](hud-and-speed-screens/running-banner-es.png) | ![](hud-and-speed-screens/paused-es.png) | ![](hud-and-speed-screens/pause-menu-es.png) | ![](hud-and-speed-screens/stage-sheet-es.png) |
+| Running at 1× | Menu |
+|---|---|
+| ![](hud-and-speed-screens/hud-running.png) | ![](hud-and-speed-screens/menu.png) |
+
+| Stage tab |
+|---|
+| ![](hud-and-speed-screens/stage-cells.png) |
+
+| The species is collapsing | What hurts it and what can help |
+|---|---|
+| ![](hud-and-speed-screens/collapse-news.png) | ![](hud-and-speed-screens/collapse-panel.png) |
 
 ## How to test
 

@@ -36,11 +36,9 @@ What happened, and where, for players who look away.
 
 ## Screens
 
-iOS, Spanish phone, a Water run in Society at epoch 16 (debug preview).
-
-| Log badge while playing | Log sheet | A line opens its region |
-|---|---|---|
-| ![](event-log-screens/log-badge-es.png) | ![](event-log-screens/log-sheet-es.png) | ![](event-log-screens/log-tap-region-es.png) |
+| Log tab, 667×375 |
+|---|
+| ![](event-log-screens/log.png) |
 
 ## How to test
 

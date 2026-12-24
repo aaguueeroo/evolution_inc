@@ -32,9 +32,9 @@ The app's frame: it starts, looks like Evolution Inc., speaks English or Spanish
 
 ## Screens
 
-| Title, iOS, Spanish phone | Title, Android, English phone |
-|---|---|
-| ![](app-shell-screens/title-ios-es.png) | ![](app-shell-screens/title-android-en.png) |
+| Title, 667×375 |
+|---|
+| ![](app-shell-screens/title.png) |
 
 ## How to test
 

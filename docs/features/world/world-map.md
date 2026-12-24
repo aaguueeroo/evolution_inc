@@ -34,11 +34,13 @@ The world, drawn as a map in landscape: the player's home screen. It is our own 
 
 ## Screens
 
-Epoch 15 of a Water run during the Long Winter (debug preview).
-
-| iOS, Spanish | Android, English |
+| First epoch, 667×375 | Zoomed in |
 |---|---|
-| ![](world-map-screens/map-ios-es.png) | ![](world-map-screens/map-android-en.png) |
+| ![](world-map-screens/map-start.png) | ![](world-map-screens/map-zoom.png) |
+
+| Late in an era | The same on a large phone, 932×430 |
+|---|---|
+| ![](world-map-screens/map-late.png) | ![](world-map-screens/map-late-en.png) |
 
 ## How to test
 

@@ -30,11 +30,9 @@ Components: `SocietyMeter`, `WorldPanel`, `SocietyTab`.
 
 ## Screens
 
-iOS, Spanish phone, a Water run in Society at epoch 16 (debug preview).
-
-| HUD with the society meter | Society sheet |
+| Society tab | What Civilization asks for, in Stage |
 |---|---|
-| ![](society-panel-screens/hud-society-es.png) | ![](society-panel-screens/society-sheet-es.png) |
+| ![](society-panel-screens/society.png) | ![](society-panel-screens/stage-society.png) |
 
 ## How to test
 

@@ -34,11 +34,9 @@ The player's preferences, applied at once and kept on the phone. Opened from the
 
 ## Screens
 
-iOS. In Spanish (the phone's language), then right after choosing English, with vibration off.
-
-| Settings (Spanish) | English, at once |
+| Settings, 667×375 | Scrolled to the end |
 |---|---|
-| ![](settings-and-languages-screens/settings-es.png) | ![](settings-and-languages-screens/settings-english-en.png) |
+| ![](settings-and-languages-screens/settings.png) | ![](settings-and-languages-screens/settings-end.png) |
 
 ## How to test
 

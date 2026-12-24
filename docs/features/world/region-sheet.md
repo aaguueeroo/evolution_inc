@@ -32,9 +32,11 @@ Components: `SidePanel`, `RegionPanel`, `DialChip`, `PanelFoodBar`, `Trend`, `Fe
 
 ## Screens
 
-iOS, Spanish phone: Glare Flats in the Long Winter, with a Mineral Bloom active and a Drought warned.
+Folded Ridges on the small phone (667×375).
 
-![](region-sheet-screens/region-sheet-es.png)
+| In the Long Winter | «Why?» open |
+|---|---|
+| ![](region-sheet-screens/region-panel.png) | ![](region-sheet-screens/region-why.png) |
 
 ## How to test
 

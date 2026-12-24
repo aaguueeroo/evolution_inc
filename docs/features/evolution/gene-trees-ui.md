@@ -33,9 +33,13 @@ Choosing genes, the player's main action.
 
 ## Screens
 
-| Survival, first epoch | Mind, Spanish, epoch 16 |
+| A tree with no gene chosen: the species | A gene that helps the society |
 |---|---|
-| ![](gene-trees-ui-screens/genes-survival-en.png) | ![](gene-trees-ui-screens/genes-mind-es.png) |
+| ![](gene-trees-ui-screens/genes.png) | ![](gene-trees-ui-screens/genes-society.png) |
+
+| Large phone, 932×430 |
+|---|
+| ![](gene-trees-ui-screens/genes-en.png) |
 
 ## How to test
 
