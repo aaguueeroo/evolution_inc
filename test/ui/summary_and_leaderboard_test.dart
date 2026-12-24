@@ -77,6 +77,49 @@ void main() {
     expect(find.text('This era was saved by an older version and scored as it stood.'), findsOneWidget);
   });
 
+  testWidgets('an extinction whose end says nothing names what wore the species down', (tester) async {
+    const few = Cause(CauseKind.dwindled, -5);
+    Cause by(CauseKind kind, [String? ref]) => Cause(kind, -90, ref);
+    final rivalEs = rival.name.inLanguage('es');
+    Future<void> expectCause(String language, Cause? last, EpochChange? fall, String cause, {bool readOnly = false, int? civ}) async {
+      final record = era(
+        tier: civ == null ? Tier.extinct : Tier.civilization,
+        outcome: RunOutcome.extinct,
+        end: 13,
+        civ: civ,
+        lastLoss: last,
+        fall: fall,
+      );
+      final phone = (size: smallPhone, insets: EdgeInsets.zero, language: language, textScale: 1.0);
+      await pumpScreen(tester, SummaryView(record: record, readOnly: readOnly), phone: phone);
+      await tester.pumpAndSettle();
+      expect(find.textContaining(': $cause.'), findsOneWidget, reason: '$language, $cause');
+    }
+
+    final worn = [
+      (by(CauseKind.hunger), 'hunger wore it down from epoch 9', 'el hambre la fue acabando desde la época 9'),
+      (by(CauseKind.heat), 'the heat wore it down from epoch 9', 'el calor la fue acabando desde la época 9'),
+      (by(CauseKind.cold), 'the cold wore it down from epoch 9', 'el frío la fue acabando desde la época 9'),
+      (
+        by(CauseKind.predation, rival.id.value),
+        'the $rivalName hunted it down from epoch 9',
+        'los $rivalEs la fueron cazando desde la época 9',
+      ),
+      (by(CauseKind.event, 'burning_hail'), 'the Burning Hail wore it down from epoch 9', 'el Granizo Ardiente la fue acabando desde la época 9'),
+    ];
+    for (final (cause, en, es) in worn) {
+      final fall = EpochChange(9, -900, cause: cause);
+      await expectCause('en', few, fall, en);
+      await expectCause('es', few, fall, es, readOnly: true);
+    }
+    final hungry = EpochChange(9, -900, cause: by(CauseKind.hunger));
+    await expectCause('en', few, hungry, 'hunger wore it down from epoch 9', civ: 8);
+    await expectCause('en', null, hungry, 'hunger wore it down from epoch 9');
+    await expectCause('en', by(CauseKind.cold), hungry, 'the cold took its last population');
+    await expectCause('en', few, EpochChange(13, -900, cause: by(CauseKind.hunger)), 'hunger took its last population');
+    await expectCause('en', few, null, 'too few were left to carry on');
+  });
+
   testWidgets('the summary tells what shaped the era, live and from Best eras, in both languages', (tester) async {
     const recovery = EpochChange(7, 182.4, regions: 2);
     Future<void> expectLines(EpochChange? recovery, EpochChange? hardest, String language, List<String> lines, {bool readOnly = false}) async {

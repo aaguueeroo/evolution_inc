@@ -1461,6 +1461,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get summaryCauseOther => 'perdió su última población';
 
   @override
+  String summaryWornCold(String from) {
+    return 'el frío la fue acabando desde la época $from';
+  }
+
+  @override
+  String summaryWornHeat(String from) {
+    return 'el calor la fue acabando desde la época $from';
+  }
+
+  @override
+  String summaryWornHunger(String from) {
+    return 'el hambre la fue acabando desde la época $from';
+  }
+
+  @override
+  String summaryWornPredation(String rival, String from) {
+    return 'los $rival la fueron cazando desde la época $from';
+  }
+
+  @override
+  String summaryWornEvent(String event, String from) {
+    return '$event la fue acabando desde la época $from';
+  }
+
+  @override
   String summaryFactsShort(String origin, String difficulty, String seed) {
     return '$origin · $difficulty · semilla $seed';
   }

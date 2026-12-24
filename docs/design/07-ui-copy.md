@@ -345,7 +345,7 @@ Rival names are plural in both languages (the Pale Drifters / los Errantes Páli
 | `a11y.summary.timeline` | timeline | Timeline: {items} | Cronología: {items} | |
 | `a11y.leaderboard.row` | row | Number {rank}: {tier}, {score} points, {origin}, {details}, {date} | Puesto {rank}: {tier}, {score} puntos, {origin}, {details}, {date} | |
 
-Extinction causes for `{cause}` use the region's last `RegionLost` cause: «the cold took its last population» / «el frío acabó con su última población»; «hunger took its last population» / «el hambre acabó con su última población»; «the {rival} hunted its last population» / «los {rival} cazaron su última población»; «{event} took its last population» / «{event} acabó con su última población»; «the heat took its last population» / «el calor acabó con su última población»; «too few were left to carry on» / «quedaron muy pocos para seguir adelante»; any other cause: «it lost its last population» / «perdió su última población» (`summary.cause.*`). `{event}` here is the event with its article: «the Long Winter», «el Largo Invierno».
+Extinction causes for `{cause}` use the region's last `RegionLost` cause: «the cold took its last population» / «el frío acabó con su última población»; «hunger took its last population» / «el hambre acabó con su última población»; «the {rival} hunted its last population» / «los {rival} cazaron su última población»; «{event} took its last population» / «{event} acabó con su última población»; «the heat took its last population» / «el calor acabó con su última población»; «too few were left to carry on» / «quedaron muy pocos para seguir adelante»; any other cause: «it lost its last population» / «perdió su última población» (`summary.cause.*`). `{event}` here is the event with its article: «the Long Winter», «el Largo Invierno». When that last cause explains nothing (too few were left, or unknown), what wore the species down takes its place, if it is sure: §17.10.
 
 ## 14. Settings, how to play and tutorial
 
@@ -616,7 +616,7 @@ The other `pause*` and `dialog*` keys: unchanged.
 | `summaryNewBest` | Your best {difficulty} era yet. | Tu mejor era en {difficulty} hasta ahora. | 44 | changed: each level has its own list |
 | `summaryRank` | Number {rank} in Best eras, {difficulty}. | Puesto {rank} en Mejores eras, {difficulty}. | 48 | changed, same reason |
 
-**What was missing.** One new line under the story, on every summary except Civilization's:
+**What was missing.** One new line under the story (under 740 wide, under the card at the right), on every summary except Civilization's:
 
 | Key | When it shows | EN | ES | Limit |
 |:--|:--|:--|:--|:--|
@@ -641,6 +641,19 @@ The other `pause*` and `dialog*` keys: unchanged.
 
 - `{cause}`: the extinction causes of §13.
 
+**What wore it down.** Most extinctions end with «too few were left to carry on», which is only the last moment. Then `{cause}`, here and in `summaryStoryExtinct`, is the main cause of the whole **fall**: from the last epoch that ended with at least 60% of the most people the species had had, or with a recovery if that was later, to the end.
+
+| Key | EN | ES |
+|:--|:--|:--|
+| `summaryWornHunger` | hunger wore it down from epoch {from} | el hambre la fue acabando desde la época {from} |
+| `summaryWornHeat` | the heat wore it down from epoch {from} | el calor la fue acabando desde la época {from} |
+| `summaryWornCold` | the cold wore it down from epoch {from} | el frío la fue acabando desde la época {from} |
+| `summaryWornPredation` | the {rival} hunted it down from epoch {from} | los {rival} la fueron cazando desde la época {from} |
+| `summaryWornEvent` | {event} wore it down from epoch {from} | {event} la fue acabando desde la época {from} |
+
+- A fall within the last epoch uses the texts of §13 with that cause («hunger took its last population»).
+- Without one sure cause, the text of §13 stays.
+
 **What shaped it.** Under the score, a heading and at most two lines:
 
 | Key | When it shows | EN | ES | Limit |
@@ -654,6 +667,7 @@ The other `pause*` and `dialog*` keys: unchanged.
 - One region: «1 new region» / «1 región nueva».
 - `{cause}`: hunger, heat and cold as in the cause rows, in lower case; an event with its article («the Blight», «la Plaga»); predators with `summaryHardestHunters`. Any other main cause (old age, too few to last, lost on the way), or one the game can't be sure of, is left out.
 - `{people}` is written as everywhere else: 182k · 182 mil.
+- In an era that died out, the hardest is chosen among the epochs of the fall that ended it, when one of them counts; an old blow it got over isn't what the player needs to know.
 - Chosen by people, not by percent, and never a change under 10% of what the epoch began with. Never the first epoch.
 - **A recovery** is an epoch, from the fifth on, that began with fewer people than the species had had before. Any gain would name epoch 3 or 4 in nearly every era: that is when a species fills its first regions. Measured over 48 eras, starting at 5 or at 7 names the same epochs.
 - «Época más dura», not «La más dura»: after «Mejor recuperación» it would read as the hardest recovery. An era recorded without them (older versions) has no section.
@@ -822,7 +836,7 @@ Good when and bad when keep `geneGoodWhen` and `geneBadWhen` (in Spanish «Convi
 | `summaryNewEntries` | {n, plural, one{1 new entry in your notebook} other{{n} new entries in your notebook}} | {n, plural, one{1 entrada nueva en tu cuaderno} other{{n} entradas nuevas en tu cuaderno}} | 36 | `n` int; the row is a button |
 | `summaryOpenNotebook` | Open the notebook | Abrir el cuaderno | 30 | the same row when `n` is 0 |
 | `summaryPartsTitle` | How the score adds up | De dónde sale la puntuación | 30 | heading |
-| `summaryNudge` | To try: {name}. | Por anotar: {name}. | 32 | in semibold; then the description, then the progress if any |
+| `summaryNudge` | To try: {name}. | Por anotar: {name}. | 32 | in semibold; then the description, then the progress if any, on its own line |
 | `summaryTooShort` | Not in Best eras: you closed it before epoch {n}. | No entra en Mejores eras: la cerraste antes de la época {n}. | 70 | in place of the rank. `n` = `MIN_ERA_EPOCHS` + 1. Only an era the player closed can be too short |
 | `summaryAgain` | {origin} again | Otra vez {origin} | 16 | |
 | `a11ySummaryAgain` | {origin} again, {difficulty}, choose where life begins | Otra vez {origin}, {difficulty}, elige dónde empieza la vida | | starts with the words on the button, so voice control finds it |

@@ -39,8 +39,8 @@ String eraStory(BuildContext context, EraRecord r) {
   return switch (outcome) {
     RunOutcome.extinct =>
       civ == null
-          ? l10n.summaryStoryExtinct(origin, end, _lastCause(context, r.lastLoss))
-          : l10n.summaryStoryCivExtinct(origin, civ, end, _lastCause(context, r.lastLoss)),
+          ? l10n.summaryStoryExtinct(origin, end, _extinctionCause(context, r))
+          : l10n.summaryStoryCivExtinct(origin, civ, end, _extinctionCause(context, r)),
     RunOutcome.endedByPlayer =>
       civ == null ? l10n.summaryStoryClosed(end, origin) : l10n.summaryStoryCivEnded(origin, civ, end),
     RunOutcome.eraEnd => switch (r.tier) {
@@ -50,6 +50,32 @@ String eraStory(BuildContext context, EraRecord r) {
     },
   };
 }
+
+/// What the species died of (07 §13, extinction causes). When the end itself
+/// says nothing (too few were left), what wore it down to that.
+String _extinctionCause(BuildContext context, EraRecord r) {
+  final fall = r.fall, cause = fall?.cause;
+  if (cause == null || _tells(r.lastLoss)) return _lastCause(context, r.lastLoss);
+  if (fall!.epoch == r.endEpoch) return _lastCause(context, cause);
+  final l10n = context.l10n;
+  final names = Names(context);
+  final from = '${fall.epoch}';
+  return switch (cause.kind) {
+    CauseKind.cold => l10n.summaryWornCold(from),
+    CauseKind.heat => l10n.summaryWornHeat(from),
+    CauseKind.hunger => l10n.summaryWornHunger(from),
+    CauseKind.predation => l10n.summaryWornPredation(names.rival(RivalId(cause.ref!)), from),
+    CauseKind.event => l10n.summaryWornEvent(names.eventInSentence(EventId(cause.ref!)), from),
+    _ => _lastCause(context, r.lastLoss),
+  };
+}
+
+/// Whether [lastLoss] is something a player can understand the end by.
+bool _tells(Cause? lastLoss) => switch (lastLoss?.kind) {
+  CauseKind.cold || CauseKind.heat || CauseKind.hunger || CauseKind.predation || CauseKind.event => true,
+  CauseKind.climateShift || CauseKind.globalClimate => lastLoss!.ref != null,
+  _ => false,
+};
 
 /// What took the last population (07 §13, extinction causes).
 String _lastCause(BuildContext context, Cause? c) {

@@ -99,6 +99,7 @@ EraRecord era({
   List<StageCheck> needs = const [],
   EpochChange? recovery,
   EpochChange? hardest,
+  EpochChange? fall,
   int day = 1,
 }) => EraRecord(
   score: score,
@@ -120,6 +121,7 @@ EraRecord era({
   needs: needs,
   recovery: recovery,
   hardest: hardest,
+  fall: fall,
 );
 
 /// A notebook opened on the 10th: before that, Complex life with Water and

@@ -131,7 +131,11 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
         ),
       ),
     );
-    final story = _story(context, f);
+    final missing = _missing(context);
+    // Narrow, the left column is for how the era ended, its score and what
+    // shaped it.
+    final missingAside = !large && !f.wide;
+    final story = _story(context, f, missing: missingAside ? null : missing);
     final card = ReadingOrder(2, child: _fadeIn(SummaryMotion.card, _card(context, f, scrolls: !large)));
     final nudgeRow = nudge == null
         ? null
@@ -194,6 +198,8 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
                       children: [
                         SizedBox(height: f.wide ? AppSpace.l : AppSpace.m - 2),
                         Expanded(child: card),
+                        if (missingAside && missing != null)
+                          Padding(padding: const EdgeInsets.only(top: AppSpace.s - 2), child: missing),
                         if (nudgeRow != null) ...[const SizedBox(height: AppSpace.xs), nudgeRow],
                         SizedBox(height: readOnly ? math.max(f.bottom, AppSpace.m) : (nudgeRow == null ? AppSpace.xs : 0)),
                       ],
@@ -243,7 +249,16 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
 
   double get _replayed => _progress(SummaryMotion.record, AppMotion.eraReplay, Curves.easeInOut);
 
-  Widget _story(BuildContext context, GameFrame f) {
+  /// What the next stage lacked, if it is known.
+  Widget? _missing(BuildContext context) => switch (eraMissing(context, widget.record)) {
+        final text? => _fadeIn(
+            SummaryMotion.notes,
+            Text(text, style: AppType.label.copyWith(color: AppColors.textSecondary)),
+          ),
+        null => null,
+      };
+
+  Widget _story(BuildContext context, GameFrame f, {Widget? missing}) {
     final l10n = context.l10n;
     final r = widget.record;
     final whole = Names(context).formats.whole;
@@ -290,11 +305,7 @@ final class _SummaryViewState extends State<SummaryView> with SingleTickerProvid
             ],
           ),
         ),
-        if (eraMissing(context, r) case final missing?)
-          _fadeIn(
-            SummaryMotion.notes,
-            Padding(padding: const EdgeInsets.only(top: AppSpace.s - 2), child: Text(missing, style: label)),
-          ),
+        if (missing != null) Padding(padding: const EdgeInsets.only(top: AppSpace.s - 2), child: missing),
         SizedBox(height: f.wide ? AppSpace.l + 2 : AppSpace.m - 2),
         Row(
           children: [
@@ -575,25 +586,29 @@ final class NudgeRow extends StatelessWidget {
             AchievementMark(def, earned: false, size: AppSize.markNudge),
             const SizedBox(width: AppSpace.s),
             Expanded(
-              child: Text.rich(
-                TextSpan(
-                  children: [
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text.rich(
                     TextSpan(
-                      text: context.l10n.summaryNudge(context.tr(def.name)),
-                      style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
+                      children: [
+                        TextSpan(
+                          text: context.l10n.summaryNudge(context.tr(def.name)),
+                          style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
+                        ),
+                        TextSpan(text: ' ${context.tr(def.description)}'),
+                      ],
                     ),
-                    TextSpan(text: ' ${context.tr(def.description)}'),
-                    // «0 of 4» would count what is missing.
-                    if (progress != null && progress.have > 0)
-                      TextSpan(
-                        text: ' ${progressText(context, def, progress)}',
-                        style: const TextStyle(color: AppColors.textPrimary),
-                      ),
-                  ],
-                ),
-                maxLines: context.largeText ? null : 3,
-                overflow: context.largeText ? null : TextOverflow.ellipsis,
-                style: AppType.caption.copyWith(color: AppColors.textSecondary),
+                    maxLines: context.largeText ? null : 3,
+                    overflow: context.largeText ? null : TextOverflow.ellipsis,
+                    style: AppType.caption.copyWith(color: AppColors.textSecondary),
+                  ),
+                  // A line of its own, never cut. «0 of 4» would count what is
+                  // missing.
+                  if (progress != null && progress.have > 0)
+                    Text(progressText(context, def, progress), style: AppType.caption.copyWith(color: AppColors.textPrimary)),
+                ],
               ),
             ),
             const SizedBox(width: AppSpace.s),
