@@ -99,12 +99,13 @@ final class Xoshiro128ss {
 
 /// The run's named streams (D1): a system draws only from its own stream.
 final class RngStreams {
-  RngStreams({required this.climate, required this.events, required this.offers, required this.rivals});
+  RngStreams({required this.climate, required this.events, required this.offers, required this.pickups, required this.rivals});
 
   factory RngStreams.seeded(int seed, Iterable<RivalId> rivals) => RngStreams(
         climate: Xoshiro128ss.named(seed, 'climate'),
         events: Xoshiro128ss.named(seed, 'events'),
         offers: Xoshiro128ss.named(seed, 'offers'),
+        pickups: pickupStream(seed),
         rivals: {for (final r in rivals) r: rivalStream(seed, r)},
       );
 
@@ -115,6 +116,8 @@ final class RngStreams {
       climate: Xoshiro128ss.fromState(words(j['climate'])),
       events: Xoshiro128ss.fromState(words(j['events'])),
       offers: Xoshiro128ss.fromState(words(j['offers'])),
+      // A save from before pickups has none: seeded as at run start (§11.2).
+      pickups: j['pickups'] == null ? pickupStream(seed) : Xoshiro128ss.fromState(words(j['pickups'])),
       rivals: {
         // A rival added by a content patch is seeded as at run start (§11.3).
         for (final r in rivalIds)
@@ -123,6 +126,8 @@ final class RngStreams {
     );
   }
 
+  static Xoshiro128ss pickupStream(int seed) => Xoshiro128ss.named(seed, 'pickups');
+
   /// A rival's stream is named `rival:<id>` so it never collides with a
   /// system stream (D1).
   static Xoshiro128ss rivalStream(int seed, RivalId id) => Xoshiro128ss.named(seed, 'rival:${id.value}');
@@ -130,12 +135,14 @@ final class RngStreams {
   final Xoshiro128ss climate;
   final Xoshiro128ss events;
   final Xoshiro128ss offers;
+  final Xoshiro128ss pickups;
   final Map<RivalId, Xoshiro128ss> rivals;
 
   Map<String, Object?> toJson() => {
         'climate': climate.state,
         'events': events.state,
         'offers': offers.state,
+        'pickups': pickups.state,
         'rivals': {for (final e in rivals.entries) e.key.value: e.value.state},
       };
 }

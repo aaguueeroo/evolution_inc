@@ -123,7 +123,7 @@ void main() {
   Future<AppServices> pumpMap(WidgetTester tester, {String lang = 'en', double textScale = 1, Size size = const Size(667, 375)}) async {
     final services = testServices();
     services.controller
-      ..newRun(const OriginId('water'))
+      ..newRun(const OriginId('water'), Difficulty.gentle)
       ..submit(const PlaceLife(RegionId('brimming_basin')))
       ..advance(600);
     services.map.cover.value = const EdgeInsets.fromLTRB(8, 52, 8, 8);

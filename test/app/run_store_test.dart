@@ -52,7 +52,7 @@ void main() {
     );
     await s.runs.start();
     s.controller
-      ..newRun(const OriginId('water'))
+      ..newRun(const OriginId('water'), Difficulty.gentle)
       ..submit(const PlaceLife(RegionId('brimming_basin')));
     return (s, saves);
   }
@@ -78,7 +78,7 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(saves.writes, before, reason: 'coming back writes nothing');
 
-    s.controller.newRun(const OriginId('fire'));
+    s.controller.newRun(const OriginId('fire'), Difficulty.gentle);
     s.runs.onLifecycle(AppLifecycleState.paused);
     await Future<void>.delayed(Duration.zero);
     expect(saves.writes, before, reason: 'a run awaiting placement is not saved');
@@ -191,7 +191,7 @@ void main() {
     await s.runs.check();
     expect(s.runs.saved.value, isA<IncompatibleSave>());
     expect(saves.saved, isNull);
-    final best = await s.bestEras.load();
+    final best = await s.bestEras.load(Difficulty.gentle);
     expect(best, hasLength(1));
     expect(best.single.origin, const OriginId('water'));
     expect(best.single.outcome, isNull);
@@ -213,7 +213,7 @@ void main() {
     expect(rank, 1);
     expect(era.outcome, RunOutcome.endedByPlayer);
     expect(era.endedAt, DateTime.utc(2026, 12, 6));
-    expect((await s.bestEras.load()).single.toJson(), era.toJson());
+    expect((await s.bestEras.load(Difficulty.gentle)).single.toJson(), era.toJson());
   });
 
   test('a new era over a saved run ends it and scores it', () async {
@@ -223,19 +223,20 @@ void main() {
     await s.runs.replaceSaved();
     expect(saves.saved, isNull);
     expect(s.runs.saved.value, isA<NoSave>());
-    final best = await s.bestEras.load();
+    final best = await s.bestEras.load(Difficulty.gentle);
     expect(best.single.outcome, RunOutcome.endedByPlayer);
   });
 
-  test('Best eras keeps the best $leaderboardSize by score, earlier first on a tie', () async {
+  test('Best eras keeps the best $leaderboardSize of each level by score, earlier first on a tie', () async {
     final eras = BestEras(MemoryLeaderboardRepository());
-    EraRecord era(int score, int day) => EraRecord(
+    EraRecord era(int score, int day, [Difficulty difficulty = Difficulty.gentle]) => EraRecord(
           score: score,
           tier: Tier.survivor,
           maxStage: Stage.complexLife,
           epochsSurvived: 24,
           peakPopulation: 100,
           origin: const OriginId('air'),
+          difficulty: difficulty,
           seed: day,
           contentVersion: '1.0.0',
           endedAt: DateTime.utc(2026, 1, day),
@@ -246,9 +247,23 @@ void main() {
     expect(await eras.record(era(50, 2)), isNull, reason: 'below the list');
     expect(await eras.record(era(1000, 3)), 1);
     expect(await eras.record(era(1000, 4)), 2, reason: 'a tie goes after the earlier era');
-    final list = await eras.load();
+    final list = await eras.load(Difficulty.gentle);
     expect(list, hasLength(leaderboardSize));
     expect([for (final e in list.take(3)) e.score], [1000, 1000, 100 + leaderboardSize - 1]);
+
+    // Another level has its own list: it ranks and trims apart.
+    expect(await eras.record(era(10, 5, Difficulty.harsh)), 1);
+    expect(await eras.load(Difficulty.harsh), hasLength(1));
+    expect(await eras.load(Difficulty.gentle), hasLength(leaderboardSize));
+    expect(await eras.load(Difficulty.normal), isEmpty);
+  });
+
+  test('an era recorded before levels existed reads as Gentle', () async {
+    final (s, _) = await placed();
+    s.controller.submit(const EndRun());
+    await Future<void>.delayed(Duration.zero);
+    final stored = s.runs.lastEra.value!.$1.toJson()..remove('difficulty');
+    expect(EraRecord.fromJson(stored).difficulty, Difficulty.gentle);
   });
 
   test('a played era keeps its story and timeline through Best eras', () async {
@@ -259,7 +274,7 @@ void main() {
     expect(snap.status, RunStatus.ended);
     await Future<void>.delayed(Duration.zero);
     final (era, _) = s.runs.lastEra.value!;
-    final stored = (await s.bestEras.load()).single;
+    final stored = (await s.bestEras.load(Difficulty.gentle)).single;
     expect(stored.toJson(), era.toJson());
     if (snap.outcome!.outcome == RunOutcome.eraEnd) {
       expect(era.endEpoch, b.epochsPerEra);

@@ -9,7 +9,7 @@ import '../run_types.dart';
 import '../sim_events.dart';
 import '../state/run_state.dart';
 
-const int saveSchemaVersion = 1;
+const int saveSchemaVersion = 3;
 
 Map<String, Object?> encodeRun(RunState s, ContentCatalog c, {required String engineVersion}) {
   final revealed = [
@@ -28,6 +28,7 @@ Map<String, Object?> encodeRun(RunState s, ContentCatalog c, {required String en
     'contentHash': c.contentHash,
     'seed': s.seed,
     'origin': s.origin.id.value,
+    'difficulty': s.difficulty.id,
     'tick': s.tick,
     'ticksPerEpoch': c.balance.ticksPerEpoch,
     'rng': s.rng.toJson(),
@@ -49,6 +50,8 @@ Map<String, Object?> encodeRun(RunState s, ContentCatalog c, {required String en
       'revealed': revealed,
       'regionsEverSettled': settled,
       'offer': s.player.offer?.toJson(),
+      'nextPickup': s.player.nextPickup,
+      'pickups': [for (final p in s.player.pickups) p.toJson()],
       'epIncome': {'population': s.lastEpFromPopulation, 'harsh': s.lastEpFromHarsh},
     },
     'society': s.society?.toJson(),
@@ -77,7 +80,15 @@ final class SaveIncompatible implements Exception {
   String toString() => 'SaveIncompatible: $reason';
 }
 
-/// Rebuilds the run state of a current-schema save under [c]. Throws
+/// The level a current-schema save was played at. Throws [SaveIncompatible]
+/// for one this engine doesn't know.
+Difficulty decodeDifficulty(Map<String, Object?> j) {
+  final id = j['difficulty']! as String;
+  return Difficulty.tryFromId(id) ?? (throw SaveIncompatible('difficulty $id no longer exists'));
+}
+
+/// Rebuilds the run state of a current-schema save under [c], the content as
+/// the save's level plays it ([decodeDifficulty], DIFF-1). Throws
 /// [SaveIncompatible] when an id is gone and [FormatException] (or a type
 /// error) when the file is not a save. A deck event or a rival the save
 /// doesn't know starts fresh, as at run start (§11.3).
@@ -161,6 +172,11 @@ RunState decodeRun(Map<String, Object?> j, ContentCatalog c) {
   final playerState = PlayerState(ep: dbl(player['ep']))..offer = offer;
   playerState.revealed.addAll([for (final g in player['revealed']! as List) gene(g)]);
   playerState.regionsEverSettled.addAll([for (final r in player['regionsEverSettled']! as List) region(r).id]);
+  playerState.nextPickup = player['nextPickup']! as int;
+  for (final p in objs(player['pickups'])) {
+    region(p['region']);
+    playerState.pickups.add(Pickup.fromJson(p));
+  }
 
   final savedDeck = {for (final d in objs(j['deck'])) d['event']! as String: d};
   for (final id in savedDeck.keys) {
@@ -171,6 +187,7 @@ RunState decodeRun(Map<String, Object?> j, ContentCatalog c) {
   final s = RunState(
     seed: seed,
     origin: origin,
+    difficulty: decodeDifficulty(j),
     regions: regions,
     routes: routes,
     species: [species(SpeciesState.player(origin)), for (final r in c.rivals) species(SpeciesState.rival(r))],

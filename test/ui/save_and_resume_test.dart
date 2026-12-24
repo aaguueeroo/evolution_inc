@@ -16,7 +16,7 @@ void main() {
   Future<AppServices> titleWithSave(WidgetTester tester) async {
     final s = testServices(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 3, 4, 5, 6}));
     s.controller
-      ..newRun(const OriginId('water'))
+      ..newRun(const OriginId('water'), Difficulty.gentle)
       ..submit(const PlaceLife(RegionId('brimming_basin')))
       ..advance(perEpoch * 3 + 4);
     await s.saves.write(s.controller.simulation!.toSave());
@@ -62,7 +62,7 @@ void main() {
     await tester.tap(find.text('Keep playing it'));
     await tester.pumpAndSettle();
     expect(find.text('Continue'), findsOneWidget);
-    expect(await s.bestEras.load(), isEmpty);
+    expect(await s.bestEras.load(Difficulty.gentle), isEmpty);
 
     await tester.tap(find.text('New era'));
     await tester.pumpAndSettle();
@@ -70,7 +70,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Choose your origin'), findsOneWidget);
     expect((s.saves as MemorySaveRepository).saved, isNull);
-    final best = await s.bestEras.load();
+    final best = await s.bestEras.load(Difficulty.gentle);
     expect(best.single.outcome, RunOutcome.endedByPlayer);
   });
 
@@ -91,7 +91,7 @@ void main() {
   testWidgets('a save from an incompatible version says its score is in Best eras', (tester) async {
     final s = testServices(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on));
     s.controller
-      ..newRun(const OriginId('fire'))
+      ..newRun(const OriginId('fire'), Difficulty.gentle)
       ..submit(PlaceLife(s.controller.snapshot.value!.startRegions.first.region))
       ..advance(perEpoch * 2);
     final major = int.parse(testContent.contentVersion.split('.').first);
@@ -101,6 +101,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text("Your saved era is from an older version and can't continue. Its score is in Best eras."), findsOneWidget);
     expect(find.text('Continue'), findsNothing);
-    expect((await s.bestEras.load()).single.origin, const OriginId('fire'));
+    expect((await s.bestEras.load(Difficulty.gentle)).single.origin, const OriginId('fire'));
   });
 }

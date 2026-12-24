@@ -36,6 +36,10 @@ final class GameController {
   final TickSource ticks;
   final TickScheduler _scheduler;
 
+  /// Whether to collect fading pickups for the player (a setting: the app's
+  /// services wire it).
+  bool Function() collectPickups = () => false;
+
   Simulation? _sim;
 
   /// The latest snapshot: one notification per batch of steps.
@@ -51,11 +55,11 @@ final class GameController {
   /// The run's origin (the snapshot carries it only once the run ends).
   OriginId? origin;
 
-  /// RUN-1: a new run, awaiting placement, paused.
-  void newRun(OriginId origin, {int? seed}) {
+  /// RUN-1: a new run at [difficulty], awaiting placement, paused.
+  void newRun(OriginId origin, Difficulty difficulty, {int? seed}) {
     ticks.stop();
     this.origin = origin;
-    _sim = Simulation.newRun(content, NewRunParams(origin: origin, seed: seed ?? seeds.nextSeed()));
+    _sim = Simulation.newRun(content, NewRunParams(origin: origin, difficulty: difficulty, seed: seed ?? seeds.nextSeed()));
     clock.value = const ClockState();
     snapshot.value = _sim!.snapshot;
   }
@@ -97,34 +101,31 @@ final class GameController {
     if (sim == null || clock.value.paused) return;
     final steps = _scheduler.stepsFor(elapsed, clock.value.speed);
     if (steps == 0) return;
-    final events = <SimEvent>[];
-    var last = sim.snapshot;
-    for (var i = 0; i < steps && last.status == RunStatus.running; i++) {
-      final r = sim.step();
-      events.addAll(r.events);
-      last = r.snapshot;
-    }
-    _publish(last, events);
-    if (last.status != RunStatus.running) _stopClock();
+    _runSteps(sim, steps);
+    if (sim.snapshot.status != RunStatus.running) _stopClock();
   }
 
-  /// Runs [ticks] ticks at once and publishes the result (debug preview,
-  /// tests).
-  void advance(int ticks) {
-    final sim = _sim!;
+  /// Runs up to [steps] ticks and publishes once.
+  void _runSteps(Simulation sim, int steps) {
     final events = <SimEvent>[];
-    for (var i = 0; i < ticks && sim.snapshot.status == RunStatus.running; i++) {
+    for (var i = 0; i < steps && sim.snapshot.status == RunStatus.running; i++) {
+      if (collectPickups()) events.addAll(_collectFading(sim));
       events.addAll(sim.step().events);
     }
     _publish(sim.snapshot, events);
   }
 
-  /// Steps once, for tests and the debug menu.
-  @visibleForTesting
-  void stepOnce() {
-    final r = _sim!.step();
-    _publish(r.snapshot, r.events);
-  }
+  /// Automatic collection (PICK): before each single tick, since one frame
+  /// can run several. New-region pickups pay themselves. The commands are
+  /// logged like taps, so replay needs no setting.
+  List<SimEvent> _collectFading(Simulation sim) => [
+        for (final p in sim.snapshot.pickups)
+          if (p.kind == PickupKind.naturalSelection && p.ticksLeft == 1) ...sim.submit(CollectPickup(p.id)).events,
+      ];
+
+  /// Runs [ticks] ticks at once and publishes the result (debug preview,
+  /// tests).
+  void advance(int ticks) => _runSteps(_sim!, ticks);
 
   /// Publishes [events] with the current snapshot, as if a step had made
   /// them (tests of reactions to rare moments).

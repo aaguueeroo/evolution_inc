@@ -22,7 +22,7 @@ void main() {
   test('the controller starts paused, runs while playing, and publishes once per batch', () {
     final ticks = ManualTicks();
     final c = GameController(content: testContent, seeds: FixedSeeds(), ticks: ticks);
-    c.newRun(const OriginId('water'));
+    c.newRun(const OriginId('water'), Difficulty.gentle);
     expect(c.snapshot.value!.status, RunStatus.awaitingPlacement);
     expect(c.clock.value.paused, isTrue);
     c.submit(const PlaceLife(RegionId('brimming_basin')));
@@ -49,7 +49,7 @@ void main() {
 
   test('commands apply at once while paused, and the run ending stops the clock', () {
     final ticks = ManualTicks();
-    final c = GameController(content: testContent, seeds: FixedSeeds(), ticks: ticks)..newRun(const OriginId('water'));
+    final c = GameController(content: testContent, seeds: FixedSeeds(), ticks: ticks)..newRun(const OriginId('water'), Difficulty.gentle);
     c.submit(const PlaceLife(RegionId('brimming_basin')));
     final r = c.submit(const BuyGene(GeneId('frost_lattice')));
     expect(r.events.whereType<GeneDevelopmentStarted>(), hasLength(1));
@@ -59,5 +59,27 @@ void main() {
     expect(c.snapshot.value!.status, RunStatus.ended);
     expect(ticks.running, isFalse);
     expect(c.clock.value.paused, isTrue);
+  });
+
+  test('collect pickups automatically: each fading pickup is taken at its last moment, when the setting is on', () async {
+    final s = testServices();
+    final faded = <PickupExpired>[], taken = <PickupCollected>[];
+    s.controller.events.listen((e) {
+      if (e is PickupExpired) faded.add(e);
+      if (e is PickupCollected && !e.auto) taken.add(e);
+    });
+    s.controller
+      ..newRun(const OriginId('water'), Difficulty.gentle)
+      ..submit(const PlaceLife(RegionId('brimming_basin')))
+      ..advance(400);
+    expect(faded, isNotEmpty);
+    expect(taken, isEmpty);
+
+    await s.settings.update((v) => v.copyWith(collectPickups: true));
+    faded.clear();
+    s.controller.advance(400);
+    expect(faded, isEmpty);
+    expect(taken, isNotEmpty);
+    expect(taken.every((e) => e.kind == PickupKind.naturalSelection), isTrue);
   });
 }

@@ -20,14 +20,22 @@ double quantile(List<num> xs, double q) {
   return s[((s.length - 1) * q).round()].toDouble();
 }
 
+/// The levels played, in order; none when every run is Gentle, so its reports
+/// read as they did before levels.
+List<String> _levels(List<RunRecord> runs) {
+  final played = {for (final r in runs) r.job.difficulty};
+  return played.every((d) => d == Difficulty.gentle) ? const [] : [for (final d in Difficulty.values) if (played.contains(d)) d.id];
+}
+
 String num0(double x) => x.isNaN ? '–' : x.toStringAsFixed(0);
 
 String markdownReport(List<RunRecord> runs, {required ContentCatalog content, required String command}) {
   final b = content.balance;
+  final levels = _levels(runs);
   final out = StringBuffer()
     ..writeln('# Batch report')
     ..writeln()
-    ..writeln('`$command` · content ${content.contentVersion} (${content.contentHash}) · engine $engineVersion · ${runs.length} runs')
+    ..writeln('`$command` · content ${content.contentVersion} (${content.contentHash})${levels.isEmpty ? '' : ' · difficulty ${levels.join(', ')}'} · engine $engineVersion · ${runs.length} runs')
     ..writeln()
     ..writeln('Time at 1× assumes one tick per second (`TICK_SECONDS` ≈ 1 s).')
     ..writeln();
@@ -87,6 +95,23 @@ String markdownReport(List<RunRecord> runs, {required ContentCatalog content, re
     final ticks = rs.fold(0, (a, r) => a + r.ticks);
     out.writeln('| $p | ${bandCell(0)} | ${bandCell(1)} | ${bandCell(2)} | '
         '${num0(median([for (final r in rs) ...r.buyGaps]))} | ${decisions == 0 ? '–' : num0(ticks / decisions)} |');
+  }
+  out.writeln();
+
+  // EP by source (spec PICK).
+  out
+    ..writeln('## EP by source')
+    ..writeln()
+    ..writeln('Mean EP per run, stage bonuses aside; natural-selection pickups that appeared and the share collected.')
+    ..writeln()
+    ..writeln('| Policy | Passive | New regions | Natural selection | Pickups appeared | Collected |')
+    ..writeln('|---|---|---|---|---|---|');
+  for (final p in policies) {
+    final rs = runs.where((r) => r.job.policy == p).toList();
+    String mean(num Function(EpBooks e) of) => num0(rs.fold(0.0, (a, r) => a + of(r.ep)) / rs.length);
+    int count(int Function(EpBooks e) of) => rs.fold(0, (a, r) => a + of(r.ep));
+    out.writeln('| $p | ${mean((e) => e.passive)} | ${mean((e) => e.newRegions)} | ${mean((e) => e.naturalSelection)} | '
+        '${mean((e) => e.appeared)} | ${pct(count((e) => e.collected), count((e) => e.appeared))} |');
   }
   out.writeln();
 
@@ -163,12 +188,12 @@ String markdownReport(List<RunRecord> runs, {required ContentCatalog content, re
   out
     ..writeln('## Extinction risk')
     ..writeln()
-    ..writeln('| Policy | Extinct | Median epoch of extinction |')
-    ..writeln('|---|---|---|');
+    ..writeln('| Policy | Extinct | Earliest epoch | Median epoch |')
+    ..writeln('|---|---|---|---|');
   for (final p in policies) {
     final rs = runs.where((r) => r.job.policy == p).toList();
     final dead = rs.where((r) => r.outcome == RunOutcome.extinct).toList();
-    out.writeln('| $p | ${pct(dead.length, rs.length)} | ${num0(median([for (final r in dead) r.endEpoch]))} |');
+    out.writeln('| $p | ${pct(dead.length, rs.length)} | ${num0(quantile([for (final r in dead) r.endEpoch], 0))} | ${num0(median([for (final r in dead) r.endEpoch]))} |');
   }
   out
     ..writeln()
@@ -176,4 +201,10 @@ String markdownReport(List<RunRecord> runs, {required ContentCatalog content, re
   return out.toString();
 }
 
-String csvReport(List<RunRecord> runs) => [RunRecord.csvHeader, for (final r in runs) r.csv].join('\n');
+String csvReport(List<RunRecord> runs) {
+  final withLevel = _levels(runs).isNotEmpty;
+  return [
+    '${RunRecord.csvHeader}${withLevel ? ',difficulty' : ''}',
+    for (final r in runs) '${r.csv}${withLevel ? ',${r.job.difficulty.id}' : ''}',
+  ].join('\n');
+}

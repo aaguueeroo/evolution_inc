@@ -30,4 +30,5 @@ The four stages, how a run ends and how it is scored.
 
 ## Context for agents
 
+- The score formula is the same at every difficulty level (DIFF-4): eras are labeled (`OutcomeView.difficulty`), never converted. `BestEras` keeps, ranks and trims one list per level; `load(level)` reads one. Eras recorded before levels read as Gentle.
 - Score weights are content (`balance.json`); the summary shows the three parts with their details (UX/UI spec §5.14).

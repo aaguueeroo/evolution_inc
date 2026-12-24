@@ -42,24 +42,29 @@ void main() {
     expect(jsonEncode(play().toSave()), jsonEncode(play().toSave()));
   });
 
-  test('no command edits the world, in any run status', () {
+  test('no command edits the world, in any run status, at any level', () {
     const commands = <Command>[
       PlaceLife(RegionId('brimming_basin')),
       BuyGene(GeneId('ember_skin')),
       DropGene(Traits.mobility),
       AnswerOffer(accept: true),
+      CollectPickup(1), // the start region's
+      CollectPickup(99),
       EndRun(),
     ];
-    for (final placed in [false, true]) {
-      for (final ended in [false, true]) {
+    for (final level in Difficulty.values) {
+      for (final (placed, ended) in [(false, false), (false, true), (true, false), (true, true)]) {
         for (final cmd in commands) {
-          final sim = newRun(content);
+          final sim = newRun(content, difficulty: level);
           if (placed) sim.submit(const PlaceLife(RegionId('brimming_basin')));
           if (placed) sim.step();
           if (ended) sim.submit(const EndRun());
           final before = jsonEncode(sim.worldJson());
-          sim.submit(cmd);
-          expect(jsonEncode(sim.worldJson()), before, reason: '${cmd.runtimeType} placed=$placed ended=$ended');
+          // Twice: the second time most have nothing left to act on.
+          for (var i = 0; i < 2; i++) {
+            sim.submit(cmd);
+            expect(jsonEncode(sim.worldJson()), before, reason: '${cmd.toJson()} ${level.id} placed=$placed ended=$ended');
+          }
         }
       }
     }
@@ -77,6 +82,7 @@ void main() {
     expect(reason(sim, const PlaceLife(RegionId('cinder_terraces'))), RejectionReason.notAwaitingPlacement);
     expect(reason(sim, const AnswerOffer(accept: true)), RejectionReason.noOffer);
     expect(reason(sim, const DropGene(Traits.heatResistance)), RejectionReason.nothingToDrop);
+    expect(reason(sim, const CollectPickup(1)), RejectionReason.noPickup);
     expect(reason(sim, const EndRun()), isNull);
     expect(reason(sim, const EndRun()), RejectionReason.alreadyEnded);
   });
