@@ -9,7 +9,7 @@ import 'package:evolution_inc/sim/sim.dart';
 
 import 'policies.dart';
 
-const policyNames = ['random', 'greedy', 'competent', 'idle'];
+const policyNames = ['random', 'greedy', 'competent', 'reader', 'idle'];
 
 final class Job {
   const Job(this.origin, this.policy, this.build, this.seed);
@@ -109,6 +109,7 @@ Policy policyFor(Job j, ContentCatalog c) => switch (j.policy) {
       'random' => RandomPolicy(),
       'greedy' => GreedyPolicy(),
       'competent' => CompetentPolicy(c, OriginId(j.origin), j.build),
+      'reader' => ReaderPolicy(c),
       'idle' => IdlePolicy(),
       final p => throw ArgumentError('unknown policy $p'),
     };

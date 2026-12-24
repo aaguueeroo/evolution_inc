@@ -304,6 +304,48 @@ final class CompetentPolicy with _OfferOnce implements Policy {
   }
 }
 
+/// A first-time player who trusts the gene sheet: buys the affordable gene
+/// whose preview helps the most populations net, else one the next stage's
+/// checklist asks for; otherwise waits. Never drops; takes an offer only when
+/// its card helps at least as many populations as it hurts. This is how the
+/// first full playtest went (docs/design/04d-pacing-audit.md §2).
+final class ReaderPolicy with _OfferOnce implements Policy {
+  ReaderPolicy(this.content);
+
+  final ContentCatalog content;
+
+  @override
+  String get name => 'reader';
+
+  @override
+  List<Command> decide(Snapshot s, List<SimEvent> events, PolicyRandom r) {
+    final out = <Command>[];
+    final missing = {
+      for (final k in s.stageProgress.checks)
+        if (k.kind == StageCheckKind.trait && !k.met) k.trait,
+    };
+    bool needed(GeneId id) => missing.contains(content.geneById[id]!.trait);
+    if (s.offer case final o? when o.acceptable && _fresh(o)) {
+      final p = o.preview;
+      out.add(AnswerOffer(accept: needed(o.gene) || (p != null && p.helped > 0 && p.helped >= p.hurt)));
+    }
+    // Looks at the Genes screen every 10 s or so.
+    if (s.tick % 10 != 0) return out;
+    GeneView? best;
+    var top = 0;
+    for (final g in s.genes.where((g) => g.affordable)) {
+      final p = g.preview;
+      if (p != null && p.helped - p.hurt > top) {
+        top = p.helped - p.hurt;
+        best = g;
+      }
+    }
+    best ??= s.genes.where((g) => g.affordable && needed(g.id)).firstOrNull;
+    if (best != null) out.add(BuyGene(best.id));
+    return out;
+  }
+}
+
 /// Buys nothing and lets offers expire: how gentle is the world on its own?
 final class IdlePolicy implements Policy {
   @override
