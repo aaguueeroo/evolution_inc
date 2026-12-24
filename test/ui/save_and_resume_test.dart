@@ -5,7 +5,6 @@ import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/ui/app.dart';
 import 'package:evolution_inc/ui/screens/game_screen.dart';
 import 'package:evolution_inc/ui/widgets/buttons.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'test_app.dart';
@@ -15,16 +14,14 @@ void main() {
 
   /// The app on the Title, with a Water run three epochs in in the slot.
   Future<AppServices> titleWithSave(WidgetTester tester) async {
-    final s = testServices(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on));
+    final s = testServices(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 3, 4, 5, 6}));
     s.controller
       ..newRun(const OriginId('water'))
       ..submit(const PlaceLife(RegionId('brimming_basin')))
       ..advance(perEpoch * 3 + 4);
     await s.saves.write(s.controller.simulation!.toSave());
     s.controller.close();
-    tester.view.physicalSize = const Size(375 * 3, 812 * 3);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
+    onPhone(tester);
     await tester.pumpWidget(EvolutionIncApp(services: s));
     await tester.pumpAndSettle();
     return s;

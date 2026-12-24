@@ -14,10 +14,13 @@ updated: 2026-12-06
 
 The moments the game asks for attention.
 
-- **Warning card** for global and route events and rival arrivals; **banners** for regional warnings, starts, ends, arrivals, settled and lost regions, developed genes and rejected commands (`docs/design/05-ux-ui-spec.md` §5.10).
-- **Offer card** (`docs/design/05-ux-ui-spec.md` §5.9): the free gene with effects and fit preview, the drawback, the timer (frozen while paused); Accept / Decline submit `AnswerOffer`; unacceptable offers show the reason and Close; expired and withdrawn offers close with a banner.
-- **Civilization card** (OI-01): «Keep going» or «End the era now» (`EndRun`).
-- **Pausing for decisions** (`docs/design/05-ux-ui-spec.md` §6, UX-05): with the setting on (default), offer, warning and Civilization cards pause the game and resume at the previous speed; one card at a time, offers last.
+- **Cards point at their place:** the lands they talk about stay lit on the map and the camera shows them.
+- **Warning card** for global and route events and rival arrivals; **news** for regional warnings, starts, ends, arrivals, settled and lost regions, developed genes and rejected commands.
+- **Free mutation:** the free gene with its effects and its fit now, the drawback, the time left (frozen while paused); Accept or Decline. One that can't be accepted says why and offers Close. An expired or withdrawn one closes with a line of news.
+- **Civilization** (OI-01): «Keep going» or «End the era now».
+- **Cards that need an answer** (free mutation, Civilization) close only with their buttons, never with back or a tap outside. Warnings and rivals also close with back.
+- **Pausing for decisions** (UX-05): with the setting on (default), cards pause the game and it resumes at the earlier speed. One card at a time, offers last.
+- **Nothing is lost:** after closing the app and Continue, the free mutation still on offer and the warnings still pending show their card again.
 
 ## Copy
 
@@ -25,7 +28,11 @@ The moments the game asks for attention.
 
 ## Design
 
-`docs/design/05-ux-ui-spec.md` §5.9, §5.10, §6; components `AppCard`, `AppBanner`, `EffectList`, `FitPreview` (`docs/design/06-design-system.md` §8).
+`docs/design/08-landscape-ux.md` §2.3, §6.8; which event gets which presentation, in `docs/design/05-ux-ui-spec.md` §5.10.
+
+Cards that need an answer (the offer, Civilization) close only with their buttons (`PointingCard.needsAnswer`); warnings and rivals also close with back.
+
+Components: `PointingCard` (docked, or `.centered` for Civilization), `ButtonPair`, `NewsLine`.
 
 ## Screens
 
@@ -35,13 +42,19 @@ iOS, Spanish phone: the Great Flood warned at epoch 16, the game paused, both en
 
 ## How to test
 
-1. Every SimEvent in the table of `docs/design/05-ux-ui-spec.md` §5.10 produces its presentation.
-2. With the setting on, cards pause and resume; with it off, the offer timer runs on the card.
+1. Every SimEvent in the table of 05 §5.10 produces its presentation.
+2. With the setting on, cards pause and resume; with it off, the offer's time runs on the card.
 3. Two cards arriving together show one after the other.
-4. Design checks: 375 pt and 440 pt phones; 200% system text (sheets and lists) and 130% cap (HUD, map); reduce motion; color-blind simulation; Spanish; VoiceOver and TalkBack labels (UX/UI spec §8, §10).
+4. Back and a tap outside on each kind of card.
+5. With an offer, a warning and a rival warning pending: kill the app, reopen, Continue; each card comes back.
+6. Each card lights its lands and gives the camera back when it closes, also with a panel open.
+7. Design checks: 667×375 and 932×430, both landscape directions; text at 130% (strip and map) and 200% (panels and cards); reduce motion; color-blind simulation; English and Spanish; VoiceOver and TalkBack order (08 §7, §12).
 
 ---
 
 ## Context for agents
 
 - Warning texts come from `events.json` (`warningText`); regional banners name the region (OI-33).
+- A card points through `MapController`: `highlight` and `moveCamera(FrameRegions)`, then `ReleaseFrame`. World-wide events highlight nothing: every land stays bright.
+- On entering the game, the offer and the warnings still pending in the snapshot get their cards again. Which warnings were already read isn't saved, so after Continue a read one shows once more.
+- The time an offer has left sits with the buttons, so it never scrolls out of sight.

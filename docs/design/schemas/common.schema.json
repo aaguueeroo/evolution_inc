@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Evolution Inc. content: shared definitions",
-  "description": "Definitions shared by the seven content schemas. Not a content file itself. Rules: docs/design/01-systems-spec.md; cross-file checks: README.md (V-01..V-19).",
+  "description": "Definitions shared by the content schemas. Not a content file itself. Rules: docs/design/01-systems-spec.md; cross-file checks: README.md (V-01..V-19).",
   "$defs": {
     "id": {
       "description": "Content id: lowercase snake_case, stable forever once released (saves refer to it).",

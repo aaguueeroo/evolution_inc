@@ -336,9 +336,9 @@ flowchart TD
 | 2 AI rivals (one predator) | More rivals; rival societies |
 | ~10 events with warnings | Event chains |
 | 4 stages; society = cohesion + knowledge | Culture sliders, innovations, dark ages |
-| Score, outcome tiers, local leaderboard | Online leaderboards, achievements |
+| Score, outcome tiers, local leaderboard; achievements and a field notebook across eras (CR-20) | Online leaderboards |
 | One autosave slot; pause, 1×, 2×, 4× | Several slots |
-| Guided first run; EN + ES | Codex, more languages |
+| Guided first run; EN + ES | Full codex, more languages |
 | — | Reproduction modes, speciation, monetization |
 
 ### 4.2 Content volume (for phase 2)

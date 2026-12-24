@@ -28,6 +28,8 @@ ThemeData buildAppTheme() {
   ).apply(bodyColor: AppColors.textPrimary, displayColor: AppColors.textPrimary);
   final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card));
   return ThemeData(
+    // The same sizes when it runs on a computer, for checking.
+    visualDensity: VisualDensity.standard,
     brightness: Brightness.dark,
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.canvas,
@@ -41,6 +43,7 @@ ThemeData buildAppTheme() {
         disabledBackgroundColor: AppColors.surfaceRaised,
         disabledForegroundColor: AppColors.textDisabled,
         minimumSize: const Size.fromHeight(AppSize.buttonHeight),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
         textStyle: AppType.button,
         shape: buttonShape,
       ),
@@ -50,6 +53,7 @@ ThemeData buildAppTheme() {
         foregroundColor: AppColors.textPrimary,
         side: const BorderSide(color: AppColors.outline),
         minimumSize: const Size.fromHeight(AppSize.buttonHeight),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
         textStyle: AppType.button,
         shape: buttonShape,
       ),

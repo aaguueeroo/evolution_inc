@@ -9,13 +9,14 @@ import 'screens/origin_pick_screen.dart';
 import 'screens/placement_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/summary_screen.dart';
+import 'widgets/centered_page.dart';
 
 abstract final class Routes {
   static Future<void> game(BuildContext context) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GameScreen()));
 
   static Future<void> newRun(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OriginPickScreen()));
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CenteredPage(child: OriginPickScreen())));
 
   static Future<void> placement(BuildContext context) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PlacementScreen()));
@@ -28,11 +29,11 @@ abstract final class Routes {
 
   /// The run summary, replacing the game.
   static Future<void> summary(BuildContext context) =>
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SummaryScreen()));
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const CenteredPage(child: SummaryScreen())));
 
   static Future<void> leaderboard(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BestErasScreen()));
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CenteredPage(child: BestErasScreen())));
 
   static Future<void> settings(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CenteredPage(child: SettingsScreen())));
 }

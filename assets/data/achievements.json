@@ -1,0 +1,310 @@
+{
+  "$schema": "../../docs/design/schemas/achievements.schema.json",
+  "schemaVersion": 1,
+  "achievements": [
+    {
+      "id": "complex_life",
+      "tier": "first",
+      "hidden": false,
+      "at": { "moment": "stage_reached", "stage": "complex_life" },
+      "all": [],
+      "name": { "en": "More Than Cells", "es": "Más que células" },
+      "description": {
+        "en": "Reach Complex life.",
+        "es": "Llega a Vida compleja."
+      }
+    },
+    {
+      "id": "after_the_winter",
+      "tier": "first",
+      "hidden": false,
+      "at": { "moment": "event_ended", "event": "long_winter" },
+      "all": [],
+      "name": { "en": "After the Winter", "es": "Tras el invierno" },
+      "description": {
+        "en": "Still be alive when the Long Winter ends.",
+        "es": "Sigue con vida cuando acabe el Largo Invierno."
+      }
+    },
+    {
+      "id": "grown_together",
+      "tier": "first",
+      "hidden": false,
+      "at": { "moment": "any" },
+      "all": [{ "kind": "genes", "combinations": 1 }],
+      "name": { "en": "Grown Together", "es": "Dos en uno" },
+      "description": {
+        "en": "Develop a combination gene, one that grows from two others.",
+        "es": "Desarrolla un gen combinado, de los que nacen de otros dos."
+      }
+    },
+    {
+      "id": "first_society",
+      "tier": "first",
+      "hidden": false,
+      "at": { "moment": "stage_reached", "stage": "society" },
+      "all": [],
+      "name": { "en": "Held Together", "es": "Vida en común" },
+      "description": {
+        "en": "Reach Society.",
+        "es": "Llega a Sociedad."
+      }
+    },
+    {
+      "id": "whole_era",
+      "tier": "first",
+      "hidden": false,
+      "at": { "moment": "era_end" },
+      "all": [],
+      "name": { "en": "A Whole Era", "es": "Una era entera" },
+      "description": {
+        "en": "Reach the end of the era with your species alive.",
+        "es": "Llega al final de la era con tu especie viva."
+      }
+    },
+    {
+      "id": "lighter_again",
+      "tier": "first",
+      "hidden": false,
+      "at": { "moment": "any" },
+      "all": [
+        { "kind": "history", "steps": [{ "what": "trait_developed", "ref": "cold_resistance" }, { "what": "event_ended", "ref": "long_winter" }, { "what": "trait_dropped", "ref": "cold_resistance" }] }
+      ],
+      "name": { "en": "Lighter Again", "es": "Menos peso" },
+      "description": {
+        "en": "When the Long Winter is over, drop a Cold resistance gene you had for it.",
+        "es": "Cuando acabe el Largo Invierno, descarta un gen de Resistencia al frío que tuvieras."
+      }
+    },
+    {
+      "id": "first_civilization",
+      "tier": "middle",
+      "hidden": false,
+      "at": { "moment": "stage_reached", "stage": "civilization" },
+      "all": [],
+      "name": { "en": "A Shared Memory", "es": "Memoria compartida" },
+      "description": {
+        "en": "Reach Civilization.",
+        "es": "Llega a Civilización."
+      }
+    },
+    {
+      "id": "carried_by_wind",
+      "tier": "middle",
+      "hidden": false,
+      "at": { "moment": "any" },
+      "era": { "origin": "air" },
+      "all": [
+        { "kind": "regions", "min": 6 },
+        { "kind": "history", "without": [{ "what": "event_started", "ref": "long_winter" }] }
+      ],
+      "name": { "en": "Carried by Wind", "es": "A merced del viento" },
+      "description": {
+        "en": "As Air, live in six regions at once before the Long Winter starts.",
+        "es": "Como Aire, vive en seis regiones a la vez antes de que empiece el Largo Invierno."
+      }
+    },
+    {
+      "id": "embers_in_the_snow",
+      "tier": "middle",
+      "hidden": false,
+      "at": { "moment": "event_ended", "event": "long_winter" },
+      "era": { "origin": "fire" },
+      "all": [{ "kind": "regions", "include": ["cinder_terraces", "furnace_spires"] }],
+      "name": { "en": "Embers in the Snow", "es": "Brasas en la nieve" },
+      "description": {
+        "en": "As Fire, live in Cinder Terraces and Furnace Spires when the Long Winter ends.",
+        "es": "Como Fuego, vive en Terrazas de Ceniza y Agujas del Horno al acabar el Largo Invierno."
+      }
+    },
+    {
+      "id": "set_in_stone",
+      "tier": "middle",
+      "hidden": false,
+      "at": { "moment": "stage_reached", "stage": "civilization" },
+      "era": { "origin": "earth" },
+      "all": [{ "kind": "genes", "trait": "strength", "minLevel": 3 }],
+      "name": { "en": "Set in Stone", "es": "Firme como la roca" },
+      "description": {
+        "en": "As Earth, reach Civilization with Strength 3.",
+        "es": "Como Tierra, llega a Civilización con Fuerza 3."
+      }
+    },
+    {
+      "id": "two_seasons",
+      "tier": "middle",
+      "hidden": false,
+      "at": { "moment": "any" },
+      "era": { "origin": "water" },
+      "all": [
+        { "kind": "history", "steps": [{ "what": "trait_developed", "ref": "cold_resistance" }, { "what": "event_ended", "ref": "long_winter" }, { "what": "trait_dropped", "ref": "cold_resistance" }] },
+        { "kind": "history", "steps": [{ "what": "trait_developed", "ref": "heat_resistance" }, { "what": "event_ended", "ref": "warm_pulse" }, { "what": "trait_dropped", "ref": "heat_resistance" }] }
+      ],
+      "name": { "en": "Two Seasons", "es": "Dos estaciones" },
+      "description": {
+        "en": "As Water, use a gene for the Long Winter and one for the Warm Pulse; drop each after.",
+        "es": "Como Agua, usa un gen en el Largo Invierno y otro en el Pulso Cálido; luego descártalos."
+      }
+    },
+    {
+      "id": "four_beginnings",
+      "tier": "middle",
+      "hidden": false,
+      "at": { "moment": "any" },
+      "all": [{ "kind": "notebook", "page": "origins", "stage": "society" }],
+      "name": { "en": "Four Beginnings", "es": "Cuatro comienzos" },
+      "description": {
+        "en": "Reach Society with each of the four origins, one era at a time.",
+        "es": "Llega a Sociedad con cada uno de los cuatro orígenes, era a era."
+      }
+    },
+    {
+      "id": "every_region",
+      "tier": "middle",
+      "hidden": false,
+      "at": { "moment": "any" },
+      "all": [{ "kind": "regions", "min": 7 }],
+      "name": { "en": "Nowhere Empty", "es": "Ningún lugar vacío" },
+      "description": {
+        "en": "Live in all seven regions at once.",
+        "es": "Vive en las siete regiones a la vez."
+      }
+    },
+    {
+      "id": "white_night",
+      "tier": "middle",
+      "hidden": false,
+      "at": { "moment": "event_ended", "event": "long_winter" },
+      "all": [{ "kind": "regions", "include": ["pale_crown"] }],
+      "name": { "en": "White Night", "es": "Noche blanca" },
+      "description": {
+        "en": "Live in the Pale Crown when the Long Winter ends.",
+        "es": "Vive en la Corona Pálida cuando acabe el Largo Invierno."
+      }
+    },
+    {
+      "id": "still_here",
+      "tier": "middle",
+      "hidden": false,
+      "at": { "moment": "any" },
+      "all": [{ "kind": "history", "steps": [{ "what": "rival_extinct" }] }],
+      "name": { "en": "Still Here", "es": "Aquí seguimos" },
+      "description": {
+        "en": "Outlive a rival: it dies out and your species lives on.",
+        "es": "Sobrevive a un rival: se extingue y tu especie sigue viva."
+      }
+    },
+    {
+      "id": "back_from_little",
+      "tier": "middle",
+      "hidden": true,
+      "at": { "moment": "any" },
+      "all": [{ "kind": "comeback", "share": 0.5 }],
+      "name": { "en": "Back From Little", "es": "De casi nada" },
+      "description": {
+        "en": "Lose half your population, then grow past its old peak.",
+        "es": "Pierde la mitad de tu población y supera después su antiguo máximo."
+      }
+    },
+    {
+      "id": "quiet_corner",
+      "tier": "middle",
+      "hidden": false,
+      "at": { "moment": "stage_reached", "stage": "civilization" },
+      "all": [{ "kind": "regions", "max": 2 }],
+      "name": { "en": "A Quiet Corner", "es": "Un rincón tranquilo" },
+      "description": {
+        "en": "Reach Civilization living in no more than two regions.",
+        "es": "Llega a Civilización viviendo en dos regiones como mucho."
+      }
+    },
+    {
+      "id": "far_voices",
+      "tier": "middle",
+      "hidden": false,
+      "at": { "moment": "stage_reached", "stage": "civilization" },
+      "all": [{ "kind": "regions", "min": 5 }],
+      "name": { "en": "Far Voices", "es": "Voces lejanas" },
+      "description": {
+        "en": "Reach Civilization living in five regions or more.",
+        "es": "Llega a Civilización viviendo en cinco regiones o más."
+      }
+    },
+    {
+      "id": "few_and_enough",
+      "tier": "hard",
+      "hidden": false,
+      "at": { "moment": "stage_reached", "stage": "civilization" },
+      "all": [{ "kind": "genes", "max": 10 }],
+      "name": { "en": "Few and Enough", "es": "Con lo justo" },
+      "description": {
+        "en": "Reach Civilization with ten genes or fewer.",
+        "es": "Llega a Civilización con diez genes o menos."
+      }
+    },
+    {
+      "id": "before_the_heat",
+      "tier": "hard",
+      "hidden": false,
+      "at": { "moment": "stage_reached", "stage": "civilization" },
+      "all": [{ "kind": "history", "without": [{ "what": "event_started", "ref": "warm_pulse" }] }],
+      "name": { "en": "Before the Heat", "es": "Antes del calor" },
+      "description": {
+        "en": "Reach Civilization before the Warm Pulse starts.",
+        "es": "Llega a Civilización antes de que empiece el Pulso Cálido."
+      }
+    },
+    {
+      "id": "full_notebook",
+      "tier": "hard",
+      "hidden": false,
+      "at": { "moment": "any" },
+      "all": [{ "kind": "notebook", "page": "genes" }],
+      "name": { "en": "The Full Notebook", "es": "El cuaderno entero" },
+      "description": {
+        "en": "Develop every gene, over as many eras as you like.",
+        "es": "Desarrolla todos los genes, en las eras que quieras."
+      }
+    },
+    {
+      "id": "stubborn_life",
+      "tier": "hard",
+      "hidden": false,
+      "at": { "moment": "era_end" },
+      "era": { "minDifficulty": "harsh" },
+      "all": [],
+      "name": { "en": "Stubborn Life", "es": "Vida tenaz" },
+      "description": {
+        "en": "On Harsh, reach the end of the era with your species alive.",
+        "es": "En Hostil, llega al final de la era con tu especie viva."
+      }
+    },
+    {
+      "id": "in_spite_of_it_all",
+      "tier": "hard",
+      "hidden": false,
+      "at": { "moment": "stage_reached", "stage": "civilization" },
+      "era": { "minDifficulty": "harsh" },
+      "all": [],
+      "name": { "en": "In Spite of It All", "es": "A pesar de todo" },
+      "description": {
+        "en": "On Harsh, reach Civilization.",
+        "es": "En Hostil, llega a Civilización."
+      }
+    },
+    {
+      "id": "twice_over",
+      "tier": "hard",
+      "hidden": false,
+      "at": { "moment": "any" },
+      "all": [
+        { "kind": "notebook", "page": "origins", "stage": "civilization", "minDifficulty": "harsh", "count": 2 }
+      ],
+      "name": { "en": "Twice Over", "es": "Dos veces hostil" },
+      "description": {
+        "en": "On Harsh, reach Civilization with two different origins.",
+        "es": "En Hostil, llega a Civilización con dos orígenes distintos."
+      }
+    }
+  ]
+}

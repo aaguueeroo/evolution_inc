@@ -88,6 +88,9 @@ final class EventTargetRef {
   final bool allRegions;
   final List<RegionId>? regions;
 
+  /// The whole world, not a list of its regions.
+  bool get isWorld => region == null && route == null && !allRegions;
+
   /// Whether this target covers region [r].
   bool hits(RegionId r) => region == r || (allRegions && (regions?.contains(r) ?? true));
 

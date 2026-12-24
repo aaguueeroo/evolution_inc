@@ -70,6 +70,9 @@ abstract final class AppSpace {
   static const xxl = 32.0;
   static const xxxl = 48.0;
 
+  /// A side panel's and a pointing card's padding (08 §6.5, §6.8).
+  static const panel = 14.0;
+
   static const screenMargin = l;
   static const sectionGap = xl;
   static const insideGap = m;
@@ -78,25 +81,54 @@ abstract final class AppSpace {
 abstract final class AppSize {
   static const touchTarget = 48.0;
   static const regionTouch = 64.0;
-  static const hudHeight = 56.0;
-  static const hudHeightSociety = 72.0;
-  static const dockHeight = 64.0;
+
+  // The landscape frame (08 §2, §8). Its widths by screen are in GameFrame.
+  static const stripHeight = 48.0;
+  static const eraLine = 3.0;
+  static const cornerButtonWidth = 116.0;
+  static const cornerButtonWidthLarge = 132.0;
+  static const cornerButtonHeight = 56.0;
+  static const speedSegmentHeight = 40.0;
+  static const chipHeight = 28.0;
+  static const stageChipHeight = 36.0;
+  static const newsHeight = 36.0;
+  static const newsMaxWidth = 420.0;
+  static const panelWidth = 300.0;
+  static const panelWidthWide = 340.0;
+  static const panelWidthTablet = 380.0;
+  static const cardWidth = 290.0;
+  static const cardWidthWide = 330.0;
+  static const centeredCardWidth = 420.0;
+  static const confirmCardWidth = 360.0;
+  static const menuWidth = 520.0;
+  static const menuWidthWide = 560.0;
+  static const stageMomentWidth = 400.0;
+  static const stageMomentWidthWide = 440.0;
+  static const coachMarkWidth = 270.0;
+
+  /// From this width on, panels, cards and gaps take their wider sizes.
+  static const wideScreen = 740.0;
+
+  /// A tablet by its shortest side.
+  static const tabletShortestSide = 600.0;
   static const geneNodeWidth = 108.0;
   static const geneNodeHeight = 88.0;
-  static const buttonHeight = 52.0;
-  static const textButtonHeight = 44.0;
+  static const buttonHeight = 48.0;
+  static const textButtonHeight = 48.0;
   static const regionWidth = 106.0;
   static const regionHeight = 88.0;
   static const mapMargin = 14.0;
+
+  /// The column of the screens that don't have their landscape layout yet.
   static const maxContentWidth = 440.0;
 
-  /// Text scaling: sheets and lists up to 200%, the HUD and map up to 130%
-  /// (05 §2).
+  /// Text scaling: panels, cards and lists up to 200%, the strip, the corner
+  /// buttons and the map up to 130% (08 §7.2).
   static const maxTextScale = 2.0;
   static const maxTextScaleHud = 1.3;
 }
 
-/// §4 elevation: level 1 (sheets, dock) and level 2 (modal cards, the
+/// §4 elevation: level 1 (sheets, corner buttons) and level 2 (modal cards, the
 /// selected region) share one soft shadow (0, 8, 24, black 40%).
 abstract final class AppElevation {
   static const shadow = [BoxShadow(color: AppColors.shadow, blurRadius: 24, offset: Offset(0, 8))];
@@ -111,6 +143,7 @@ abstract final class AppGrabber {
 abstract final class AppRadius {
   static const chip = 8.0;
   static const card = 14.0;
+  static const corner = 16.0;
   static const sheet = 20.0;
   static const region = 24.0;
   static const bar = 3.0;
@@ -123,6 +156,12 @@ abstract final class AppMotion {
   static const slow = Duration(milliseconds: 400);
   static const pulse = Duration(milliseconds: 1600);
   static const banner = Duration(seconds: 4);
+
+  /// News above 130% text, and news that must not be missed (08 §2.3, §6.14).
+  static const bannerLong = Duration(seconds: 8);
+
+  /// The «+5» beside the EP (08 §2.1).
+  static const epGain = Duration(milliseconds: 1600);
   static const stageMoment = Duration(seconds: 3);
 
   /// From the end of a run to its summary (05 §5.4: extinct, 2 s).

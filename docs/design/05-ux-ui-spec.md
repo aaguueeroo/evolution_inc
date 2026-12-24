@@ -15,6 +15,8 @@ companions: 06-design-system.md (tokens, components), 07-ui-copy.md (every text,
 
 # Evolution Inc. — UX/UI spec
 
+> **Landscape (CR-06):** the layouts, sheets, map and navigation described here are replaced by `08-landscape-ux.md` (§9 there lists what changes). Behavior, states, numbers and causes stay valid.
+
 How the MVP looks and works on a phone, screen by screen, so a developer builds it without guessing and QA can check it. Every text is in `07-ui-copy.md` (referenced here by its key, like `hud.epoch`); every color, size and component is in `06-design-system.md`. Every number a screen shows comes from the snapshot (architecture §9): **widgets never compute game rules.**
 
 ## 1. Who plays, and in what situation

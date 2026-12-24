@@ -63,17 +63,8 @@ final class _EvolutionIncAppState extends State<EvolutionIncApp> {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            // Phones only, portrait: wider screens get the phone layout,
-            // centered at 440 pt (05 §2). Text scales up to 200%.
-            builder: (context, child) => ColoredBox(
-              color: AppColors.canvas,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: AppSize.maxContentWidth),
-                  child: MediaQuery.withClampedTextScaling(maxScaleFactor: AppSize.maxTextScale, child: child!),
-                ),
-              ),
-            ),
+            // Text scales up to 200%; the strip and the map cap it lower.
+            builder: (context, child) => MediaQuery.withClampedTextScaling(maxScaleFactor: AppSize.maxTextScale, child: child!),
             home: const TitleScreen(),
           ),
         ),

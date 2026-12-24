@@ -5,21 +5,22 @@ tags: [feature, project/evolution-inc]
 status: shipped
 milestone: M2
 depends: ["[[app-shell]]"]
-updated: 2026-12-06
+updated: 2026-12-24
 ---
 
 # World map
 
 ## Behavior
 
-The schematic world, drawn by Flame from the latest snapshot: the player's home screen.
+The world, drawn as a map in landscape: the player's home screen. It is our own invented world, not Earth.
 
-- **Regions** (`docs/design/05-ux-ui-spec.md` §4): 106 × 88 pt rounded shapes on the three-column grid (`layout`, CR-05) between the HUD and the dock; fill and stroke from the temperature color, frost or heat texture, name label, temperature and terrain chips (moved dials with ▲/▼ and a warning outline), food bar whose track length is the Food dial.
-- **Routes:** 3 pt lines; closed routes dashed with ✕; warned changes pulse.
-- **Populations:** player circles with the origin glyph and the fed-band ring; Drifters as up triangles, Stalkers as down triangles; area by log₁₀(1 + size); 2 pt dark halo; sizes interpolate between ticks.
-- **Migration** dots along routes above the report threshold (arrows with reduce motion); warned-event badges and active-event effects on regions.
-- **Selection:** tapping a region sets `SelectionController.selectedRegion` (the map never submits commands); the selected region lifts with an accent outline.
-- **Accessibility:** the map is also a list of region buttons in content order with the labels of `docs/design/07-ui-copy.md` §6.
+- **Seven lands on a sea** fill the screen, under the strip and round the corner buttons. Each land shows its name, its temperature (color, texture and label, with ▲/▼ when moved from normal), its terrain as peaks and who lives there. Closer in, it also shows the terrain number, the food bar and the size of each population.
+- **Moving around:** drag to pan, pinch or double tap to zoom (1 to 3), or use the map view button to zoom in and back to the whole world. The world can't be lost off the screen. A new era and Continue start on the whole world.
+- **Tapping a land** selects it and opens its panel ([[region-sheet]]); tapping the sea closes it. The map never changes the world or submits commands. When a panel or a card covers part of the map, the camera moves so the land in question stays in view, and goes back afterwards unless the player moved the map meanwhile.
+- **Routes** show how lands connect: a shared border, a strait or a sea crossing. Crossings are the costly ones. Closed routes are dashed with ✕; a route about to change pulses. A flood visibly parts two lands; a land bridge visibly rises.
+- **Populations:** circles are the player (with the origin's sign and a ring that tells how well fed they are), triangles up the Pale Drifters, triangles down the Cinder Stalkers. Bigger population, bigger shape. Migration travels along the routes.
+- **Events:** a badge on each land warned or hit, and an effect on the land itself (drought cracks, bloom, eruption glow, blight…).
+- **Accessibility:** the map is also a list of region buttons in content order. Reduce motion replaces everything that travels or pulses with still marks.
 
 ## Copy
 
@@ -27,7 +28,7 @@ The schematic world, drawn by Flame from the latest snapshot: the player's home 
 
 ## Design
 
-`docs/design/05-ux-ui-spec.md` §4; components `RegionShape`, `PopulationMark`, `RouteLine`, `DialChip`, `FoodBar` (`docs/design/06-design-system.md` §2.3, §8).
+`docs/design/08-landscape-ux.md` §3 (camera and gestures), §4 (what the map shows) and §5 (`map.json`); tokens in §8 and `lib/theme/map_tokens.dart`. Mockups: `docs/design/ux/landscape/` 01, 02, 03, 24, 27. Pickups (§4.8) are not built: the engine has none yet.
 
 ## Screens
 
@@ -39,14 +40,38 @@ Epoch 15 of a Water run during the Long Winter (debug preview).
 
 ## How to test
 
-1. All seven regions, names and chips fit on a 375 pt phone without overlap; nothing is cut at a 130% text cap.
-2. A Long Winter shows Glacial on Pale Crown and moved-dial arrows everywhere.
-3. Rendering holds 60 fps at 4×; rendering throttles while paused (E9).
-4. Design checks: 375 pt and 440 pt phones; 200% system text (sheets and lists) and 130% cap (HUD, map); reduce motion; color-blind simulation; Spanish; VoiceOver and TalkBack labels (UX/UI spec §8, §10).
+1. Whole world at 667×375 and 932×430, English and Spanish, text at 100% and 130%: every name and temperature reads, nothing covers a name, no land under the corner buttons.
+2. Drag, pinch, double tap, map view button: the point under the fingers stays there; ending a pinch doesn't throw the map; the world can't be lost.
+3. Tap each land near its coast, near a border and at zoom 3; tap the sea.
+4. Select every land with its panel: it stays in view; closing returns the camera, unless the map was moved meanwhile. The same with a card, also with the World panel open.
+5. Epoch 8 (Land Bridge) and 15 (Great Flood): warned, then the bridge rises; the border floods and comes back.
+6. The Long Winter shows Glacial on Pale Crown and ▼ everywhere. Each event of 08 §4.7, warned and active.
+7. A whole era zoomed in, at 4×: nothing flickers, no error in the log.
+8. 60 fps at 4× on a mid-range phone; the map sleeps while paused (E9).
+9. Reduce motion, a color-blind simulation, VoiceOver and TalkBack.
 
 ---
 
 ## Context for agents
 
-- **No pinch or pan, ever** (UX-01): if something doesn't fit, shrink chips or margins.
+**Where things are.** `lib/app/map_controller.dart` is the only contract between the screens and the map. The camera is `lib/game/map_camera.dart` (pure math) and `map_camera_driver.dart` (motion, requests, what it publishes). What a snapshot looks like is `map_scene.dart`; where it stands on screen, `land_spots.dart`; the painters only draw. The drawing has three layers: Flame (ground, routes, migration), the labels (`map_labels.dart`), and `map_marks.dart` above them (populations, badges, hail). Pickups go at the comment in `WorldMapGame.renderMarks`, at `LandSpots.pickup`.
+
+**What breaks easily**
+
+- **Notify only from the ticker.** `zoom`, `layout` and `moved` are published from `MapCameraDriver.update`. Screens write `cover` and `selected` while they build, so notifying from those listeners throws. Flame also calls `update(0)` while building: it is ignored on purpose.
+- **A panel never changes the zoom.** Zoom 1 fits the area without a panel, and the difference between the left and right `cover` is read as the panel's width: the side insets a screen passes must be equal when no panel is open.
+- **Camera moves made for a panel or a card are undone** when it closes, unless the player moved the map meanwhile. The panel and the card each keep their own way back, because a card can come and go while a panel is open.
+- **What a camera request asks wins over a finger on the map:** it ends the drag.
+- **Only a one-finger drag carries on by itself.** Two fingers never leave at the same instant, so the end of a pinch looks like a fast drag.
+- **A double tap goes to the map point of its first tap,** not to the place on the screen: the first tap can open a panel and move the camera.
+- **A double tap is two near taps** (40 pt). Flutter's own reach (100 pt) takes two quick choices of neighboring lands as one double tap.
+- **Names keep their size at every zoom,** so what fits must be checked at zoom 1 on 667 × 375, in Spanish, at 130% text: a two-line name pushes its chip and marks down. `world_map_test.dart` compares the real rectangles: run it after touching an anchor in `map.json`.
 - Shapes encode species; a new species type needs a new shape.
+
+**Performance**
+
+- The ground (sea, lands, routes at rest) is recorded once in a `Picture` and replayed; only the camera, the scene, the selection, the highlight, a shake or a fade records it again. Anything that moves on its own must be drawn outside it.
+- Textures are small tiles repeated by a shader, made once per pixel ratio. Never hatch line by line, and never make them with `toImageSync`: its GPU images aborted the engine now and then (Skia renderer) when released while a frame was drawn.
+- Names and chips are widgets in a `Flow` placed while painting: moving the camera neither rebuilds nor lays them out.
+- The scene is computed once per snapshot, never per frame. The engine sleeps when the game is paused and nothing moves.
+- Laid-out texts are cached and dropped only between frames (`MarkPainter.startFrame`): a painter still in use must never be disposed.

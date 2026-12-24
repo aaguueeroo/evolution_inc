@@ -25,6 +25,8 @@ Choosing genes.
 
 ## Design
 
+**Landscape (CR-06):** the layout to build is `docs/design/08-landscape-ux.md` §6.6, §6.7; where it differs from the lines below, it wins.
+
 `docs/design/05-ux-ui-spec.md` §5.6–§5.8; components `GeneNode`, `TreeConnector`, `EffectList`, `FitPreview`, `AppSheet` (`docs/design/06-design-system.md` §8).
 
 ## Screens

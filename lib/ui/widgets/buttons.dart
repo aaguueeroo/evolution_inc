@@ -26,6 +26,42 @@ final class SecondaryButton extends StatelessWidget {
   Widget build(BuildContext context) => OutlinedButton(onPressed: onPressed, child: Text(label, textAlign: TextAlign.center));
 }
 
+/// Ends or loses something for good.
+final class DestructiveButton extends StatelessWidget {
+  const DestructiveButton({super.key, required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, side: const BorderSide(color: AppColors.danger)),
+        child: Text(label, textAlign: TextAlign.center),
+      );
+}
+
+/// Two buttons side by side, as tall as the taller one; the main action at
+/// the right, under the thumb (08 §6.8).
+final class ButtonPair extends StatelessWidget {
+  const ButtonPair({super.key, required this.left, required this.right});
+
+  final Widget left;
+  final Widget right;
+
+  @override
+  Widget build(BuildContext context) => IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: left),
+            const SizedBox(width: AppSpace.s),
+            Expanded(child: right),
+          ],
+        ),
+      );
+}
+
 final class AppTextButton extends StatelessWidget {
   const AppTextButton({super.key, required this.label, required this.onPressed, this.destructive = false});
 

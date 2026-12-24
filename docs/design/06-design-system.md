@@ -12,6 +12,8 @@ inputs:
 
 # Evolution Inc. — Design system
 
+> **Landscape (CR-06):** new and changed tokens and components are in `08-landscape-ux.md` §8, and the map's drawing in its §4. Everything else here stays valid.
+
 The tokens and components every screen uses. Flutter reads them from one place: `lib/ui/theme/` (`AppColors`, `AppType`, `AppSpace`, `AppRadius`, `AppMotion`, mapped into one `ThemeData`, dark only). Widgets never hard-code a color, size or duration (Mos Flutter rules).
 
 ## 1. Brand direction
@@ -141,6 +143,8 @@ With reduce motion: no pulse (static badge), cross-fades instead of slides, popu
 | `hapticError` | notification error / vibrate | Rejected command |
 
 Off when the Haptics setting is off.
+
+The sounds, and which haptic goes with each moment (some are new), are in `09-sound.md`.
 
 ## 7. Icons
 

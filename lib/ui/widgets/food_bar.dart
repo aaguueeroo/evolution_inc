@@ -1,4 +1,4 @@
-// FoodBar in sheets (06 §8): a 6 pt bar at full width with «Food {pct}».
+// FoodBar in panels (06 §8, 08 §6.5): a 6 pt bar with «Food {pct}» beside it.
 
 import 'package:flutter/material.dart';
 
@@ -6,8 +6,8 @@ import '../../l10n/formats.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 
-final class SheetFoodBar extends StatelessWidget {
-  const SheetFoodBar({super.key, required this.share});
+final class PanelFoodBar extends StatelessWidget {
+  const PanelFoodBar({super.key, required this.share});
 
   /// Stock ÷ capacity.
   final double share;
@@ -19,20 +19,21 @@ final class SheetFoodBar extends StatelessWidget {
     return Semantics(
       label: text,
       excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Text(text, style: AppType.caption.copyWith(color: AppColors.textSecondary)),
-          const SizedBox(height: AppSpace.xs),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.bar),
-            child: LinearProgressIndicator(
-              value: share.clamp(0, 1),
-              minHeight: 6,
-              backgroundColor: AppColors.surfaceRaised,
-              color: AppColors.accent,
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.bar),
+              child: LinearProgressIndicator(
+                value: share.clamp(0, 1),
+                minHeight: 6,
+                backgroundColor: AppColors.canvas,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
+          const SizedBox(width: AppSpace.m),
+          Text(text, style: AppType.caption.copyWith(color: AppColors.textSecondary)),
         ],
       ),
     );
