@@ -23,7 +23,7 @@
   "difficultyGentle": "Apacible",
   "difficultyNormal": "Normal",
   "difficultyHarsh": "Hostil",
-  "difficultyGentleHelp": "Menos rivales; el calor, el frío y la caza matan menos.",
+  "difficultyGentleHelp": "Menos rivales y eventos, y la caza mata menos.",
   "difficultyNormalHelp": "Rivales más numerosos, más eventos. Sobrevivir cuesta.",
   "difficultyHarshHelp": "Los rivales llegan antes, son muchos más y cazan más.",
   "a11yDifficulty": "Dificultad, {level}",

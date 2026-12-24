@@ -491,7 +491,7 @@ A bonus that fades says nothing.
 | `difficultyGentle` | Gentle | Apacible | 10 | new |
 | `difficultyNormal` | Normal | Normal | 10 | new |
 | `difficultyHarsh` | Harsh | Hostil | 10 | new |
-| `difficultyGentleHelp` | Fewer rivals; heat, cold and predators kill less. | Menos rivales; el calor, el frío y la caza matan menos. | 60 | new |
+| `difficultyGentleHelp` | Fewer rivals and events, and predators kill less. | Menos rivales y eventos, y la caza mata menos. | 60 | new |
 | `difficultyNormalHelp` | More numerous rivals, more events. Survival takes care. | Rivales más numerosos, más eventos. Sobrevivir cuesta. | 60 | new |
 | `difficultyHarshHelp` | Rivals come early, in great numbers, and hunt far more. | Los rivales llegan antes, son muchos más y cazan más. | 60 | new |
 | `a11yDifficulty` | Difficulty, {level} | Dificultad, {level} | | new; the chip |

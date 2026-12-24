@@ -244,7 +244,7 @@ abstract class AppLocalizations {
   /// No description provided for @difficultyGentleHelp.
   ///
   /// In en, this message translates to:
-  /// **'Fewer rivals; heat, cold and predators kill less.'**
+  /// **'Fewer rivals and events, and predators kill less.'**
   String get difficultyGentleHelp;
 
   /// No description provided for @difficultyNormalHelp.

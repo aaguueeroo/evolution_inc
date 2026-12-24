@@ -104,7 +104,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get difficultyGentleHelp =>
-      'Fewer rivals; heat, cold and predators kill less.';
+      'Fewer rivals and events, and predators kill less.';
 
   @override
   String get difficultyNormalHelp =>
