@@ -97,7 +97,7 @@ final class NotebookStore extends ChangeNotifier {
     final byId = {for (final a in achievements.all) a.id: a};
     return EraNews(
       achievements: [
-        for (final e in book.achievements)
+        for (final e in book.achievements.toList().reversed)
           if (e.value.run?.isAtSameMomentAs(startedAt) ?? false) ?byId[e.key],
       ],
       newEntries: book.entryDates.where((at) => !at.isBefore(startedAt)).length,

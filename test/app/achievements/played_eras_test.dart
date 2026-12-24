@@ -80,7 +80,7 @@ void main() {
     final killed = await play(killAt: (tick) => tick % 97 == 0);
     expect(killed.notebook.saved, steady.notebook.saved);
     expect(killed.told, steady.told);
-    expect(killed.app.runs.lastEraNews!.achievements.map((a) => a.id), earned);
+    expect(killed.app.runs.lastEraNews!.achievements.map((a) => a.id), earned.toList().reversed);
 
     // The log alone would have told the same story.
     final snapshot = steady.app.controller.snapshot.value!;

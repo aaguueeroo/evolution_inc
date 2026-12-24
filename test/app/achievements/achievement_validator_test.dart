@@ -37,7 +37,7 @@ void main() {
     ('A-05', 'a hidden first one'): broken('grown_together', (a) => a['hidden'] = true),
     ('A-06', 'the notebook and an origin'): broken('four_beginnings', (a) => a['era'] = {'origin': 'air'}),
     ('A-07', 'a long name'): broken('whole_era', (a) => (a['name'] as Map)['es'] = 'Una era entera y verdadera'),
-    ('A-07', 'a repeated name'): broken('whole_era', (a) => (a['name'] as Map)['en'] = 'Held Together'),
+    ('A-07', 'a repeated name'): broken('whole_era', (a) => (a['name'] as Map)['en'] = 'Life in Common'),
     ('A-08', 'an unnamed origin'): broken('carried_by_wind', (a) => (a['description'] as Map)['en'] = 'Live in six regions.'),
   };
   for (final MapEntry(key: (rule, what), value: f) in fixtures.entries) {

@@ -88,7 +88,7 @@ Three tiles: Notebook (with a dot when something is new), Best eras, Settings.
 - The era's tally is the `eraTally` key of the run's save, so run and tally always match after a kill.
 - `achievements.json` stays out of `ContentCatalog.fileNames` and the content hash.
 - **Built:** the logic, in `lib/app/achievements/`. **Not built:** the four screens' parts and their texts.
-- The screens read plain data: `AppServices.achievements.earned` (news line), `runs.lastEraNews` and `EraRecord.counts` (summary), `notebook.hasNew` (Title), `notebook.openNotebook()` → `NotebookView` (notebook). A hidden achievement and an unknown gene carry no name, so a widget can't show or read one aloud.
+- The screens read plain data: `AppServices.achievements.earned` (news line), `runs.lastEraNews` and `EraRecord.counts` (summary), `IncompatibleSave.counts` (which Title text: false is `titleSaveIncompatibleShort`), `notebook.hasNew` (Title), `notebook.openNotebook()` → `NotebookView` (notebook). A hidden achievement and an unknown gene carry no name, so a widget can't show or read one aloud (a gene's `place` is only for the layout).
 - `openNotebook()` also marks everything as seen and notifies: call it once, from the tap that opens the screen.
 - **The news queue replaces a waiting item of the same `kind`** (`NewsQueue.add`): give each «Noted» line its own kind, or a second one swallows the first. It also needs an order, since these go last.
 - **The summary needs more than `EraRecord` holds today:** the highest knowledge as a share, the trait levels at the end (for `summaryMissing*`). Store them in the record, so the read-only summary has them too; older records simply have no line.

@@ -57,17 +57,26 @@ enum GeneKnowledge { developed, seen, unknown }
 
 /// A gene the notebook may show; those with no parent seen aren't listed.
 final class GeneNoteView {
-  const GeneNoteView.known(GeneDef this.gene, this.state, {this.entry, this.isNew = false})
-    : seenParents = const [],
+  GeneNoteView.known(GeneDef this.gene, this.state, {this.entry, this.isNew = false})
+    : place = gene.id,
+      combination = gene.combination,
+      seenParents = const [],
       hasUnseenParent = false;
 
-  const GeneNoteView.unknown({required this.seenParents, required this.hasUnseenParent})
+  const GeneNoteView.unknown({required this.place, required this.combination, required this.seenParents, required this.hasUnseenParent})
     : state = GeneKnowledge.unknown,
       gene = null,
       entry = null,
       isNew = false;
 
   final GeneKnowledge state;
+
+  /// Where it goes in the tree. Of an unknown gene, for the layout only: never
+  /// shown or read aloud.
+  final GeneId place;
+
+  /// Grows from two genes.
+  final bool combination;
 
   /// Null while unknown.
   final GeneDef? gene;
@@ -127,6 +136,7 @@ final class EventNoteView {
 final class NotebookView {
   const NotebookView({
     required this.recovered,
+    required this.lastNudge,
     required this.achievements,
     required this.achievementCount,
     required this.trees,
@@ -169,6 +179,7 @@ final class NotebookView {
     ];
     return NotebookView(
       recovered: book.recovered,
+      lastNudge: book.lastNudge,
       achievements: [for (final a in achievements.all) _achievement(a, book, content)],
       achievementCount: (
         written: achievements.all.where((a) => book.isEarned(a.id)).length,
@@ -190,6 +201,9 @@ final class NotebookView {
 
   /// «Your notebook couldn't be read. This is what we could recover.»
   final bool recovered;
+
+  /// The id of the achievement last suggested, to open on.
+  final String? lastNudge;
 
   final List<AchievementView> achievements;
   final PageCount achievementCount;
@@ -230,7 +244,14 @@ GeneTreeNotes _tree(GeneTreeDef tree, Notebook book, ContentCatalog content) {
           if (seen(p)) content.geneById[p]!,
       ];
       if (parents.isNotEmpty) {
-        genes.add(GeneNoteView.unknown(seenParents: parents, hasUnseenParent: parents.length < g.requires.length));
+        genes.add(
+          GeneNoteView.unknown(
+            place: g.id,
+            combination: g.combination,
+            seenParents: parents,
+            hasUnseenParent: parents.length < g.requires.length,
+          ),
+        );
       }
     }
   }
@@ -277,7 +298,7 @@ Nudge? nudgeOf(Notebook book, AchievementList achievements, ContentCatalog conte
 final class EraNews {
   const EraNews({required this.achievements, required this.newEntries, required this.nudge});
 
-  /// Earned in this era, in order.
+  /// Earned in this era, newest first.
   final List<AchievementDef> achievements;
 
   /// Genes developed, origins, rivals and events written for the first time.

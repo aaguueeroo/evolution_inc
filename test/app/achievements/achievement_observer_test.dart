@@ -227,7 +227,7 @@ void main() {
     // The step that brought tick 4 × perEpoch was the fourth epoch's last.
     expect((got.epoch, got.origin, got.difficulty, got.run), (4, const OriginId('water'), Difficulty.gentle, e.observer.tally!.startedAt));
     final news = e.observer.notebook.closeEra(e.observer.tally!.startedAt);
-    expect([for (final a in news.achievements) a.id], ['after_the_winter', 'first_society', 'whole_era']);
+    expect([for (final a in news.achievements) a.id], ['whole_era', 'first_society', 'after_the_winter']);
     expect(news.newEntries, 1, reason: 'the origin');
   });
 
