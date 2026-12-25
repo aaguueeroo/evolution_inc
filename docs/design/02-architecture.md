@@ -173,6 +173,7 @@ classDiagram
     +DialFilter startRule
     +TraitId traitBias
     +AbilityDef ability
+    +bool firstEra
   }
   class AbilityDef {
     <<sealed>>

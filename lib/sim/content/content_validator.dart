@@ -165,6 +165,8 @@ final class ContentValidator {
     const ids = ['air', 'fire', 'earth', 'water'];
     final got = c.origins.map((o) => o.id.value).toList();
     if (got.length != 4 || !ids.every(got.contains)) _error('V-05', 'origins must be exactly ${ids.join(', ')}; found ${got.join(', ')}');
+    final first = c.origins.where((o) => o.firstEra).map((o) => o.id.value).toList();
+    if (first.length > 1) _error('V-05', 'only one origin can be the good one for a first era; found ${first.join(', ')}');
     final startSets = <String, OriginId>{};
     for (final o in c.origins) {
       if (!c.traitById.containsKey(o.traitBias)) _error('V-05', '${o.id.value} biases unknown trait ${o.traitBias.value}');
