@@ -92,11 +92,10 @@ bool _readies(GeneView g) => _ahead(g).helped > g.preview!.helped && helpsMost(_
   return (event: event, before: s.tick + _ticksToStart(g, s) + g.devTicks! <= starts.reduce(math.min));
 }
 
-/// The gene that answers [event], which is coming: of those that help more
-/// populations in it than now, the one that helps most once those it hurts are
-/// taken away. Null when none does.
+/// The gene that answers [event], which is coming: of those that ready the
+/// species for it, the one that does it best. Null when none does.
 GeneView? geneForEvent(EventId event, Snapshot s) {
-  final found = s.genes.where((g) => readyForEvent(g, s)?.event == event).toList()
+  final found = s.genes.where((g) => readyForEvent(g, s)?.event == event && _readies(g)).toList()
     ..sort((a, b) => _compare(_within(_Reason.event, a, b, const [])));
   return found.firstOrNull;
 }

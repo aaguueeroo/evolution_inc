@@ -10,6 +10,7 @@ import 'package:evolution_inc/ui/play/gene_pane.dart';
 import 'package:evolution_inc/ui/play/gene_texts.dart';
 import 'package:evolution_inc/ui/play/gene_tree.dart';
 import 'package:evolution_inc/ui/play/help_row.dart';
+import 'package:evolution_inc/ui/play/map_chrome.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -65,6 +66,22 @@ void main() {
     expect(find.text('Both slots are busy. A gene can start when one finishes.'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('good pick')), findsNothing);
     handle.dispose();
+  });
+
+  testWidgets('the Genes button calls for the good picks that can be developed now, until they are seen', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played, origin: const OriginId('earth'), home: const RegionId('folded_ridges'));
+    String? badge() => tester.widget<CornerButton>(find.descendant(of: find.byType(GenesButton), matching: find.byType(CornerButton))).badge;
+    expect(badge(), '3');
+    setEp(s.controller, 5);
+    await tester.pump();
+    expect(badge(), isNull, reason: 'worth saving for is not now');
+    setEp(s.controller, 1000);
+    await tester.pump();
+    expect(badge(), '3', reason: 'not every gene there is EP for');
+    await openGenes(tester);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(badge(), isNull);
   });
 
   testWidgets('in a collapse, first what answers it, and nothing for the next stage', (tester) async {
