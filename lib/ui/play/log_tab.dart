@@ -20,11 +20,16 @@ import '../widgets/tap_ink.dart';
 /// settling in the region it arrives in is told by the arrival's line;
 /// own actions (buying, dropping, answering an offer) and the bookkeeping
 /// that other lines already tell (EP bonuses, routes, event-made conditions)
-/// have none, nor has the end of an event that happens at once and stays.
+/// have none, nor has the end of an event that happens at once and stays, nor
+/// the placed population settling in the land the player chose.
 List<LogLine> visibleLog(List<LogLine> log, ContentCatalog content) {
   final arrivals = {
     for (final l in log)
       if (l.event case RivalArrived(:final rival, :final region)) (l.tick, rival.value, region),
+  };
+  final placed = {
+    for (final l in log)
+      if (l.event case LifePlaced(:final region)) region,
   };
   bool shown(LogLine l) => switch (l.event) {
         LifePlaced() ||
@@ -40,6 +45,7 @@ List<LogLine> visibleLog(List<LogLine> log, ContentCatalog content) {
         StageReached() =>
           true,
         EventEnded(:final event) => !(content.eventById[event]?.instant ?? false),
+        RegionSettled(:final region, species: SpeciesId.player, firstTimeForPlayer: true) => !placed.contains(region),
         RegionSettled(:final region, :final species) =>
           species == SpeciesId.player || !arrivals.contains((l.tick, species.value, region)),
         GeneDeveloped(:final species) => species == SpeciesId.player,
@@ -117,10 +123,12 @@ LogItem logItem(BuildContext context, SimEvent e) {
     LifePlaced(:final region) => LogItem(text: l10n.logLifePlaced(names.region(region)), icon: _species(context), region: region),
     PopulationChanged(:final region, :final from, :final to, :final causes) => () {
         // The two largest causes in the direction of the change, as the
-        // banner of a region left names its largest loss.
-        final main = ([for (final c in causes) if (to < from ? c.amount < 0 : c.amount > 0) c]
-              ..sort((a, b) => b.amount.abs().compareTo(a.amount.abs())))
-            .take(2);
+        // banner of a region left names its largest loss; an event that kills
+        // is one of them: nothing else in the line would say it.
+        final all = [for (final c in causes) if (to < from ? c.amount < 0 : c.amount > 0) c]
+          ..sort((a, b) => b.amount.abs().compareTo(a.amount.abs()));
+        final event = all.skip(2).where((c) => c.kind == CauseKind.event).firstOrNull;
+        final main = [...all.take(event == null ? 2 : 1), ?event];
         final text = l10n.logPopulation(names.region(region), f.population(from), f.population(to));
         final detail = main.map((c) => '${names.cause(c)} ${signed(c.amount)}').join(' · ');
         final spoken = main.map((c) => l10n.a11yCause(names.cause(c), c.amount > 0 ? 'plus' : 'minus', f.population(c.amount.abs()))).join('. ');

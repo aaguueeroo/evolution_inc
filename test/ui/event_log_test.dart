@@ -99,6 +99,17 @@ void main() {
     expect(fell.detail, contains('Old age −'));
     expect(fell.detail, isNot(contains('Births')));
 
+    // An event that kills is always one of them.
+    final hail = logItem(
+      context,
+      PopulationChanged(r0, SpeciesId.player, 100, 60, const [
+        Cause(CauseKind.hunger, -50),
+        Cause(CauseKind.natural, -40),
+        Cause(CauseKind.event, -30, 'burning_hail'),
+      ]),
+    );
+    expect(hail.detail, allOf(startsWith('Hunger −'), contains('Burning Hail −'), isNot(contains('Old age'))));
+
     // A route's event names the route; a cause inside a sentence is lower case.
     final route = s.content.routes.first;
     final flood = logItem(context, EventWarned(2, const EventId('great_flood'), EventTargetRef.route(route.id), 4));
