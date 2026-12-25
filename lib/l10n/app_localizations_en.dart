@@ -1047,7 +1047,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutorial2 =>
-      'You have EP for one gene. Choose it in Genes: it helps in some places and costs food in all.';
+      'You have EP for a gene. Choose it in Genes: it helps in some places and costs food in all.';
 
   @override
   String get tutorial3 =>

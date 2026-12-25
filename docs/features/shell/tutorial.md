@@ -28,10 +28,12 @@ A first run that teaches by doing.
 
 - **The tips follow what the player does.** Nothing is taught twice, and a tip never says something that isn't true any more:
   - The Map beat is over as soon as the player has dragged, zoomed or opened a region, even before it shows.
-  - The Genes beat is over as soon as the player has opened Genes or has a gene developing, even before it shows. It only shows while at least one gene can be paid for.
+  - The Genes beat is over as soon as the player has opened Genes or has bought a gene, even before it shows; a free mutation doesn't count, as it says nothing of EP. It only shows while at least one gene can be paid for.
   - The Migration beat says nothing of a bonus already collected.
+  - The Complex life and Society beats are over once the next stage is reached, also one left on screen.
 - **Play plays.** During a paused beat, Play or a speed ends that beat and time runs at that speed, always; it never opens Genes or stops at the next tip. Opening beats still to come wait for the end of the epoch, then show, paused, if they are still useful.
-- Opening the menu and tapping Resume comes back to the paused beat.
+- **Pause stays.** After the opening beats time goes on, unless the player had paused the game before they came: then it stays paused.
+- Opening the menu and tapping Resume comes back to the paused beat, and time runs after it.
 - The marks about the map (Species, Map, Migration) wait while a side panel is open and come back when it closes; Play and Resume close it when one of them holds the game.
 - The land a mark speaks of is brought into view first, if the map is zoomed in.
 - A mark never covers a population or its land's name, and covers as little of that land as it can. Large text scrolls inside it, with its buttons always in reach.
@@ -64,7 +66,7 @@ A first run that teaches by doing.
 ## How to test
 
 1. A new player goes from New era to their first developed gene in under 60 s following the marks (E1).
-2. Buy a gene during the Species or the Map beat: the Genes beat never comes. Press 1×, 2× or 4× during each opening beat: time runs at once, Genes stays closed, and a beat still useful shows at the next epoch. Drag the map during the Species beat: the Map beat never comes.
+2. Buy a gene during the Species or the Map beat: the Genes beat never comes. Press 1×, 2× or 4× during each opening beat: time runs at once, Genes stays closed, and a beat still useful shows at the next epoch. Drag the map during the Species beat: the Map beat never comes. Press 1× on the Species beat, open World, wait for the next epoch, pause, close World and end the beats that come: the game is still paused.
 3. The map beat ends with Next, dragging, pinching, double tap, the zoom button or opening a region; opening World hides it, and closing its panel brings it back.
 4. Start with each origin and on each start land: the species mark stands beside its circle and never over it.
 5. The climate tip shows on the first Long Winter, Warm Pulse or similar, and never on a land bridge or hail.
@@ -76,11 +78,11 @@ A first run that teaches by doing.
 ## Context for agents
 
 - **Beats:** `TutorialBeat` (`lib/app/tutorial.dart`) holds them in order, with the id saved in `AppSettings.tutorialSeen`. Never reuse or change an id. Id 2 is the Genes beat of when it always came last of the opening: whoever has it is past every opening beat, the map's (7) included. The Genes beat saves 8 now, because it can be over before the map's shows, and that one must still come on Continue.
-- **Which one and when:** `TutorialGuide` (`lib/app/tutorial_guide.dart`) keeps the beats to come, the one in turn and those seen; what makes a beat over or not yet useful goes there. An opening beat left for later waits for a later epoch, not for an `EpochStarted`: the first tick of an era sends one too. It never takes its turn under a card, a stage moment or, if it speaks of the map, a panel: the game would stop with nothing to say why.
+- **Which one and when:** `TutorialGuide` (`lib/app/tutorial_guide.dart`) keeps the beats to come, the one in turn and those seen; what makes a beat over or not yet useful goes there. A stage's beat has its `stage` in `TutorialBeat`, and is over past it. An opening beat left for later waits for a later epoch, not for an `EpochStarted`: the first tick of an era sends one too. It never takes its turn under a card, a stage moment or, if it speaks of the map, a panel: the game would stop with nothing to say why.
 - **Who shows them:** `GameScreen` tells the guide what the player does, pauses and plays for it, and decides the place (`_coachMarkPlace`); `CoachMarkLayer` (`lib/ui/play/coach_mark.dart`) lays the card and its pointer out, and `CoachMarkPlace.card` says beforehand where that will be. The map's beat ends with `MapController.playerMoves`, the map view button or a region selected on the game screen (moving the map during placement doesn't count).
 - **On screen or not:** `_beatShown` says it in one place, and `_followTutorial` gives the next beat its turn, pauses or plays, and lights or puts out its land to match. Call it after anything that ends, shows or hides a beat; never set a beat's highlight elsewhere, or it leaks into the next card. A beat that speaks of the map has `onMap`. It also drops a migration beat whose land was lost while it waited; in tests settle a land with `settleIn`, which really puts life and its bonus there (without the bonus the beat says `tutorialMigrationDone`).
 - **A region's beat** is placed by `coachMarkByLand` (`lib/ui/play/coach_mark_place.dart`), which tries every side and width and keeps the one that costs least: never over its circle or its name, then off the other populations (and the bonus, for the migration), then with all its text in sight (only up to 130% text), then over the least land. The map says where those stand (`MapController.standsOn`). `test/ui/first_mark_test.dart` checks it for every origin and start land.
-- **Paused beats:** `TutorialGuide.holdsGame` is true while an opening beat holds the game. Anything new that plays the game from the strip goes through `GameScreen._play`, which ends that beat and leaves the others for later; anything new that opens Genes goes through `_openGenes`, which ends its beat.
+- **Paused beats:** `TutorialGuide.holdsGame` is true while an opening beat holds the game. Anything new that plays the game from the strip goes through `GameScreen._play`, which ends that beat and leaves the others for later; anything new that opens Genes goes through `_openGenes`, which ends its beat. `_runsAfterBeat` remembers, when the first of them takes hold, whether time runs after the last: never play the game for a beat without asking it.
 - **The tutorial again:** Settings only saves the request (`AppSettings.tutorialAgain`); `SettingsController.beginEra`, called when life is placed, clears the beats seen.
 - **The climate tip** shows on the first warning whose event has a `GlobalClimateEffect`, never by event id.
 - **How to play** is one screen (`Routes.howToPlay`) from the menu and Settings: 4 × 2 cards from 740 wide up to 130% text, else 2 × 4.

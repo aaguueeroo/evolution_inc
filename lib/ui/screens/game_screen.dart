@@ -92,8 +92,12 @@ final class _GameScreenState extends State<GameScreen> {
   final _stageKey = GlobalKey();
   late final TutorialGuide _tutorial;
 
-  /// The tutorial stopped the game, and lets it go on when it is done.
-  bool _tutorialPaused = false;
+  /// While an opening beat holds the game: whether time runs when it lets go.
+  bool? _runsAfterBeat;
+
+  /// The tick the screen opened at: until time runs from it, the game waits
+  /// for the player to begin.
+  late final int? _openedAt;
 
   /// The land lit for the beat on screen.
   RegionId? _litByBeat;
@@ -109,6 +113,7 @@ final class _GameScreenState extends State<GameScreen> {
       ..pickup.addListener(_onPickupTap)
       ..playerMoves.addListener(_onMapMoved);
     _tutorial = TutorialGuide(s.settings);
+    _openedAt = s.controller.snapshot.value?.tick;
     _failedAutosaves = s.runs.failedAutosaves..addListener(_onSaveFailed);
     _events = s.controller.events.listen(_onEvent);
     _earned = s.achievements.earned.listen(_onEarned);
@@ -125,7 +130,7 @@ final class _GameScreenState extends State<GameScreen> {
       _queueBeat(TutorialBeat.genes);
       // The beat of its stage, if the app closed before the player was done
       // with it.
-      if (_beatOf(snap.stage) case final beat?) _queueBeat(beat);
+      if (TutorialBeat.of(snap.stage) case final beat?) _queueBeat(beat);
     });
   }
 
@@ -225,8 +230,9 @@ final class _GameScreenState extends State<GameScreen> {
 
   /// Whether the beat is on screen: cards, the stage moment and the end of the
   /// era hide it, and an open panel one that speaks of the map.
-  bool get _beatShown =>
-      _tutorial.beat != null && !_ending && !_showingCards && _stageMoment == null && !(_tutorial.beat!.onMap && _panelOpen);
+  bool get _beatShown => _tutorial.beat != null && !_ending && !_showingCards && _stageMoment == null && !_beatCovered;
+
+  bool get _beatCovered => _panelOpen && (_tutorial.beat?.onMap ?? false);
 
   /// One thing at a time: news waits behind cards, the stage moment, coach
   /// marks, Genes and the menu.
@@ -246,20 +252,23 @@ final class _GameScreenState extends State<GameScreen> {
   }
 
   /// After anything that ends, shows or hides a beat. An opening beat holds
-  /// the game paused; the rest show while it runs. None starts while a card or
-  /// a stage moment is up, and one that was up hides until they are gone.
+  /// the game paused, and a game the player had paused stays so after it; the
+  /// rest show while it runs. None starts while a card or a stage moment is up,
+  /// and one that was up hides until they are gone.
   /// While it is on screen, and only then, the land it is about is in view and
   /// lit, but not outlined: nothing threatens it.
   void _followTutorial() {
     final snap = _c.snapshot.value;
     if (snap != null && !_showingCards && _stageMoment == null && !_ending) _tutorial.advance(snap, mapCovered: _panelOpen);
     if (_tutorial.holdsGame) {
-      _tutorialPaused = true;
+      _runsAfterBeat ??= !_c.clock.value.paused || snap?.tick == _openedAt;
       _c.pause();
-    } else if (_tutorialPaused && snap != null) {
-      _tutorialPaused = false;
-      _tutorial.timeRuns(snap);
-      if (_c.clock.value.paused) _c.play();
+    } else if (_runsAfterBeat case final runs? when snap != null) {
+      _runsAfterBeat = null;
+      if (runs && _c.clock.value.paused) {
+        _tutorial.timeRuns(snap);
+        _c.play();
+      }
     }
     setState(() {});
     final region = _beatShown ? _tutorial.region : null;
@@ -294,7 +303,7 @@ final class _GameScreenState extends State<GameScreen> {
   /// Play or a speed in the strip: time runs at that speed, whatever beat held
   /// it, and a panel over that beat closes.
   void _play([int? speed]) {
-    final covered = _tutorial.holdsGame && !_beatShown && _panelOpen;
+    final covered = _tutorial.holdsGame && _beatCovered;
     _c.play(speed);
     _tutorial.timeRuns(_c.snapshot.value!);
     _followTutorial();
@@ -719,12 +728,6 @@ final class _GameScreenState extends State<GameScreen> {
   /// points at (08 §6.8).
   static const _pointingMinZoom = 0.8;
 
-  static TutorialBeat? _beatOf(Stage stage) => switch (stage) {
-        Stage.complexLife => TutorialBeat.complexLife,
-        Stage.society => TutorialBeat.society,
-        Stage.cells || Stage.civilization => null,
-      };
-
   void _showStageMoment(Stage stage) {
     final l10n = context.l10n;
     setState(() => _stageMoment = stage == Stage.complexLife
@@ -745,7 +748,7 @@ final class _GameScreenState extends State<GameScreen> {
     final moment = _stageMoment;
     if (!mounted || moment == null) return;
     setState(() => _stageMoment = null);
-    if (_beatOf(moment.$3) case final beat?) _tutorial.add(beat);
+    if (TutorialBeat.of(moment.$3) case final beat?) _tutorial.add(beat);
     _followTutorial();
   }
 
@@ -768,8 +771,8 @@ final class _GameScreenState extends State<GameScreen> {
   }
 
   /// The menu pauses; however it closes, the game goes back to how it was,
-  /// and only Resume plays a game the player had paused (LX-02), unless a beat
-  /// of the tutorial holds it.
+  /// and only Resume plays a game the player had paused (LX-02), after the
+  /// beat of the tutorial that holds it, if any.
   Future<void> _openMenu() async {
     final snap = _c.snapshot.value;
     if (snap == null || _behind || _ending) return;
@@ -793,12 +796,13 @@ final class _GameScreenState extends State<GameScreen> {
       case MenuChoice.saveQuit:
         if (await _saveAndQuit()) return;
       case MenuChoice.resume:
-        // The beat that holds it comes back from under the panel, or nothing
-        // on screen would say why it doesn't go on.
         if (!_tutorial.holdsGame) {
           c.play();
-        } else if (_panelOpen) {
-          _closePanel();
+        } else {
+          // Not before that beat is done. It comes back from under the panel,
+          // or nothing on screen would say why time doesn't run yet.
+          _runsAfterBeat = true;
+          if (_beatCovered) _closePanel();
         }
       case null:
         break;
@@ -1057,9 +1061,11 @@ final class _GameScreenState extends State<GameScreen> {
                       child: StageMoment(
                         title: moment.$1,
                         line: moment.$2,
+                        // World first: no beat about the map takes its turn
+                        // under it.
                         onTap: () {
-                          _endStageMoment();
                           _openWorld(WorldTab.stage);
+                          _endStageMoment();
                         },
                       ),
                     ),

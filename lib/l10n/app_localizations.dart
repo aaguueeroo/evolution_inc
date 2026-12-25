@@ -1554,7 +1554,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutorial2.
   ///
   /// In en, this message translates to:
-  /// **'You have EP for one gene. Choose it in Genes: it helps in some places and costs food in all.'**
+  /// **'You have EP for a gene. Choose it in Genes: it helps in some places and costs food in all.'**
   String get tutorial2;
 
   /// No description provided for @tutorial3.

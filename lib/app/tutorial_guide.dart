@@ -74,7 +74,10 @@ final class TutorialGuide {
   /// While a panel covers the map ([mapCovered]), an opening beat about it
   /// waits: the game would stop with nothing to say why.
   void advance(Snapshot s, {required bool mapCovered}) {
-    if (_developing(s)) end(TutorialBeat.genes);
+    if (_boughtGene(s)) end(TutorialBeat.genes);
+    for (final beat in TutorialBeat.values) {
+      if (beat.stage case final stage? when s.stage.index > stage.index) end(beat);
+    }
     if (_beat != null) return;
     final opening = _waiting.where((b) => b.opening).firstOrNull;
     if (opening != null && s.epoch >= _openingFrom && !(opening.onMap && mapCovered)) {
@@ -90,8 +93,9 @@ final class TutorialGuide {
     _beat = beat;
   }
 
-  static bool _developing(Snapshot s) =>
-      s.species.any((sp) => sp.id == SpeciesId.player && sp.developing.any((d) => !d.drop));
+  /// Not a free mutation: it says nothing of what EP are for.
+  static bool _boughtGene(Snapshot s) => s.species
+      .any((sp) => sp.id == SpeciesId.player && sp.developing.any((d) => !d.drop && d.source == ProgressSource.bought));
 
   /// Whether the land of the beat still has the bonus of being new.
   bool bonusWaits(Snapshot s) => s.pickups.any((p) => p.kind == PickupKind.newRegion && p.region == region);

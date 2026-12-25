@@ -5,11 +5,14 @@ import 'package:evolution_inc/app/settings.dart';
 import 'package:evolution_inc/app/tutorial.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
+import 'package:evolution_inc/sim/state/run_state.dart';
 import 'package:evolution_inc/theme/tokens.dart';
 import 'package:evolution_inc/ui/play/coach_mark.dart';
 import 'package:evolution_inc/ui/play/game_strip.dart';
 import 'package:evolution_inc/ui/play/map_chrome.dart';
+import 'package:evolution_inc/ui/play/news.dart';
 import 'package:evolution_inc/ui/play/region_panel.dart';
+import 'package:evolution_inc/ui/play/world_panel.dart';
 import 'package:evolution_inc/ui/screens/how_to_play_screen.dart';
 import 'package:evolution_inc/ui/screens/summary_screen.dart';
 import 'package:flutter/material.dart';
@@ -22,9 +25,11 @@ const firstRun = AppSettings(reduceMotion: ReduceMotionSetting.on);
 
 const speciesBeat = 'This is your species. It grows and spreads on its own. The goal: a civilization before the era ends.';
 const mapBeat = 'Drag the map, and zoom with two fingers or this button. Tap a region to see what happens there.';
-const genesBeat = 'You have EP for one gene. Choose it in Genes: it helps in some places and costs food in all.';
+const genesBeat = 'You have EP for a gene. Choose it in Genes: it helps in some places and costs food in all.';
 const migrationBeat = 'Hunger and stress push life into new regions. Each one leaves a bonus on the map: tap it.';
 const migrationDone = 'Hunger and stress push life into new regions.';
+const complexLifeBeat = 'Complex life. The way to a civilization is a society: see what it needs here or in World.';
+const societyBeat = 'Fill the knowledge bar and you have a civilization. It only grows while cohesion holds.';
 
 /// Up to the first step of the next epoch.
 void toNextEpoch(AppServices s) {
@@ -39,6 +44,17 @@ void setEp(GameController c, double ep) {
 
 void buyFirstGene(GameController c) =>
     c.submit(BuyGene(c.snapshot.value!.genes.firstWhere((g) => g.affordable).id));
+
+void acceptFreeMutation(GameController c) {
+  final gene = c.snapshot.value!.genes.firstWhere((g) => g.affordable).id;
+  debugStateOf(c.simulation!).player.offer = PendingOffer(gene, const DrawbackId('heavy_gene'), 50);
+  c.submit(const AnswerOffer(accept: true));
+}
+
+void setStage(GameController c, Stage stage) {
+  debugStateOf(c.simulation!).stage = stage;
+  c.submit(const DropGene(Traits.communication)); // a rejected command republishes the snapshot
+}
 
 void main() {
   Future<void> settle(WidgetTester tester) async {
@@ -90,7 +106,7 @@ void main() {
     // and placement take about 25 s, so a first gene must be ready in 35.
     final snap = s.controller.snapshot.value!;
     final first = snap.genes.where((g) => g.affordable).toList();
-    expect(first, isNotEmpty, reason: 'EP for one gene');
+    expect(first, isNotEmpty, reason: 'EP for a gene');
     final fastest = first.map((g) => g.devTicks!).reduce((a, b) => a < b ? a : b);
     expect(fastest * testContent.balance.tickSeconds, lessThan(35));
     s.controller.pause();
@@ -171,7 +187,7 @@ void main() {
     }
   });
 
-  testWidgets('the Genes beat waits for the EP of a gene, and is over with one developing', (tester) async {
+  testWidgets('the Genes beat waits for the EP of a gene, and is over with one bought, not with a free mutation', (tester) async {
     const toGenes = AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 7});
     final (s, _) = await pumpGame(tester, settings: toGenes, beforeOpening: (c) => setEp(c, 0));
     await settle(tester);
@@ -187,11 +203,19 @@ void main() {
     expect(s.controller.clock.value.paused, isTrue);
     await tester.pumpWidget(const SizedBox());
 
-    final (bought, _) = await pumpGame(tester,
-        settings: toGenes, beforeOpening: buyFirstGene);
+    final (bought, _) = await pumpGame(tester, settings: toGenes, beforeOpening: buyFirstGene);
     await settle(tester);
     expect(find.byType(CoachMark), findsNothing);
     expect(bought.settings.value.tutorialSeen, {1, 7, 8});
+    await tester.pumpWidget(const SizedBox());
+
+    final (free, _) = await pumpGame(tester, settings: toGenes, beforeOpening: (c) {
+      acceptFreeMutation(c);
+      setEp(c, 50); // it makes the next gene dearer
+    });
+    await settle(tester);
+    expect(free.controller.snapshot.value!.species.first.developing, isNotEmpty);
+    expect(find.text(genesBeat), findsOneWidget);
   });
 
   testWidgets('Play or a speed in each opening beat runs time at once, without Genes; the next useful one comes with the next epoch', (tester) async {
@@ -275,6 +299,58 @@ void main() {
     s.controller.pause();
   });
 
+  testWidgets('opening beats that come to a paused game leave it paused, unless Resume is tapped; to a running one, running', (tester) async {
+    for (final (pauses, resumes) in [(true, false), (true, true), (false, false)]) {
+      final (s, _) = await pumpGame(tester, settings: firstRun);
+      await settle(tester);
+      await tester.tap(find.text('1×'));
+      await tester.tap(find.text('World'));
+      toNextEpoch(s);
+      await settle(tester);
+      expect(s.controller.clock.value.paused, isFalse);
+      if (pauses) await tester.tap(find.bySemanticsLabel('Pause'));
+      await tester.tap(find.byTooltip('Close'));
+      await settle(tester);
+      expect(find.text(mapBeat), findsOneWidget);
+      expect(s.controller.clock.value.paused, isTrue);
+      if (resumes) {
+        await tester.tap(find.byTooltip('Menu'));
+        await settle(tester);
+        await tester.tap(find.text('Resume'));
+        await settle(tester);
+      }
+      await tester.tap(find.text('Next'));
+      await settle(tester);
+      expect(find.text(genesBeat), findsOneWidget);
+      await tester.tap(find.text('Next'));
+      await settle(tester);
+      await tester.tap(find.byTooltip('Back')); // Genes, which it opens
+      await settle(tester);
+      expect(find.byType(CoachMark), findsNothing);
+      expect(s.controller.clock.value.paused, pauses && !resumes, reason: 'paused: $pauses, resumed: $resumes');
+      s.controller.pause();
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a stage moment tapped opens World, with no beat of the map holding the game under it', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: firstRun);
+    await settle(tester);
+    await tester.tap(find.text('1×'));
+    await tester.tap(find.text('World'));
+    toNextEpoch(s);
+    s.controller.debugPublish([const StageReached(Stage.complexLife)]);
+    await settle(tester);
+    await tester.tap(find.byTooltip('Close'));
+    await settle(tester);
+    await tester.tap(find.byType(StageMoment));
+    await settle(tester);
+    expect(find.byType(WorldPanel), findsOneWidget);
+    expect(find.text(complexLifeBeat), findsOneWidget);
+    expect(s.controller.clock.value.paused, isFalse);
+    s.controller.pause();
+  });
+
   testWidgets('the migration beat says nothing of a bonus already collected', (tester) async {
     final (s, _) = await pumpGame(tester, settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 5}));
     await settle(tester);
@@ -350,7 +426,7 @@ void main() {
     expect(find.byType(CoachMark), findsNothing, reason: 'after the stage moment');
     await tester.pump(AppMotion.stageMoment);
     await settle(tester);
-    expect(find.text('Complex life. The way to a civilization is a society: see what it needs here or in World.'), findsOneWidget);
+    expect(find.text(complexLifeBeat), findsOneWidget);
     // It points up at the stage chip.
     final mark = tester.getRect(find.byType(CoachMark));
     expect(mark.top, greaterThan(tester.getRect(find.byType(StageChip)).bottom - 1));
@@ -360,10 +436,23 @@ void main() {
     s.controller.debugPublish([const StageReached(Stage.society)]);
     await tester.pump(AppMotion.stageMoment);
     await settle(tester);
-    expect(find.text('Fill the knowledge bar and you have a civilization. It only grows while cohesion holds.'), findsOneWidget);
+    expect(find.text(societyBeat), findsOneWidget);
     await tester.tap(find.text('Next'));
     await settle(tester);
     expect(s.settings.value.tutorialSeen, {1, 2, 3, 4, 5, 6});
+  });
+
+  testWidgets('a stage\'s beat left on screen is over once the next stage is reached', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 5}));
+    await settle(tester);
+    for (final (stage, beat) in [(Stage.complexLife, complexLifeBeat), (Stage.society, societyBeat)]) {
+      setStage(s.controller, stage);
+      s.controller.debugPublish([StageReached(stage)]);
+      await tester.pump(AppMotion.stageMoment);
+      await settle(tester);
+      expect(find.text(beat), findsOneWidget);
+    }
+    expect(s.settings.value.tutorialSeen, {1, 2, 4, 5});
   });
 
   testWidgets('a region\'s beat points at its population from beside or above it, wherever it is', (tester) async {
@@ -500,7 +589,7 @@ void main() {
     }
   });
 
-  testWidgets('under a panel, Resume brings back the beat that holds the game, and Play ends it; both close the panel', (tester) async {
+  testWidgets('under a panel, Resume brings back the beat that holds the game, and Play ends it; both close the panel, only if it hid the beat', (tester) async {
     final (s, _) = await pumpGame(tester, settings: firstRun);
     await settle(tester);
     s.map.tap(const RegionId('glare_flats'));
@@ -521,6 +610,19 @@ void main() {
     expect(find.byType(CoachMark), findsNothing);
     expect(s.controller.clock.value, const ClockState(paused: false, speed: 2));
     s.controller.pause();
+    await tester.pumpWidget(const SizedBox());
+
+    // The Genes beat stands beside the panel: nothing to bring back.
+    await pumpGame(tester, settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 7}));
+    await settle(tester);
+    await tester.tap(find.text('World'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Menu'));
+    await settle(tester);
+    await tester.tap(find.text('Resume'));
+    await settle(tester);
+    expect(find.text(genesBeat), findsOneWidget);
+    expect(find.byType(WorldPanel), findsOneWidget);
   });
 
   testWidgets('the menu\'s Resume comes back to the paused beat', (tester) async {
@@ -536,17 +638,12 @@ void main() {
   });
 
   testWidgets('a stage\'s beat the app closed on comes back on Continue, once', (tester) async {
-    void complexLife(GameController c) {
-      debugStateOf(c.simulation!).stage = Stage.complexLife;
-      c.submit(const DropGene(Traits.communication)); // a rejected command republishes the snapshot
-    }
-
     for (final (seen, shows) in [({1, 2}, findsOneWidget), ({1, 2, 4}, findsNothing)]) {
       final (s, _) = await pumpGame(tester,
-          settings: AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: seen), beforeOpening: complexLife);
+          settings: AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: seen), beforeOpening: (c) => setStage(c, Stage.complexLife));
       await settle(tester);
       expect(find.byType(CoachMark), shows);
-      expect(find.textContaining('Complex life. The way'), shows);
+      expect(find.text(complexLifeBeat), shows);
       expect(s.controller.clock.value.paused, isTrue, reason: 'Continue waits for the player');
       await tester.pumpWidget(const SizedBox());
     }

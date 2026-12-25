@@ -1040,7 +1040,7 @@
   "howto8": "**Civilization.** Knowledge grows while your society holds together. Fill its bar and you have a civilization.",
   "tutorial1": "This is your species. It grows and spreads on its own. The goal: a civilization before the era ends.",
   "tutorialMap": "Drag the map, and zoom with two fingers or this button. Tap a region to see what happens there.",
-  "tutorial2": "You have EP for one gene. Choose it in Genes: it helps in some places and costs food in all.",
+  "tutorial2": "You have EP for a gene. Choose it in Genes: it helps in some places and costs food in all.",
   "tutorial3": "Hunger and stress push life into new regions. Each one leaves a bonus on the map: tap it.",
   "tutorialMigrationDone": "Hunger and stress push life into new regions.",
   "tutorial4": "Complex life. The way to a civilization is a society: see what it needs here or in World.",
