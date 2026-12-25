@@ -3,13 +3,15 @@
 // the player does and draws its beat; it never touches the clock.
 
 import '../sim/sim.dart';
+import 'gene_advice.dart';
 import 'settings.dart';
 import 'tutorial.dart';
 
 final class TutorialGuide {
-  TutorialGuide(this._settings);
+  TutorialGuide(this._settings, this._content);
 
   final SettingsController _settings;
+  final ContentCatalog _content;
 
   /// The beats to come, in order, and the land some of them speak of.
   final List<TutorialBeat> _waiting = [];
@@ -81,11 +83,18 @@ final class TutorialGuide {
     if (_beat != null) return;
     final opening = _waiting.where((b) => b.opening).firstOrNull;
     if (opening != null && s.epoch >= _openingFrom && !(opening.onMap && mapCovered)) {
-      if (opening != TutorialBeat.genes || s.genes.any((g) => g.affordable)) return _take(opening);
+      if (opening != TutorialBeat.genes || _goodPickNow(s)) return _take(opening);
       _openingFrom = s.epoch + 1;
     }
     final other = _waiting.where((b) => !b.opening).firstOrNull;
     if (other != null) _take(other);
+  }
+
+  /// The Genes beat sends the player to develop one: not while the screen it
+  /// opens says that nothing helps, or that it is worth saving.
+  bool _goodPickNow(Snapshot s) {
+    final picks = bestPicks(s, _content);
+    return s.genes.any((g) => g.affordable && picks.contains(g.id));
   }
 
   void _take(TutorialBeat beat) {

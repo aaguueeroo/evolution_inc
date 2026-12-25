@@ -531,7 +531,7 @@ Mockup 23. `CoachMark` 270 wide, `accent` border, pointer toward its target, «S
 |---|---|---|---|
 | 1 | The first circle | Right (left for Flats, Terraces) | Paused, zoom 1 |
 | Map | Map view button (zoom) | Left | Paused; ends with Next, or when the player moves the map or opens a region |
-| 2 | Genes button | Above, aligned left | Paused |
+| 2 | Genes button | Above, aligned left | Paused; only while a good pick (§6.6) can be paid for |
 | 3 | The new population | Right or left | Running |
 | 4 | Stage chip | Below | Running |
 | 5 | Inside the first card of an event that changes the world's climate, above its buttons | — | Paused |

@@ -95,6 +95,12 @@ Future<void> settleFrames(WidgetTester tester) async {
   }
 }
 
+/// What the player has to spend.
+void setEp(GameController c, double ep) {
+  debugStateOf(c.simulation!).player.ep = ep;
+  c.submit(const DropGene(Traits.communication)); // a rejected command republishes the snapshot
+}
+
 /// The map drawn on the game screen.
 WorldMapGame gameOf(WidgetTester tester) =>
     tester.widget<GameWidget<WorldMapGame>>(find.byWidgetPredicate((w) => w is GameWidget<WorldMapGame>)).game!;

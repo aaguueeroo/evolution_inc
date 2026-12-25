@@ -28,7 +28,7 @@ A first run that teaches by doing.
 
 - **The tips follow what the player does.** Nothing is taught twice, and a tip never says something that isn't true any more:
   - The Map beat is over as soon as the player has dragged, zoomed or opened a region, even before it shows.
-  - The Genes beat is over as soon as the player has opened Genes or has bought a gene, even before it shows; a free mutation doesn't count, as it says nothing of EP. It only shows while at least one gene can be paid for.
+  - The Genes beat is over as soon as the player has opened Genes or has bought a gene, even before it shows; a free mutation doesn't count, as it says nothing of EP. It only shows while a good pick ([[gene-trees-ui]]) can be paid for: it never leads to a screen that says that nothing helps.
   - The Migration beat says nothing of a bonus already collected.
   - The Complex life and Society beats are over once the next stage is reached, also one left on screen.
 - **Play plays.** During a paused beat, Play or a speed ends that beat and time runs at that speed, always; it never opens Genes or stops at the next tip. Opening beats still to come wait for the end of the epoch, then show, paused, if they are still useful.

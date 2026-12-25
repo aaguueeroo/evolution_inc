@@ -112,7 +112,7 @@ final class _GameScreenState extends State<GameScreen> {
       ..taps.addListener(_onMapTap)
       ..pickup.addListener(_onPickupTap)
       ..playerMoves.addListener(_onMapMoved);
-    _tutorial = TutorialGuide(s.settings);
+    _tutorial = TutorialGuide(s.settings, s.content);
     _openedAt = s.controller.snapshot.value?.tick;
     _failedAutosaves = s.runs.failedAutosaves..addListener(_onSaveFailed);
     _events = s.controller.events.listen(_onEvent);

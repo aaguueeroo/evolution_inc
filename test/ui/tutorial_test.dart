@@ -37,11 +37,6 @@ void toNextEpoch(AppServices s) {
   s.controller.advance((now.epoch + 1) * now.ticksPerEpoch - now.tick + 1);
 }
 
-void setEp(GameController c, double ep) {
-  debugStateOf(c.simulation!).player.ep = ep;
-  c.submit(const DropGene(Traits.communication)); // a rejected command republishes the snapshot
-}
-
 void buyFirstGene(GameController c) =>
     c.submit(BuyGene(c.snapshot.value!.genes.firstWhere((g) => g.affordable).id));
 
@@ -216,6 +211,25 @@ void main() {
     await settle(tester);
     expect(free.controller.snapshot.value!.species.first.developing, isNotEmpty);
     expect(find.text(genesBeat), findsOneWidget);
+  });
+
+  testWidgets('the Genes beat never leads to a screen where nothing helps yet: it waits for a good pick', (tester) async {
+    // Fire on its best land: no gene helps until it grows.
+    final (s, _) = await pumpGame(
+      tester,
+      settings: firstRun.copyWith(tutorialSeen: {1, 7}),
+      origin: const OriginId('fire'),
+      home: const RegionId('cinder_terraces'),
+    );
+    await settle(tester);
+    expect(s.controller.snapshot.value!.genes.any((g) => g.affordable), isTrue);
+    expect(find.text(genesBeat), findsNothing);
+    toNextEpoch(s);
+    await settle(tester);
+    expect(find.text(genesBeat), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Good picks now'), findsOneWidget);
   });
 
   testWidgets('Play or a speed in each opening beat runs time at once, without Genes; the next useful one comes with the next epoch', (tester) async {
