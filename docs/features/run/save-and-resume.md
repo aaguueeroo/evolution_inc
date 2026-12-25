@@ -5,7 +5,7 @@ tags: [feature, project/evolution-inc]
 status: shipped
 milestone: M2
 depends: ["[[save-format]]", "[[hud-and-speed]]"]
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Autosave and Continue
@@ -14,10 +14,10 @@ updated: 2026-12-24
 
 The player can always stop and come back.
 
-- **Autosave:** on every new epoch and when the app goes to the background, silently, to one slot. If it fails, a line of news says so and the era goes on.
+- **Autosave:** as soon as life is placed, on every new epoch and when the app goes to the background, silently, to one slot. If it fails, a line of news says so and the era goes on.
 - **Continue:** the Title shows the saved era (origin, epoch, stage); the game opens **paused**. «Save and quit» in the menu returns to the Title.
 - **New era with a saved one** asks first: the saved era ends now and gets its score. If it can't be ended, the player is told and can try again or keep playing it.
-- **A save that can't be read** says so on the Title. Its file stays until a new era is saved over it, so opening the app again may still recover it.
+- **A save that can't be read** says so on the Title. Its file stays until life is placed in a new era, so opening the app again may still recover it.
 - **A save from an incompatible version** says so once; its score is already in Best eras.
 - **At the end of an era** it is written to Best eras and the slot is cleared. Killed at any moment, an era is never recorded twice.
 
@@ -37,9 +37,9 @@ The player can always stop and come back.
 
 ## How to test
 
-1. Close the app in the middle of an epoch, reopen: Continue goes back to the last autosave, paused.
+1. Close the app in the middle of an epoch, and with the first tips still on screen, reopen: Continue goes back to the last autosave, paused.
 2. Close it during a card, a stage moment, the last epoch and the summary.
-3. Damage the save file: the message shows; New era, then back: it's still there. Place life in a new era and save: replaced.
+3. Damage the save file: the message shows; New era, then back: it's still there. Place life in a new era: replaced.
 4. New era over a saved one: keep it, then replace it; its score is in Best eras once.
 5. With the phone's storage full: the game says the era couldn't be saved, and playing goes on.
 6. 667×375 and 932×430, English and Spanish, text up to 200%, VoiceOver and TalkBack.

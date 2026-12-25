@@ -280,9 +280,9 @@ Each screen: purpose, layout from top to bottom (components from `06-design-syst
 
 | SimEvent | Presentation | Pauses (setting on) |
 |---|---|---|
-| `EventWarned`, global or route (Long Winter, Warm Pulse, Land Bridge, Great Flood, Burning Hail) | **Warning card:** event icon and name, `warningText`, the affected regions highlighted on the map behind the scrim, buttons `warning.genes` (opens Genes on the relevant tree) and `warning.ok` | Yes |
+| `EventWarned`, global or route (Long Winter, Warm Pulse, Land Bridge, Great Flood, Burning Hail) | **Warning card:** event icon and name, `warningText`, the affected regions highlighted on the map behind the scrim, buttons `warning.ok` and, when a gene answers it, `warning.genes` (opens that gene) | Yes |
 | `EventWarned`, one region (drought, eruption, blight, uplift) | **Banner** «Drought next epoch: Cinder Terraces» + region badge; tap → Region sheet | No |
-| `RivalWarned` | **Warning card:** rival name, shape and description, «arrives next epoch» | Yes |
+| `RivalWarned` | **Warning card:** rival name, shape and description, «arrives next epoch»; for a hunter, `warning.genes` too | Yes |
 | `EventStarted` / `EventEnded` | Banner, and the map effect starts/ends | No |
 | `RivalArrived` | Banner «The Cinder Stalkers have arrived in Cinder Terraces» | No |
 | `RegionSettled` (first time) | Banner «New region: Glare Flats · +10 EP» | No |
@@ -295,7 +295,7 @@ Each screen: purpose, layout from top to bottom (components from `06-design-syst
 | `CommandRejected` | Banner with the reason | No |
 | `RunEnded` | Summary (§5.14) | — |
 
-Only one card at a time; if two arrive together, the second waits until the first closes (offers last). A warning lasts until what it warns of starts: its card then closes by itself, and one still waiting is never shown. Banners queue; a newer banner of the same kind replaces an older one.
+Only one card at a time; if two arrive together, the second waits until the first closes (offers last). A warning lasts until what it warns of starts: its card then closes by itself, and one still waiting is never shown. Banners queue; a newer banner of the same kind replaces an older one, and one that is no longer true when its turn comes is never shown (08 §2.3).
 
 ### 5.11 Stage sheet
 

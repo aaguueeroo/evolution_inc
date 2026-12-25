@@ -5,7 +5,7 @@ tags: [feature, project/evolution-inc]
 status: shipped
 milestone: M2
 depends: ["[[app-shell]]"]
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Settings
@@ -20,7 +20,7 @@ The player's preferences, applied at once and kept on the phone. Opened from the
 - **Collect bonuses automatically:** the map's bonuses go to the player by themselves, for whoever can't or doesn't want to tap them.
 - **Vibration and sounds:** which moment has which is in `docs/design/09-sound.md`. Turning sounds on plays one as proof.
 - **Reduce motion** applies to the whole game: panels open in place, screens change without a transition, and nothing pulses or slides.
-- **Show the tutorial again** starts the tutorial over with the next era. It rests, greyed, while no tip has been seen or once it has been asked for.
+- **Show the tutorial again** starts the tutorial over with the next era. It rests, greyed, while no tip has been seen or once it has been asked for; then it says under it that it will show in the next era.
 
 ## Copy
 

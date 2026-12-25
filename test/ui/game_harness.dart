@@ -102,7 +102,8 @@ void setEp(GameController c, double ep) {
   c.submit(const DropGene(Traits.communication)); // a rejected command republishes the snapshot
 }
 
-/// [event] comes next epoch: the simulation warns of it in its next step.
+/// [event] comes with the second epoch: the simulation warns of it in the
+/// era's first step.
 void scheduleEvent(AppServices s, String event, EventTargetRef target) {
   final st = debugStateOf(s.controller.simulation!);
   st.events.add(EventInstance(

@@ -78,13 +78,13 @@ Left group, in this order, 10 apart (18 from 740 wide): **epoch** (`number`, «/
 
 `CornerButton`: 116×56, radius 16, `surface`, 1.5 `outline` border, elevation 1, icon 26 + `label` semibold.
 
-- **Genes:** icon in `accent`. Under the label, two **slot bars** 22×4, one per development slot: empty track (`barTrack`, as in the stage chip's meter) = free, filled = progress. Badge (22 high, `accent`): how many genes became affordable since Genes was last opened, when a slot is free; no slot free → a dot without a number.
+- **Genes:** icon in `accent`. Under the label, two **slot bars** 22×4, one per development slot: empty track (`barTrack`, as in the stage chip's meter) = free, filled = progress. Badge (22 high, `accent`): how many good picks (§6.6) can be developed now and weren't there when Genes was last closed; with none, or no free slot, no badge: it only calls when there is something good to do.
 - **World:** globe icon. A dot while the Log has unseen entries; how many, only the screen reader says. Only Genes shows a number: it is the one that asks to act.
 - Pressed: `surfaceRaised`, 120 ms. At 130% text the button grows to 132 wide.
 
 ### 2.3 News line
 
-`AppBanner` in a new place: one line of news at a time between the corner buttons, 4 s (8 s above 130% text), icon 20 + `label`, up to two lines (then 48 high), and as many as it needs beside a panel, for it is never cut; warnings have the 4 pt `warning` left edge. Tap (touch height 48) → the place it names; swipe down → dismiss. A touch on a bonus under it takes the bonus. It is transient: nothing on the map depends on what's under it, and at zoom 1 no bonus lies there, not even with two lines at 130%. An event that happens at once and stays has a line when it starts and none when it «ends». The species collapsing is a warning line whose tap opens the Species panel (§6.7); it goes before the rest, also before one already showing, and is dropped if the fall ends first. With a panel open it centers in the space left of the map view button; with less than 240 pt there, as on a small phone, it goes over the corner buttons, 4 above them, across the free map.
+`AppBanner` in a new place: one line of news at a time between the corner buttons, 4 s (8 s above 130% text), icon 20 + `label`, up to two lines (then 48 high), and as many as it needs beside a panel, for it is never cut; warnings have the 4 pt `warning` left edge. Tap (touch height 48) → the place it names; swipe down → dismiss. A touch on a bonus under it takes the bonus. It is transient: nothing on the map depends on what's under it, and at zoom 1 no bonus lies there, not even with two lines at 130%. An event that happens at once and stays has a line when it starts and none when it «ends». The species collapsing is a warning line whose tap opens the Species panel (§6.7); it goes before the rest, also before one already showing, and is dropped if the fall ends first. A lost land goes next, the same way. **No line is told once it isn't true:** a warning whose event has started, a start or an end of an earlier epoch, a land settled and lost since. One that is interrupted comes back, unless it showed for half its time. With a panel open it centers in the space left of the map view button; with less than 240 pt there, as on a small phone, it goes over the corner buttons, 4 above them, across the free map.
 
 ### 2.4 World condition chip
 
@@ -338,7 +338,7 @@ Display only; no rule reads it. `world.json` stays the source for names, dials, 
 | Continue | Opens paused, zoom 1 |
 
 - **Era line:** 3 pt; done in `accent`, the rest `outline` 40%; warned climate events as 3×9 `warning` ticks.
-- **Stage moment** (mockup 28): a card 400 wide (440), 8 under the strip, slides down, 3 s, `accent` border: stage icon 32, name (`title`), what opened (`label`). Tap → World panel, Stage tab. It covers only the north of the map and never the corners.
+- **Stage moment** (mockup 28): a card 400 wide (440), 8 under the strip, slides down, 3 s, `accent` border: stage icon 32, name (`title`), what opened (`label`). Tap → World panel, Stage tab. It covers only the north of the map and never the corners; a touch on a bonus under it takes the bonus.
 - **Back** (Android gesture or button): closes card → panel → selection → opens the menu.
 
 ### 6.5 Region panel
@@ -364,7 +364,7 @@ One scrolling page, no detents: what matters most is on the first screenful.
 *Goal: see what each gene would do now, and decide the next one or keep the EP.* Mockups 06, 52, 55, 56 (on opening), 07, 53 (a gene), 54 (nothing helps), 57, 58 (text at 130%).
 
 ```
-[‹  Genes          Developing: 1 of 2   [Survival | Body | Mind]   142 EP]
+[‹  Genes          Slots busy: 1 of 2   [Survival | Body | Mind]   142 EP]
 [tier 1 → tier 2 → tier 3 → tier 4            ]│ gene pane 264 (300 + I)
 [one chain per row                            ]│ [Develop for 92 EP]
 ```
@@ -400,17 +400,17 @@ One scrolling page, no detents: what matters most is on the first screenful.
   |---|---|---|---|
   | 1 | It brings the next stage closer (`society.requirement`), before the stage would come without it and before the era ends | society, `accent` | `geneMarkStage`; short, `geneMarkStageShort` |
   | 2 | It helps some population now, and no fewer than it hurts | ▲ `accent` | `genePreviewHelps` |
-  | 3 | In the event that is coming (`during`) it helps more populations than now, or no fewer than it hurts | the event's, `accent` | `geneMarkSoon` |
+  | 3 | In the event that is coming (`during`) it helps some population, and no fewer than it hurts | the event's, `accent` | `geneMarkSoon` |
   | 4 | It opens regions (`opens`) | world, `accent` | `geneMarkOpens`: how many; short, `geneMarkOpensShort` |
   | 5 | It hurts some population now | ▼ `danger` | `genePreviewHurts` |
   | 6 | None of them | ● `textSecondary` | `geneMarkSame` |
 
-  - **The price is never hidden:** when marks 1 to 4 also hurt someone now, «▼ 2» (`danger`, 2 between them) follows the text, 4 after it. When mark 5 also helps someone, «▲ 1».
+  - **The price is never hidden:** when marks 1 to 4 also hurt someone, «▼ 2» (`danger`, 2 between them) follows the text, 4 after it: now, and for mark 3, in its event, so that both numbers are of the same moment. When mark 5 also helps someone, «▲ 1».
   - **What doesn't fit** in the node's width shrinks by up to a tenth. If that isn't enough, marks 1 and 4 take their short text («Etapa ▼ 2», «Abre 3 ▼ 1»), and the others shrink as they need. Its icon and «▼ 2» always stay. The list always has the long one, and there the only region a gene opens has its name (`geneMarkOpensOne`).
-- **Best picks:** at most three over the three trees, chosen by the rule in the spec ([[gene-trees-ui]], «The best picks»). A pick has the state above. Each tab whose tree has one shows a bookmark 14, `accent`, hanging from its top edge, 5 from its right one (9 from 740 wide), over the tab's padding: tabs don't change width.
+- **Best picks:** at most three over the three trees, chosen by the rule in the spec ([[gene-trees-ui]], «The best picks»). A pick has the state above. Each tab whose tree has one shows a bookmark 14, `accent`, hanging from its top edge, over the end of its name, so that it is never taken for the next tab's: tabs don't change width.
 - **Pane** (`surface`, scrolls; action pinned):
-  1. Name (`headline`), with × (48) at its right, which goes back to what shows with nothing selected; on a best pick, under the name, bookmark 13 + when it pays (`caption` semibold, `accent`): `genePick`, `genePickEvent` or, while it can't be paid for, `genePickSave`, as on the list · 2. effects card (icon + signed text, whose number never goes alone to the next line; before a modifier, ▲ in `accent` when it is good news and ▼ in `danger` when it is bad, none for migration; food need secondary) · 3. **the regions it opens**, if any: world icon 14 + `geneOpensIn` with their names (`caption` semibold, `accent`) · then **fit now:** ▲ Helps 3 · ● No change 1 · ▼ Hurts 0 (12, semibold; a count of 0 in `textSecondary`, so what is true stands out); tapping it opens the names of the regions under it; a second row, «During Long Winter», with the counts under the climate that is coming, if they differ (CR-13); and under them what the gene does for the society: its icon and at most two facts (CR-09). For a gene the next stage needs, those facts go over «fit now» · 4. event line when a climate event is warned («Ready before Long Winter starts») · 5. **Good when**, **Bad when** · 6. permanent line (combinations) · 7. flavor (italic) last.
-  - **Action, by state:** affordable → primary, two lines: `geneDevelop` + «Ready in 1.0 epochs» (11). Not possible → the same button disabled, its label is the reason. Developing or dropping → 6 pt progress bar + «Ready in 0.4 epochs», no button. Developed → secondary `geneDrop`; required by another → `geneRequiredBy` as text. Unknown → «Not found yet» + one line on how genes are revealed.
+  1. Name (`headline`), with × (48) at its right, which goes back to what shows with nothing selected; on a best pick, under the name, bookmark 13 + when it pays (`caption` semibold, `accent`): `genePick`, `genePickEvent` or, while it can't be paid for, `genePickSave`, as on the list · then why it is worth it, before anything else: **the regions it opens**, if any: world icon 14 + `geneOpensIn` with their names (`caption` semibold, `accent`), and, for a gene the next stage needs, what it does for the society; and the permanent line of a combination (`caption` semibold, `warning`), so it is read before developing · 2. effects card (icon + signed text, whose number never goes alone to the next line; before a modifier, ▲ in `accent` when it is good news and ▼ in `danger` when it is bad, none for migration; food need last, `label`, with its ▼) · 3. **fit now:** ▲ Helps 3 · ● No change 1 · ▼ Hurts 0 (12, semibold; a count of 0 in `textSecondary`, so what is true stands out); tapping it opens the names of the regions under it; a second row, «During Long Winter», with the counts under the climate that is coming, if they differ (CR-13); and under them what the gene does for the society: its icon and at most two facts (CR-09), if they aren't at the top; what those say of knowledge isn't repeated in the effects · 4. event line («Ready before the Long Winter starts», counting the EP and the slot it still waits for), only for a gene that helps more populations in the event that is coming · 5. **Good when**, **Bad when** · 6. flavor (italic) last.
+  - **Action, by state:** affordable → primary, two lines: `geneDevelop` + «Ready in 1.0 epochs» (11). Not possible → the same button disabled, its label is the reason. Developing or dropping → 6 pt progress bar + «Ready in 0.4 epochs», no button. Developed → secondary `geneDrop`; required by another → `geneRequiredBy` as text. Unknown → «Not found yet» + the genes that lead to it, by name. A price is whole EP, and the EP shown are rounded down: with a price reached, the button develops. A free mutation's gene that is developing says it takes no slot.
   - After Develop the player **stays here**: the node's ring starts, the pane shows the progress, EP drop, `hapticLight`.
 - **Nothing selected** (on opening): the pane starts with the advice, then **Your species** (`headline`, 12 above): origin and ability, the 8 traits with pips, upkeep, EP income. Tapping empty tree space returns to it. The advice is one of these:
 
@@ -418,13 +418,13 @@ One scrolling page, no detents: what matters most is on the first screenful.
   |---|---|
   | There are picks | Bookmark 16 + when the first ones pay (`headline`); a row per pick, 6 apart; `genesPicksNote` (`caption`, secondary). When they pay: `genesPicks`, those that can be developed and pay now; `genePickEvent`, those for the event that is coming; `genePickSave`, those that can't be paid for yet. Each one after the first is a pane heading over its rows |
   | No gene at all can be paid for yet | The same, with `genesNextAffordable` over the note |
-  | There are genes to get and no pick | Heading (`headline`) and one line that says why (`label`, secondary), the first that is true: none would be ready before the era ends (`genesNone`, `genesNoneEraEnds`); the species shrinks (`genesNone`, `genesNoneCollapse`); it is a civilization (`genesNoneCivilization`, `genesNoneCivilizationBody`); each would hurt more than it gives today (`genesNone`, `genesNoneCosts`) |
+  | There are genes to get and no pick | Heading (`headline`) and one line that says why (`label`, secondary), the first that is true: none would be ready before the era ends (`genesNone`, `genesNoneEraEnds`); the species shrinks (`genesNone`, `genesNoneCollapse`); it is a civilization (`genesNoneCivilization`, `genesNoneCivilizationBody`); each would hurt more than it gives today (`genesNone`, and `genesNoneCells` while the species is cells or `genesNoneCosts`) |
   | Both slots busy | `genesSlotsBusy`, as today. No picks: nothing can start |
   | No gene left to get | Nothing: the pane starts with the species |
 
   **Pick row:** the row of «What can help» (§6.7): `surfaceRaised`, radius 12, 48 high, padding 10; trait icon 20 in `accent` (genes icon for a combination), 10, the gene in `bodyStrong` over its mark and its price (`accent` semibold if it can be paid for, secondary if not; they wrap if they must), chevron 16. Tap → its tree, with the gene selected and its card whole in view: the tree scrolls to it (medium; at once with reduce motion). So does a chip and «See genes».
-- **What the marks mean** (from «?» in the strip): the same pane, one row per mark, 12 apart: the mark as the tree draws it, in a 24 box, 12, then its text (`label`). Marks: a dashed 20×16 frame with «?»; lock 16; the ring, 20, at 60%; ✓ 16 in `accent`; a double 20×16 frame; the bookmark disc, 20; and the icons of the marks: society, world, the Warm Pulse's (for any event that is coming) and ▼, 16.
-- «See genes» on a card opens the right tree with the first useful gene selected.
+- **What the marks mean** (from «?» in the strip): the same pane, one row per mark, 12 apart: the mark as the tree draws it, in a 24 box, 12, then its text (`label`). Marks: a dashed 20×16 frame with «?»; lock 16; the ring, 20, at 60%; ✓ 16 in `accent`; a double 20×16 frame; the bookmark disc, 20; and the icons of the marks: society, world, the Warm Pulse's (for any event that is coming), ▲ and ▼, 16; and a trait's icon with a level, as a node ends.
+- «See genes» on a card opens the gene that answers it, selected in its tree (§6.8).
 - **Large text:** nodes follow text up to 130%. They keep their width and grow in height, to 91 at 130%: at 667×375 the fourth row then shows only its top, which says that the tree scrolls. Names shrink rather than break a word or lose their end. The pane goes to 200%; a heading of two lines keeps its bookmark on the first, and a pick row grows as its name or price wrap.
 - **Reader:** back, title, slots, tabs, EP; tabs say their picks («Mind, 2 good picks»); nodes by row then column («Thrift Cells, Efficiency level 2, good pick now (or «worth saving for», or «good for the Long Winter»), helps 3 of your populations, hurts 1, 92 EP, you can develop it, needs Slow Burn»); then the pane. Focus moves to the pane's name when a node is activated.
 
@@ -435,7 +435,7 @@ Same slot and width as the region panel; one panel at a time.
 **World** (mockups 15, 16): tabs `Stage · Society · Log` (40 high in 48) + close. The World button opens Log when it has a badge, otherwise the last tab used. A dot on the Log tab marks unseen entries.
 
 - **Stage:** current stage (icon, `headline`); «Next: Society»; checklist from `stageProgress`, 48 rows: ✓ or an empty ring, what is needed, what you have, chevron → Genes on that trait. Under knowledge: when it will be full at this pace, that it is too slow for the era, or why it stopped (CR-09). In Cells, under the regions, how life spreads. Then the later stages in order, in short: «Then: Society» and what they ask for, each trait a chip (`surfaceRaised`, radius 8, 32 high in its 48 of touch, 8 apart) with its icon 16 in `textSecondary`, or ✓ in `accent` when met, and `label` in `textPrimary`; a trait → Genes on it. Civilization reached: `stageCivSince`.
-- **Society:** status (icon + `headline`); cohesion line, bar with the needed mark, signed terms; knowledge bar and rate; the tip. **Before stage 3:** what a society needs, with a link to the Stage tab.
+- **Society:** status (icon + `headline`); cohesion line, bar with the needed mark, signed terms and, while cohesion isn't yet what they add up to, where it is heading (`caption`, secondary); knowledge bar and rate; the tip. **Before stage 3:** what a society needs, with a link to the Stage tab.
 - **Log:** as today: groups by epoch, `LogTile` cards. A line about a region selects it and swaps to its panel. Empty: `logEmpty`.
 
 **Species** (from population or EP, or the news that it shrinks): while the species collapses, first «What hurts it» (a sentence: how many fewer than an epoch ago, and the main cause when it is sure) and «What can help»: up to 2 rows, `surfaceRaised`, radius 12, 48 high, the trait's icon 20 in `accent`, the gene in `bodyStrong` over its cost in `accent` (or what is missing, in `textSecondary`; or when it will be ready), chevron → Genes on it; or one row to drop a gene; or a sentence. A divider, then origin and ability, traits, upkeep, income, developing now (05 §5.8), as one scrolling column.
@@ -449,9 +449,9 @@ Mockups 12, 13, 14.
 
 | Card | Bright on the map | Content |
 |---|---|---|
-| Route event (Great Flood, Land Bridge) | Its two lands + the route | «Next epoch», icon + name, text, `warning.genes` · `warning.ok` |
-| World event (Long Winter, Warm Pulse, Burning Hail) | Every land, no outline; the camera doesn't move | Same + the tutorial's tip the first time |
-| Rival arrives | Lands its kind can enter, when the snapshot says so; otherwise every land | Its triangle, name, description · one button |
+| Route event (Great Flood, Land Bridge) | Its two lands + the route | «Next epoch», icon + name, text, `warning.ok` |
+| World event (Long Winter, Warm Pulse, Burning Hail) | Every land, no outline; the camera doesn't move | Same + the tutorial's tip the first time a gene answers it in time. «See genes» only when one does: never for hail |
+| Rival arrives | Lands its kind can enter, when the snapshot says so; otherwise every land | Its triangle, name, description · `warning.ok`; for a hunter, while there is Strength to develop, also `warning.genes` |
 | Free mutation | Your regions it helps | «A free mutation» and the time left, always in sight; gene, its main effect, «Comes with» and the drawback (▼ in `danger` before its name), fit now (under 400 high, with a change of climate coming whose counts differ, only the counts then; a tap opens today's, CR-13), what it does for the society (CR-09), its other effects, upkeep · Decline · Accept. Blocked: the reason + Close |
 | Civilization | Your lands | Centered, 420 wide, `accent` border, civilization icon 48 (06 §7), text · End the era now · **Keep going** |
 
@@ -530,12 +530,12 @@ Mockup 23. `CoachMark` 270 wide, `accent` border, pointer toward its target, «S
 | # | Points at | Side | While it shows |
 |---|---|---|---|
 | 1 | The first circle | Right (left for Flats, Terraces) | Paused, zoom 1 |
-| Map | Map view button (zoom) | Left | Paused; ends with Next, or when the player moves the map or opens a region |
+| Map | Map view button (zoom) | Left | Paused; ends with Next, or when the player moves the map or opens a region. A drag that springs back, with the whole map in view, isn't moving it |
 | 2 | Genes button | Above, aligned left | Paused; only while a good pick (§6.6) can be paid for |
 | 3 | The new population | Right or left | Running |
-| 4 | Stage chip | Below | Running |
-| 5 | Inside the first card of an event that changes the world's climate, above its buttons | — | Paused |
-| 6 | Stage chip (its meter) | Below | Running |
+| 4 | Stage chip | Below | Running; ends with Next, or when the player opens Stage or Society in World |
+| 5 | Inside the first card of a change of the world's climate that a gene answers in time, above its buttons | — | Paused |
+| 6 | Stage chip (its meter) | Below | Running; the same |
 
 Pickups need no beat: the first one ever shows its tag «Tap to collect» under it, once.
 

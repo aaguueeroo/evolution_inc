@@ -162,11 +162,11 @@ Upkeep per capita is `0.1 × (1 + Σ upkeep × level) / (1 + 0.15 × Efficiency)
 
 | Gene | Good when | Bad when |
 |---|---|---|
-| Ember Skin | Heat hurts you or closes a region, or the Warm Pulse nears. | No region near you is hot, or the Long Winter is coming. |
-| Heat Vents | The heat near you, or on its way, asks for one more level. | The heat near you asks for no more: this only costs food. |
+| Ember Skin | Heat hurts you or keeps you out, or the Warm Pulse is near. | No region near you is hot, or the Long Winter is coming. |
+| Heat Vents | The heat near you, or on its way, is still too much. | You already resist the heat near you: this only costs food. |
 | Furnace Core | The Furnace Spires during the Warm Pulse. | Anywhere else: heat this high is rare. |
-| Frost Lattice | Cold hurts you or closes a region, or the Long Winter nears. | No region near you is cold, or the Warm Pulse is coming. |
-| Ice Mantle | The cold near you, or on its way, asks for one more level. | The cold near you asks for no more: this only costs food. |
+| Frost Lattice | Cold hurts you or keeps you out, or the Long Winter is near. | No region near you is cold, or the Warm Pulse is coming. |
+| Ice Mantle | The cold near you, or on its way, is still too much. | You already resist the cold near you: this only costs food. |
 | Glacier Core | The Pale Crown during the Long Winter. | Anywhere else: cold this deep is rare. |
 | Slow Burn | Your regions are at capacity: the same food feeds more. | You need to grow fast: early on, or after a crash. |
 | Thrift Cells | Your regions are at capacity or shared with a rival. | Food to spare: until your regions fill up, it only costs. |
