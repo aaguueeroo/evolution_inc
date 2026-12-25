@@ -134,10 +134,8 @@ void main() {
     await tap(find.text('New era'));
     await tap(find.text('Choose Air'));
     await tap(find.text('Glare Flats'));
-    await tap(find.text('Place life here'));
     expect(slot.saved, unreadable);
-    s.controller.advance(1); // the first epoch's autosave
-    await tester.pumpAndSettle();
+    await tap(find.text('Place life here'));
     expect(slot.saved, containsPair('origin', 'air'));
   });
 

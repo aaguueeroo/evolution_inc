@@ -82,12 +82,13 @@ void main() {
   /// The run in the slot, without the era's tally.
   String savedRun(CountingSaves saves) => jsonEncode({...saves.saved!}..remove('eraTally')..remove('genesSeen'));
 
-  test('autosaves on every new epoch and when the app leaves the foreground, not before placement', () async {
+  test('autosaves when life is placed, on every new epoch and when the app leaves the foreground, not before placement', () async {
     final (s, saves) = await placed();
-    expect(saves.saved, isNull, reason: 'placing is not an epoch yet');
+    await Future<void>.delayed(Duration.zero);
+    expect(saves.saved!['tick'], 0, reason: 'a kill before time runs would lose the era');
     s.controller.advance(perEpoch * 2 + 5); // three epochs began
     await Future<void>.delayed(Duration.zero);
-    expect(saves.writes, 3);
+    expect(saves.writes, 4);
     final afterEpochs = saves.writes;
 
     s.controller.advance(3); // mid-epoch: no autosave
@@ -201,11 +202,8 @@ void main() {
     await s.runs.start();
     expect(s.runs.saved.value, isA<UnreadableSave>());
     final corrupt = file.readAsStringSync();
-    // An era that ends before its first save doesn't touch it either.
-    s.controller
-      ..newRun(const OriginId('water'), Difficulty.gentle)
-      ..submit(const PlaceLife(RegionId('brimming_basin')))
-      ..submit(const EndRun());
+    // An era without life yet has nothing to save over it.
+    s.controller.newRun(const OriginId('water'), Difficulty.gentle);
     await s.runs.save();
     await pumpEventQueue();
     expect(file.readAsStringSync(), corrupt);
