@@ -61,7 +61,7 @@
   "difficultyNormal": "Normal",
   "difficultyHarsh": "Harsh",
   "difficultyGentleHelp": "Fewer rivals and events, and predators kill less.",
-  "difficultyNormalHelp": "More numerous rivals, more events. Survival takes care.",
+  "difficultyNormalHelp": "More numerous rivals, more events. Surviving takes effort.",
   "difficultyHarshHelp": "Rivals come early, in great numbers, and hunt far more.",
   "a11yDifficulty": "Difficulty, {level}",
   "@a11yDifficulty": {
@@ -248,7 +248,7 @@
   },
   "speedPause": "Pause",
   "speedPlay": "Play",
-  "a11yGenesBadge": "Genes{n, plural, =0{} one{, 1 gene you can develop} other{, {n} genes you can develop}}",
+  "a11yGenesBadge": "Genes{n, plural, =0{} one{, 1 good pick to develop} other{, {n} good picks to develop}}",
   "@a11yGenesBadge": {
     "placeholders": {
       "n": {
@@ -915,6 +915,14 @@
       }
     }
   },
+  "societyCohesionMoving": "On its way to {target}: it changes little by little.",
+  "@societyCohesionMoving": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "societyKnowledge": "Knowledge toward Civilization",
   "societyKnowledgeRate": "+{rate} per second",
   "@societyKnowledgeRate": {
@@ -1087,6 +1095,7 @@
   "settingsReduceMotionOn": "On",
   "settingsReduceMotionOff": "Off",
   "settingsTutorialAgain": "Show the tutorial again",
+  "settingsTutorialNext": "It will show in your next era.",
   "settingsAbout": "Version {version} · content {content}",
   "@settingsAbout": {
     "placeholders": {
@@ -1108,12 +1117,19 @@
   "howto7": "**Society.** Intelligence 3, Cooperation and Communication form a society. The World button shows what you still need.",
   "howto8": "**Civilization.** Knowledge grows while your society holds together. Fill its bar and you have a civilization.",
   "tutorial1": "This is your species. It grows and spreads on its own. The goal: a civilization before the era ends.",
-  "tutorialMap": "Drag the map, and zoom with two fingers or this button. Tap a region to see what happens there.",
+  "tutorialMap": "Zoom in with two fingers or this button, then drag the map. Tap a region to see what happens there.",
   "tutorial2": "You have EP for a gene. Choose it in Genes: it helps in some places and costs food in all.",
   "tutorial3": "Hunger and stress push life into new regions. Each one leaves a bonus on the map: tap it.",
   "tutorialMigrationDone": "Hunger and stress push life into new regions.",
   "tutorial4": "Complex life. The way to a civilization is a society: see what it needs here or in World.",
-  "tutorial5": "A heat or cold gene you develop now is ready before this starts. Drop it when it's over.",
+  "tutorial5": "A gene against {cause}, developed now, is ready in time. When it's over, you can drop it in Genes.",
+  "@tutorial5": {
+    "placeholders": {
+      "cause": {
+        "type": "String"
+      }
+    }
+  },
   "tutorial6": "Fill the knowledge bar and you have a civilization. It only grows while cohesion holds.",
   "tutorialNext": "Next",
   "tutorialSkip": "Skip tutorial",

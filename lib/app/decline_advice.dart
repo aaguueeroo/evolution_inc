@@ -14,6 +14,15 @@ TraitId? traitAgainst(Cause cause) => switch (cause.kind) {
   _ => null,
 };
 
+/// What [event], which changes the climate of the whole world, brings: heat or
+/// cold; null when it doesn't.
+Cause? climateCause(EventDef event) {
+  for (final e in event.effects) {
+    if (e case GlobalClimateEffect(:final delta)) return Cause(delta < 0 ? CauseKind.cold : CauseKind.heat, 0);
+  }
+  return null;
+}
+
 /// Found, and waiting for nothing or only for EP or a free slot.
 bool withinReach(GeneView g) =>
     g.display == GeneDisplay.revealed &&

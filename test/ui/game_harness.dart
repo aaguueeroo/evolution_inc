@@ -9,6 +9,7 @@ import 'package:evolution_inc/game/world_map_view.dart';
 import 'package:evolution_inc/l10n/app_localizations.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
+import 'package:evolution_inc/sim/state/run_state.dart' show EventInstance;
 import 'package:evolution_inc/theme/app_theme.dart';
 import 'package:evolution_inc/ui/screens/game_screen.dart';
 import 'package:flame/game.dart';
@@ -99,6 +100,18 @@ Future<void> settleFrames(WidgetTester tester) async {
 void setEp(GameController c, double ep) {
   debugStateOf(c.simulation!).player.ep = ep;
   c.submit(const DropGene(Traits.communication)); // a rejected command republishes the snapshot
+}
+
+/// [event] comes next epoch: the simulation warns of it in its next step.
+void scheduleEvent(AppServices s, String event, EventTargetRef target) {
+  final st = debugStateOf(s.controller.simulation!);
+  st.events.add(EventInstance(
+    id: st.nextEventInstance++,
+    def: s.content.eventById[EventId(event)]!,
+    target: target,
+    startEpoch: 1,
+    phase: EventPhase.scheduled,
+  ));
 }
 
 /// The map drawn on the game screen.

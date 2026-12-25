@@ -183,7 +183,8 @@ void main() {
   testWidgets('cards come with the sound of what they tell, and Genes from one opens once', (tester) async {
     final s = await open(tester);
     Future<(List<String>, List<String>)> publish(SimEvent e) => heard(tester, () async => s.controller.debugPublish([e]));
-    expect(await publish(const EventWarned(90, EventId('long_winter'), EventTargetRef.world(), 1)), only('warning.m4a', 'mediumImpact'));
+    scheduleEvent(s, 'long_winter', const EventTargetRef.world());
+    expect(await heard(tester, () async => s.controller.advance(1)), only('warning.m4a', 'mediumImpact'));
     expect(await heard(tester, () => tester.tap(find.text('See genes'))), only(opens));
     expect(await heard(tester, () => tester.tap(find.byTooltip('Back'))), only(closes));
     expect(await publish(RivalWarned(s.content.rivals.first.id, 1)), only('rival_arrives.m4a', 'mediumImpact'));

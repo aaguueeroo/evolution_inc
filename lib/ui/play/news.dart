@@ -15,6 +15,19 @@ import '../widgets/cross_fade.dart';
 import '../widgets/map_first.dart';
 import '../widgets/tap_ink.dart';
 
+/// What goes first. From [loss] on, it doesn't wait for the one showing.
+enum NewsRank {
+  /// Waits until there is nothing else to say, and a tap doesn't answer.
+  quiet,
+  plain,
+
+  /// The species lost a land.
+  loss,
+
+  /// The species collapses: it asks to act.
+  urgent,
+}
+
 @immutable
 final class NewsItem {
   const NewsItem({
@@ -24,8 +37,8 @@ final class NewsItem {
     this.mark,
     this.strong,
     this.warning = false,
-    this.quiet = false,
-    this.urgent = false,
+    this.rank = NewsRank.plain,
+    this.stands = _always,
     this.showFor,
     this.onTap,
   });
@@ -41,11 +54,11 @@ final class NewsItem {
   final String? strong;
   final bool warning;
 
-  /// Waits until there is nothing else to say, and a tap doesn't answer.
-  final bool quiet;
+  final NewsRank rank;
 
-  /// Before the rest, even the one showing: it asks to act.
-  final bool urgent;
+  /// Whether it is still so: news that waited until it isn't is never told.
+  final bool Function() stands;
+  static bool _always() => true;
 
   /// Longer than the queue's own time, for what must not be missed.
   final Duration? showFor;
@@ -57,13 +70,17 @@ final class NewsQueue extends ChangeNotifier {
   NewsItem? _current;
   Timer? _timer;
 
+  /// The one showing was up long enough to be read: once interrupted, it
+  /// doesn't come back.
+  bool _read = false;
+  Timer? _reading;
+
   /// How long an item shows; set by the screen from the text size.
   Duration showFor = AppMotion.banner;
 
   NewsItem? get current => _current;
 
-  /// While held (a card is up) nothing shows; the one it interrupts waits
-  /// first in line.
+  /// While held (a card is up) nothing shows.
   bool get held => _held;
   bool _held = false;
   set held(bool value) {
@@ -71,8 +88,7 @@ final class NewsQueue extends ChangeNotifier {
     _held = value;
     if (value) {
       _timer?.cancel();
-      if (_current case final current?) _insert(current, first: true);
-      _current = null;
+      _giveWay();
       notifyListeners();
     } else {
       _next();
@@ -81,18 +97,15 @@ final class NewsQueue extends ChangeNotifier {
 
   void add(NewsItem item) {
     _queue.removeWhere((b) => b.kind == item.kind);
-    _insert(item, first: item.urgent);
+    _insert(item);
     if (_held) return;
     if (_current case final current?) {
-      if (!item.urgent || current.urgent) return;
-      // What it interrupts comes after it.
-      final urgent = _queue.removeAt(0);
-      _insert(current, first: true);
-      _queue.insert(0, urgent);
+      if (item.rank.index < NewsRank.loss.index || item.rank.index <= current.rank.index) return;
+      _giveWay();
       _next();
       return;
     }
-    if (item.quiet) {
+    if (item.rank == NewsRank.quiet) {
       // Something else may have happened in the same tick.
       _timer?.cancel();
       _timer = Timer(Duration.zero, _next);
@@ -101,17 +114,22 @@ final class NewsQueue extends ChangeNotifier {
     }
   }
 
-  /// Quiet news after the rest; among its own, last or [first].
+  /// By rank; among its own, last or [first].
   void _insert(NewsItem item, {bool first = false}) {
-    final quiet = _queue.indexWhere((b) => b.quiet);
-    final (from, to) = item.quiet ? (quiet < 0 ? _queue.length : quiet, _queue.length) : (0, quiet < 0 ? _queue.length : quiet);
-    _queue.insert(first ? from : to, item);
+    final after = _queue.indexWhere((b) => first ? b.rank.index <= item.rank.index : b.rank.index < item.rank.index);
+    _queue.insert(after < 0 ? _queue.length : after, item);
   }
 
-  /// What is no longer so, told or not.
-  void withdraw(String kind) {
-    _queue.removeWhere((b) => b.kind == kind);
-    if (_current?.kind == kind) dismiss();
+  /// The one showing waits first of its rank, unless it was read.
+  void _giveWay() {
+    _reading?.cancel();
+    if (_current case final current? when !_read) _insert(current, first: true);
+    _current = null;
+  }
+
+  /// The world changed: what is no longer so goes, also while it shows.
+  void refresh() {
+    if (_current case final current? when !current.stands()) dismiss();
   }
 
   void dismiss() {
@@ -122,18 +140,24 @@ final class NewsQueue extends ChangeNotifier {
 
   void _next() {
     _timer?.cancel();
+    _reading?.cancel();
+    _queue.removeWhere((item) => !item.stands());
     if (_queue.isEmpty) {
       notifyListeners();
       return;
     }
     _current = _queue.removeAt(0);
-    _timer = Timer(_current!.showFor ?? showFor, dismiss);
+    final time = _current!.showFor ?? showFor;
+    _timer = Timer(time, dismiss);
+    _read = false;
+    _reading = Timer(time ~/ 2, () => _read = true);
     notifyListeners();
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _reading?.cancel();
     super.dispose();
   }
 }
@@ -170,7 +194,7 @@ final class NewsArea extends StatelessWidget {
                       child: NewsLine(
                         item: item,
                         // The land it opens has its own sound.
-                        onTap: item.quiet
+                        onTap: item.rank == NewsRank.quiet
                             ? null
                             : context.withSound(() {
                                 queue.dismiss();

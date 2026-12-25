@@ -240,29 +240,3 @@ final class GeneTexts {
 
   String epochs(int ticks, Snapshot s) => names.formats.epochs(ticks / s.ticksPerEpoch);
 }
-
-/// The trait that answers a warned event best; null when none stands out.
-TraitId? traitFor(EventDef event) {
-  for (final e in event.effects) {
-    switch (e) {
-      case GlobalClimateEffect(:final delta):
-        return delta < 0 ? Traits.coldResistance : Traits.heatResistance;
-      case RouteEffect():
-        return Traits.mobility;
-      default:
-    }
-  }
-  return null;
-}
-
-/// The gene to look at first for [trait], or in [tree]: one that can be
-/// developed now, else the next one found.
-GeneId? firstUsefulGene(ContentCatalog content, Snapshot s, {TraitId? trait, TreeId? tree}) {
-  final found = [
-    for (final v in s.genes)
-      if (v.display == GeneDisplay.revealed)
-        if (content.geneById[v.id] case final g? when trait != null ? g.trait == trait : g.tree == tree) v,
-  ];
-  final now = found.where((v) => v.affordable && (trait != null || (v.preview?.helped ?? 0) > 0)).firstOrNull;
-  return (now ?? (trait == null ? null : found.firstOrNull))?.id;
-}

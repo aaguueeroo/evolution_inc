@@ -92,6 +92,19 @@ bool _readies(GeneView g) => _ahead(g).helped > g.preview!.helped && helpsMost(_
   return (event: event, before: s.tick + _ticksToStart(g, s) + g.devTicks! <= starts.reduce(math.min));
 }
 
+/// The gene that answers [event], which is coming: of those that help more
+/// populations in it than now, the one that helps most once those it hurts are
+/// taken away. Null when none does.
+GeneView? geneForEvent(EventId event, Snapshot s) {
+  final found = s.genes.where((g) => readyForEvent(g, s)?.event == event).toList()
+    ..sort((a, b) => _compare(_within(_Reason.event, a, b, const [])));
+  return found.firstOrNull;
+}
+
+/// The next gene of [trait], found and not developed; null when there is none.
+GeneView? nextGeneOf(TraitId trait, Snapshot s, ContentCatalog content) =>
+    s.genes.where((g) => g.display == GeneDisplay.revealed && content.geneById[g.id]!.trait == trait).firstOrNull;
+
 /// In how many ticks there will be EP and a free slot for [g].
 double _ticksToStart(GeneView g, Snapshot s) {
   final short = math.max(0.0, g.cost! - s.ep), income = s.epIncome.perTick;

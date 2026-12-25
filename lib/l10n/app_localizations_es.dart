@@ -305,8 +305,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: ', $n genes que puedes desarrollar',
-      one: ', 1 gen que puedes desarrollar',
+      other: ', $n buenas opciones para desarrollar',
+      one: ', 1 buena opción para desarrollar',
       zero: '',
     );
     return 'Genes$_temp0';
@@ -848,6 +848,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String societyCohesionMoving(String target) {
+    return 'Va camino de $target: cambia poco a poco.';
+  }
+
+  @override
   String get societyKnowledge => 'Conocimiento hacia la Civilización';
 
   @override
@@ -1061,6 +1066,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsTutorialAgain => 'Volver a mostrar el tutorial';
 
   @override
+  String get settingsTutorialNext => 'Se mostrará en tu próxima era.';
+
+  @override
   String settingsAbout(String version, String content) {
     return 'Versión $version · contenido $content';
   }
@@ -1106,7 +1114,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tutorialMap =>
-      'Arrastra el mapa y amplíalo con dos dedos o este botón. Toca una región para ver qué pasa en ella.';
+      'Amplía el mapa con dos dedos o este botón y arrástralo. Toca una región para ver qué pasa en ella.';
 
   @override
   String get tutorial2 =>
@@ -1125,8 +1133,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Vida compleja. A la civilización se llega con una sociedad: mira aquí o en Mundo qué necesita.';
 
   @override
-  String get tutorial5 =>
-      'Un gen de calor o frío que desarrolles ahora estará listo antes de que empiece. Descártalo al acabar.';
+  String tutorial5(String cause) {
+    return 'Un gen contra $cause que desarrolles ahora llegará a tiempo. Cuando acabe, puedes descartarlo en Genes.';
+  }
 
   @override
   String get tutorial6 =>
@@ -1258,7 +1267,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get causeTransit => 'Perdida por el camino';
 
   @override
-  String get causeDwindled => 'Demasiado pocas para durar';
+  String get causeDwindled => 'Quedaban muy pocos';
 
   @override
   String get causeMutation => 'Mutación gratuita';

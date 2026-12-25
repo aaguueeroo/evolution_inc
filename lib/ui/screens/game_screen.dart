@@ -11,8 +11,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../app/achievements/achievement_defs.dart' show AchievementDef;
+import '../../app/decline_advice.dart';
 import '../../app/decline_watch.dart';
 import '../../app/game_controller.dart';
+import '../../app/gene_advice.dart';
 import '../../app/map_controller.dart';
 import '../../app/tutorial.dart';
 import '../../app/tutorial_guide.dart';
@@ -193,6 +195,8 @@ final class _GameScreenState extends State<GameScreen> {
   void _markLogRead() => _logMark = LogMark.of(visibleLog(_c.snapshot.value?.log ?? const [], context.readServices.content));
 
   void _openWorld(WorldTab tab) {
+    // What the beat of the new stage asks for: it has nothing more to say.
+    if (TutorialBeat.of(_c.snapshot.value!.stage) case final beat? when tab != WorldTab.log) _endBeat(beat);
     setState(() {
       _setPanel(_Panel.world);
       _worldTab = tab;
@@ -315,25 +319,26 @@ final class _GameScreenState extends State<GameScreen> {
     if (mounted) _endBeat(TutorialBeat.map);
   }
 
+  /// The good picks the player can develop now: what the Genes button calls
+  /// for.
+  Set<GeneId> _readyPicks(Snapshot s) => {
+        for (final p in bestPicks(s, context.readServices.content, decline: _c.decline.current))
+          if (p.gene.affordable) p.gene.id,
+      };
+
   /// Genes hides the whole map, so the game waits (LX-01) and then goes on
-  /// as it was. It opens on [gene]; [forTrait] or [tree], on the first gene
-  /// that helps.
-  Future<void> _openGenes({TraitId? forTrait, TreeId? tree, GeneId? gene}) async {
+  /// as it was. It opens on [gene], or on the list of good picks.
+  Future<void> _openGenes([GeneId? gene]) async {
     final snap = _c.snapshot.value;
     if (snap == null || _behind || _ending) return;
-    final content = context.readServices.content;
     // Its beat leads here: the game it held goes on after Genes.
     _endBeat(TutorialBeat.genes);
     final wasRunning = !_c.clock.value.paused;
     _c.pause();
-    await _whileBehind(() => Routes.genes(
-          context,
-          tree: forTrait == null ? tree : content.genes.where((g) => g.trait == forTrait).firstOrNull?.tree,
-          gene: gene ?? (forTrait == null && tree == null ? null : firstUsefulGene(content, snap, trait: forTrait, tree: tree)),
-        ));
+    await _whileBehind(() => Routes.genes(context, gene: gene));
     if (!mounted) return;
     _hear(SoundCue.close);
-    setState(() => context.readServices.runs.genesSeen = GenesButton.withinReach(_c.snapshot.value!));
+    setState(() => context.readServices.runs.genesSeen = _readyPicks(_c.snapshot.value!));
     if (wasRunning && _c.clock.value.paused) _c.play();
   }
 
@@ -345,7 +350,7 @@ final class _GameScreenState extends State<GameScreen> {
       TutorialBeat.genes => l10n.tutorial2,
       TutorialBeat.migration => _tutorial.bonusWaits(_c.snapshot.value!) ? l10n.tutorial3 : l10n.tutorialMigrationDone,
       TutorialBeat.complexLife => l10n.tutorial4,
-      TutorialBeat.climate => l10n.tutorial5,
+      TutorialBeat.climate => throw StateError('its card shows it'),
       TutorialBeat.society => l10n.tutorial6,
     };
   }
@@ -498,7 +503,7 @@ final class _GameScreenState extends State<GameScreen> {
       mark: AchievementMark(first, earned: true, size: AppSize.markNews),
       text: earned.length == 1 ? context.l10n.newsNoted(name) : context.l10n.newsNotedMore(name, '${earned.length - 1}'),
       strong: name,
-      quiet: true,
+      rank: NewsRank.quiet,
     ));
   }
 
@@ -507,6 +512,10 @@ final class _GameScreenState extends State<GameScreen> {
     final names = Names(context);
     final l10n = context.l10n;
     String inRegion(EventTargetRef t) => names.place(t) == null ? '' : ' ${l10n.bannerInRegion(names.place(t)!)}';
+    // What begins or ends is news of its epoch: later, it isn't true or it
+    // is old.
+    final now = _c.snapshot.value?.epoch;
+    bool thisEpoch() => _c.snapshot.value?.epoch == now;
     NewsItem? news;
     switch (e) {
       case EpochStarted():
@@ -515,14 +524,15 @@ final class _GameScreenState extends State<GameScreen> {
         scheduleMicrotask(() {
           if (mounted) _followTutorial();
         });
-        // Its tap leads to the help, which goes when the fall ends.
-        if (_c.decline.current == null) _news.withdraw('decline');
+        _news.refresh();
         if (_c.decline.current case Decline(news: true, :final cause)) {
           news = NewsItem(
             kind: 'decline',
             icon: GameIcon.warning,
             warning: true,
-            urgent: true,
+            rank: NewsRank.urgent,
+            // Its tap leads to the help, which goes when the fall ends.
+            stands: () => _c.decline.current != null,
             text: cause == null ? l10n.newsDecline : l10n.newsDeclineCause(names.causeBehind(cause)),
             onTap: () {
               _hear(SoundCue.open);
@@ -541,37 +551,50 @@ final class _GameScreenState extends State<GameScreen> {
           kind: 'offer',
           icon: GameIcon.spiral,
           text: result == OfferResult.expired ? l10n.offerExpired : l10n.offerWithdrawn,
+          stands: thisEpoch,
         );
       case CivilizationReached():
         _queueCard(const _Card.civilization());
-      case EventWarned(:final event, :final target) when target.region != null:
+      case EventWarned(:final event, :final target, :final startsAtEpoch) when target.region != null:
         news = NewsItem(
           kind: 'warned:${event.value}',
           icon: iconForId(event.value),
           warning: true,
           text: l10n.bannerEventWarned(names.event(event), names.region(target.region!)),
+          stands: () => (_c.snapshot.value?.epoch ?? startsAtEpoch) < startsAtEpoch,
           onTap: () => _tapLand(target.region!),
         );
       case EventStarted(:final event, :final target):
-        news = NewsItem(kind: 'started:${event.value}', icon: iconForId(event.value), text: names.eventStarted(event, inRegion(target)));
+        news = NewsItem(
+          kind: 'started:${event.value}',
+          icon: iconForId(event.value),
+          text: names.eventStarted(event, inRegion(target)),
+          stands: thisEpoch,
+        );
       case EventEnded(:final event, :final target) when !context.readServices.content.eventById[event]!.instant:
-        news = NewsItem(kind: 'ended:${event.value}', icon: iconForId(event.value), text: names.eventEnded(event, inRegion(target)));
+        news = NewsItem(
+          kind: 'ended:${event.value}',
+          icon: iconForId(event.value),
+          text: names.eventEnded(event, inRegion(target)),
+          stands: thisEpoch,
+        );
       case RivalArrived(:final rival, :final region):
         news = NewsItem(kind: 'arrived', text: l10n.bannerRivalArrived(names.rival(rival), names.region(region)));
       case RivalEvolved(:final rival, :final trait):
         news = NewsItem(kind: 'evolved:${rival.value}', icon: iconForId(trait.value), text: l10n.bannerRivalEvolved(names.rival(rival), names.trait(trait)));
       case SpeciesExtinct(:final species) when species != SpeciesId.player:
         news = NewsItem(kind: 'extinct', text: l10n.bannerRivalExtinct(names.rival(RivalId(species.value))));
-      case RegionSettled(:final region, :final species, firstTimeForPlayer: true) when species == SpeciesId.player:
-        news = NewsItem(kind: 'settled', text: l10n.bannerSettled(names.region(region)));
-        // Its beat is about migrating: the placed population settling in its
-        // own region is not it.
-        if (region != _homeRegion) _queueBeat(TutorialBeat.migration, region: region);
+      // The placed population settling in the land the player chose isn't one.
+      case RegionSettled(:final region, :final species, firstTimeForPlayer: true) when species == SpeciesId.player && region != _homeRegion:
+        news = NewsItem(kind: 'settled', text: l10n.bannerSettled(names.region(region)), stands: () => _livesIn(region));
+        _queueBeat(TutorialBeat.migration, region: region);
       case RegionLost(:final region, :final species, :final causes) when species == SpeciesId.player:
         final losses = [for (final c in causes) if (c.amount < 0) c]..sort((a, b) => a.amount.compareTo(b.amount));
         news = NewsItem(
-          kind: 'lost',
+          kind: 'lost:${region.value}',
           warning: true,
+          rank: NewsRank.loss,
+          stands: () => !_livesIn(region),
           text: losses.isEmpty ? l10n.regionLost(names.region(region)) : l10n.bannerLost(names.region(region), names.causeInSentence(losses.first)),
           onTap: () => _tapLand(region),
         );
@@ -651,8 +674,11 @@ final class _GameScreenState extends State<GameScreen> {
         final regions = target.route != null
             ? {for (final r in s.content.routes) if (r.id == target.route) ...[r.a, r.b]}
             : {...?target.regions};
-        // Its beat speaks of heat and cold genes: only for a change of climate.
-        final tip = !_tutorial.seen(TutorialBeat.climate) && def.effects.any((e) => e is GlobalClimateEffect);
+        final now = _c.snapshot.value!;
+        final gene = geneForEvent(card.event!, now);
+        // Its beat promises a gene in time: only when there is one.
+        final cause = climateCause(def);
+        final tip = !_tutorial.seen(TutorialBeat.climate) && cause != null && gene != null && readyForEvent(gene, now)!.before;
         if (tip) _tutorial.end(TutorialBeat.climate);
         final choice = await s.sound.card(
           SoundCue.warning,
@@ -663,19 +689,21 @@ final class _GameScreenState extends State<GameScreen> {
               def,
               stands: card.stands,
               places: [for (final r in regions) names.region(r)],
-              tip: tip ? context.l10n.tutorial5 : null,
+              tip: tip ? context.l10n.tutorial5(names.causeBehind(cause)) : null,
+              genes: gene != null,
             ),
           ),
         );
-        if (choice == WarningChoice.genes && mounted) {
-          final trait = traitFor(def);
-          await _openGenes(forTrait: trait, tree: trait == null ? s.content.trees.first.id : null);
-        }
+        if (choice == WarningChoice.genes && mounted) await _openGenes(gene!.id);
       case _CardKind.rival:
-        await s.sound.card(
+        final rival = s.content.rivalById[card.rival!]!;
+        final strength = nextGeneOf(Traits.strength, _c.snapshot.value!, s.content);
+        final gene = rival.predator && strength != null && withinReach(strength) ? strength : null;
+        final choice = await s.sound.card(
           SoundCue.rival,
-          () => _pointingAt(const {}, () => showRivalCard(context, s.content.rivalById[card.rival!]!, stands: card.stands)),
+          () => _pointingAt(const {}, () => showRivalCard(context, rival, stands: card.stands, genes: gene != null)),
         );
+        if (choice == WarningChoice.genes && mounted) await _openGenes(gene!.id);
       case _CardKind.offer:
         final offer = s.controller.snapshot.value!.offer!;
         final regions = {if (offer.acceptable) ...?offer.preview?.helpedRegions};
@@ -871,7 +899,7 @@ final class _GameScreenState extends State<GameScreen> {
           tab: _worldTab,
           logUnseen: _logUnseen(snap) > 0,
           onTab: _openWorld,
-          onTrait: (t) => _openGenes(forTrait: t),
+          onTrait: (t) => _openGenes(nextGeneOf(t, snap, context.readServices.content)?.id),
           onRegion: _map.tap,
           onClose: _closePanel,
         ),
@@ -879,7 +907,7 @@ final class _GameScreenState extends State<GameScreen> {
           key: const ValueKey(_Panel.species),
           snapshot: snap,
           decline: _c.decline.current,
-          onGene: (gene) => _openGenes(gene: gene),
+          onGene: _openGenes,
           onClose: _closePanel,
         ),
       null when region != null => RegionPanel(
@@ -981,7 +1009,7 @@ final class _GameScreenState extends State<GameScreen> {
               5,
               GenesButton(
                 snapshot: snap,
-                newGenes: GenesButton.withinReach(snap).difference(context.services.runs.genesSeen).length,
+                newPicks: _readyPicks(snap).difference(context.services.runs.genesSeen).length,
                 onTap: _openGenes,
               ),
             ),
@@ -1058,15 +1086,18 @@ final class _GameScreenState extends State<GameScreen> {
                       duration: AppMotion.medium,
                       curve: AppMotion.mediumCurve,
                       builder: (context, t, child) => FractionalTranslation(translation: Offset(0, t), child: child),
-                      child: StageMoment(
-                        title: moment.$1,
-                        line: moment.$2,
-                        // World first: no beat about the map takes its turn
-                        // under it.
-                        onTap: () {
-                          _openWorld(WorldTab.stage);
-                          _endStageMoment();
-                        },
+                      child: MapFirst(
+                        bonuses: true,
+                        child: StageMoment(
+                          title: moment.$1,
+                          line: moment.$2,
+                          // World first: no beat about the map takes its turn
+                          // under it.
+                          onTap: () {
+                            _openWorld(WorldTab.stage);
+                            _endStageMoment();
+                          },
+                        ),
                       ),
                     ),
                   ),

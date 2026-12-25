@@ -126,20 +126,16 @@ final class CornerButton extends StatelessWidget {
       );
 }
 
-/// Genes: its development slots, and how many genes became affordable since
-/// it was last opened; a dot without a number while no slot is free.
+/// Genes: its development slots, and how many good picks the player can
+/// develop now, not seen yet.
 final class GenesButton extends StatelessWidget {
-  const GenesButton({super.key, required this.snapshot, required this.newGenes, required this.onTap});
+  const GenesButton({super.key, required this.snapshot, required this.newPicks, required this.onTap});
 
   final Snapshot snapshot;
-  final int newGenes;
-  final VoidCallback onTap;
 
-  /// The genes the player has the EP for, with or without a free slot.
-  static Set<GeneId> withinReach(Snapshot s) => {
-        for (final g in s.genes)
-          if (g.affordable || (g.blockedBy == RejectionReason.noFreeSlot && (g.cost ?? double.infinity) <= s.ep)) g.id,
-      };
+  /// The good picks the player can develop now and hasn't seen.
+  final int newPicks;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -150,14 +146,13 @@ final class GenesButton extends StatelessWidget {
       for (final d in snapshot.species.first.developing)
         if (!d.drop && d.source == ProgressSource.bought) snapshot.genes.firstWhere((g) => g.id.value == d.target),
     ];
-    final free = running.length < slots;
     return CornerButton(
       icon: GameIcon.genes,
       iconColor: AppColors.accent,
       label: l10n.dockGenes,
-      badge: newGenes == 0 ? null : (free ? badgeCount(newGenes) : ''),
+      badge: newPicks == 0 ? null : badgeCount(newPicks),
       semantics: [
-        l10n.a11yGenesBadge(free ? newGenes : 0),
+        l10n.a11yGenesBadge(newPicks),
         l10n.a11yGenesSlots(running.length, '$slots', f.list([for (final g in running) f.percent(g.progress)])),
       ].join(', '),
       onTap: onTap,

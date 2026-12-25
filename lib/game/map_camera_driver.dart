@@ -56,7 +56,7 @@ final class MapCameraDriver {
 
   bool _held = false;
   late MapPose _pulled;
-  late double _zoomAtStart;
+  late MapPose _heldFrom;
 
   // Moves made for a panel, a selection or a card are visits: when nothing
   // asks for them any more, the camera goes back to where it was, unless the
@@ -206,8 +206,7 @@ final class MapCameraDriver {
     _beforePanel = _beforeCard = null;
     _from = null;
     _velocity = Offset.zero;
-    _pulled = _target = _pose;
-    _zoomAtStart = _pose.zoom;
+    _pulled = _target = _heldFrom = _pose;
   }
 
   /// The fingers moved by [by] and are round [focus]; [spread] is how far
@@ -215,7 +214,7 @@ final class MapCameraDriver {
   void pull(Offset focus, Offset by, double spread) {
     final frame = _frame;
     if (frame == null || !_held) return;
-    final zoom = (_zoomAtStart * spread).clamp(math.min<double>(1, _zoomAtStart), MapCameraSize.maxZoom);
+    final zoom = (_heldFrom.zoom * spread).clamp(math.min<double>(1, _heldFrom.zoom), MapCameraSize.maxZoom);
     final to = frame.zoomAround(frame.panBy(_pulled, by), focus, zoom);
     final shown = frame.pulled(to);
     // Only the give at zoom 1 remembers how far the finger went: at a limit,
@@ -236,8 +235,9 @@ final class MapCameraDriver {
     final frame = _frame;
     if (frame == null || !_held) return;
     _held = false;
-    map.playerMoves.value++;
     final rest = frame.rest(_pose);
+    // The give of a map that is all in view moves nothing.
+    if (rest != _heldFrom) map.playerMoves.value++;
     if (rest != _pose) {
       _go(rest);
     } else if (!reduceMotion() && velocity.distance > _slowest) {

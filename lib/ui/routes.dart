@@ -96,8 +96,8 @@ abstract final class Routes {
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BestErasScreen()));
 
   /// The gene trees over the game, on [gene] or [tree] if given.
-  static Future<void> genes(BuildContext context, {TreeId? tree, GeneId? gene}) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => GenesScreen(tree: tree, gene: gene)));
+  static Future<void> genes(BuildContext context, {GeneId? gene}) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => GenesScreen(gene: gene)));
 
   static Future<void> settings(BuildContext context) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));

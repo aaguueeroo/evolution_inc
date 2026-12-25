@@ -24,7 +24,7 @@ import 'test_app.dart';
 const firstRun = AppSettings(reduceMotion: ReduceMotionSetting.on);
 
 const speciesBeat = 'This is your species. It grows and spreads on its own. The goal: a civilization before the era ends.';
-const mapBeat = 'Drag the map, and zoom with two fingers or this button. Tap a region to see what happens there.';
+const mapBeat = 'Zoom in with two fingers or this button, then drag the map. Tap a region to see what happens there.';
 const genesBeat = 'You have EP for a gene. Choose it in Genes: it helps in some places and costs food in all.';
 const migrationBeat = 'Hunger and stress push life into new regions. Each one leaves a bonus on the map: tap it.';
 const migrationDone = 'Hunger and stress push life into new regions.';
@@ -124,8 +124,26 @@ void main() {
     s.controller.pause();
   });
 
+  Future<void> drag(WidgetTester tester) => tester.dragFrom(const Offset(500, 80), const Offset(-60, 0));
+
+  testWidgets('a drag that moves nothing, with the whole map in view, leaves its beat', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1}));
+    await settle(tester);
+    await drag(tester);
+    await settle(tester);
+    expect(find.text(mapBeat), findsOneWidget);
+    s.controller.pause();
+  });
+
   for (final (how, does) in <(String, Future<void> Function(WidgetTester, AppServices))>[
-    ('dragging the map', (t, _) => t.dragFrom(const Offset(500, 80), const Offset(-60, 0))),
+    (
+      'dragging the map',
+      (t, s) async {
+        s.map.moveCamera(const ZoomIn());
+        await settle(t);
+        await drag(t);
+      }
+    ),
     ('the map view button', (t, _) => t.tap(find.byType(MapViewButton))),
     ('opening a region', (_, s) async => s.map.tap(const RegionId('glare_flats'))),
   ]) {
@@ -649,6 +667,22 @@ void main() {
     expect(s.controller.clock.value.paused, isTrue);
   });
 
+  testWidgets('a stage\'s beat is over once the player looks where it says', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2, 5}));
+    await settle(tester);
+    setStage(s.controller, Stage.complexLife);
+    s.controller.debugPublish(const [StageReached(Stage.complexLife)]);
+    await tester.pump(AppMotion.stageMoment);
+    await settle(tester);
+    expect(find.text(complexLifeBeat), findsOneWidget);
+    await tester.tap(find.text('World'));
+    await settle(tester);
+    expect(find.byType(CoachMark), findsNothing);
+    expect(s.settings.value.tutorialSeen, contains(4));
+    // The beat to come is not.
+    expect(s.settings.value.tutorialSeen, isNot(contains(6)));
+  });
+
   testWidgets('a stage\'s beat the app closed on comes back on Continue, once', (tester) async {
     for (final (seen, shows) in [({1, 2}, findsOneWidget), ({1, 2, 4}, findsNothing)]) {
       final (s, _) = await pumpGame(tester,
@@ -664,7 +698,7 @@ void main() {
   testWidgets('the tip about heat and cold genes rides on the first climate warning, once, not on a route\'s or the hail\'s', (tester) async {
     final (s, _) = await pumpGame(tester, settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, tutorialSeen: {1, 2}));
     await settle(tester);
-    const tip = "A heat or cold gene you develop now is ready before this starts. Drop it when it's over.";
+    const tip = "A gene against the cold, developed now, is ready in time. When it's over, you can drop it in Genes.";
     // Neither gene gets you ready for a land bridge or for burning hail.
     for (final other in [
       EventWarned(1, const EventId('land_bridge'), EventTargetRef.route(s.content.routes.first.id), 2),
@@ -679,14 +713,14 @@ void main() {
       await settle(tester);
     }
 
-    const warn = EventWarned(2, EventId('long_winter'), EventTargetRef.world(), 2);
-    s.controller.debugPublish([warn]);
+    scheduleEvent(s, 'long_winter', const EventTargetRef.world());
+    s.controller.advance(1);
     await settle(tester);
     expect(find.text(tip), findsOneWidget);
     expect(s.settings.value.tutorialSeen, contains(5));
     await tester.tap(find.text('Got it'));
     await settle(tester);
-    s.controller.debugPublish([warn]);
+    s.controller.debugPublish([const EventWarned(2, EventId('long_winter'), EventTargetRef.world(), 1)]);
     await settle(tester);
     expect(find.text('Got it'), findsOneWidget);
     expect(find.text(tip), findsNothing);

@@ -200,13 +200,38 @@ void main() {
   });
 
   testWidgets('«See genes» on a warning opens the gene that answers it', (tester) async {
+    for (final (event, gene) in [
+      ('long_winter', 'Frost Lattice'),
+      ('warm_pulse', 'Ember Skin'),
+      // No gene keeps a land bridge or burning hail away.
+      ('burning_hail', null),
+    ]) {
+      final (s, _) = await pumpGame(tester, settings: played);
+      scheduleEvent(s, event, event == 'burning_hail' ? const EventTargetRef.allRegions() : const EventTargetRef.world());
+      s.controller.advance(1);
+      await tester.pumpAndSettle();
+      expect(find.text('Got it'), findsOneWidget);
+      expect(find.text('See genes'), gene == null ? findsNothing : findsOneWidget, reason: event);
+      if (gene != null) {
+        await tester.tap(find.text('See genes'));
+        await tester.pumpAndSettle();
+        expect(find.descendant(of: find.byType(GenePane), matching: find.text(gene)), findsOneWidget);
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a hunter\'s card leads to Strength, a grazer\'s to no gene', (tester) async {
     final (s, _) = await pumpGame(tester, settings: played);
-    for (final (event, gene) in [('long_winter', 'Frost Lattice'), ('warm_pulse', 'Ember Skin')]) {
-      s.controller.debugPublish([EventWarned(90, EventId(event), const EventTargetRef.world(), 1)]);
+    for (final rival in s.content.rivals) {
+      s.controller.debugPublish([RivalWarned(rival.id, 1)]);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('See genes'));
+      expect(find.text('See genes'), rival.predator ? findsOneWidget : findsNothing, reason: rival.id.value);
+      await tester.tap(find.text(rival.predator ? 'See genes' : 'Got it'));
       await tester.pumpAndSettle();
-      expect(find.descendant(of: find.byType(GenePane), matching: find.text(gene)), findsOneWidget);
+      if (!rival.predator) continue;
+      final gene = tester.widget<GenePane>(find.byType(GenePane)).id;
+      expect(s.content.geneById[gene]!.trait, Traits.strength);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
     }

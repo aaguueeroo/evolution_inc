@@ -238,7 +238,7 @@ abstract class AppLocalizations {
   /// No description provided for @difficultyNormalHelp.
   ///
   /// In en, this message translates to:
-  /// **'More numerous rivals, more events. Survival takes care.'**
+  /// **'More numerous rivals, more events. Surviving takes effort.'**
   String get difficultyNormalHelp;
 
   /// No description provided for @difficultyHarshHelp.
@@ -546,7 +546,7 @@ abstract class AppLocalizations {
   /// No description provided for @a11yGenesBadge.
   ///
   /// In en, this message translates to:
-  /// **'Genes{n, plural, =0{} one{, 1 gene you can develop} other{, {n} genes you can develop}}'**
+  /// **'Genes{n, plural, =0{} one{, 1 good pick to develop} other{, {n} good picks to develop}}'**
   String a11yGenesBadge(int n);
 
   /// No description provided for @a11yRegion.
@@ -1224,6 +1224,12 @@ abstract class AppLocalizations {
   /// **'Cohesion {value} · needs {min}'**
   String societyCohesion(String value, String min);
 
+  /// No description provided for @societyCohesionMoving.
+  ///
+  /// In en, this message translates to:
+  /// **'On its way to {target}: it changes little by little.'**
+  String societyCohesionMoving(String target);
+
   /// No description provided for @societyKnowledge.
   ///
   /// In en, this message translates to:
@@ -1560,6 +1566,12 @@ abstract class AppLocalizations {
   /// **'Show the tutorial again'**
   String get settingsTutorialAgain;
 
+  /// No description provided for @settingsTutorialNext.
+  ///
+  /// In en, this message translates to:
+  /// **'It will show in your next era.'**
+  String get settingsTutorialNext;
+
   /// No description provided for @settingsAbout.
   ///
   /// In en, this message translates to:
@@ -1629,7 +1641,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialMap.
   ///
   /// In en, this message translates to:
-  /// **'Drag the map, and zoom with two fingers or this button. Tap a region to see what happens there.'**
+  /// **'Zoom in with two fingers or this button, then drag the map. Tap a region to see what happens there.'**
   String get tutorialMap;
 
   /// No description provided for @tutorial2.
@@ -1659,8 +1671,8 @@ abstract class AppLocalizations {
   /// No description provided for @tutorial5.
   ///
   /// In en, this message translates to:
-  /// **'A heat or cold gene you develop now is ready before this starts. Drop it when it\'s over.'**
-  String get tutorial5;
+  /// **'A gene against {cause}, developed now, is ready in time. When it\'s over, you can drop it in Genes.'**
+  String tutorial5(String cause);
 
   /// No description provided for @tutorial6.
   ///

@@ -37,25 +37,28 @@ void main() {
   });
 
   test('it goes before the rest of the news, and is gone once it is not so', () {
-    NewsItem item(String kind, {bool urgent = false}) => NewsItem(kind: kind, text: kind, urgent: urgent);
+    var falls = true;
+    NewsItem item(String kind) => NewsItem(kind: kind, text: kind);
+    final decline = NewsItem(kind: 'decline', text: 'decline', rank: NewsRank.urgent, stands: () => falls);
     final queue = NewsQueue()..held = true;
     addTearDown(queue.dispose);
     queue
       ..add(item('a'))
       ..add(item('b'))
-      ..add(item('decline', urgent: true))
+      ..add(decline)
       ..held = false;
     expect(queue.current!.kind, 'decline');
-    queue.withdraw('decline');
+    falls = false;
+    queue.refresh();
     expect(queue.current!.kind, 'a');
     queue
-      ..add(item('decline', urgent: true))
-      ..withdraw('decline')
+      ..add(decline)
       ..dismiss();
     expect(queue.current!.kind, 'b');
+    falls = true;
     queue
       ..add(item('c'))
-      ..add(item('decline', urgent: true));
+      ..add(decline);
     expect(queue.current!.kind, 'decline', reason: 'before the one showing');
     queue.dismiss();
     expect(queue.current!.kind, 'b');

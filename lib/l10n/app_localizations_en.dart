@@ -102,7 +102,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get difficultyNormalHelp =>
-      'More numerous rivals, more events. Survival takes care.';
+      'More numerous rivals, more events. Surviving takes effort.';
 
   @override
   String get difficultyHarshHelp =>
@@ -305,8 +305,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: ', $n genes you can develop',
-      one: ', 1 gene you can develop',
+      other: ', $n good picks to develop',
+      one: ', 1 good pick to develop',
       zero: '',
     );
     return 'Genes$_temp0';
@@ -849,6 +849,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String societyCohesionMoving(String target) {
+    return 'On its way to $target: it changes little by little.';
+  }
+
+  @override
   String get societyKnowledge => 'Knowledge toward Civilization';
 
   @override
@@ -1061,6 +1066,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTutorialAgain => 'Show the tutorial again';
 
   @override
+  String get settingsTutorialNext => 'It will show in your next era.';
+
+  @override
   String settingsAbout(String version, String content) {
     return 'Version $version · content $content';
   }
@@ -1106,7 +1114,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutorialMap =>
-      'Drag the map, and zoom with two fingers or this button. Tap a region to see what happens there.';
+      'Zoom in with two fingers or this button, then drag the map. Tap a region to see what happens there.';
 
   @override
   String get tutorial2 =>
@@ -1125,8 +1133,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Complex life. The way to a civilization is a society: see what it needs here or in World.';
 
   @override
-  String get tutorial5 =>
-      'A heat or cold gene you develop now is ready before this starts. Drop it when it\'s over.';
+  String tutorial5(String cause) {
+    return 'A gene against $cause, developed now, is ready in time. When it\'s over, you can drop it in Genes.';
+  }
 
   @override
   String get tutorial6 =>

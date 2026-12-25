@@ -49,6 +49,12 @@ final class _Watched {
     return watch.current;
   }
 
+  /// In the middle of the epoch in play.
+  void now(double people) {
+    _people = people;
+    _tick(2, const []);
+  }
+
   /// As after a save and Continue, in the middle of an epoch.
   void resume() => watch.eraResumed(_era.sim.snapshot);
 }
@@ -65,6 +71,16 @@ void main() {
     expect(slow.to(70), isNull);
     expect(slow.to(58)?.lost, 12);
     expect(slow.to(59), isNull, reason: 'fewer than three epochs before, but growing again');
+  });
+
+  test('it is over once the species grows again, without waiting for the next epoch', () {
+    final w = _Watched()..to(100)..to(100)..to(50);
+    w.now(49);
+    expect(w.watch.current, isNotNull);
+    w.now(51);
+    expect(w.watch.current, isNull);
+    w.now(48);
+    expect(w.watch.current, isNull, reason: 'judged again with the next epoch');
   });
 
   test('never in the first two epochs, nor of an epoch not seen whole', () {

@@ -21,10 +21,9 @@ import '../widgets/segment_tabs.dart';
 import '../widgets/text_width.dart';
 
 final class GenesScreen extends StatefulWidget {
-  const GenesScreen({super.key, this.tree, this.gene});
+  const GenesScreen({super.key, this.gene});
 
-  /// The tree and the gene it opens on; the first tree, and none, if null.
-  final TreeId? tree;
+  /// The gene it opens on; if null, none, on the first tree.
   final GeneId? gene;
 
   @override
@@ -41,7 +40,7 @@ final class _GenesScreenState extends State<GenesScreen> {
   @override
   void initState() {
     super.initState();
-    _tree = _content.geneById[_gene]?.tree ?? widget.tree ?? _content.trees.first.id;
+    _tree = _content.geneById[_gene]?.tree ?? _content.trees.first.id;
   }
 
   void _openTree(TreeId tree) => setState(() {
