@@ -1087,11 +1087,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutorial2 =>
-      'You have EP for one gene. Choose it in Genes: it helps in some places and costs food in all.';
+      'You have EP for a gene. Choose it in Genes: it helps in some places and costs food in all.';
 
   @override
   String get tutorial3 =>
       'Hunger and stress push life into new regions. Each one leaves a bonus on the map: tap it.';
+
+  @override
+  String get tutorialMigrationDone =>
+      'Hunger and stress push life into new regions.';
 
   @override
   String get tutorial4 =>

@@ -1623,7 +1623,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutorial2.
   ///
   /// In en, this message translates to:
-  /// **'You have EP for one gene. Choose it in Genes: it helps in some places and costs food in all.'**
+  /// **'You have EP for a gene. Choose it in Genes: it helps in some places and costs food in all.'**
   String get tutorial2;
 
   /// No description provided for @tutorial3.
@@ -1631,6 +1631,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hunger and stress push life into new regions. Each one leaves a bonus on the map: tap it.'**
   String get tutorial3;
+
+  /// No description provided for @tutorialMigrationDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Hunger and stress push life into new regions.'**
+  String get tutorialMigrationDone;
 
   /// No description provided for @tutorial4.
   ///

@@ -530,7 +530,7 @@ Mockup 23. `CoachMark` 270 wide, `accent` border, pointer toward its target, «S
 | # | Points at | Side | While it shows |
 |---|---|---|---|
 | 1 | The first circle | Right (left for Flats, Terraces) | Paused, zoom 1 |
-| Map | Map view button (zoom) | Left | Paused; ends with Next, or when the player moves the map |
+| Map | Map view button (zoom) | Left | Paused; ends with Next, or when the player moves the map or opens a region |
 | 2 | Genes button | Above, aligned left | Paused |
 | 3 | The new population | Right or left | Running |
 | 4 | Stage chip | Below | Running |
