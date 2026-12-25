@@ -41,7 +41,8 @@ final class MarkPainter {
   void startFrame() => _texts.trim();
 
   /// Populations in a row round their anchor; [growth] scales them while the
-  /// first one appears. When [detail] shows, sizes and the food bar too.
+  /// first one appears. When [detail] shows, their sizes too; with [food], the
+  /// land's food bar.
   void paintLand(
     Canvas canvas,
     LandScene land,
@@ -49,6 +50,7 @@ final class MarkPainter {
     required double progress,
     required double zoom,
     required bool detail,
+    required bool food,
     required TextScaler textScaler,
     double growth = 1,
   }) {
@@ -72,7 +74,7 @@ final class MarkPainter {
         bottom = math.max(bottom, at.dy + size.height / 2);
       }
     }
-    if (detail) _food(canvas, land, Offset(spots.food.dx, math.max(spots.food.dy + MapSize.foodDrop, bottom + MapSize.foodPlate / 2 + MapSize.foodGap / 2)));
+    if (food) _food(canvas, land, Offset(spots.food.dx, math.max(spots.food.dy + MapSize.foodDrop, bottom + MapSize.foodPlate / 2 + MapSize.foodGap / 2)));
   }
 
   /// Circle: the player. Triangle up: the peaceful rival; down: the predator

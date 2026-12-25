@@ -4,6 +4,7 @@ import 'package:evolution_inc/app/app_scope.dart';
 import 'package:evolution_inc/app/map_controller.dart';
 import 'package:evolution_inc/game/land_spots.dart';
 import 'package:evolution_inc/game/map_camera.dart';
+import 'package:evolution_inc/game/map_marks.dart';
 import 'package:evolution_inc/game/map_scene.dart';
 import 'package:evolution_inc/game/map_world.dart';
 import 'package:evolution_inc/game/route_painter.dart';
@@ -336,6 +337,19 @@ void main() {
     services.map.highlight.value = MapHighlight.none;
     await tester.pump();
     expect(find.byType(StartTag), findsNothing);
+  });
+
+  testWidgets('placing life with the map zoomed in, a start land has one food bar: its tag\'s', (tester) async {
+    final services = await pumpMap(tester);
+    services.controller.newRun(const OriginId('earth'), Difficulty.gentle);
+    services.map.moveCamera(const ZoomIn());
+    await tester.pumpAndSettle();
+    final plates = find.byType(MapMarks);
+    expect(plates, paints..rrect(), reason: 'the food of the lands, zoomed in');
+    services.map.highlight.value = MapHighlight.starts({for (final land in atlas.lands) land.id});
+    await tester.pumpAndSettle();
+    expect(find.byType(StartTag), findsWidgets);
+    expect(plates, paintsExactlyCountTimes(#drawRRect, 0));
   });
 
   testWidgets('a Long Winter shows Glacial on Pale Crown', (tester) async {

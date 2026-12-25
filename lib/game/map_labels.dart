@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../app/map_controller.dart';
+import '../app/map_shapes.dart';
 import '../l10n/formats.dart';
 import '../sim/sim.dart';
 import '../theme/icons.dart';
@@ -131,22 +132,39 @@ final class MapLabels extends StatelessWidget {
     // From the south up: under those is the edge of the world, so they choose first.
     labels.addAll(tags..sort((a, b) => b.$1.geometry.marks.dy.compareTo(a.$1.geometry.marks.dy)));
     return Flow(
-      delegate: _LabelsDelegate(game, highlight, [for (final (land, spot, _) in labels) (land, spot)]),
+      delegate: _LabelsDelegate(
+        game,
+        highlight,
+        [for (final (land, spot, _) in labels) (land, spot)],
+        [
+          for (final route in snapshot.routes)
+            if (!route.open) game.atlas.routeById[route.id]!.middle,
+        ],
+      ),
       children: [for (final (_, _, child) in labels) child],
     );
   }
 }
 
+/// The part of a name's [box] where its letters are: over them, its first line
+/// is empty.
+Rect nameLetters(Rect box, TextScaler scaler) =>
+    Rect.fromLTRB(box.left, box.top + scaler.scale(MapSize.nameBlank), box.right, box.bottom);
+
 enum _Spot { name, chip, start }
 
 final class _LabelsDelegate extends FlowDelegate {
-  _LabelsDelegate(this.game, this.highlight, this.labels) : super(repaint: Listenable.merge([game.driver.moved, game.shaken]));
+  _LabelsDelegate(this.game, this.highlight, this.labels, this.closed)
+      : super(repaint: Listenable.merge([game.driver.moved, game.shaken]));
 
   final WorldMapGame game;
   final MapHighlight highlight;
 
   /// The start tags last: they find their place among the rest.
   final List<(Land, _Spot)> labels;
+
+  /// Where the signs of the closed routes are, in map units.
+  final List<Offset> closed;
 
   @override
   Size getSize(BoxConstraints constraints) => constraints.biggest;
@@ -157,21 +175,32 @@ final class _LabelsDelegate extends FlowDelegate {
   @override
   void paintChildren(FlowPaintingContext context) {
     if (game.driver.frame == null) return;
-    final placed = <(RegionId, _Spot), Rect>{};
+    final camera = game.driver.camera;
+    // What the start tags leave readable: the signs and, as they get a place, the labels.
+    final marked = <KeptArea>[
+      for (final sign in closed)
+        (area: Rect.fromCircle(center: camera.toScreen(sign), radius: MapSize.routeDisc + 1), cost: MapSize.tagCovers),
+    ];
     for (final (i, (land, spot)) in labels.indexed) {
       final spots = game.spotsOf(land), size = context.getChildSize(i)!;
       Rect around(Offset center) => Rect.fromCenter(center: center, width: size.width, height: size.height);
-      final place = placed[(land.id, spot)] = switch (spot) {
+      final place = switch (spot) {
         _Spot.name => around(spots.name),
         _Spot.chip => around(spots.chip),
         _Spot.start => spots.startTag(
             size,
-            name: placed[(land.id, _Spot.name)]!,
-            chips: placed[(land.id, _Spot.chip)]!,
-            labels: placed.values,
-            within: game.driver.camera.rectToScreen(Offset.zero & game.atlas.size),
+            marked: marked,
+            // To the edge of what shows with the whole world in view.
+            within: camera.rectToScreen(Offset.zero & game.atlas.size).inflate(AppSpace.s),
+            onLand: (at) => shareInside(land.outline, camera.rectToWorld(at)),
           ),
       };
+      final roomy = place.inflate(MapSize.chipGap);
+      marked.addAll(switch (spot) {
+        _Spot.name => [(area: nameLetters(place, game.look.textScaler), cost: MapSize.tagCovers)],
+        _Spot.chip => [(area: place, cost: MapSize.tagCovers), (area: roomy, cost: MapSize.tagCrowds)],
+        _Spot.start => [(area: roomy, cost: MapSize.tagCovers)],
+      });
       // Whole pixels are not needed: the map moves smoothly under the texts.
       final at = place.shift(Offset(game.shiftOf(land.id), 0));
       if (!at.overlaps(Offset.zero & context.size)) continue;

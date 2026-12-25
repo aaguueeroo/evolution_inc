@@ -524,7 +524,7 @@ final class WorldMapGame extends FlameGame {
   /// The populations and the badge of every land that is, or isn't, [dimmed].
   void _marks(Canvas canvas, MapScene scene, Size size, {required bool dimmed, required double pulse}) {
     final highlight = map.highlight.value, view = (Offset.zero & size).inflate(MapSize.nameMinWidth);
-    final hailBadges = _hailStart != null && look.reduceMotion;
+    final hailBadges = _hailStart != null && look.reduceMotion, detail = labelScale.value.detail;
     for (final (i, land) in scene.lands.indexed) {
       if ((landOpacity(highlight, land.id) < 1) != dimmed) continue;
       final spots = spotsOf(atlas.lands[i]);
@@ -538,7 +538,9 @@ final class WorldMapGame extends FlameGame {
           spots,
           progress: _tickProgress.clamp(0, 1),
           zoom: driver.pose.zoom,
-          detail: labelScale.value.detail,
+          detail: detail,
+          // Where life can start, the start tag or the panel tells the food, as far as it reaches.
+          food: detail && !canStartAt(highlight, land.id),
           textScaler: look.textScaler,
           growth: AppMotion.slowCurve.transform(_appear),
         );

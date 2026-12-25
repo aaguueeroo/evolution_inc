@@ -111,6 +111,9 @@ abstract final class MapSize {
   static const nameMinWidth = 116.0;
   static const nameHalo = 3.0;
 
+  /// Over the letters of a name, its line is empty.
+  static const nameBlank = 2.0;
+
   /// The chip's center is at least this far under the name's, and the marks'
   /// this far under the chip's.
   static const nameToChip = 17.0;
@@ -136,6 +139,13 @@ abstract final class MapSize {
   static const tagFoodPerStep = 14.0;
   static const tagFoodLine = 7.0;
   static const tagFoodGap = 1.0;
+
+  /// What moves a start tag, each as the pt it would rather step aside: to
+  /// cover 1 pt² of a label or a sign, to stand on 1 pt² of the room round a
+  /// chip, and to have 1 pt of its length over the coast.
+  static const tagCovers = 10.0;
+  static const tagCrowds = 1.0;
+  static const tagHangs = 2.0;
 
   static const maxMarkRadius = 13.0;
   static const markZoomed = 1.25;
