@@ -115,13 +115,16 @@ Future<void> leaveBonus(
   await tester.pump(const Duration(milliseconds: 16));
 }
 
-/// The player's species settles in [region] for the first time.
+/// The player's species settles in [region] for the first time, which leaves
+/// its bonus there.
 void settleIn(AppServices s, RegionId region) {
-  final c = s.controller, species = debugStateOf(c.simulation!).playerSpecies;
+  final c = s.controller, sim = c.simulation!, state = debugStateOf(sim), species = state.playerSpecies;
   if (!species.populations.any((p) => p.region.id == region)) {
     species.addPopulation(s.content.regions.firstWhere((r) => r.id == region), 50)
       ..reportedSize = 50
       ..settled = true;
+    final b = s.content.balance;
+    state.player.addPickup(PickupKind.newRegion, region, b.epColony, tick: sim.snapshot.tick, ttlTicks: b.pickupTtlTicks);
   }
   c
     ..submit(const DropGene(Traits.communication)) // a rejected command republishes the snapshot

@@ -1563,6 +1563,12 @@ abstract class AppLocalizations {
   /// **'Hunger and stress push life into new regions. Each one leaves a bonus on the map: tap it.'**
   String get tutorial3;
 
+  /// No description provided for @tutorialMigrationDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Hunger and stress push life into new regions.'**
+  String get tutorialMigrationDone;
+
   /// No description provided for @tutorial4.
   ///
   /// In en, this message translates to:

@@ -1056,6 +1056,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Hambre y estrés empujan la vida a otras regiones. Cada una da una bonificación: tócala.';
 
   @override
+  String get tutorialMigrationDone =>
+      'Hambre y estrés empujan la vida a otras regiones.';
+
+  @override
   String get tutorial4 =>
       'Vida compleja. A la civilización se llega con una sociedad: mira aquí o en Mundo qué necesita.';
 

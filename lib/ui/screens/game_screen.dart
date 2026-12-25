@@ -15,6 +15,7 @@ import '../../app/decline_watch.dart';
 import '../../app/game_controller.dart';
 import '../../app/map_controller.dart';
 import '../../app/tutorial.dart';
+import '../../app/tutorial_guide.dart';
 import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
@@ -87,11 +88,11 @@ final class _GameScreenState extends State<GameScreen> {
   late final MapController _map;
   late final ValueNotifier<int> _failedAutosaves;
 
-  // Tutorial (08 §6.13): its beats, each once, one at a time.
+  // Tutorial (08 §6.13).
   final _stageKey = GlobalKey();
-  final List<TutorialBeat> _beats = [];
-  final Map<TutorialBeat, RegionId> _beatRegions = {};
-  TutorialBeat? _beat;
+  late final TutorialGuide _tutorial;
+
+  /// The tutorial stopped the game, and lets it go on when it is done.
   bool _tutorialPaused = false;
 
   /// The land lit for the beat on screen.
@@ -107,6 +108,7 @@ final class _GameScreenState extends State<GameScreen> {
       ..taps.addListener(_onMapTap)
       ..pickup.addListener(_onPickupTap)
       ..playerMoves.addListener(_onMapMoved);
+    _tutorial = TutorialGuide(s.settings);
     _failedAutosaves = s.runs.failedAutosaves..addListener(_onSaveFailed);
     _events = s.controller.events.listen(_onEvent);
     _earned = s.achievements.earned.listen(_onEarned);
@@ -159,7 +161,8 @@ final class _GameScreenState extends State<GameScreen> {
     setState(() {
       if (_map.selected.value != null) _setPanel(null);
     });
-    _followBeat();
+    if (_map.selected.value != null) _tutorial.end(TutorialBeat.map);
+    _followTutorial();
   }
 
   void _onSaveFailed() {
@@ -177,7 +180,7 @@ final class _GameScreenState extends State<GameScreen> {
   void _setPanel(_Panel? panel) {
     if (_logOpen) _markLogRead();
     _panel = panel;
-    _followBeat();
+    _followTutorial();
   }
 
   bool get _logOpen => _panel == _Panel.world && _worldTab == WorldTab.log;
@@ -204,37 +207,26 @@ final class _GameScreenState extends State<GameScreen> {
     _map.selected.value = null;
   }
 
-  Set<int> get _seenBeats => context.readServices.settings.value.tutorialSeen;
-
   /// Where life was placed (the log's first line).
   RegionId? get _homeRegion =>
       _c.snapshot.value?.log.map((l) => l.event).whereType<LifePlaced>().firstOrNull?.region;
 
   void _queueBeat(TutorialBeat beat, {RegionId? region}) {
-    if (!mounted || beat.seenIn(_seenBeats) || _beat == beat || _beats.contains(beat)) return;
-    _beats.add(beat);
-    if (region != null) _beatRegions[beat] = region;
-    _nextBeat();
+    if (!mounted) return;
+    _tutorial.add(beat, region: region);
+    _followTutorial();
   }
 
-  /// The opening beats hold the game paused; the rest show while it runs. None
-  /// starts while a card or a stage moment is up, and one that was up hides
-  /// until they are gone.
-  void _nextBeat() {
-    if (_beats.isEmpty || _beat != null || _showingCards || _stageMoment != null || _ending) return;
-    final beat = _beats.removeAt(0);
-    if (beat.opening) {
-      _c.pause();
-      _tutorialPaused = true;
-    }
-    setState(() => _beat = beat);
-    _followBeat();
+  void _endBeat(TutorialBeat beat) {
+    if (_tutorial.seen(beat)) return;
+    _tutorial.end(beat);
+    _followTutorial();
   }
 
   /// Whether the beat is on screen: cards, the stage moment and the end of the
   /// era hide it, and an open panel one that speaks of the map.
   bool get _beatShown =>
-      _beat != null && !_ending && !_showingCards && _stageMoment == null && !(_beat!.onMap && _panelOpen);
+      _tutorial.beat != null && !_ending && !_showingCards && _stageMoment == null && !(_tutorial.beat!.onMap && _panelOpen);
 
   /// One thing at a time: news waits behind cards, the stage moment, coach
   /// marks, Genes and the menu.
@@ -253,18 +245,28 @@ final class _GameScreenState extends State<GameScreen> {
     if (_stageMoment != null && !_showingCards) _timeStageMoment();
   }
 
-  /// After anything that shows or hides the beat. While it is on screen, and
-  /// only then, the land it is about is in view and lit, but not outlined:
-  /// nothing threatens it.
-  void _followBeat() {
-    final region = _beatShown ? _beatRegions[_beat] : null;
+  /// After anything that ends, shows or hides a beat. An opening beat holds
+  /// the game paused; the rest show while it runs. None starts while a card or
+  /// a stage moment is up, and one that was up hides until they are gone.
+  /// While it is on screen, and only then, the land it is about is in view and
+  /// lit, but not outlined: nothing threatens it.
+  void _followTutorial() {
+    final snap = _c.snapshot.value;
+    if (snap != null && !_showingCards && _stageMoment == null && !_ending) _tutorial.advance(snap, mapCovered: _panelOpen);
+    if (_tutorial.holdsGame) {
+      _tutorialPaused = true;
+      _c.pause();
+    } else if (_tutorialPaused && snap != null) {
+      _tutorialPaused = false;
+      _tutorial.timeRuns(snap);
+      if (_c.clock.value.paused) _c.play();
+    }
+    setState(() {});
+    final region = _beatShown ? _tutorial.region : null;
     if (region != _litByBeat) {
       if (region != null && !_livesIn(region)) {
-        // Lost while it waited. Not seen: the next land settled brings it.
-        _beatRegions.remove(_beat);
-        setState(() => _beat = null);
-        _nextBeat();
-        return _followBeat();
+        _tutorial.drop(); // lost while it waited
+        return _followTutorial();
       }
       if (_litByBeat != null) _pointAway();
       _litByBeat = region;
@@ -289,47 +291,19 @@ final class _GameScreenState extends State<GameScreen> {
       ..moveCamera(const ReleaseFrame());
   }
 
-  /// Next (or a tap on what the beat points at), or Skip for all of them.
-  void _beatDone({bool skip = false}) {
-    final beat = _beat;
-    if (beat == null) return;
-    _beatRegions.remove(beat);
-    context.readServices.settings.update((s) => s.copyWith(tutorialSeen: skip ? TutorialBeat.all : {...s.tutorialSeen, beat.id}));
-    if (skip) {
-      _beats.clear();
-      _beatRegions.clear();
-    }
-    setState(() => _beat = null);
-    _followBeat();
-    // The game stays paused only while another paused beat follows.
-    final pausedNext = _beats.isNotEmpty && _beats.first.opening;
-    if (_tutorialPaused && !pausedNext) {
-      _tutorialPaused = false;
-      _c.play();
-    }
-    // Its beat leads into the Genes screen (E1: a first gene within a minute
-    // of New era).
-    if (beat == TutorialBeat.genes && !skip) _openGenes();
-    _nextBeat();
-  }
-
-  /// Play or a speed in the strip: during an opening beat it is its Next, and
-  /// the game goes on at that speed once no other holds it.
+  /// Play or a speed in the strip: time runs at that speed, whatever beat held
+  /// it, and a panel over that beat closes.
   void _play([int? speed]) {
+    final covered = _tutorial.holdsGame && !_beatShown && _panelOpen;
     _c.play(speed);
-    if (_beat?.opening ?? false) _beatDone();
-    _showHoldingBeat();
-  }
-
-  /// The game can't go on: the beat that holds it comes back from under the
-  /// panel, or nothing on screen would say why.
-  void _showHoldingBeat() {
-    if (_tutorialPaused && _beat != null && !_beatShown && _panelOpen) _closePanel();
+    _tutorial.timeRuns(_c.snapshot.value!);
+    _followTutorial();
+    if (covered) _closePanel();
   }
 
   /// A player who drags or zooms the map doesn't need to be told how.
   void _onMapMoved() {
-    if (mounted && _beat == TutorialBeat.map) _beatDone();
+    if (mounted) _endBeat(TutorialBeat.map);
   }
 
   /// Genes hides the whole map, so the game waits (LX-01) and then goes on
@@ -339,6 +313,8 @@ final class _GameScreenState extends State<GameScreen> {
     final snap = _c.snapshot.value;
     if (snap == null || _behind || _ending) return;
     final content = context.readServices.content;
+    // Its beat leads here: the game it held goes on after Genes.
+    _endBeat(TutorialBeat.genes);
     final wasRunning = !_c.clock.value.paused;
     _c.pause();
     await _whileBehind(() => Routes.genes(
@@ -358,7 +334,7 @@ final class _GameScreenState extends State<GameScreen> {
       TutorialBeat.species => l10n.tutorial1,
       TutorialBeat.map => l10n.tutorialMap,
       TutorialBeat.genes => l10n.tutorial2,
-      TutorialBeat.migration => l10n.tutorial3,
+      TutorialBeat.migration => _tutorial.bonusWaits(_c.snapshot.value!) ? l10n.tutorial3 : l10n.tutorialMigrationDone,
       TutorialBeat.complexLife => l10n.tutorial4,
       TutorialBeat.climate => l10n.tutorial5,
       TutorialBeat.society => l10n.tutorial6,
@@ -366,15 +342,18 @@ final class _GameScreenState extends State<GameScreen> {
   }
 
   Widget _coachMark(GameFrame frame) {
-    final beat = _beat!;
+    final beat = _tutorial.beat!;
     return CoachMarkLayer(
       place: _coachMarkPlace(frame, beat),
       child: CoachMark(
         key: ValueKey(beat),
         text: _beatText(beat),
-        onNext: _beatDone,
+        onNext: beat == TutorialBeat.genes ? _openGenes : () => _endBeat(beat),
         nextSound: beat == TutorialBeat.genes ? SoundCue.open : SoundCue.tap,
-        onSkip: () => _beatDone(skip: true),
+        onSkip: () {
+          _tutorial.skipAll();
+          _followTutorial();
+        },
       ),
     );
   }
@@ -446,7 +425,7 @@ final class _GameScreenState extends State<GameScreen> {
 
     // Low on the map it is narrower, to stand between the corner buttons, and
     // so it is with large text, rather than over the life it speaks of.
-    final region = _beatRegions[beat];
+    final region = _tutorial.region;
     final land = _map.layout.value?.$2[region], stands = region == null ? null : _map.standsOn?.call(region);
     if (land != null && stands != null) {
       final place = coachMarkByLand(
@@ -522,6 +501,11 @@ final class _GameScreenState extends State<GameScreen> {
     NewsItem? news;
     switch (e) {
       case EpochStarted():
+        // An opening beat left for later, after the cards and the stage moment
+        // that this same step may bring.
+        scheduleMicrotask(() {
+          if (mounted) _followTutorial();
+        });
         // Its tap leads to the help, which goes when the fall ends.
         if (_c.decline.current == null) _news.withdraw('decline');
         if (_c.decline.current case Decline(news: true, :final cause)) {
@@ -622,7 +606,7 @@ final class _GameScreenState extends State<GameScreen> {
       _justClosed = null;
       _showingCards = true;
     });
-    _followBeat();
+    _followTutorial();
     _stageTimer?.cancel(); // a stage moment starts over after the cards
     final c = _c;
     final pauseFor = context.readServices.settings.value.pauseForDecisions;
@@ -642,13 +626,9 @@ final class _GameScreenState extends State<GameScreen> {
       _showingCards = false;
       _justClosed = Timer(AppMotion.cardHold, () => setState(() => _justClosed = null));
     });
-    _followBeat();
     if (paused && c.snapshot.value?.status == RunStatus.running) c.play();
-    if (_stageMoment != null) {
-      _timeStageMoment();
-    } else {
-      _nextBeat();
-    }
+    _followTutorial();
+    if (_stageMoment != null) _timeStageMoment();
   }
 
   Future<void> _showCard(_Card card) async {
@@ -663,8 +643,8 @@ final class _GameScreenState extends State<GameScreen> {
             ? {for (final r in s.content.routes) if (r.id == target.route) ...[r.a, r.b]}
             : {...?target.regions};
         // Its beat speaks of heat and cold genes: only for a change of climate.
-        final tip = !TutorialBeat.climate.seenIn(_seenBeats) && def.effects.any((e) => e is GlobalClimateEffect);
-        if (tip) s.settings.update((v) => v.copyWith(tutorialSeen: {...v.tutorialSeen, TutorialBeat.climate.id}));
+        final tip = !_tutorial.seen(TutorialBeat.climate) && def.effects.any((e) => e is GlobalClimateEffect);
+        if (tip) _tutorial.end(TutorialBeat.climate);
         final choice = await s.sound.card(
           SoundCue.warning,
           () => _pointingAt(
@@ -750,7 +730,7 @@ final class _GameScreenState extends State<GameScreen> {
     setState(() => _stageMoment = stage == Stage.complexLife
         ? (l10n.stageComplexTitle, l10n.stageComplexUnlocks, stage)
         : (l10n.stageSocietyTitle, l10n.stageSocietyUnlocks, stage));
-    _followBeat();
+    _followTutorial();
     if (!_showingCards && !_behind) _timeStageMoment();
   }
 
@@ -765,9 +745,8 @@ final class _GameScreenState extends State<GameScreen> {
     final moment = _stageMoment;
     if (!mounted || moment == null) return;
     setState(() => _stageMoment = null);
-    if (_beatOf(moment.$3) case final beat?) _queueBeat(beat);
-    _nextBeat();
-    _followBeat();
+    if (_beatOf(moment.$3) case final beat?) _tutorial.add(beat);
+    _followTutorial();
   }
 
   /// Extinct: the map fades and the summary opens after 2 s; otherwise a short
@@ -775,7 +754,7 @@ final class _GameScreenState extends State<GameScreen> {
   void _endRun(RunOutcome outcome) {
     if (_ending) return;
     setState(() => _ending = true);
-    _followBeat();
+    _followTutorial();
     final wait = outcome == RunOutcome.endedByPlayer ? Duration.zero : AppMotion.runEndPause;
     Timer(wait, () {
       if (!mounted) return;
@@ -814,7 +793,13 @@ final class _GameScreenState extends State<GameScreen> {
       case MenuChoice.saveQuit:
         if (await _saveAndQuit()) return;
       case MenuChoice.resume:
-        _tutorialPaused ? _showHoldingBeat() : c.play();
+        // The beat that holds it comes back from under the panel, or nothing
+        // on screen would say why it doesn't go on.
+        if (!_tutorial.holdsGame) {
+          c.play();
+        } else if (_panelOpen) {
+          _closePanel();
+        }
       case null:
         break;
     }
@@ -993,8 +978,7 @@ final class _GameScreenState extends State<GameScreen> {
               GenesButton(
                 snapshot: snap,
                 newGenes: GenesButton.withinReach(snap).difference(context.services.runs.genesSeen).length,
-                // Tapping Genes during its beat is that beat's Next.
-                onTap: () => _beat == TutorialBeat.genes ? _beatDone() : _openGenes(),
+                onTap: _openGenes,
               ),
             ),
           ),

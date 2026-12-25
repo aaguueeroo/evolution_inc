@@ -1054,6 +1054,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hunger and stress push life into new regions. Each one leaves a bonus on the map: tap it.';
 
   @override
+  String get tutorialMigrationDone =>
+      'Hunger and stress push life into new regions.';
+
+  @override
   String get tutorial4 =>
       'Complex life. The way to a civilization is a society: see what it needs here or in World.';
 

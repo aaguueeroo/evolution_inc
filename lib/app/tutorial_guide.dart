@@ -1,0 +1,98 @@
+// Which beat of the tutorial an era shows, and when (08 §6.13): one at a time,
+// each only while it has something new to say. The game screen tells it what
+// the player does and draws its beat; it never touches the clock.
+
+import '../sim/sim.dart';
+import 'settings.dart';
+import 'tutorial.dart';
+
+final class TutorialGuide {
+  TutorialGuide(this._settings);
+
+  final SettingsController _settings;
+
+  /// The beats to come, in order, and the land some of them speak of.
+  final List<TutorialBeat> _waiting = [];
+  final Map<TutorialBeat, RegionId> _regions = {};
+
+  /// The epoch from which an opening beat may stop the game again.
+  int _openingFrom = 0;
+
+  /// The beat in turn, on screen or hidden for a while by something else.
+  TutorialBeat? get beat => _beat;
+  TutorialBeat? _beat;
+
+  /// The land it is about.
+  RegionId? get region => _regions[_beat];
+
+  /// An opening beat: the game waits for it.
+  bool get holdsGame => _beat?.opening ?? false;
+
+  bool seen(TutorialBeat beat) => beat.seenIn(_settings.value.tutorialSeen);
+
+  /// The moment of [beat] came: it shows when its turn does ([advance]).
+  void add(TutorialBeat beat, {RegionId? region}) {
+    if (seen(beat) || _beat == beat || _waiting.contains(beat)) return;
+    _waiting.add(beat);
+    if (region != null) _regions[beat] = region;
+  }
+
+  /// The player is done with [beat], even before it shows: for good.
+  void end(TutorialBeat beat) {
+    if (seen(beat)) return;
+    _settings.update((s) => s.copyWith(tutorialSeen: {...s.tutorialSeen, beat.id}));
+    _forget(beat);
+  }
+
+  void skipAll() {
+    _settings.update((s) => s.copyWith(tutorialSeen: TutorialBeat.all));
+    _waiting.clear();
+    _regions.clear();
+    _beat = null;
+  }
+
+  /// The land of the beat in turn was lost: not seen, it may come again with
+  /// another.
+  void drop() {
+    if (_beat case final beat?) _forget(beat);
+  }
+
+  void _forget(TutorialBeat beat) {
+    _waiting.remove(beat);
+    _regions.remove(beat);
+    if (_beat == beat) _beat = null;
+  }
+
+  /// Time runs from [s]: no beat holds it, and the opening ones left wait for
+  /// the next epoch.
+  void timeRuns(Snapshot s) {
+    if (holdsGame) end(_beat!);
+    _openingFrom = s.epoch + 1;
+  }
+
+  /// Gives the turn to the next beat that is still useful, if none has it.
+  /// While a panel covers the map ([mapCovered]), an opening beat about it
+  /// waits: the game would stop with nothing to say why.
+  void advance(Snapshot s, {required bool mapCovered}) {
+    if (_developing(s)) end(TutorialBeat.genes);
+    if (_beat != null) return;
+    final opening = _waiting.where((b) => b.opening).firstOrNull;
+    if (opening != null && s.epoch >= _openingFrom && !(opening.onMap && mapCovered)) {
+      if (opening != TutorialBeat.genes || s.genes.any((g) => g.affordable)) return _take(opening);
+      _openingFrom = s.epoch + 1;
+    }
+    final other = _waiting.where((b) => !b.opening).firstOrNull;
+    if (other != null) _take(other);
+  }
+
+  void _take(TutorialBeat beat) {
+    _waiting.remove(beat);
+    _beat = beat;
+  }
+
+  static bool _developing(Snapshot s) =>
+      s.species.any((sp) => sp.id == SpeciesId.player && sp.developing.any((d) => !d.drop));
+
+  /// Whether the land of the beat still has the bonus of being new.
+  bool bonusWaits(Snapshot s) => s.pickups.any((p) => p.kind == PickupKind.newRegion && p.region == region);
+}
