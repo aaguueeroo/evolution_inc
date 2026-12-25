@@ -91,3 +91,12 @@ bool routeOpen(RunState s, RouteState r) {
 
 /// FOOD-1.
 double capacity(Balance b, EffectiveDials d) => b.kCap * d.food;
+
+/// FOOD-3: [stock] after one tick of regrowth.
+double regrow(double stock, EffectiveDials d, Balance b) {
+  final cap = capacity(b, d);
+  final x = stock / cap;
+  final grow = b.kRegrow * d.food * (b.regrowFloor + (1 - b.regrowFloor) * 4 * x * (1 - x));
+  final next = stock + grow;
+  return next < cap ? next : cap;
+}
