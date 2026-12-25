@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 
 import '../../theme/advice_mark.dart';
 import '../../theme/tokens.dart';
-import 'game_frame.dart';
 import 'labelled_button.dart';
 import 'tap_ink.dart';
 
@@ -22,8 +21,7 @@ final class SegmentTab<T> {
   /// A dot after them: something new there.
   final bool dot;
 
-  /// A bookmark hangs from its top edge, over its padding: the game's advice
-  /// is there.
+  /// A bookmark hangs from its top edge: the game's advice is there.
   final bool advised;
 
   /// Null: [label].
@@ -43,8 +41,9 @@ final class SegmentTabs<T> extends StatelessWidget {
 
   static const _height = 40.0;
 
-  /// From a tab's right edge to its bookmark.
-  static const _markIn = 5.0, _markInWide = 9.0;
+  /// From a tab's right edge to its bookmark: over the end of its name, or it
+  /// would seem to be of the next tab.
+  double get _markIn => padding ?? AppSpace.xs;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -82,7 +81,7 @@ final class SegmentTabs<T> extends StatelessWidget {
           if (t.advised)
             Positioned(
               top: (AppSize.touchTarget - _height) / 2,
-              right: GameFrame.of(context).wide ? _markInWide : _markIn,
+              right: _markIn,
               child: const IgnorePointer(child: AdviceMark()),
             ),
         ],

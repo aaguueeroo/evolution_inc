@@ -31,12 +31,17 @@ final class PrimaryButton extends StatelessWidget implements PairedButton {
         onPressed: context.withSound(onPressed, sound),
         child: detail == null
             ? Text(label, textAlign: TextAlign.center)
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(label, textAlign: TextAlign.center),
-                  Text(detail!.text, semanticsLabel: detail!.spoken, textAlign: TextAlign.center, style: AppType.nodeStatus),
-                ],
+            : Semantics(
+                // Two sentences: read with a pause between them.
+                label: '$label. ${detail!.spoken}',
+                excludeSemantics: true,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(label, textAlign: TextAlign.center),
+                    Text(detail!.text, textAlign: TextAlign.center, style: AppType.nodeStatus),
+                  ],
+                ),
               ),
       );
 }

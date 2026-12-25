@@ -116,6 +116,8 @@ final class _Society extends StatelessWidget {
                     ],
                   ),
                 ),
+              if (f.twoDecimals(v.cohesionTarget) case final target when target != f.twoDecimals(v.cohesion))
+                Text(l10n.societyCohesionMoving(target), style: AppType.caption.copyWith(color: AppColors.textSecondary)),
               const SizedBox(height: AppSpace.sectionGap),
               Text(l10n.societyKnowledge, style: AppType.bodyStrong),
               const SizedBox(height: AppSpace.xs),

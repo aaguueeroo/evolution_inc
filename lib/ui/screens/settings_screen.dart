@@ -81,6 +81,7 @@ final class SettingsScreen extends StatelessWidget {
       // Off once the tutorial will show again anyway.
       _Action(
         title: l10n.settingsTutorialAgain,
+        note: s.tutorialAgain ? l10n.settingsTutorialNext : null,
         onTap: s.tutorialSeen.isEmpty || s.tutorialAgain ? null : () => set((s) => s.copyWith(tutorialAgain: true)),
       ),
     ];
@@ -180,9 +181,12 @@ final class _Toggle extends StatelessWidget {
 
 /// Something to do; it [leadsOn] to another screen.
 final class _Action extends StatelessWidget {
-  const _Action({required this.title, required this.onTap, this.leadsOn = false});
+  const _Action({required this.title, required this.onTap, this.note, this.leadsOn = false});
 
   final String title;
+
+  /// Under it, what the tap did.
+  final String? note;
   final VoidCallback? onTap;
   final bool leadsOn;
 
@@ -192,7 +196,15 @@ final class _Action extends StatelessWidget {
         style: accentTextButton(padding: EdgeInsets.zero, shape: const RoundedRectangleBorder()),
         child: Row(
           children: [
-            Expanded(child: Text(title)),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title),
+                  if (note case final note?) Text(note, style: AppType.caption.copyWith(color: AppColors.textSecondary)),
+                ],
+              ),
+            ),
             if (leadsOn) const GameIconView(GameIcon.chevron, color: AppColors.textSecondary, size: 20),
           ],
         ),

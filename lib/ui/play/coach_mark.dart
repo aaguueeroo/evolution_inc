@@ -9,6 +9,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../sounds.dart';
+import '../widgets/scroll_fade.dart';
 
 /// Where a coach mark goes on the screen.
 @immutable
@@ -176,9 +177,11 @@ final class CoachMark extends StatelessWidget {
           children: [
             // The text scrolls when large; its buttons are always in reach.
             Flexible(
-              child: SingleChildScrollView(
-                padding: _textPadding,
-                child: Text(text, style: AppType.body.copyWith(color: AppColors.textPrimary)),
+              child: ScrollFade(
+                child: SingleChildScrollView(
+                  padding: _textPadding,
+                  child: Text(text, style: AppType.body.copyWith(color: AppColors.textPrimary)),
+                ),
               ),
             ),
             OverflowBar(
