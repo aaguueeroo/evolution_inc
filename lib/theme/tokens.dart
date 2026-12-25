@@ -158,6 +158,12 @@ abstract final class AppSize {
   static const difficultyCardWidth = 320.0;
   static const difficultyRowHeight = 60.0;
 
+  // The game's advice (08 §8, AdviceMark): beside a text, and on a node's disc.
+  static const adviceMark = 14.0;
+  static const adviceDisc = 20.0;
+  static const adviceOnDisc = 13.0;
+  static const adviceDiscRing = 2.0;
+
   /// What fades at the edge of a list that goes on.
   static const scrollFade = 16.0;
 
