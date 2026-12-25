@@ -6,6 +6,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../app/gene_advice.dart';
 import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
@@ -69,10 +70,12 @@ final class _GenesScreenState extends State<GenesScreen> {
             if (snap == null) return const SizedBox.shrink();
             // A gene of another tree may still be hidden.
             final gene = snap.genes.where((g) => g.id == _gene && g.display != GeneDisplay.hidden).firstOrNull?.id;
+            final picks = bestPicks(snap, _content, decline: context.services.controller.decline.current);
             return Column(
               children: [
                 _Strip(
                   snapshot: snap,
+                  picks: picks,
                   tree: _tree,
                   onTree: _openTree,
                   legend: _legend,
@@ -84,15 +87,22 @@ final class _GenesScreenState extends State<GenesScreen> {
                     children: [
                       Expanded(
                         child: ClipRect(
-                          child: GeneTree(key: ValueKey(_tree), tree: _tree, snapshot: snap, selected: gene, onSelect: _select),
+                          child: GeneTree(
+                            key: ValueKey(_tree),
+                            tree: _tree,
+                            snapshot: snap,
+                            picks: picks,
+                            selected: gene,
+                            onSelect: _select,
+                          ),
                         ),
                       ),
                       ReadingPaneSlot(
                         pane: _legend
                             ? GenesLegendPane(key: const ValueKey(true), onClose: () => setState(() => _legend = false))
                             : (gene == null
-                                ? GenesSpeciesPane(key: const ValueKey(false), snapshot: snap)
-                                : GenePane(key: ValueKey(gene), id: gene, snapshot: snap)),
+                                ? GenesSpeciesPane(key: const ValueKey(false), snapshot: snap, picks: picks, onGene: _select)
+                                : GenePane(key: ValueKey(gene), id: gene, snapshot: snap, advised: picks.contains(gene))),
                       ),
                     ],
                   ),
@@ -107,9 +117,17 @@ final class _GenesScreenState extends State<GenesScreen> {
 /// Back and title, the development slots, the trees, what the marks mean and
 /// the EP.
 final class _Strip extends StatelessWidget {
-  const _Strip({required this.snapshot, required this.tree, required this.onTree, required this.legend, required this.onLegend});
+  const _Strip({
+    required this.snapshot,
+    required this.picks,
+    required this.tree,
+    required this.onTree,
+    required this.legend,
+    required this.onLegend,
+  });
 
   final Snapshot snapshot;
+  final List<GeneId> picks;
   final TreeId tree;
   final ValueChanged<TreeId> onTree;
   final bool legend;
@@ -149,7 +167,16 @@ final class _Strip extends StatelessWidget {
             SizedBox(width: gap),
             SegmentTabs(
               padding: frame.wide ? AppSpace.xl : AppSpace.m,
-              tabs: [for (final t in content.trees) SegmentTab(t.id, context.tr(t.name))],
+              tabs: [
+                for (final t in content.trees)
+                  if (picks.where((id) => content.geneById[id]!.tree == t.id).length case final n)
+                    SegmentTab(
+                      t.id,
+                      context.tr(t.name),
+                      advised: n > 0,
+                      semanticsLabel: l10n.a11yGenesTree(context.tr(t.name), n),
+                    ),
+              ],
               selected: tree,
               onTab: onTree,
             ),

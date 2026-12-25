@@ -46,7 +46,7 @@ void main() {
     final (s, _) = await pumpGame(tester);
     await openGenes(tester);
     expect(find.text('Your species'), findsOneWidget);
-    await tester.tap(find.text('Frost Lattice'));
+    await tester.tap(find.widgetWithText(GeneNode, 'Frost Lattice'));
     await tester.pumpAndSettle();
     expect(find.text('Your species'), findsNothing);
     // 20 ticks at Water's speed.

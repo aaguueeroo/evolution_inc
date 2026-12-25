@@ -3,13 +3,15 @@
 
 import 'package:flutter/material.dart';
 
+import '../../theme/advice_mark.dart';
 import '../../theme/tokens.dart';
+import 'game_frame.dart';
 import 'labelled_button.dart';
 import 'tap_ink.dart';
 
 @immutable
 final class SegmentTab<T> {
-  const SegmentTab(this.value, this.label, {this.count, this.dot = false, this.semanticsLabel});
+  const SegmentTab(this.value, this.label, {this.count, this.dot = false, this.advised = false, this.semanticsLabel});
 
   final T value;
   final String label;
@@ -19,6 +21,10 @@ final class SegmentTab<T> {
 
   /// A dot after them: something new there.
   final bool dot;
+
+  /// A bookmark hangs from its top edge, over its padding: the game's advice
+  /// is there.
+  final bool advised;
 
   /// Null: [label].
   final String? semanticsLabel;
@@ -36,6 +42,9 @@ final class SegmentTabs<T> extends StatelessWidget {
   final double? padding;
 
   static const _height = 40.0;
+
+  /// From a tab's right edge to its bookmark.
+  static const _markIn = 5.0, _markInWide = 9.0;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -55,19 +64,33 @@ final class SegmentTabs<T> extends StatelessWidget {
           Row(
             mainAxisSize: padding == null ? MainAxisSize.max : MainAxisSize.min,
             children: [
-              for (final t in tabs) padding == null ? Expanded(child: _tab(t)) : _tab(t),
+              for (final t in tabs) padding == null ? Expanded(child: _tab(context, t)) : _tab(context, t),
             ],
           ),
         ],
       );
 
-  Widget _tab(SegmentTab<T> t) {
+  Widget _tab(BuildContext context, SegmentTab<T> t) {
     final on = t.value == selected;
     return LabelledButton(
       selected: on,
       label: t.semanticsLabel ?? t.label,
       onTap: () => onTab(t.value),
-      builder: (onTap) => TapInk(
+      builder: (onTap) => Stack(
+        children: [
+          _face(t, on, onTap),
+          if (t.advised)
+            Positioned(
+              top: (AppSize.touchTarget - _height) / 2,
+              right: GameFrame.of(context).wide ? _markInWide : _markIn,
+              child: const IgnorePointer(child: AdviceMark()),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _face(SegmentTab<T> t, bool on, VoidCallback? onTap) => TapInk(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.chip),
         child: Container(
@@ -117,7 +140,5 @@ final class SegmentTabs<T> extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
+      );
 }

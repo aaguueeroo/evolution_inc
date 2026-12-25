@@ -105,7 +105,7 @@ void main() {
         final warned = during(event, EventPhase.warned, world: true);
         final buyable = warned.genes.where((g) => g.devTicks != null).map((g) => g.id);
         for (final gene in {buyable.first, buyable.last}) {
-          await show(GenePane(id: gene, snapshot: warned));
+          await show(GenePane(id: gene, snapshot: warned, advised: false));
           expect(
             find.text(es ? 'Listo antes de que empiece $the' : 'Ready before $the starts', skipOffstage: false),
             findsOneWidget,

@@ -502,7 +502,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String geneEffectTrait(String trait, String level) {
-    return '$trait +1 (level $level)';
+    return '$trait +1 (level $level)';
   }
 
   @override
@@ -1741,6 +1741,126 @@ class AppLocalizationsEn extends AppLocalizations {
   String a11yGeneAffordable(String cost) {
     return '$cost EP, you can develop it';
   }
+
+  @override
+  String get geneMarkStage => 'Next stage';
+
+  @override
+  String get geneMarkStageShort => 'Stage';
+
+  @override
+  String geneMarkOpens(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Opens $n regions',
+      one: 'Opens 1 region',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String geneMarkOpensShort(int n) {
+    return 'Opens $n';
+  }
+
+  @override
+  String geneMarkSoon(String n) {
+    return 'Will help $n';
+  }
+
+  @override
+  String get geneMarkSame => 'No change';
+
+  @override
+  String get a11yGeneMarkStage => 'brings the next stage closer';
+
+  @override
+  String a11yGeneMarkHelps(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'helps $n of your populations',
+      one: 'helps 1 of your populations',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String a11yGeneMarkHurts(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'hurts $n of your populations',
+      one: 'hurts 1 of your populations',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String a11yGeneMarkOpens(String regions) {
+    return 'could also live in $regions';
+  }
+
+  @override
+  String a11yGeneMarkSoon(String event, int n) {
+    return 'during $event, helps $n of your populations';
+  }
+
+  @override
+  String get a11yGeneMarkSame => 'changes nothing now';
+
+  @override
+  String get genePick => 'Good pick now';
+
+  @override
+  String get a11yGenePick => 'good pick now';
+
+  @override
+  String geneOpensIn(String regions) {
+    return 'Could also live in: $regions';
+  }
+
+  @override
+  String get genesPicks => 'Good picks now';
+
+  @override
+  String get genesPicksSave => 'Worth saving for';
+
+  @override
+  String get genesPicksNote =>
+      'Advice for the world as it is now. Every gene costs food everywhere and makes the next ones cost more.';
+
+  @override
+  String get genesNone => 'Nothing helps right now';
+
+  @override
+  String get genesNoneBody =>
+      'Keeping your EP is a good move too: what helps changes with the climate and with where you live.';
+
+  @override
+  String a11yGenesTree(String tree, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: ', $n good picks',
+      one: ', 1 good pick',
+      zero: '',
+    );
+    return '$tree$_temp0';
+  }
+
+  @override
+  String get legendPick => 'Good pick for the world as it is now';
+
+  @override
+  String get legendOpens => 'Your species could live in more regions';
+
+  @override
+  String get legendSoon => 'Will help when the coming event starts';
+
+  @override
+  String get legendHurts => 'Populations it would hurt now';
 
   @override
   String summaryMissingComplex(String population, String regions, String peak) {

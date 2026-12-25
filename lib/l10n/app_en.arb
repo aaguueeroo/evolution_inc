@@ -483,7 +483,7 @@
       }
     }
   },
-  "geneEffectTrait": "{trait} +1 (level {level})",
+  "geneEffectTrait": "{trait} +1 (level {level})",
   "@geneEffectTrait": {
     "placeholders": {
       "trait": {
@@ -1807,6 +1807,100 @@
       }
     }
   },
+  "geneMarkStage": "Next stage",
+  "geneMarkStageShort": "Stage",
+  "geneMarkOpens": "{n, plural, one{Opens 1 region} other{Opens {n} regions}}",
+  "@geneMarkOpens": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "geneMarkOpensShort": "Opens {n}",
+  "@geneMarkOpensShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "geneMarkSoon": "Will help {n}",
+  "@geneMarkSoon": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "geneMarkSame": "No change",
+  "a11yGeneMarkStage": "brings the next stage closer",
+  "a11yGeneMarkHelps": "{n, plural, one{helps 1 of your populations} other{helps {n} of your populations}}",
+  "@a11yGeneMarkHelps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "a11yGeneMarkHurts": "{n, plural, one{hurts 1 of your populations} other{hurts {n} of your populations}}",
+  "@a11yGeneMarkHurts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "a11yGeneMarkOpens": "could also live in {regions}",
+  "@a11yGeneMarkOpens": {
+    "placeholders": {
+      "regions": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yGeneMarkSoon": "during {event}, helps {n} of your populations",
+  "@a11yGeneMarkSoon": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "a11yGeneMarkSame": "changes nothing now",
+  "genePick": "Good pick now",
+  "a11yGenePick": "good pick now",
+  "geneOpensIn": "Could also live in: {regions}",
+  "@geneOpensIn": {
+    "placeholders": {
+      "regions": {
+        "type": "String"
+      }
+    }
+  },
+  "genesPicks": "Good picks now",
+  "genesPicksSave": "Worth saving for",
+  "genesPicksNote": "Advice for the world as it is now. Every gene costs food everywhere and makes the next ones cost more.",
+  "genesNone": "Nothing helps right now",
+  "genesNoneBody": "Keeping your EP is a good move too: what helps changes with the climate and with where you live.",
+  "a11yGenesTree": "{tree}{n, plural, =0{} one{, 1 good pick} other{, {n} good picks}}",
+  "@a11yGenesTree": {
+    "placeholders": {
+      "tree": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "legendPick": "Good pick for the world as it is now",
+  "legendOpens": "Your species could live in more regions",
+  "legendSoon": "Will help when the coming event starts",
+  "legendHurts": "Populations it would hurt now",
   "@summaryNewBest": {
     "placeholders": {
       "difficulty": {

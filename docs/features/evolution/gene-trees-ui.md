@@ -64,13 +64,17 @@ When an event is coming that changes them, 3 and 4 count the populations of the 
 
 ## Screens
 
-| A tree with no gene chosen: the species | A gene that helps the society |
+| The first gene of a first era | A gene that opens a region (Spanish) |
 |---|---|
-| ![](gene-trees-ui-screens/genes.png) | ![](gene-trees-ui-screens/genes-society.png) |
+| ![](gene-trees-ui-screens/first-gene-667-en.png) | ![](gene-trees-ui-screens/gene-opens-667-es.png) |
 
-| Large phone, 932×430 |
-|---|
-| ![](gene-trees-ui-screens/genes-en.png) |
+| Picks that can't be paid for yet (Spanish) | No good pick |
+|---|---|
+| ![](gene-trees-ui-screens/worth-saving-667-es.png) | ![](gene-trees-ui-screens/nothing-helps-667-en.png) |
+
+| Before the Long Winter, 932×430 | Text at 130% (Spanish) |
+|---|---|
+| ![](gene-trees-ui-screens/before-winter-932-en.png) | ![](gene-trees-ui-screens/large-text-667-es.png) |
 
 ## How to test
 
@@ -95,19 +99,30 @@ When an event is coming that changes them, 3 and 4 count the populations of the 
 
 - `Routes.genes` opens `GenesScreen`; only `GameScreen._openGenes` calls it, because it pauses the game and puts it back as it was (LX-01).
 - `GeneTree` places a gene by its tier (column) and `_rows` (row). A gene missing from `_rows` takes the next free row: add new genes there.
-- **The marks and the picks are decided in one place,** pure and tested, beside `decline_advice.dart` in `lib/app/` (it reads the snapshot and the content, no widgets). The node, the pick rows, the tabs and the pane only show its answer. It uses `genesAgainst` for the collapse, without the genes already on their way, and must not repeat its rule.
+- **The marks and the picks are decided in one place,** `geneMark` and `bestPicks` (`lib/app/gene_advice.dart`, no widgets). `GenesScreen` works the picks out once and hands them to the tabs, the tree and the pane, which only show them. A gene of a collapse comes from `genesAgainst`: never repeat its rule.
+- A pick is judged by the coming event's counts and its card's mark says today's, so a card can say «Helps 3» and not be a pick. The other way round, a pick's mark is never «Hurts» nor «No change»: that is why a region the event would close, or only the event would open, is no reason.
 - **No thresholds:** the rule only compares counts the snapshot has. If a tuning number seems needed, it belongs in the engine's preview.
-- Any change to the rule is checked by playing it, like the collapse advice: scripted eras that follow the first pick against those that don't, for each origin on Gentle and Normal. A pick that makes a first-time player do worse is a bug.
+- **Any change to the rule is checked by playing it:** `dart run tool/pacing.dart --policy advised --seeds 40 --difficulty normal`, against `reader` (reads the sheets, no advice) and `idle` (buys nothing), with the same seeds, on Gentle and Normal. A pick that makes a first-time player do worse is a bug. With 60 seeds of each origin:
+
+  | | Civilization, Gentle · Normal | Extinct | People at the end (median) | Better · worse score than `reader` |
+  |---|---|---|---|---|
+  | `idle` | 0% · 0% | 31% · 60% | 47 · 0 | 0 · 240, 0 · 240 |
+  | `reader` | 45% · 8% | 5% · 10% | 160 · 127 | |
+  | `advised` | 95% · 46% | 0% · 1% | 278 · 247 | 182 · 23, 181 · 18 |
+
+- **What each part of the rule is worth** (40 seeds): whoever saved for the first gene by reason, instead of developing the first it could pay for, ended with half the people and died out in 9% of the Normal eras instead of 1%; that is why what can be developed now goes first. Without «next stage» almost nobody reaches a civilization (1% on Normal), though those genes cost people; without «opens regions», 51% instead of 62%; with today's counts instead of the coming event's, 55%.
 - `opens` (`GenePreview.opens`, CR-30; also in `during`): regions within reach where the species isn't settled and can't live today, and could with the gene.
-- `GeneGrid`'s row gap and `GeneNodeFrame`'s badge offset become parameters: the notebook shares the grid and the frame and keeps its own.
-- The mark's shrinking is `_Status`'s (`FittedBox`), with a step before it: measure with `textWidth`, and take the short text if the long one would end up under nine tenths.
+- `GeneGrid.gapY` and `GeneNodeFrame.paddingY` are parameters because the notebook shares the grid and the frame and keeps its own.
+- `GeneMarkView` (`gene_mark.dart`) shows a mark: whole in the pick rows, `fitted` on a card. With the iPhone's font, «Nueva etapa ▼ 2» lacks a point at 667 wide and takes its short text; with Android's it fits. A sign and its number are joined by a no-break space.
+- The first row has over it the gap between two rows: the tree is cut at the strip, and a pick's disc with its ring goes 6 past its node.
 - With four tiers, nodes narrow down to `AppSize.geneNodeMinWidth`; below that the tree scrolls sideways.
 - `GenePane` pins its action. Over 130% text only the button or bar stays pinned, and its notes move to the top of the text.
-- `FitPreview` shows today's counts and, from `GenePreview.during`, those of the event that is coming.
-- What a gene does for the society comes from `GeneView.society`: `GeneTexts.societyFacts` chooses and words it, once, for the pane, the drop question, the offer card and the node's label. The node's «Next stage» mark is `requirement != null`; it no longer has a disc on the corner, which now means a good pick.
+- `FitPreview` shows today's counts and, from `GenePreview.during`, those of the event that is coming. `during` also exists when only the lands a gene opens would change: then there is nothing to count again.
+- What a gene does for the society comes from `GeneView.society`: `GeneTexts.societyFacts` chooses and words it, once, for the pane, the drop question and the offer card. A node's label says its mark instead, in whole words (`GeneTexts.markSpoken`): «Next stage» is `requirement != null`. The disc on the corner means a good pick, nothing else.
 - Whether a modifier is good news is `GeneTexts._goodWhenMore`; the ▲ or ▼ before a text is `directionMark`, which a screen reader skips.
 - The advice is `genesAgainst` and `spareGene` (`lib/app/decline_advice.dart`). Checked by playing 20 seeds of each origin on Gentle and Normal with and without following it (2026-12-24): three epochs later a competent player had more people in 37 eras and fewer in 16, five later in 39 and 3; one who otherwise buys nothing, in 150 and 5. Final scores barely move for the competent one. Check it again if genes or balance change.
-- The pick rows are the rows of «What can help» (`_HelpRow` in `species_panel.dart`), made shared.
+- The pick rows and those of «What can help» are the same `HelpRow`.
+- The tutorial's Genes beat ([[tutorial]]) asks `bestPicks` too: it only comes when one can be paid for.
 - `EffectList`, `FitPreview` and `SocietyLine` (`gene_bits.dart`) are shared with the free mutation card; `SpeciesDetails` with the Species panel; `SegmentTabs` with the World panel.
 - What the badge has already counted is `RunStore.genesSeen`, saved with the run, so Continue doesn't count it again.
 - «See genes» on a warning: `traitFor` reads the event's effects, `firstUsefulGene` picks the gene. No gene or event ids in the code.

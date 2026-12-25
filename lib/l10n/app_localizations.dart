@@ -787,7 +787,7 @@ abstract class AppLocalizations {
   /// No description provided for @geneEffectTrait.
   ///
   /// In en, this message translates to:
-  /// **'{trait} +1 (level {level})'**
+  /// **'{trait} +1 (level {level})'**
   String geneEffectTrait(String trait, String level);
 
   /// No description provided for @geneEffectUpkeep.
@@ -2591,6 +2591,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{cost} EP, you can develop it'**
   String a11yGeneAffordable(String cost);
+
+  /// No description provided for @geneMarkStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next stage'**
+  String get geneMarkStage;
+
+  /// No description provided for @geneMarkStageShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage'**
+  String get geneMarkStageShort;
+
+  /// No description provided for @geneMarkOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Opens 1 region} other{Opens {n} regions}}'**
+  String geneMarkOpens(int n);
+
+  /// No description provided for @geneMarkOpensShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {n}'**
+  String geneMarkOpensShort(int n);
+
+  /// No description provided for @geneMarkSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Will help {n}'**
+  String geneMarkSoon(String n);
+
+  /// No description provided for @geneMarkSame.
+  ///
+  /// In en, this message translates to:
+  /// **'No change'**
+  String get geneMarkSame;
+
+  /// No description provided for @a11yGeneMarkStage.
+  ///
+  /// In en, this message translates to:
+  /// **'brings the next stage closer'**
+  String get a11yGeneMarkStage;
+
+  /// No description provided for @a11yGeneMarkHelps.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{helps 1 of your populations} other{helps {n} of your populations}}'**
+  String a11yGeneMarkHelps(int n);
+
+  /// No description provided for @a11yGeneMarkHurts.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{hurts 1 of your populations} other{hurts {n} of your populations}}'**
+  String a11yGeneMarkHurts(int n);
+
+  /// No description provided for @a11yGeneMarkOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'could also live in {regions}'**
+  String a11yGeneMarkOpens(String regions);
+
+  /// No description provided for @a11yGeneMarkSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'during {event}, helps {n} of your populations'**
+  String a11yGeneMarkSoon(String event, int n);
+
+  /// No description provided for @a11yGeneMarkSame.
+  ///
+  /// In en, this message translates to:
+  /// **'changes nothing now'**
+  String get a11yGeneMarkSame;
+
+  /// No description provided for @genePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Good pick now'**
+  String get genePick;
+
+  /// No description provided for @a11yGenePick.
+  ///
+  /// In en, this message translates to:
+  /// **'good pick now'**
+  String get a11yGenePick;
+
+  /// No description provided for @geneOpensIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Could also live in: {regions}'**
+  String geneOpensIn(String regions);
+
+  /// No description provided for @genesPicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Good picks now'**
+  String get genesPicks;
+
+  /// No description provided for @genesPicksSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Worth saving for'**
+  String get genesPicksSave;
+
+  /// No description provided for @genesPicksNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Advice for the world as it is now. Every gene costs food everywhere and makes the next ones cost more.'**
+  String get genesPicksNote;
+
+  /// No description provided for @genesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing helps right now'**
+  String get genesNone;
+
+  /// No description provided for @genesNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeping your EP is a good move too: what helps changes with the climate and with where you live.'**
+  String get genesNoneBody;
+
+  /// No description provided for @a11yGenesTree.
+  ///
+  /// In en, this message translates to:
+  /// **'{tree}{n, plural, =0{} one{, 1 good pick} other{, {n} good picks}}'**
+  String a11yGenesTree(String tree, int n);
+
+  /// No description provided for @legendPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Good pick for the world as it is now'**
+  String get legendPick;
+
+  /// No description provided for @legendOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'Your species could live in more regions'**
+  String get legendOpens;
+
+  /// No description provided for @legendSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Will help when the coming event starts'**
+  String get legendSoon;
+
+  /// No description provided for @legendHurts.
+  ///
+  /// In en, this message translates to:
+  /// **'Populations it would hurt now'**
+  String get legendHurts;
 
   /// No description provided for @summaryMissingComplex.
   ///

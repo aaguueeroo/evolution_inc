@@ -141,8 +141,10 @@ abstract final class AppSize {
   /// The Genes screen (08 §6.6). Its nodes share the width of the tree.
   static const geneNodeMinWidth = 104.0;
   static const geneNodeMaxWidth = 144.0;
-  static const geneNodeHeight = 70.0;
-  static const geneNodeHeightTall = 76.0;
+  static const geneNodeHeight = 73.0;
+  static const geneNodeHeightTall = 80.0;
+  static const geneRowGap = 6.0;
+  static const geneRowGapTall = 8.0;
   static const tallScreen = 400.0;
   static const genePaneWidth = 264.0;
   static const genePaneWidthWide = 300.0;

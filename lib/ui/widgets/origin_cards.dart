@@ -12,7 +12,7 @@ import '../../theme/advice_mark.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
-import '../play/gene_bits.dart' show directionMark;
+import 'direction_mark.dart';
 import 'first_line_icon.dart';
 import 'first_that_fits.dart';
 import 'game_frame.dart';
@@ -219,7 +219,7 @@ final class _OriginRows {
       : _name = context.tr(origin.name),
         _origin = origin,
         _l10n = context.l10n,
-        _lineStyle = (MediaQuery.sizeOf(context).height >= AppSize.tallScreen ? AppType.body : AppType.label)
+        _lineStyle = (GameFrame.of(context).tall ? AppType.body : AppType.label)
             .copyWith(color: AppColors.textPrimary);
 
   final OriginDef _origin;

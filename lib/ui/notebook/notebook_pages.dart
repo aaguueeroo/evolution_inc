@@ -394,7 +394,7 @@ final class _GeneNoteNode extends StatelessWidget {
     final style = _style(context);
     return math.max(
       GameFrame.of(context).wide ? AppSize.notebookGeneHeightWide : AppSize.notebookGeneHeight,
-      (GeneNodeFrame.vertical + _lines(context) * MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height! + _icon)
+      (GeneNodeFrame.heightWith(GeneNodeFrame.lowPadding) + _lines(context) * MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height! + _icon)
           .ceilToDouble(),
     );
   }
@@ -422,7 +422,6 @@ final class _GeneNoteNode extends StatelessWidget {
             combination: gene.combination,
             selected: selected,
             fill: AppColors.canvas,
-            tight: true,
             child: def == null
                 ? const SizedBox.shrink()
                 : Column(

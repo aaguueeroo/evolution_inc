@@ -4,6 +4,7 @@ import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:evolution_inc/ui/app.dart';
 import 'package:evolution_inc/ui/widgets/side_panel.dart';
+import 'package:evolution_inc/ui/play/gene_tree.dart';
 import 'package:evolution_inc/ui/play/news.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -98,7 +99,7 @@ void main() {
     final s = await open(tester);
     Future<(List<String>, List<String>)> touch(Finder f) => heard(tester, () => tester.tap(f));
     expect(await touch(find.text('Genes')), only(opens));
-    expect(await touch(find.text('Frost Lattice')), only(tap));
+    expect(await touch(find.widgetWithText(GeneNode, 'Frost Lattice')), only(tap));
     expect(await touch(find.textContaining('Develop for')), only('gene_develop.m4a', 'lightImpact'));
     expect(await touch(find.byTooltip('What the marks mean')), only(tap));
     expect(await touch(find.byTooltip('Close')), only(closes));

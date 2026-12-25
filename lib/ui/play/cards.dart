@@ -10,6 +10,7 @@ import '../context_ext.dart';
 import '../haptics.dart';
 import '../sounds.dart';
 import '../widgets/buttons.dart';
+import '../widgets/direction_mark.dart';
 import '../widgets/pointing_card.dart';
 import '../widgets/species_bits.dart';
 import 'gene_bits.dart';

@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../../sim/sim.dart';
+import '../../theme/advice_mark.dart';
 import '../../theme/tokens.dart';
 import 'dashes.dart';
 import 'text_width.dart';
@@ -37,14 +38,14 @@ typedef GeneCell = (int, double);
 
 /// The measures of a tree's grid.
 final class GeneGrid {
-  const GeneGrid(this.node, {this.gapX = wideGap});
+  const GeneGrid(this.node, {this.gapX = wideGap, this.gapY = 8});
 
   /// The size of a node.
   final Size node;
   final double gapX;
+  final double gapY;
 
   static const wideGap = 18.0;
-  static const gapY = 8.0;
 
   /// The fewest columns the width is shared between.
   static const columns = 3;
@@ -141,7 +142,8 @@ final class GeneConnectors extends CustomPainter {
 }
 
 /// The box of a gene: dashed while unknown, `accent` once developed, a double
-/// border for a combination, a ring when selected.
+/// border for a combination, a ring when selected; for a good pick, an
+/// `accent` border and the bookmark on its corner.
 final class GeneNodeFrame extends StatelessWidget {
   const GeneNodeFrame({
     super.key,
@@ -150,9 +152,9 @@ final class GeneNodeFrame extends StatelessWidget {
     required this.combination,
     required this.selected,
     required this.child,
-    this.badge,
+    this.advised = false,
     this.fill = AppColors.surfaceRaised,
-    this.tight = false,
+    this.paddingY = lowPadding,
   });
 
   final bool known;
@@ -163,24 +165,25 @@ final class GeneNodeFrame extends StatelessWidget {
   /// Of a gene known and not developed.
   final Color fill;
 
-  /// Less room above and below, for the notebook's lower nodes.
-  final bool tight;
+  /// A good pick now.
+  final bool advised;
+
+  /// Above and below [child].
+  final double paddingY;
   final Widget child;
 
-  /// Over the corner at the top right.
-  final Widget? badge;
-
-  static const badgeSize = 20.0;
-  static const padding = AppSpace.s;
-  static const _tight = 5.0;
+  static const lowPadding = 5.0;
   static const _border = 1.5;
 
-  /// What a [tight] one takes of its height.
-  static const vertical = 2 * (_tight + _border);
+  /// How far the bookmark's disc goes past the corner.
+  static const _discOut = 4.0;
+
+  /// What the frame takes of a node's height.
+  static double heightWith(double paddingY) => 2 * (paddingY + _border);
 
   @override
   Widget build(BuildContext context) {
-    final border = developed ? AppColors.accent : AppColors.outline;
+    final border = developed || advised ? AppColors.accent : AppColors.outline;
     return Stack(
       clipBehavior: Clip.none,
       fit: StackFit.expand,
@@ -190,7 +193,7 @@ final class GeneNodeFrame extends StatelessWidget {
         CustomPaint(
           foregroundPainter: known ? null : const _DashedBorder(),
           child: Container(
-            padding: EdgeInsets.symmetric(horizontal: padding, vertical: tight ? _tight : padding),
+            padding: EdgeInsets.symmetric(horizontal: AppSpace.s, vertical: paddingY),
             decoration: BoxDecoration(
               color: !known
                   ? AppColors.canvas
@@ -201,7 +204,7 @@ final class GeneNodeFrame extends StatelessWidget {
             child: known ? child : Center(child: Text('?', style: AppType.title.copyWith(color: AppColors.textSecondary))),
           ),
         ),
-        if (badge != null) Positioned(top: -badgeSize / 3, right: -badgeSize / 3, width: badgeSize, height: badgeSize, child: badge!),
+        if (advised) const Positioned(top: -_discOut, right: -_discOut, child: AdviceMark.disc()),
       ],
     );
   }

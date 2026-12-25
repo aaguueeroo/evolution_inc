@@ -6,25 +6,33 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../app/decline_advice.dart' show withinReach;
+import '../../app/gene_advice.dart';
 import '../../sim/sim.dart';
+import '../../theme/advice_mark.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../widgets/buttons.dart';
 import '../widgets/confirm_card.dart';
+import '../widgets/first_line_icon.dart';
 import '../widgets/gene_layout.dart';
 import '../widgets/reading_pane.dart';
 import 'gene_bits.dart';
+import 'gene_mark.dart';
 import 'gene_texts.dart';
-import 'gene_tree.dart';
+import 'help_row.dart';
 import 'species_panel.dart';
 
 /// One gene: what it does, when it pays, and the one thing to do with it now.
 final class GenePane extends StatelessWidget {
-  const GenePane({super.key, required this.id, required this.snapshot});
+  const GenePane({super.key, required this.id, required this.snapshot, required this.advised});
 
   final GeneId id;
   final Snapshot snapshot;
+
+  /// A good pick now.
+  final bool advised;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +64,7 @@ final class GenePane extends StatelessWidget {
       title: context.tr(gene.name),
       titleStyle: AppType.headline,
       takeFocus: true,
+      status: advised ? _GoodNews(mark: const AdviceMark(size: 13), text: l10n.genePick) : null,
       pinned: control == null && (large || notes.isEmpty)
           ? null
           : Column(
@@ -74,6 +83,14 @@ final class GenePane extends StatelessWidget {
           decoration: BoxDecoration(color: AppColors.surfaceRaised, borderRadius: BorderRadius.circular(AppRadius.card)),
           child: EffectList(gene: gene),
         ),
+        if (v.preview case final p? when p.opens.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpace.s),
+            child: _GoodNews(
+              mark: const GameIconView(GameIcon.world, color: AppColors.accent, size: 14),
+              text: l10n.geneOpensIn(texts.regions(p.opens)),
+            ),
+          ),
         // What opens the next stage is said before what it hurts today.
         if (needed) SocietyLine(effect: v.society),
         if (v.preview case final p? when p.helped + p.unchanged + p.hurt > 0) ...[
@@ -193,31 +210,75 @@ final class GenePane extends StatelessWidget {
   }
 }
 
-/// While no gene is selected: when the next one can come, and the species as
-/// it is.
+/// A line that says why a gene is worth it, after its mark.
+final class _GoodNews extends StatelessWidget {
+  const _GoodNews({required this.mark, required this.text});
+
+  final Widget mark;
+  final String text;
+
+  static final _style = AppType.caption.copyWith(color: AppColors.accent, fontWeight: FontWeight.w600);
+
+  @override
+  Widget build(BuildContext context) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          OnFirstLine(style: _style, child: mark),
+          const SizedBox(width: AppSpace.s),
+          Expanded(child: Text(text, style: _style)),
+        ],
+      );
+}
+
+/// While no gene is selected: the good picks, or that nothing helps and saving
+/// is a move too; then the species as it is.
 final class GenesSpeciesPane extends StatelessWidget {
-  const GenesSpeciesPane({super.key, required this.snapshot});
+  const GenesSpeciesPane({super.key, required this.snapshot, required this.picks, required this.onGene});
 
   final Snapshot snapshot;
+  final List<GeneId> picks;
+  final ValueChanged<GeneId> onGene;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final caption = AppType.caption.copyWith(color: AppColors.textSecondary);
+    final views = [for (final id in picks) snapshot.genes.firstWhere((g) => g.id == id)];
+    final slotsBusy = GeneTexts.slotsUsed(snapshot) >= context.services.content.balance.devSlots;
     final next = _nextAffordable();
+    final (String, List<Widget>)? advice = views.isNotEmpty
+        ? (
+            views.any((g) => g.affordable) ? l10n.genesPicks : l10n.genesPicksSave,
+            [
+              for (final g in views)
+                Padding(padding: const EdgeInsets.only(bottom: _betweenPicks), child: _PickRow(gene: g, onTap: () => onGene(g.id))),
+              if (next != null) Text(l10n.genesNextAffordable(GeneTexts(context).names.formats.epochs(next)), style: caption),
+              Text(l10n.genesPicksNote, style: caption),
+            ],
+          )
+        : (!slotsBusy && snapshot.genes.any(withinReach)
+            ? (l10n.genesNone, [Text(l10n.genesNoneBody, style: AppType.label.copyWith(color: AppColors.textSecondary))])
+            : null);
+    final species = [
+      if (slotsBusy) ...[Text(l10n.genesSlotsBusy, style: caption), const SizedBox(height: AppSpace.m)],
+      SpeciesDetails(snapshot: snapshot),
+    ];
+    if (advice == null) return ReadingPane(title: l10n.speciesTitle, titleStyle: AppType.headline, children: species);
     return ReadingPane(
-      title: l10n.speciesTitle,
+      title: advice.$1,
+      titleStyle: AppType.headline,
+      sign: views.isEmpty ? null : const AdviceMark(size: 16),
       children: [
-        if (GeneTexts.slotsUsed(snapshot) >= context.services.content.balance.devSlots)
-          Text(l10n.genesSlotsBusy, style: caption)
-        else if (next != null)
-          Text(l10n.genesNextAffordable(GeneTexts(context).names.formats.epochs(next)), style: caption),
-        Text(l10n.genesPriceNote, style: caption),
+        ...advice.$2,
         const SizedBox(height: AppSpace.m),
-        SpeciesDetails(snapshot: snapshot),
+        Semantics(header: true, child: Text(l10n.speciesTitle, style: AppType.headline)),
+        const SizedBox(height: AppSpace.s),
+        ...species,
       ],
     );
   }
+
+  static const _betweenPicks = 6.0;
 
   /// In how many epochs the cheapest gene within the rules is paid for; null
   /// when there is one now, or no income.
@@ -230,6 +291,38 @@ final class GenesSpeciesPane extends StatelessWidget {
     ];
     if (costs.isEmpty) return null;
     return (costs.reduce(math.min) - s.ep) / s.epIncome.perTick / s.ticksPerEpoch;
+  }
+}
+
+/// A good pick: what it would do now and its price. It opens the gene.
+final class _PickRow extends StatelessWidget {
+  const _PickRow({required this.gene, required this.onTap});
+
+  final GeneView gene;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = GeneTexts(context);
+    final name = texts.names.gene(gene.id);
+    final l10n = context.l10n, cost = texts.names.formats.whole(gene.cost!);
+    final mark = geneMark(gene)!;
+    return HelpRow(
+      icon: switch (texts.content.geneById[gene.id]!.trait) {
+        final trait? => iconForId(trait.value)!,
+        null => GameIcon.genes,
+      },
+      text: name,
+      note: Wrap(
+        spacing: AppSpace.s,
+        children: [
+          GeneMarkView(mark, texts: texts),
+          Text(l10n.geneCost(cost), style: GeneTexts.priceStyle(AppType.nodeStatus, payable: gene.affordable)),
+        ],
+      ),
+      label: '$name, ${texts.markSpoken(mark)}, ${gene.affordable ? l10n.a11yGeneAffordable(cost) : l10n.geneCost(cost)}',
+      onTap: onTap,
+    );
   }
 }
 
@@ -266,7 +359,11 @@ final class GenesLegendPane extends StatelessWidget {
           ),
           (const GameIconView(GameIcon.check, color: AppColors.accent, size: 16), l10n.legendCheck),
           (const GeneFrameMark.combination(), l10n.legendDouble),
-          (const SizedBox.square(dimension: GeneNodeFrame.badgeSize, child: SocietyMark()), l10n.legendSociety),
+          (const AdviceMark.disc(), l10n.legendPick),
+          (const GameIconView(GameIcon.society, color: AppColors.accent, size: 16), l10n.legendSociety),
+          (const GameIconView(GameIcon.world, color: AppColors.accent, size: 16), l10n.legendOpens),
+          (const GameIconView(GameIcon.warmPulse, color: AppColors.accent, size: 16), l10n.legendSoon),
+          (const Text('▼', style: TextStyle(color: AppColors.danger, fontSize: 13, height: 1)), l10n.legendHurts),
         ])
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpace.m),

@@ -4,9 +4,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import '../../app/gene_advice.dart';
 import '../../l10n/app_localizations.dart';
 import '../../sim/sim.dart';
 import '../../theme/icons.dart';
+import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../names.dart';
 
@@ -53,6 +55,39 @@ final class GeneTexts {
       if (upkeep > 0) (icon: GameIcon.food, text: l10n.geneEffectUpkeep(f.percent(upkeep)), good: null, upkeep: true),
     ];
   }
+
+  /// What a gene would do now, in a few words; [short], in fewer, for a card
+  /// without the room.
+  String mark(GeneMark m, {bool short = false}) => switch (m.kind) {
+        GeneMarkKind.stage => short ? l10n.geneMarkStageShort : l10n.geneMarkStage,
+        GeneMarkKind.helps => l10n.genePreviewHelps('${m.count}'),
+        GeneMarkKind.opens => short ? l10n.geneMarkOpensShort(m.count) : l10n.geneMarkOpens(m.count),
+        GeneMarkKind.soon => l10n.geneMarkSoon('${m.count}'),
+        GeneMarkKind.hurts => l10n.genePreviewHurts('${m.count}'),
+        GeneMarkKind.same => l10n.geneMarkSame,
+      };
+
+  /// The same as a screen reader says it, with what it hurts or helps besides.
+  String markSpoken(GeneMark m) => [
+        switch (m.kind) {
+          GeneMarkKind.stage => l10n.a11yGeneMarkStage,
+          GeneMarkKind.helps => l10n.a11yGeneMarkHelps(m.count),
+          GeneMarkKind.opens => l10n.a11yGeneMarkOpens(regions(m.regions)),
+          GeneMarkKind.soon => l10n.a11yGeneMarkSoon(names.eventInSentence(m.event!), m.count),
+          GeneMarkKind.hurts => l10n.a11yGeneMarkHurts(m.count),
+          GeneMarkKind.same => l10n.a11yGeneMarkSame,
+        },
+        if (m.alsoHurts > 0) l10n.a11yGeneMarkHurts(m.alsoHurts),
+        if (m.alsoHelps > 0) l10n.a11yGeneMarkHelps(m.alsoHelps),
+      ].join(', ');
+
+  /// A gene's price stands out while it can be paid for.
+  static TextStyle priceStyle(TextStyle style, {required bool payable}) => payable
+      ? style.copyWith(color: AppColors.accent, fontWeight: FontWeight.w600)
+      : style.copyWith(color: AppColors.textSecondary);
+
+  /// «Moss Basin, Pale Crown and Glare Flats».
+  String regions(List<RegionId> ids) => names.formats.list([for (final r in ids) names.region(r)]);
 
   /// What a gene does for the society (CR-09), the most important first and
   /// two at most; [up] is good news. With [dropped], what losing it does.

@@ -18,6 +18,7 @@ final class GameFrame {
   final EdgeInsets padding;
 
   bool get wide => size.width >= AppSize.wideScreen;
+  bool get tall => size.height >= AppSize.tallScreen;
   bool get tablet => size.shortestSide >= AppSize.tabletShortestSide;
 
   /// The larger side inset, used on both sides, so nothing moves when the
