@@ -57,10 +57,11 @@ final class GeneTexts {
   }
 
   /// What a gene would do now, in a few words; [short], in fewer, for a card
-  /// without the room.
-  String mark(GeneMark m, {bool short = false}) => switch (m.kind) {
+  /// without the room; [named], with the region it opens when it is only one.
+  String mark(GeneMark m, {bool short = false, bool named = false}) => switch (m.kind) {
         GeneMarkKind.stage => short ? l10n.geneMarkStageShort : l10n.geneMarkStage,
         GeneMarkKind.helps => l10n.genePreviewHelps('${m.count}'),
+        GeneMarkKind.opens when named && m.count == 1 => l10n.geneMarkOpensOne(names.region(m.regions.single)),
         GeneMarkKind.opens => short ? l10n.geneMarkOpensShort(m.count) : l10n.geneMarkOpens(m.count),
         GeneMarkKind.soon => l10n.geneMarkSoon('${m.count}'),
         GeneMarkKind.hurts => l10n.genePreviewHurts('${m.count}'),
@@ -80,6 +81,22 @@ final class GeneTexts {
         if (m.alsoHurts > 0) l10n.a11yGeneMarkHurts(m.alsoHurts),
         if (m.alsoHelps > 0) l10n.a11yGeneMarkHelps(m.alsoHelps),
       ].join(', ');
+
+  /// When a good pick pays, over the picks and under its gene's name.
+  String pick(GenePick p) => switch (p.kind) {
+        PickKind.now => l10n.genePick,
+        PickKind.event => l10n.genePickEvent(_eventOf(p)),
+        PickKind.saving => l10n.genePickSave,
+      };
+
+  /// The same as a screen reader says it after the name of the gene.
+  String pickSpoken(GenePick p) => switch (p.kind) {
+        PickKind.now => l10n.a11yGenePick,
+        PickKind.event => l10n.a11yGenePickEvent(_eventOf(p)),
+        PickKind.saving => l10n.a11yGenePickSave,
+      };
+
+  String _eventOf(GenePick p) => names.eventInSentence(p.gene.preview!.during!.event);
 
   /// A gene's price stands out while it can be paid for.
   static TextStyle priceStyle(TextStyle style, {required bool payable}) => payable

@@ -33,7 +33,7 @@ final class GeneTree extends StatefulWidget {
   final Snapshot snapshot;
 
   /// The good picks, of every tree.
-  final List<GeneId> picks;
+  final List<GenePick> picks;
   final GeneId? selected;
 
   /// A gene tapped, here or its chip on a gene of this tree that needs it;
@@ -115,7 +115,7 @@ final class _GeneTreeState extends State<GeneTree> {
                           scrollDirection: Axis.horizontal,
                           clipBehavior: Clip.none,
                           padding: EdgeInsets.only(left: left, right: AppSpace.m),
-                          child: SizedBox.fromSize(size: size, child: _nodes(context, genes, cells, views, grid, size.height)),
+                          child: SizedBox.fromSize(size: size, child: _nodes(context, genes, cells, views, grid)),
                         ),
                       ),
                     ),
@@ -159,7 +159,6 @@ final class _GeneTreeState extends State<GeneTree> {
     Map<GeneId, GeneCell> cells,
     Map<GeneId, GeneView> views,
     GeneGrid grid,
-    double height,
   ) {
     final texts = GeneTexts(context);
     final shown = [for (final g in genes) if (views[g.id]!.display != GeneDisplay.hidden) g];
@@ -175,6 +174,9 @@ final class _GeneTreeState extends State<GeneTree> {
               shared: g.requires.where(cells.containsKey).length > 1,
             ),
     ];
+    final chips = {
+      for (final g in shown) g.id: [for (final p in texts.foundParents(g, widget.snapshot)) if (!cells.containsKey(p)) p],
+    };
     // Row by row for the screen reader.
     OrdinalSortKey order(GeneDef g) => OrdinalSortKey(cells[g.id]!.$2 * 10 + cells[g.id]!.$1);
     return Stack(
@@ -186,48 +188,100 @@ final class _GeneTreeState extends State<GeneTree> {
             rect: grid.of(cells[g.id]!),
             child: Semantics(
               sortKey: order(g),
-              child: GeneNode(
-                gene: g,
-                view: views[g.id]!,
-                snapshot: widget.snapshot,
-                texts: texts,
-                advised: widget.picks.contains(g.id),
-                selected: g.id == widget.selected,
-                onTap: () => widget.onSelect(g.id),
+              child: _InView(
+                wanted: g.id == widget.selected,
+                margin: grid.gapY,
+                child: GeneNode(
+                  gene: g,
+                  view: views[g.id]!,
+                  snapshot: widget.snapshot,
+                  texts: texts,
+                  pick: widget.picks.of(g.id),
+                  under: chips[g.id]!.isEmpty ? 0 : _CrossParent.over(context, grid.gapY),
+                  selected: g.id == widget.selected,
+                  onTap: () => widget.onSelect(g.id),
+                ),
               ),
             ),
           ),
         for (final g in shown)
-          for (final p in texts.foundParents(g, widget.snapshot))
-            if (!cells.containsKey(p))
-              Positioned(
-                left: grid.of(cells[g.id]!).left,
-                bottom: height - grid.of(cells[g.id]!).top - _CrossParent.over(context) - _CrossParent.touch,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: grid.node.width + _CrossParent.touch - (widget.picks.contains(g.id) ? AppSize.adviceDisc : 0),
-                  ),
-                  child: _CrossParent(name: texts.names.gene(p), onTap: () => widget.onSelect(p)),
+          for (final p in chips[g.id]!)
+            Positioned(
+              left: grid.of(cells[g.id]!).left,
+              top: grid.of(cells[g.id]!).top + _CrossParent.over(context, grid.gapY) - _CrossParent.heightOf(context),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: grid.node.width + _CrossParent.touch - (widget.picks.of(g.id) == null ? 0 : AppSize.adviceDisc),
                 ),
+                child: _CrossParent(name: texts.names.gene(p), onTap: () => widget.onSelect(p)),
               ),
+            ),
       ],
     );
   }
 }
 
-/// The chip of a parent in another tree, on the node's top edge and no wider
+/// Scrolls until [child] is whole in view, with [margin] around it, when it
+/// becomes [wanted]: it may be chosen from outside the tree.
+final class _InView extends StatefulWidget {
+  const _InView({required this.wanted, required this.margin, required this.child});
+
+  final bool wanted;
+  final double margin;
+  final Widget child;
+
+  @override
+  State<_InView> createState() => _InViewState();
+}
+
+final class _InViewState extends State<_InView> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.wanted) _show(animated: false);
+  }
+
+  @override
+  void didUpdateWidget(_InView old) {
+    super.didUpdateWidget(old);
+    if (widget.wanted && !old.wanted) _show(animated: !context.reduceMotion);
+  }
+
+  void _show({required bool animated}) => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final box = context.findRenderObject()! as RenderBox;
+        box.showOnScreen(
+          rect: (Offset.zero & box.size).inflate(widget.margin),
+          duration: animated ? AppMotion.medium : Duration.zero,
+          curve: Curves.easeOut,
+        );
+      });
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// The chip of a parent in another tree, over the node's top edge and no wider
 /// than it, nor up to a good pick's disc: a longer name is cut short, and is
-/// whole in the pane.
+/// whole in the pane. Neither it nor its touch area reaches the card above.
 final class _CrossParent extends StatelessWidget {
   const _CrossParent({required this.name, required this.onTap});
 
   final String name;
   final VoidCallback onTap;
 
-  /// How much of the node it covers: what its name leaves free above it.
-  static double over(BuildContext context) => GeneNode._scaler(context).scale(6);
+  static final _style = AppType.nodeStatus.copyWith(height: 12 / 11, color: AppColors.textPrimary);
+  static const _border = 1.0;
 
-  /// How far its touch area goes on round it.
+  /// What it leaves free under the card above.
+  static const _clear = 2.0;
+
+  static double heightOf(BuildContext context) => GeneNode._line(context, _style) + 2 * _border;
+
+  /// How much of the node it covers, [gap] being what there is between rows.
+  static double over(BuildContext context, double gap) => heightOf(context) + _clear - gap;
+
+  /// How far its touch area goes on at its sides and below it.
   static const touch = AppSpace.s;
 
   @override
@@ -239,20 +293,15 @@ final class _CrossParent extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: context.withSound(onTap),
             child: Padding(
-              padding: const EdgeInsets.all(touch),
+              padding: const EdgeInsets.fromLTRB(touch, 0, touch, touch),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs + 2),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(AppRadius.chip),
-                  border: Border.all(color: AppColors.outline),
+                  border: Border.all(color: AppColors.outline, width: _border),
                 ),
-                child: Text(
-                  context.l10n.geneCrossParent(name),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppType.nodeStatus.copyWith(color: AppColors.textPrimary),
-                ),
+                child: Text(context.l10n.geneCrossParent(name), maxLines: 1, overflow: TextOverflow.ellipsis, style: _style),
               ),
             ),
           ),
@@ -270,7 +319,8 @@ final class GeneNode extends StatelessWidget {
     required this.view,
     required this.snapshot,
     required this.texts,
-    required this.advised,
+    required this.pick,
+    this.under = 0,
     required this.selected,
     required this.onTap,
   });
@@ -280,8 +330,11 @@ final class GeneNode extends StatelessWidget {
   final Snapshot snapshot;
   final GeneTexts texts;
 
-  /// A good pick now.
-  final bool advised;
+  /// If it is one of the good picks.
+  final GenePick? pick;
+
+  /// How much of its top a chip covers.
+  final double under;
   final bool selected;
   final VoidCallback onTap;
 
@@ -297,6 +350,9 @@ final class GeneNode extends StatelessWidget {
   static double _paddingY(BuildContext context) => GameFrame.of(context).tall ? AppSpace.s - 2 : GeneNodeFrame.lowPadding;
 
   static double _line(BuildContext context, TextStyle style) => _scaler(context).scale(style.fontSize!) * style.height!;
+
+  /// How much lower its name starts, to clear the chip.
+  double _belowChip(BuildContext context) => math.max(0, under - GeneNodeFrame.heightWith(_paddingY(context)) / 2);
 
   /// Two lines of name over the mark and the status, however large the text.
   static double heightOf(BuildContext context) => math.max(
@@ -314,7 +370,8 @@ final class GeneNode extends StatelessWidget {
     final blocked = v.display == GeneDisplay.revealed && !v.affordable && v.blockedBy != RejectionReason.notEnoughEp;
     final running = v.display == GeneDisplay.developing || v.display == GeneDisplay.dropping;
     final secondary = AppType.nodeStatus.copyWith(color: AppColors.textSecondary);
-    final mark = geneMark(v);
+    final mark = geneMark(v, snapshot);
+    final advised = pick != null;
     final (String status, GameIcon? icon, TextStyle style) = switch (v.display) {
       GeneDisplay.owned => (l10n.geneOwned, GameIcon.check, secondary),
       GeneDisplay.developing => (l10n.geneReadyInNode(texts.epochs(v.ticksLeft ?? 0, snapshot)), null, secondary),
@@ -351,6 +408,7 @@ final class GeneNode extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                SizedBox(height: _belowChip(context)),
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.only(right: advised ? _clearOfDisc : 0),
@@ -424,7 +482,7 @@ final class GeneNode extends StatelessWidget {
     final needs = [if (parents.isNotEmpty) l10n.geneNeeds(texts.names.formats.list(parents))];
     if (view.display == GeneDisplay.unknown) return [l10n.geneUnknown, ...needs].join(', ');
     final state = [
-      if (advised) l10n.a11yGenePick,
+      if (pick case final pick?) texts.pickSpoken(pick),
       if (mark != null) texts.markSpoken(mark),
       if (view.affordable) l10n.a11yGeneAffordable(texts.names.formats.whole(view.cost ?? 0)) else reason ?? status,
       if (view.blockedBy != RejectionReason.needsParent) ...needs,

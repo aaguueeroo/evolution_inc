@@ -3,6 +3,7 @@
 // snapshot and the events of the last tick. Each has its own random stream,
 // so a policy change never changes the world's randomness.
 
+import 'package:evolution_inc/app/decline_advice.dart' show helpsMost;
 import 'package:evolution_inc/app/decline_watch.dart';
 import 'package:evolution_inc/app/gene_advice.dart';
 import 'package:evolution_inc/sim/sim.dart';
@@ -343,15 +344,13 @@ final class CompetentPolicy with _OfferOnce implements Policy {
 bool servesSociety(SocietyEffect e) => e.requirement != null || e.startsKnowledge || e.knowledge > 0 || e.cohesion > 0;
 
 /// Whether the stage checklist still asks for the trait of [gene].
-bool _nextStageAsks(GeneId gene, Snapshot s, ContentCatalog content) =>
+bool nextStageAsks(GeneId gene, Snapshot s, ContentCatalog content) =>
     s.stageProgress.checks.any((k) => k.kind == StageCheckKind.trait && !k.met && k.trait == content.geneById[gene]!.trait);
 
 /// Whether an offer's card looks good to a first-time player: it helps at
 /// least as many populations as it hurts, or the next stage asks for it.
-bool _tempts(OfferView o, Snapshot s, ContentCatalog content) => switch (o.preview) {
-      final p? when p.helped > 0 && p.helped >= p.hurt => true,
-      _ => _nextStageAsks(o.gene, s, content),
-    };
+bool cardTempts(OfferView o, Snapshot s, ContentCatalog content) =>
+    (o.preview != null && helpsMost(o.preview!)) || nextStageAsks(o.gene, s, content);
 
 /// A first-time player who trusts the gene sheet: buys the affordable gene
 /// whose preview helps the most populations net, else one the next stage's
@@ -373,7 +372,7 @@ final class ReaderPolicy with _OfferOnce implements Policy {
   List<Command> decide(Snapshot s, List<SimEvent> events, PolicyRandom r) {
     final out = <Command>[];
     if (s.offer case final o? when o.acceptable && _fresh(o)) {
-      out.add(AnswerOffer(accept: _tempts(o, s, content) || (guided && servesSociety(o.society))));
+      out.add(AnswerOffer(accept: cardTempts(o, s, content) || (guided && servesSociety(o.society))));
     }
     // Looks at the Genes screen every 10 s or so.
     if (s.tick % 10 != 0) return out;
@@ -400,7 +399,7 @@ final class ReaderPolicy with _OfferOnce implements Policy {
       }
     }
     best ??= s.genes
-        .where((g) => g.affordable && (_nextStageAsks(g.id, s, content) || (guided && servesSociety(g.society))))
+        .where((g) => g.affordable && (nextStageAsks(g.id, s, content) || (guided && servesSociety(g.society))))
         .firstOrNull;
     if (best != null) out.add(BuyGene(best.id));
     return out;
@@ -430,10 +429,10 @@ final class AdvisedPolicy with _OfferOnce implements Policy {
   List<Command> decide(Snapshot s, List<SimEvent> events, PolicyRandom r) {
     _watch.observe(StepResult(s, events));
     final out = <Command>[];
-    if (s.offer case final o? when o.acceptable && _fresh(o)) out.add(AnswerOffer(accept: _tempts(o, s, content)));
+    if (s.offer case final o? when o.acceptable && _fresh(o)) out.add(AnswerOffer(accept: cardTempts(o, s, content)));
     if (s.tick % 10 != 0) return out;
-    final first = bestPicks(s, content, decline: _watch.current).firstOrNull;
-    if (first != null && s.genes.any((g) => g.id == first && g.affordable)) out.add(BuyGene(first));
+    final first = bestPicks(s, content, decline: _watch.current).firstOrNull?.gene;
+    if (first != null && first.affordable) out.add(BuyGene(first.id));
     return out;
   }
 }

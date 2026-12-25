@@ -576,6 +576,7 @@ All other `region*`, `route*`, `cause*` and `fedBand*` keys: unchanged. None nam
 | `geneMarkStage` | Next stage | Nueva etapa | 12 | new; the mark on a gene's card and in the list of picks. For «Helps 3» and «Hurts 1», `genePreviewHelps` and `genePreviewHurts` |
 | `geneMarkStageShort`, `geneMarkOpensShort` | Stage · Opens {n} | Etapa · Abre {n} | 9 | new; the same two marks on a card where they don't fit (08 §6.6). Never in the list of picks, nor read aloud; `n` int |
 | `geneMarkOpens` | {n, plural, one{Opens 1 region} other{Opens {n} regions}} | {n, plural, one{Abre 1 región} other{Abre {n} regiones}} | 16 | new; `n` int |
+| `geneMarkOpensOne` | Opens {region} | Abre {region} | 26 | new; only in the list of picks, for a gene that opens a single region |
 | `geneMarkSoon` | Will help {n} | Ayudará a {n} | 16 | new; in the event that is coming, whose icon it has |
 | `geneMarkSame` | No change | Sin cambios | 14 | new |
 | `a11yGeneMarkStage` | brings the next stage closer | acerca la siguiente etapa | | new; the marks as read in a card's label, after its trait |
@@ -585,13 +586,18 @@ All other `region*`, `route*`, `cause*` and `fedBand*` keys: unchanged. None nam
 | `a11yGeneMarkSoon` | during {event}, helps {n} of your populations | durante {event}, ayuda a {n} de tus poblaciones | | new; `n` int; `event` with its article |
 | `a11yGeneMarkSame` | changes nothing now | ahora no cambia nada | | new |
 | `genePick` | Good pick now | Buena opción ahora | 22 | new; under a pick's name in its pane, beside the bookmark |
-| `a11yGenePick` | good pick now | buena opción ahora | | new; in a card's label, before its mark |
+| `genePickEvent` | Good for {event} | Bueno para {event} | 32 | new; the same for a pick that only pays in the event that is coming, and its heading on the list; `event` with its article |
+| `genePickSave` | Worth saving for | Vale la pena ahorrar | 20 | new; the same for a pick that can't be paid for yet, and its heading on the list |
+| `a11yGenePick`, `a11yGenePickEvent`, `a11yGenePickSave` | good pick now · good for {event} · worth saving for | buena opción ahora · bueno para {event} · vale la pena ahorrar | | new; in a card's label, before its mark |
 | `geneOpensIn` | Could also live in: {regions} | También podría vivir en: {regions} | 90 | new; `regions` joined with `listAnd`; hidden when there are none |
-| `genesPicks` | Good picks now | Buenas opciones | 20 | new; heading of the list, on opening Genes |
-| `genesPicksSave` | Worth saving for | Vale la pena ahorrar | 20 | new; the same heading while none can be paid for |
+| `genesPicks` | Good picks now | Buenas opciones | 20 | new; heading of those that pay now, on opening Genes |
 | `genesPicksNote` | Advice for the world as it is now. Every gene costs food everywhere and makes the next ones cost more. | Consejo para el mundo tal como está. Cada gen gasta alimento en todas partes y encarece los siguientes. | 110 | new; under the list |
-| `genesNone` | Nothing helps right now | Ahora mismo nada ayuda | 26 | new; heading, when no gene is a good pick |
-| `genesNoneBody` | Keeping your EP is a good move too: what helps changes with the climate and with where you live. | Guardar los PE también es buena jugada: lo que ayuda depende del clima y de dónde vives. | 110 | new; under it |
+| `genesNone` | No good pick right now | Ahora no hay buena opción | 26 | new; heading, when no gene is a good pick. Not «Nothing helps»: a card beside it may well say «Helps 1» or «Next stage» |
+| `genesNoneCosts` | Today every gene would cost more than it gives. Keep your EP: what helps changes with the climate. | Hoy cualquier gen costaría más de lo que da. Guarda los PE: lo que ayuda cambia con el clima. | 110 | new; under it, why |
+| `genesNoneCollapse` | While your species shrinks, recovering comes first, and no new gene helps with that now. | Mientras tu especie se reduce, lo primero es recuperarla, y ningún gen nuevo ayuda ahora con eso. | 110 | new; the same |
+| `genesNoneEraEnds` | The era will end before a new gene is ready. | La era terminará antes de que un gen nuevo esté listo. | 110 | new; the same |
+| `genesNoneCivilization` | You have what you need | Tienes lo que necesitas | 26 | new; heading, when a civilization has no good pick |
+| `genesNoneCivilizationBody` | Your species is a civilization. From here on, EP are only for the next climate shift. | Tu especie es una civilización. De aquí en adelante, los PE son solo para el próximo cambio de clima. | 110 | new; under it |
 | `a11yGenesTree` | {tree}{n, plural, =0{} one{, 1 good pick} other{, {n} good picks}} | {tree}{n, plural, =0{} one{, 1 buena opción} other{, {n} buenas opciones}} | | new; a tree's tab; `n` int |
 | `legendPick` | Good pick for the world as it is now | Buena opción para el mundo tal como está | 80 | new; beside the bookmark |
 | `legendOpens` | Your species could live in more regions | Tu especie podría vivir en más regiones | 80 | new; beside the world |

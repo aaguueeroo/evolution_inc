@@ -1760,6 +1760,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String geneMarkOpensOne(String region) {
+    return 'Opens $region';
+  }
+
+  @override
   String geneMarkOpensShort(int n) {
     return 'Opens $n';
   }
@@ -1814,7 +1819,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get genePick => 'Good pick now';
 
   @override
+  String get genePickSave => 'Worth saving for';
+
+  @override
+  String genePickEvent(String event) {
+    return 'Good for $event';
+  }
+
+  @override
   String get a11yGenePick => 'good pick now';
+
+  @override
+  String get a11yGenePickSave => 'worth saving for';
+
+  @override
+  String a11yGenePickEvent(String event) {
+    return 'good for $event';
+  }
 
   @override
   String geneOpensIn(String regions) {
@@ -1825,18 +1846,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get genesPicks => 'Good picks now';
 
   @override
-  String get genesPicksSave => 'Worth saving for';
-
-  @override
   String get genesPicksNote =>
       'Advice for the world as it is now. Every gene costs food everywhere and makes the next ones cost more.';
 
   @override
-  String get genesNone => 'Nothing helps right now';
+  String get genesNone => 'No good pick right now';
 
   @override
-  String get genesNoneBody =>
-      'Keeping your EP is a good move too: what helps changes with the climate and with where you live.';
+  String get genesNoneCosts =>
+      'Today every gene would cost more than it gives. Keep your EP: what helps changes with the climate.';
+
+  @override
+  String get genesNoneCollapse =>
+      'While your species shrinks, recovering comes first, and no new gene helps with that now.';
+
+  @override
+  String get genesNoneEraEnds => 'The era will end before a new gene is ready.';
+
+  @override
+  String get genesNoneCivilization => 'You have what you need';
+
+  @override
+  String get genesNoneCivilizationBody =>
+      'Your species is a civilization. From here on, EP are only for the next climate shift.';
 
   @override
   String a11yGenesTree(String tree, int n) {

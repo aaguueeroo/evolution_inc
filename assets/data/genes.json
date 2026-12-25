@@ -41,12 +41,12 @@
         "es": "Una película vítrea que suelta el calor antes de que cueza lo de dentro."
       },
       "goodWhen": {
-        "en": "Heat hurts you, or the Warm Pulse is coming.",
-        "es": "El calor te daña o se acerca el Pulso Cálido."
+        "en": "Heat hurts you or closes a region, or the Warm Pulse nears.",
+        "es": "El calor te daña o cierra regiones o viene el Pulso Cálido."
       },
       "badWhen": {
-        "en": "Heat doesn't hurt you, or the Long Winter is coming.",
-        "es": "El calor no te daña o se acerca el Largo Invierno."
+        "en": "No region near you is hot, or the Long Winter is coming.",
+        "es": "No hay regiones cálidas cerca o viene el Largo Invierno."
       }
     },
     {
@@ -65,12 +65,12 @@
         "es": "Canales que sacan el calor del cuerpo como el humo a través de la piedra."
       },
       "goodWhen": {
-        "en": "Heat still hurts you, or the Warm Pulse is coming.",
-        "es": "El calor aún te daña o se acerca el Pulso Cálido."
+        "en": "The heat near you, or on its way, asks for one more level.",
+        "es": "El calor que hay cerca, o el que viene, pide un nivel más."
       },
       "badWhen": {
-        "en": "Heat no longer hurts you, or the Long Winter is coming.",
-        "es": "El calor ya no te daña o se acerca el Largo Invierno."
+        "en": "The heat near you asks for no more: this only costs food.",
+        "es": "El calor que hay cerca no pide más: solo cuesta alimento."
       }
     },
     {
@@ -113,12 +113,12 @@
         "es": "Un andamio de cristal que mantiene los fluidos en marcha bajo cero."
       },
       "goodWhen": {
-        "en": "Cold hurts you, or the Long Winter is coming.",
-        "es": "El frío te daña o se acerca el Largo Invierno."
+        "en": "Cold hurts you or closes a region, or the Long Winter nears.",
+        "es": "El frío te daña o cierra regiones o viene el Largo Invierno."
       },
       "badWhen": {
-        "en": "Cold doesn't hurt you, or the Warm Pulse is coming.",
-        "es": "El frío no te daña o se acerca el Pulso Cálido."
+        "en": "No region near you is cold, or the Warm Pulse is coming.",
+        "es": "No hay regiones frías cerca o viene el Pulso Cálido."
       }
     },
     {
@@ -137,12 +137,12 @@
         "es": "Una coraza de hielo lento que el frío tiene que atravesar antes de llegar a nada vivo."
       },
       "goodWhen": {
-        "en": "Cold still hurts you, or the Long Winter is coming.",
-        "es": "El frío aún te daña o se acerca el Largo Invierno."
+        "en": "The cold near you, or on its way, asks for one more level.",
+        "es": "El frío que hay cerca, o el que viene, pide un nivel más."
       },
       "badWhen": {
-        "en": "Cold no longer hurts you, or the Warm Pulse is coming.",
-        "es": "El frío ya no te daña o se acerca el Pulso Cálido."
+        "en": "The cold near you asks for no more: this only costs food.",
+        "es": "El frío que hay cerca no pide más: solo cuesta alimento."
       }
     },
     {

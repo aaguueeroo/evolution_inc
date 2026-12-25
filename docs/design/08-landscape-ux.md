@@ -379,7 +379,7 @@ One scrolling page, no detents: what matters most is on the first screenful.
   | Mind | Echo Loops → Thought Web → Far Mind · Kin Bonds → Rooted Kin · Common Larder (tier 3, from Kin Bonds; chip «+ Thrift Cells») · Signal Glow → (gap) → Chorus. Spark Nodes sits in column 1, centered over the rows, linked to the three tier 2 genes |
 
   Mind has four columns: under 740 wide the tree scrolls sideways, opens showing the last revealed column, and a 16 pt fade marks the cut side.
-- **Node** (`GeneNode`): name (13/16, up to 2 lines) on top; then, on a gene the player could get, its **mark** (11/14); bottom row: status left (11/14), trait icon 14 + level right. Padding 5 above and below (6 from 400 high). The chip of a parent in another tree sits on its top edge, never wider than the node (on a good pick, 20 less, clear of its disc): a longer name is cut with «…» and is whole in the pane.
+- **Node** (`GeneNode`): name (13/16, up to 2 lines) on top; then, on a gene the player could get, its **mark** (11/14); bottom row: status left (11/14), trait icon 14 + level right. Padding 5 above and below (6 from 400 high). The chip of a parent in another tree (11/12, 14 high) sits over its top edge, 2 clear of the card above, never wider than the node (on a good pick, 20 less, clear of its disc): a longer name is cut with «…» and is whole in the pane. The node's name starts under it. Its touch area goes 8 on at the sides and below, never up: the card above takes its own taps to its edge.
 
   | State | Look | Status |
   |---|---|---|
@@ -398,35 +398,35 @@ One scrolling page, no detents: what matters most is on the first screenful.
 
   | | When | Icon | Text |
   |---|---|---|---|
-  | 1 | It brings the next stage closer (`society.requirement`) | society, `accent` | `geneMarkStage`; short, `geneMarkStageShort` |
+  | 1 | It brings the next stage closer (`society.requirement`), before the stage would come without it and before the era ends | society, `accent` | `geneMarkStage`; short, `geneMarkStageShort` |
   | 2 | It helps some population now, and no fewer than it hurts | ▲ `accent` | `genePreviewHelps` |
-  | 3 | It opens regions (`opens`) | world, `accent` | `geneMarkOpens`: how many; short, `geneMarkOpensShort` |
-  | 4 | It helps some population in the event that is coming (`during`), and no fewer than it hurts | the event's, `accent` | `geneMarkSoon` |
+  | 3 | In the event that is coming (`during`) it helps more populations than now, or no fewer than it hurts | the event's, `accent` | `geneMarkSoon` |
+  | 4 | It opens regions (`opens`) | world, `accent` | `geneMarkOpens`: how many; short, `geneMarkOpensShort` |
   | 5 | It hurts some population now | ▼ `danger` | `genePreviewHurts` |
   | 6 | None of them | ● `textSecondary` | `geneMarkSame` |
 
   - **The price is never hidden:** when marks 1 to 4 also hurt someone now, «▼ 2» (`danger`, 2 between them) follows the text, 4 after it. When mark 5 also helps someone, «▲ 1».
-  - **What doesn't fit** in the node's width shrinks by up to a tenth. If that isn't enough, marks 1 and 3 take their short text («Etapa ▼ 2», «Abre 3 ▼ 1»), and the others shrink as they need. Its icon and «▼ 2» always stay. The pane and the list always have the long one.
+  - **What doesn't fit** in the node's width shrinks by up to a tenth. If that isn't enough, marks 1 and 4 take their short text («Etapa ▼ 2», «Abre 3 ▼ 1»), and the others shrink as they need. Its icon and «▼ 2» always stay. The list always has the long one, and there the only region a gene opens has its name (`geneMarkOpensOne`).
 - **Best picks:** at most three over the three trees, chosen by the rule in the spec ([[gene-trees-ui]], «The best picks»). A pick has the state above. Each tab whose tree has one shows a bookmark 14, `accent`, hanging from its top edge, 5 from its right one (9 from 740 wide), over the tab's padding: tabs don't change width.
 - **Pane** (`surface`, scrolls; action pinned):
-  1. Name (`headline`); on a best pick, under it, bookmark 13 + `genePick` (`caption` semibold, `accent`) · 2. effects card (icon + signed text, whose number never goes alone to the next line; before a modifier, ▲ in `accent` when it is good news and ▼ in `danger` when it is bad, none for migration; food need secondary) · 3. **the regions it opens**, if any: world icon 14 + `geneOpensIn` with their names (`caption` semibold, `accent`) · then **fit now:** ▲ Helps 3 · ● No change 1 · ▼ Hurts 0 (12, semibold; a count of 0 in `textSecondary`, so what is true stands out); tapping it opens the names of the regions under it; a second row, «During Long Winter», with the counts under the climate that is coming, if they differ (CR-13); and under them what the gene does for the society: its icon and at most two facts (CR-09). For a gene the next stage needs, those facts go over «fit now» · 4. event line when a climate event is warned («Ready before Long Winter starts») · 5. **Good when**, **Bad when** · 6. permanent line (combinations) · 7. flavor (italic) last.
+  1. Name (`headline`), with × (48) at its right, which goes back to what shows with nothing selected; on a best pick, under the name, bookmark 13 + when it pays (`caption` semibold, `accent`): `genePick`, `genePickEvent` or, while it can't be paid for, `genePickSave`, as on the list · 2. effects card (icon + signed text, whose number never goes alone to the next line; before a modifier, ▲ in `accent` when it is good news and ▼ in `danger` when it is bad, none for migration; food need secondary) · 3. **the regions it opens**, if any: world icon 14 + `geneOpensIn` with their names (`caption` semibold, `accent`) · then **fit now:** ▲ Helps 3 · ● No change 1 · ▼ Hurts 0 (12, semibold; a count of 0 in `textSecondary`, so what is true stands out); tapping it opens the names of the regions under it; a second row, «During Long Winter», with the counts under the climate that is coming, if they differ (CR-13); and under them what the gene does for the society: its icon and at most two facts (CR-09). For a gene the next stage needs, those facts go over «fit now» · 4. event line when a climate event is warned («Ready before Long Winter starts») · 5. **Good when**, **Bad when** · 6. permanent line (combinations) · 7. flavor (italic) last.
   - **Action, by state:** affordable → primary, two lines: `geneDevelop` + «Ready in 1.0 epochs» (11). Not possible → the same button disabled, its label is the reason. Developing or dropping → 6 pt progress bar + «Ready in 0.4 epochs», no button. Developed → secondary `geneDrop`; required by another → `geneRequiredBy` as text. Unknown → «Not found yet» + one line on how genes are revealed.
   - After Develop the player **stays here**: the node's ring starts, the pane shows the progress, EP drop, `hapticLight`.
 - **Nothing selected** (on opening): the pane starts with the advice, then **Your species** (`headline`, 12 above): origin and ability, the 8 traits with pips, upkeep, EP income. Tapping empty tree space returns to it. The advice is one of these:
 
   | When | What shows |
   |---|---|
-  | There are picks | Bookmark 16 + `genesPicks` (`headline`); a row per pick, 6 apart; `genesPicksNote` (`caption`, secondary) |
-  | There are picks and none can be paid for yet | The same with `genesPicksSave` as heading. While no gene at all can be paid for, also `genesNextAffordable`, over the note |
-  | There are genes to get and no pick | `genesNone` (`headline`) and `genesNoneBody` (`label`): saving is a move too |
+  | There are picks | Bookmark 16 + when the first ones pay (`headline`); a row per pick, 6 apart; `genesPicksNote` (`caption`, secondary). When they pay: `genesPicks`, those that can be developed and pay now; `genePickEvent`, those for the event that is coming; `genePickSave`, those that can't be paid for yet. Each one after the first is a pane heading over its rows |
+  | No gene at all can be paid for yet | The same, with `genesNextAffordable` over the note |
+  | There are genes to get and no pick | Heading (`headline`) and one line that says why (`label`, secondary), the first that is true: none would be ready before the era ends (`genesNone`, `genesNoneEraEnds`); the species shrinks (`genesNone`, `genesNoneCollapse`); it is a civilization (`genesNoneCivilization`, `genesNoneCivilizationBody`); each would hurt more than it gives today (`genesNone`, `genesNoneCosts`) |
   | Both slots busy | `genesSlotsBusy`, as today. No picks: nothing can start |
   | No gene left to get | Nothing: the pane starts with the species |
 
-  **Pick row:** the row of «What can help» (§6.7): `surfaceRaised`, radius 12, 48 high, padding 10; trait icon 20 in `accent` (genes icon for a combination), 10, the gene in `bodyStrong` over its mark and its price (`accent` semibold if it can be paid for, secondary if not; they wrap if they must), chevron 16. Tap → its tree, with the gene selected.
+  **Pick row:** the row of «What can help» (§6.7): `surfaceRaised`, radius 12, 48 high, padding 10; trait icon 20 in `accent` (genes icon for a combination), 10, the gene in `bodyStrong` over its mark and its price (`accent` semibold if it can be paid for, secondary if not; they wrap if they must), chevron 16. Tap → its tree, with the gene selected and its card whole in view: the tree scrolls to it (medium; at once with reduce motion). So does a chip and «See genes».
 - **What the marks mean** (from «?» in the strip): the same pane, one row per mark, 12 apart: the mark as the tree draws it, in a 24 box, 12, then its text (`label`). Marks: a dashed 20×16 frame with «?»; lock 16; the ring, 20, at 60%; ✓ 16 in `accent`; a double 20×16 frame; the bookmark disc, 20; and the icons of the marks: society, world, the Warm Pulse's (for any event that is coming) and ▼, 16.
 - «See genes» on a card opens the right tree with the first useful gene selected.
-- **Large text:** nodes follow text up to 130%. They keep their width and grow in height, to 91 at 130%: at 667×375 the fourth row then shows only its top, which says that the tree scrolls. Names shrink rather than break a word. The pane goes to 200%; a heading of two lines keeps its bookmark on the first, and a pick row grows as its name or price wrap.
-- **Reader:** back, title, slots, tabs, EP; tabs say their picks («Mind, 2 good picks»); nodes by row then column («Thrift Cells, Efficiency level 2, good pick now, helps 3 of your populations, hurts 1, 92 EP, you can develop it, needs Slow Burn»); then the pane. Focus moves to the pane's name when a node is activated.
+- **Large text:** nodes follow text up to 130%. They keep their width and grow in height, to 91 at 130%: at 667×375 the fourth row then shows only its top, which says that the tree scrolls. Names shrink rather than break a word or lose their end. The pane goes to 200%; a heading of two lines keeps its bookmark on the first, and a pick row grows as its name or price wrap.
+- **Reader:** back, title, slots, tabs, EP; tabs say their picks («Mind, 2 good picks»); nodes by row then column («Thrift Cells, Efficiency level 2, good pick now (or «worth saving for», or «good for the Long Winter»), helps 3 of your populations, hurts 1, 92 EP, you can develop it, needs Slow Burn»); then the pane. Focus moves to the pane's name when a node is activated.
 
 ### 6.7 World panel and Species panel
 
@@ -824,6 +824,8 @@ No longer used: `dockLog`, `a11yLogBadge`, `a11yOriginPager`, `genesYourSpecies`
 | LX-38 | On the best start land, «Good first start» takes the place of «Fits well» | Three lines went over the coast at 667×375 and, with text at 130%, over the next land's name. Two lines everywhere also compare better; the panel says the fit |
 | LX-39 | From 115% text, the origins' lines lose their icon, not their size | With it, Spanish at 130% took three lines and the cards scrolled: the four beginnings no longer fitted in one look |
 | LX-40 | A mark that doesn't fit takes a shorter text before it shrinks more than a tenth | At 8 pt, «▼ 2» was there but couldn't be read, and it is the price of the advice |
+| LX-41 | The gene for the event that is coming has its own heading on the list, last | It saves people but delays the next stage: two headings make it a choice, where one order would decide for the player |
+| LX-42 | With no good pick, the pane says why | «Nothing helps» beside a card that says «Helps 1» or «Next stage» reads as a mistake, and praising saving in a collapse, as mockery |
 
 ## 12. How to test
 

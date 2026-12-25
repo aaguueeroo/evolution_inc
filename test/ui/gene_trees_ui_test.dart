@@ -6,11 +6,14 @@ import 'package:evolution_inc/theme/tokens.dart';
 import 'package:evolution_inc/ui/play/gene_pane.dart';
 import 'package:evolution_inc/ui/play/gene_tree.dart';
 import 'package:evolution_inc/ui/screens/genes_screen.dart';
+import 'package:evolution_inc/ui/widgets/buttons.dart';
+import 'package:evolution_inc/ui/widgets/gene_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'game_harness.dart';
+import 'screen_harness.dart';
 import 'test_app.dart';
 
 void main() {
@@ -212,6 +215,9 @@ void main() {
             expect(r.right, lessThanOrEqualTo(pane), reason: '${chip.widget}');
             final nodes = [for (final n in find.byType(GeneNode).evaluate()) tester.getRect(find.byWidget(n.widget))];
             expect(nodes.where((n) => n.left <= r.left && r.right <= n.right && n.top <= r.bottom && r.top <= n.top), hasLength(1), reason: '${chip.widget}');
+            // It takes no taps of the card above.
+            final touch = tester.getRect(find.ancestor(of: find.byWidget(chip.widget), matching: find.byType(GestureDetector)).first);
+            expect(nodes.where((n) => n.overlaps(touch)), hasLength(1), reason: '${chip.widget}');
           }
           for (final g in genes.where((g) => g.tree == tree.id)) {
             // Its name, with no word broken in two.
@@ -234,7 +240,7 @@ void main() {
             expect(tester.takeException(), isNull, reason: g.id.value);
             // Its action is whole and in reach, with two lines at least to
             // read above it.
-            final button = find.descendant(of: find.byType(GenePane), matching: find.bySubtype<ButtonStyleButton>());
+            final button = find.descendant(of: find.byType(GenePane), matching: find.byWidgetPredicate((w) => w is PrimaryButton || w is SecondaryButton));
             if (button.evaluate().isNotEmpty) {
               expect(tester.getRect(button).bottom, lessThanOrEqualTo(size.height - insets.bottom), reason: g.id.value);
               expect(button.hitTestable(), findsOneWidget, reason: g.id.value);
@@ -246,6 +252,56 @@ void main() {
       });
     }
   }
+
+  testWidgets('a gene chosen from outside the tree is whole in view, with its chip', (tester) async {
+    // At large text the fourth row starts below the screen.
+    final (s, _) = await pumpGame(tester, settings: played, textScale: 1.3, origin: const OriginId('earth'), home: const RegionId('folded_ridges'));
+    debugStateOf(s.controller.simulation!).playerSpecies.populations.first.size *= 40; // it goes hungry
+    setEp(s.controller, 1000);
+    s.controller.advance(2);
+    await tester.pump();
+    await openGenes(tester);
+    Rect node(String name) => tester.getRect(find.widgetWithText(GeneNode, name));
+    expect(node('Slow Burn').bottom, greaterThan(smallPhone.height));
+    await tester.tap(find.descendant(of: find.byType(GenesSpeciesPane), matching: find.text('Slow Burn')));
+    await tester.pumpAndSettle();
+    expect(node('Slow Burn').bottom, lessThanOrEqualTo(smallPhone.height));
+    // The way back to the list.
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GenesSpeciesPane), findsOneWidget);
+  });
+
+  testWidgets('a gene\'s name is whole on any card, and none of its words breaks', (tester) async {
+    final genes = testContent.genes;
+    for (final (language, scale) in [('en', 1.0), ('es', 1.0), ('en', 1.3), ('es', 1.3)]) {
+      for (var node = AppSize.geneNodeMinWidth; node <= AppSize.geneNodeMaxWidth; node += 5) {
+        // A card's padding and border, and the room for a good pick's disc.
+        final width = node - 2 * (AppSpace.s + 1.5) - 10;
+        await pumpScreen(
+          tester,
+          SingleChildScrollView(
+            child: Column(
+              children: [
+                for (final g in genes)
+                  SizedBox(width: width, height: 2 * 16 * scale, child: GeneName(g.name.inLanguage(language), style: AppType.nodeName)),
+              ],
+            ),
+          ),
+          phone: (size: smallPhone, insets: EdgeInsets.zero, language: language, textScale: scale),
+        );
+        for (final g in genes) {
+          final text = g.name.inLanguage(language);
+          final name = tester.renderObject<RenderParagraph>(find.descendant(of: find.text(text), matching: find.byType(RichText)));
+          expect(name.didExceedMaxLines, isFalse, reason: '$text, $width, $scale');
+          for (final word in RegExp(r'\S+').allMatches(text)) {
+            final lines = name.getBoxesForSelection(TextSelection(baseOffset: word.start, extentOffset: word.end)).map((b) => b.top);
+            expect(lines.toSet(), hasLength(1), reason: '$text, $width, $scale');
+          }
+        }
+      }
+    }
+  });
 
   testWidgets('the Species panel opens from the strip with traits, upkeep and income', (tester) async {
     final (s, _) = await pumpGame(tester, settings: played);

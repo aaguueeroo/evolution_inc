@@ -14,11 +14,12 @@ enum GeneMarkKind {
   /// It helps some population now, and no fewer than it hurts.
   helps,
 
+  /// It readies the species for the event that is coming: it will help more
+  /// populations in it than now.
+  soon,
+
   /// It opens regions.
   opens,
-
-  /// The same as [helps], in the event that is coming.
-  soon,
 
   /// It hurts some population now.
   hurts,
@@ -50,27 +51,51 @@ final class GeneMark {
 }
 
 /// What [g] would do now; null for one the player couldn't get yet.
-GeneMark? geneMark(GeneView g) {
+GeneMark? geneMark(GeneView g, Snapshot s) {
   final p = g.preview;
   if (p == null || !withinReach(g)) return null;
-  final during = p.during;
-  return switch (g.society.requirement) {
-    _? => GeneMark(GeneMarkKind.stage, alsoHurts: p.hurt),
-    null when _helps(p) => GeneMark(GeneMarkKind.helps, count: p.helped, alsoHurts: p.hurt),
-    null when p.opens.isNotEmpty => GeneMark(GeneMarkKind.opens, count: p.opens.length, regions: p.opens, alsoHurts: p.hurt),
-    null when during != null && _helps(during.preview) =>
-      GeneMark(GeneMarkKind.soon, count: during.preview.helped, event: during.event, alsoHurts: p.hurt),
-    null when p.hurt > 0 => GeneMark(GeneMarkKind.hurts, count: p.hurt, alsoHelps: p.helped),
-    null => const GeneMark(GeneMarkKind.same),
-  };
+  if (_bringsStage(g, s)) return GeneMark(GeneMarkKind.stage, alsoHurts: p.hurt);
+  if (helpsMost(p)) return GeneMark(GeneMarkKind.helps, count: p.helped, alsoHurts: p.hurt);
+  if (p.during case (:final event, :final preview) when helpsMost(preview) || _readies(g)) {
+    return GeneMark(GeneMarkKind.soon, count: preview.helped, event: event, alsoHurts: p.hurt);
+  }
+  if (p.opens.isNotEmpty) return GeneMark(GeneMarkKind.opens, count: p.opens.length, regions: p.opens, alsoHurts: p.hurt);
+  return p.hurt > 0 ? GeneMark(GeneMarkKind.hurts, count: p.hurt, alsoHelps: p.helped) : const GeneMark(GeneMarkKind.same);
 }
 
-bool _helps(GenePreview p) => p.helped > 0 && p.helped >= p.hurt;
+/// The next stage asks for it, and it would come before the stage does without
+/// it, and before the era ends.
+bool _bringsStage(GeneView g, Snapshot s) {
+  final without = s.society?.knowledgeTicksLeft;
+  return g.society.requirement != null && readyInEra(g, s) && (without == null || g.devTicks! < without);
+}
+
+/// The event that is coming raises the number of populations it helps.
+bool _readies(GeneView g) => _ahead(g).helped > g.preview!.helped;
+
+/// What a good pick is good for, in the order of the list.
+enum PickKind {
+  /// It can be developed now, and pays now.
+  now,
+
+  /// It pays in the event that is coming, not before.
+  event,
+
+  /// It would pay now, and lacks EP.
+  saving,
+}
+
+typedef GenePick = ({GeneView gene, PickKind kind});
+
+extension GenePicks on List<GenePick> {
+  /// [gene] as a pick; null when it isn't one.
+  GenePick? of(GeneId gene) => where((p) => p.gene.id == gene).firstOrNull;
+}
 
 /// Why a gene is a good pick, the most important first.
-enum _Reason { collapse, stage, helps, opens }
+enum _Reason { collapse, stage, helps, opens, event }
 
-typedef _Pick = ({GeneView gene, _Reason reason, int place});
+typedef _Candidate = ({GeneView gene, _Reason reason, int place});
 
 const _most = 3, _mostPerReason = 2;
 
@@ -78,39 +103,80 @@ const _most = 3, _mostPerReason = 2;
 /// glance, and two for the same reason, so that aiming for the next stage
 /// never hides what keeps the species alive. Those that can be developed now
 /// go first: a player who saves for the first of the list, however important,
-/// lets the species shrink meanwhile. [decline]: while the species collapses.
-List<GeneId> bestPicks(Snapshot s, ContentCatalog content, {Decline? decline}) {
+/// lets the species shrink meanwhile. If none of them readies the species for
+/// the event that is coming, the last place is for the gene that does it best:
+/// it saves people, but whoever always puts it before the next stage reaches
+/// Civilization less often. [decline]: while the species collapses.
+List<GenePick> bestPicks(Snapshot s, ContentCatalog content, {Decline? decline}) {
   final against = decline == null ? const <GeneId>[] : [for (final g in genesAgainst(decline.cause, s, content)) g.id];
-  final candidates = <_Pick>[
-    for (final (i, g) in s.genes.indexed)
-      if (withinReach(g) && g.blockedBy != RejectionReason.noFreeSlot)
-        if (_reason(g, s, against, collapses: decline != null) case final reason?) (gene: g, reason: reason, place: i),
-  ]..sort((a, b) => _compare([
+  final found = <_Candidate>[], readying = <_Candidate>[];
+  for (final (place, gene) in s.genes.indexed) {
+    if (!_startable(gene) || !readyInEra(gene, s)) continue;
+    if (_reason(gene, s, against, collapses: decline != null) case final reason?) found.add((gene: gene, reason: reason, place: place));
+    if (_readies(gene)) readying.add((gene: gene, reason: _Reason.event, place: place));
+  }
+  int rank(_Candidate a, _Candidate b) => _compare([
         (a.reason.index, b.reason.index),
         ..._within(a.reason, a.gene, b.gene, against),
-        (_wait(a), _wait(b)),
+        (_wait(a.gene), _wait(b.gene)),
         (a.gene.cost!, b.gene.cost!),
         (a.place, b.place),
-      ]));
-  final picks = <_Pick>[];
-  for (final c in candidates) {
-    if (picks.length < _most && picks.where((p) => p.reason == c.reason).length < _mostPerReason) picks.add(c);
+      ]);
+  final best = <_Candidate>[], taken = <_Reason, int>{};
+  for (final c in found..sort(rank)) {
+    if (best.length == _most || (taken[c.reason] ?? 0) == _mostPerReason) continue;
+    best.add(c);
+    taken.update(c.reason, (n) => n + 1, ifAbsent: () => 1);
   }
+  final ready = best.any((c) => _readies(c.gene)) ? null : (readying..sort(rank)).firstOrNull;
+  if (ready != null && best.length == _most) best.removeLast();
   return [
-    for (final wait in const [0, 1])
-      for (final p in picks)
-        if (_wait(p) == wait) p.gene.id,
+    for (final kind in PickKind.values)
+      for (final c in best)
+        if (_kind(c) == kind) (gene: c.gene, kind: kind),
+    if (ready != null) (gene: ready.gene, kind: PickKind.event),
   ];
 }
 
+PickKind _kind(_Candidate c) => !c.gene.affordable
+    ? PickKind.saving
+    : (c.reason == _Reason.helps && !helpsMost(c.gene.preview!) ? PickKind.event : PickKind.now);
+
+/// Why there is no good pick; the first that is true.
+enum NoPick {
+  /// None would be ready before the era ends.
+  eraEnds,
+
+  /// The species collapses, and none helps with that.
+  collapse,
+
+  /// The species is a civilization, and none helps it today.
+  civilization,
+
+  /// Each would hurt more than it gives today.
+  costs,
+}
+
+/// Why [bestPicks] has none; null when the player couldn't start one anyway.
+NoPick? noPick(Snapshot s, {Decline? decline}) {
+  final found = s.genes.where(_startable);
+  if (found.isEmpty) return null;
+  if (!found.any((g) => readyInEra(g, s))) return NoPick.eraEnds;
+  if (decline != null) return NoPick.collapse;
+  return s.stage == Stage.civilization ? NoPick.civilization : NoPick.costs;
+}
+
+/// It waits for nothing, or only for EP.
+bool _startable(GeneView g) => withinReach(g) && g.blockedBy != RejectionReason.noFreeSlot;
+
 /// 0: it can be developed now. 1: it lacks EP.
-int _wait(_Pick p) => p.gene.affordable ? 0 : 1;
+int _wait(GeneView g) => g.affordable ? 0 : 1;
 
 _Reason? _reason(GeneView g, Snapshot s, List<GeneId> against, {required bool collapses}) {
   if (against.contains(g.id)) return _Reason.collapse;
-  if (!collapses && g.society.requirement != null) return _Reason.stage;
+  if (!collapses && _bringsStage(g, s)) return _Reason.stage;
   final p = _ahead(g);
-  if (_helps(p)) return _Reason.helps;
+  if (helpsMost(p)) return _Reason.helps;
   // From a society on, spreading costs cohesion.
   final opens = _lasting(g).length;
   return s.stage.index < Stage.society.index && opens > 0 && opens >= p.hurt ? _Reason.opens : null;
@@ -130,7 +196,7 @@ List<(num, num)> _within(_Reason reason, GeneView a, GeneView b, List<GeneId> ag
   return switch (reason) {
     _Reason.collapse => [(against.indexOf(a.id), against.indexOf(b.id))],
     _Reason.stage => [(trait(a), trait(b)), (a.preview!.hurt, b.preview!.hurt)],
-    _Reason.helps => [(p.hurt - p.helped, q.hurt - q.helped)],
+    _Reason.helps || _Reason.event => [(p.hurt - p.helped, q.hurt - q.helped)],
     _Reason.opens => [(-_lasting(a).length, -_lasting(b).length), (p.hurt, q.hurt)],
   };
 }

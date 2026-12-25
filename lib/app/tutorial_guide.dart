@@ -92,10 +92,7 @@ final class TutorialGuide {
 
   /// The Genes beat sends the player to develop one: not while the screen it
   /// opens says that nothing helps, or that it is worth saving.
-  bool _goodPickNow(Snapshot s) {
-    final picks = bestPicks(s, _content);
-    return s.genes.any((g) => g.affordable && picks.contains(g.id));
-  }
+  bool _goodPickNow(Snapshot s) => bestPicks(s, _content).any((p) => p.gene.affordable);
 
   void _take(TutorialBeat beat) {
     _waiting.remove(beat);

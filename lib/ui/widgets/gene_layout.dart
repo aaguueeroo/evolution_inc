@@ -305,7 +305,7 @@ final class _DashedBorder extends CustomPainter {
 }
 
 /// A gene's name in its node; it shrinks rather than break a word that is
-/// wider than the node.
+/// wider than the node, or lose its end.
 final class GeneName extends StatelessWidget {
   const GeneName(this.text, {super.key, required this.style, this.maxLines = 2});
 
@@ -313,17 +313,20 @@ final class GeneName extends StatelessWidget {
   final TextStyle style;
   final int maxLines;
 
+  /// Smaller than this it couldn't be read.
+  static const _least = 0.7;
+  static const _step = 0.03;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, box) {
           // Text doesn't shrink quite evenly: a point to spare.
-          final fits = math.min(1.0, (box.maxWidth - 1) / longestWordWidth(context, text, style));
-          return Text(
-            text,
-            maxLines: maxLines,
-            overflow: TextOverflow.ellipsis,
-            style: style.copyWith(fontSize: style.fontSize! * fits),
-          );
+          var scale = math.min(1.0, (box.maxWidth - 1) / longestWordWidth(context, text, style));
+          TextStyle at(double scale) => style.copyWith(fontSize: style.fontSize! * scale);
+          while (scale > _least && !textFits(context, text, at(scale), box, maxLines: maxLines)) {
+            scale -= _step;
+          }
+          return Text(text, maxLines: maxLines, overflow: TextOverflow.ellipsis, style: at(scale));
         },
       );
 }

@@ -2610,6 +2610,12 @@ abstract class AppLocalizations {
   /// **'{n, plural, one{Opens 1 region} other{Opens {n} regions}}'**
   String geneMarkOpens(int n);
 
+  /// No description provided for @geneMarkOpensOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {region}'**
+  String geneMarkOpensOne(String region);
+
   /// No description provided for @geneMarkOpensShort.
   ///
   /// In en, this message translates to:
@@ -2670,11 +2676,35 @@ abstract class AppLocalizations {
   /// **'Good pick now'**
   String get genePick;
 
+  /// No description provided for @genePickSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Worth saving for'**
+  String get genePickSave;
+
+  /// No description provided for @genePickEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Good for {event}'**
+  String genePickEvent(String event);
+
   /// No description provided for @a11yGenePick.
   ///
   /// In en, this message translates to:
   /// **'good pick now'**
   String get a11yGenePick;
+
+  /// No description provided for @a11yGenePickSave.
+  ///
+  /// In en, this message translates to:
+  /// **'worth saving for'**
+  String get a11yGenePickSave;
+
+  /// No description provided for @a11yGenePickEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'good for {event}'**
+  String a11yGenePickEvent(String event);
 
   /// No description provided for @geneOpensIn.
   ///
@@ -2688,12 +2718,6 @@ abstract class AppLocalizations {
   /// **'Good picks now'**
   String get genesPicks;
 
-  /// No description provided for @genesPicksSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Worth saving for'**
-  String get genesPicksSave;
-
   /// No description provided for @genesPicksNote.
   ///
   /// In en, this message translates to:
@@ -2703,14 +2727,38 @@ abstract class AppLocalizations {
   /// No description provided for @genesNone.
   ///
   /// In en, this message translates to:
-  /// **'Nothing helps right now'**
+  /// **'No good pick right now'**
   String get genesNone;
 
-  /// No description provided for @genesNoneBody.
+  /// No description provided for @genesNoneCosts.
   ///
   /// In en, this message translates to:
-  /// **'Keeping your EP is a good move too: what helps changes with the climate and with where you live.'**
-  String get genesNoneBody;
+  /// **'Today every gene would cost more than it gives. Keep your EP: what helps changes with the climate.'**
+  String get genesNoneCosts;
+
+  /// No description provided for @genesNoneCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'While your species shrinks, recovering comes first, and no new gene helps with that now.'**
+  String get genesNoneCollapse;
+
+  /// No description provided for @genesNoneEraEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'The era will end before a new gene is ready.'**
+  String get genesNoneEraEnds;
+
+  /// No description provided for @genesNoneCivilization.
+  ///
+  /// In en, this message translates to:
+  /// **'You have what you need'**
+  String get genesNoneCivilization;
+
+  /// No description provided for @genesNoneCivilizationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your species is a civilization. From here on, EP are only for the next climate shift.'**
+  String get genesNoneCivilizationBody;
 
   /// No description provided for @a11yGenesTree.
   ///

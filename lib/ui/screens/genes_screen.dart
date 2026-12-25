@@ -70,7 +70,8 @@ final class _GenesScreenState extends State<GenesScreen> {
             if (snap == null) return const SizedBox.shrink();
             // A gene of another tree may still be hidden.
             final gene = snap.genes.where((g) => g.id == _gene && g.display != GeneDisplay.hidden).firstOrNull?.id;
-            final picks = bestPicks(snap, _content, decline: context.services.controller.decline.current);
+            final decline = context.services.controller.decline.current;
+            final picks = bestPicks(snap, _content, decline: decline);
             return Column(
               children: [
                 _Strip(
@@ -101,8 +102,20 @@ final class _GenesScreenState extends State<GenesScreen> {
                         pane: _legend
                             ? GenesLegendPane(key: const ValueKey(true), onClose: () => setState(() => _legend = false))
                             : (gene == null
-                                ? GenesSpeciesPane(key: const ValueKey(false), snapshot: snap, picks: picks, onGene: _select)
-                                : GenePane(key: ValueKey(gene), id: gene, snapshot: snap, advised: picks.contains(gene))),
+                                ? GenesSpeciesPane(
+                                    key: const ValueKey(false),
+                                    snapshot: snap,
+                                    picks: picks,
+                                    noPick: picks.isEmpty ? noPick(snap, decline: decline) : null,
+                                    onGene: _select,
+                                  )
+                                : GenePane(
+                                    key: ValueKey(gene),
+                                    id: gene,
+                                    snapshot: snap,
+                                    pick: picks.of(gene),
+                                    onClose: () => setState(() => _gene = null),
+                                  )),
                       ),
                     ],
                   ),
@@ -127,7 +140,7 @@ final class _Strip extends StatelessWidget {
   });
 
   final Snapshot snapshot;
-  final List<GeneId> picks;
+  final List<GenePick> picks;
   final TreeId tree;
   final ValueChanged<TreeId> onTree;
   final bool legend;
@@ -169,7 +182,7 @@ final class _Strip extends StatelessWidget {
               padding: frame.wide ? AppSpace.xl : AppSpace.m,
               tabs: [
                 for (final t in content.trees)
-                  if (picks.where((id) => content.geneById[id]!.tree == t.id).length case final n)
+                  if (picks.where((p) => content.geneById[p.gene.id]!.tree == t.id).length case final n)
                     SegmentTab(
                       t.id,
                       context.tr(t.name),

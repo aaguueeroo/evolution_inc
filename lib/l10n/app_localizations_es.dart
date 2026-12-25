@@ -1760,6 +1760,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String geneMarkOpensOne(String region) {
+    return 'Abre $region';
+  }
+
+  @override
   String geneMarkOpensShort(int n) {
     return 'Abre $n';
   }
@@ -1814,7 +1819,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get genePick => 'Buena opción ahora';
 
   @override
+  String get genePickSave => 'Vale la pena ahorrar';
+
+  @override
+  String genePickEvent(String event) {
+    return 'Bueno para $event';
+  }
+
+  @override
   String get a11yGenePick => 'buena opción ahora';
+
+  @override
+  String get a11yGenePickSave => 'vale la pena ahorrar';
+
+  @override
+  String a11yGenePickEvent(String event) {
+    return 'bueno para $event';
+  }
 
   @override
   String geneOpensIn(String regions) {
@@ -1825,18 +1846,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get genesPicks => 'Buenas opciones';
 
   @override
-  String get genesPicksSave => 'Vale la pena ahorrar';
-
-  @override
   String get genesPicksNote =>
       'Consejo para el mundo tal como está. Cada gen gasta alimento en todas partes y encarece los siguientes.';
 
   @override
-  String get genesNone => 'Ahora mismo nada ayuda';
+  String get genesNone => 'Ahora no hay buena opción';
 
   @override
-  String get genesNoneBody =>
-      'Guardar los PE también es buena jugada: lo que ayuda depende del clima y de dónde vives.';
+  String get genesNoneCosts =>
+      'Hoy cualquier gen costaría más de lo que da. Guarda los PE: lo que ayuda cambia con el clima.';
+
+  @override
+  String get genesNoneCollapse =>
+      'Mientras tu especie se reduce, lo primero es recuperarla, y ningún gen nuevo ayuda ahora con eso.';
+
+  @override
+  String get genesNoneEraEnds =>
+      'La era terminará antes de que un gen nuevo esté listo.';
+
+  @override
+  String get genesNoneCivilization => 'Tienes lo que necesitas';
+
+  @override
+  String get genesNoneCivilizationBody =>
+      'Tu especie es una civilización. De aquí en adelante, los PE son solo para el próximo cambio de clima.';
 
   @override
   String a11yGenesTree(String tree, int n) {

@@ -3,17 +3,20 @@
 
 import 'package:evolution_inc/app/gene_advice.dart';
 import 'package:evolution_inc/sim/sim.dart';
+import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:evolution_inc/ui/play/gene_bits.dart';
 import 'package:evolution_inc/ui/play/gene_mark.dart';
 import 'package:evolution_inc/ui/play/gene_pane.dart';
 import 'package:evolution_inc/ui/play/gene_texts.dart';
 import 'package:evolution_inc/ui/play/gene_tree.dart';
+import 'package:evolution_inc/ui/play/help_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../app/gene_views.dart';
 import 'game_harness.dart';
 import 'screen_harness.dart';
+import 'test_app.dart';
 
 void main() {
   Future<void> openGenes(WidgetTester tester) async {
@@ -29,9 +32,11 @@ void main() {
     await openGenes(tester);
     expect(inPane(GenesSpeciesPane, 'Good picks now'), findsOneWidget);
     expect(find.bySemanticsLabel('Survival, 2 good picks'), findsOneWidget);
-    expect(find.bySemanticsLabel('Body'), findsOneWidget);
-    // Which land, only a label has the room to say.
-    const opens = 'could also live in Furnace Spires, 25 EP, you can develop it';
+    expect(find.bySemanticsLabel('Body, 1 good pick'), findsOneWidget);
+    // Each opens a land of its own, which the list names.
+    expect(find.text('\ufffc\u00a0Opens Furnace Spires ▼\u00a01', findRichText: true), findsOneWidget);
+    expect(find.text('\ufffc\u00a0Opens Pale Crown ▼\u00a01', findRichText: true), findsOneWidget);
+    const opens = 'could also live in Furnace Spires, hurts 1 of your populations, 25 EP, you can develop it';
     expect(find.bySemanticsLabel('Ember Skin, Heat resistance level 1, good pick now, $opens'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Slow Burn, Efficiency level 1, hurts 1 of your populations, 25 EP')), findsOneWidget);
 
@@ -43,28 +48,68 @@ void main() {
     await tester.pumpAndSettle();
     expect(inPane(GenePane, 'Good pick now'), findsNothing);
 
-    // The other one lacks EP now.
-    const empty = Offset(330, 100);
-    await tester.tapAt(empty);
+    // The others lack EP now, on the list, the cards and the pane.
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    expect(find.text('Worth saving for'), findsOneWidget);
+    expect(inPane(GenesSpeciesPane, 'Worth saving for'), findsOneWidget);
     expect(find.bySemanticsLabel('Survival, 1 good pick'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(RegExp('^Frost Lattice, Cold resistance level 1, worth saving for, ')));
+    await tester.pumpAndSettle();
+    expect(inPane(GenePane, 'Worth saving for'), findsOneWidget);
 
     // With both slots busy nothing can start.
     setEp(s.controller, 100);
     s.controller.submit(const BuyGene(GeneId('slow_burn')));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(find.text('Both slots are busy. A gene can start when one finishes.'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('good pick')), findsNothing);
     handle.dispose();
   });
 
-  testWidgets('with no good pick, saving is a move too', (tester) async {
-    await pumpGame(tester, settings: played, origin: const OriginId('fire'), home: const RegionId('cinder_terraces'));
+  testWidgets('in a collapse, first what answers it, and nothing for the next stage', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played);
+    final c = s.controller, state = debugStateOf(c.simulation!), perEpoch = s.content.balance.ticksPerEpoch;
+    c.advance(perEpoch * 2);
+    state.playerSpecies.populations.first.size *= 40; // far more than the land can feed
+    setEp(c, 1000);
+    c.advance(perEpoch + 1);
+    expect(state.stage, Stage.complexLife);
+    expect(c.decline.current, isNotNull);
     await openGenes(tester);
-    expect(inPane(GenesSpeciesPane, 'Nothing helps right now'), findsOneWidget);
-    expect(find.textContaining('Keeping your EP is a good move too'), findsOneWidget);
-    expect(find.byWidgetPredicate((w) => w is GeneNode && w.advised), findsNothing);
+    final rows = find.descendant(of: find.byType(GenesSpeciesPane), matching: find.byType(HelpRow));
+    expect(find.descendant(of: rows.first, matching: find.text('Slow Burn')), findsOneWidget);
+    expect(find.descendant(of: rows, matching: find.textContaining('Next stage', findRichText: true)), findsNothing);
+    expect(find.descendant(of: find.byType(GeneTree), matching: find.textContaining('Next stage', findRichText: true)), findsNothing);
+    await tester.tap(find.text('Mind'));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byType(GeneTree), matching: find.textContaining('Next stage', findRichText: true)), findsWidgets);
+  });
+
+  testWidgets('the genes of the list stand under when they pay; a warned event has its own', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played);
+    GeneView view(String id, {Counts at = (helps: 1, same: 0, hurts: 0, opens: 0), Counts? soon, RejectionReason? blockedBy}) =>
+        geneView(id, now: at, soon: soon, blockedBy: blockedBy);
+    final genes = [
+      view('slow_burn'),
+      view('ember_skin', blockedBy: RejectionReason.notEnoughEp),
+      view('frost_lattice', at: counts(hurts: 3), soon: counts(helps: 1, hurts: 2)),
+    ];
+    final snapshot = s.controller.snapshot.value!.withGenes(genes);
+    final picks = bestPicks(snapshot, testContent);
+    await pumpScreen(tester, Scaffold(body: GenesSpeciesPane(snapshot: snapshot, picks: picks, noPick: null, onGene: (_) {})), services: s);
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    final order = ['Good picks now', 'Slow Burn', 'Worth saving for', 'Ember Skin', 'Good for the Long Winter', 'Frost Lattice'].map(top).toList();
+    expect(order, [...order]..sort());
+  });
+
+  testWidgets('with no good pick, it says why', (tester) async {
+    // Water in Glare Flats needs nothing yet.
+    await pumpGame(tester, settings: played, home: const RegionId('glare_flats'));
+    await openGenes(tester);
+    expect(inPane(GenesSpeciesPane, 'No good pick right now'), findsOneWidget);
+    expect(find.textContaining('Keep your EP'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is GeneNode && w.pick != null), findsNothing);
   });
 
   testWidgets('a mark without the room gives way in steps: a little smaller, in fewer words, smaller; how many it hurts stays', (tester) async {

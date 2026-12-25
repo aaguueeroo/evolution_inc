@@ -1817,6 +1817,14 @@
       }
     }
   },
+  "geneMarkOpensOne": "Opens {region}",
+  "@geneMarkOpensOne": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
   "geneMarkOpensShort": "Opens {n}",
   "@geneMarkOpensShort": {
     "placeholders": {
@@ -1872,7 +1880,25 @@
   },
   "a11yGeneMarkSame": "changes nothing now",
   "genePick": "Good pick now",
+  "genePickSave": "Worth saving for",
+  "genePickEvent": "Good for {event}",
+  "@genePickEvent": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
   "a11yGenePick": "good pick now",
+  "a11yGenePickSave": "worth saving for",
+  "a11yGenePickEvent": "good for {event}",
+  "@a11yGenePickEvent": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
   "geneOpensIn": "Could also live in: {regions}",
   "@geneOpensIn": {
     "placeholders": {
@@ -1882,10 +1908,13 @@
     }
   },
   "genesPicks": "Good picks now",
-  "genesPicksSave": "Worth saving for",
   "genesPicksNote": "Advice for the world as it is now. Every gene costs food everywhere and makes the next ones cost more.",
-  "genesNone": "Nothing helps right now",
-  "genesNoneBody": "Keeping your EP is a good move too: what helps changes with the climate and with where you live.",
+  "genesNone": "No good pick right now",
+  "genesNoneCosts": "Today every gene would cost more than it gives. Keep your EP: what helps changes with the climate.",
+  "genesNoneCollapse": "While your species shrinks, recovering comes first, and no new gene helps with that now.",
+  "genesNoneEraEnds": "The era will end before a new gene is ready.",
+  "genesNoneCivilization": "You have what you need",
+  "genesNoneCivilizationBody": "Your species is a civilization. From here on, EP are only for the next climate shift.",
   "a11yGenesTree": "{tree}{n, plural, =0{} one{, 1 good pick} other{, {n} good picks}}",
   "@a11yGenesTree": {
     "placeholders": {

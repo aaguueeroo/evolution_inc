@@ -6,8 +6,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../app/decline_advice.dart' show withinReach;
 import '../../app/gene_advice.dart';
+import '../../l10n/app_localizations.dart';
 import '../../sim/sim.dart';
 import '../../theme/advice_mark.dart';
 import '../../theme/icons.dart';
@@ -26,13 +26,14 @@ import 'species_panel.dart';
 
 /// One gene: what it does, when it pays, and the one thing to do with it now.
 final class GenePane extends StatelessWidget {
-  const GenePane({super.key, required this.id, required this.snapshot, required this.advised});
+  const GenePane({super.key, required this.id, required this.snapshot, required this.pick, required this.onClose});
 
   final GeneId id;
   final Snapshot snapshot;
 
-  /// A good pick now.
-  final bool advised;
+  /// If it is one of the good picks.
+  final GenePick? pick;
+  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +47,7 @@ final class GenePane extends StatelessWidget {
         title: l10n.geneUnknown,
         titleStyle: AppType.headline,
         takeFocus: true,
+        onClose: onClose,
         children: [Text(l10n.geneUnknownHelp, style: AppType.body)],
       );
     }
@@ -64,7 +66,8 @@ final class GenePane extends StatelessWidget {
       title: context.tr(gene.name),
       titleStyle: AppType.headline,
       takeFocus: true,
-      status: advised ? _GoodNews(mark: const AdviceMark(size: 13), text: l10n.genePick) : null,
+      onClose: onClose,
+      status: pick == null ? null : _GoodNews(mark: const AdviceMark(size: 13), text: texts.pick(pick!)),
       pinned: control == null && (large || notes.isEmpty)
           ? null
           : Column(
@@ -230,35 +233,45 @@ final class _GoodNews extends StatelessWidget {
       );
 }
 
-/// While no gene is selected: the good picks, or that nothing helps and saving
-/// is a move too; then the species as it is.
+/// While no gene is selected: the good picks, by when they pay, or why there
+/// is none; then the species as it is.
 final class GenesSpeciesPane extends StatelessWidget {
-  const GenesSpeciesPane({super.key, required this.snapshot, required this.picks, required this.onGene});
+  const GenesSpeciesPane({super.key, required this.snapshot, required this.picks, required this.noPick, required this.onGene});
 
   final Snapshot snapshot;
-  final List<GeneId> picks;
+  final List<GenePick> picks;
+
+  /// Why there are no [picks], if there is anything to say of it.
+  final NoPick? noPick;
   final ValueChanged<GeneId> onGene;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final texts = GeneTexts(context);
     final caption = AppType.caption.copyWith(color: AppColors.textSecondary);
-    final views = [for (final id in picks) snapshot.genes.firstWhere((g) => g.id == id)];
     final slotsBusy = GeneTexts.slotsUsed(snapshot) >= context.services.content.balance.devSlots;
     final next = _nextAffordable();
-    final (String, List<Widget>)? advice = views.isNotEmpty
+    String heading(GenePick p) => p.kind == PickKind.now ? l10n.genesPicks : texts.pick(p);
+    final (String, List<Widget>)? advice = picks.isNotEmpty
         ? (
-            views.any((g) => g.affordable) ? l10n.genesPicks : l10n.genesPicksSave,
+            heading(picks.first),
             [
-              for (final g in views)
-                Padding(padding: const EdgeInsets.only(bottom: _betweenPicks), child: _PickRow(gene: g, onTap: () => onGene(g.id))),
-              if (next != null) Text(l10n.genesNextAffordable(GeneTexts(context).names.formats.epochs(next)), style: caption),
+              for (final (i, p) in picks.indexed) ...[
+                if (i > 0 && p.kind != picks[i - 1].kind) PaneHeading(heading(p)),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: _betweenPicks),
+                  child: _PickRow(gene: p.gene, snapshot: snapshot, onTap: () => onGene(p.gene.id)),
+                ),
+              ],
+              if (next != null) Text(l10n.genesNextAffordable(texts.names.formats.epochs(next)), style: caption),
               Text(l10n.genesPicksNote, style: caption),
             ],
           )
-        : (!slotsBusy && snapshot.genes.any(withinReach)
-            ? (l10n.genesNone, [Text(l10n.genesNoneBody, style: AppType.label.copyWith(color: AppColors.textSecondary))])
-            : null);
+        : switch (_noPickTexts(l10n)) {
+            (final title, final body) => (title, [Text(body, style: AppType.label.copyWith(color: AppColors.textSecondary))]),
+            null => null,
+          };
     final species = [
       if (slotsBusy) ...[Text(l10n.genesSlotsBusy, style: caption), const SizedBox(height: AppSpace.m)],
       SpeciesDetails(snapshot: snapshot),
@@ -267,7 +280,7 @@ final class GenesSpeciesPane extends StatelessWidget {
     return ReadingPane(
       title: advice.$1,
       titleStyle: AppType.headline,
-      sign: views.isEmpty ? null : const AdviceMark(size: 16),
+      sign: picks.isEmpty ? null : const AdviceMark(size: 16),
       children: [
         ...advice.$2,
         const SizedBox(height: AppSpace.m),
@@ -277,6 +290,14 @@ final class GenesSpeciesPane extends StatelessWidget {
       ],
     );
   }
+
+  (String, String)? _noPickTexts(AppLocalizations l10n) => switch (noPick) {
+        NoPick.eraEnds => (l10n.genesNone, l10n.genesNoneEraEnds),
+        NoPick.collapse => (l10n.genesNone, l10n.genesNoneCollapse),
+        NoPick.civilization => (l10n.genesNoneCivilization, l10n.genesNoneCivilizationBody),
+        NoPick.costs => (l10n.genesNone, l10n.genesNoneCosts),
+        null => null,
+      };
 
   static const _betweenPicks = 6.0;
 
@@ -296,9 +317,10 @@ final class GenesSpeciesPane extends StatelessWidget {
 
 /// A good pick: what it would do now and its price. It opens the gene.
 final class _PickRow extends StatelessWidget {
-  const _PickRow({required this.gene, required this.onTap});
+  const _PickRow({required this.gene, required this.snapshot, required this.onTap});
 
   final GeneView gene;
+  final Snapshot snapshot;
   final VoidCallback onTap;
 
   @override
@@ -306,7 +328,7 @@ final class _PickRow extends StatelessWidget {
     final texts = GeneTexts(context);
     final name = texts.names.gene(gene.id);
     final l10n = context.l10n, cost = texts.names.formats.whole(gene.cost!);
-    final mark = geneMark(gene)!;
+    final mark = geneMark(gene, snapshot)!;
     return HelpRow(
       icon: switch (texts.content.geneById[gene.id]!.trait) {
         final trait? => iconForId(trait.value)!,

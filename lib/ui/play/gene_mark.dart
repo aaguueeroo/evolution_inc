@@ -12,7 +12,8 @@ import 'gene_texts.dart';
 /// An icon and a few words, and after them how many populations it hurts too.
 /// Whoever shows it says it to the screen reader ([GeneTexts.markSpoken]).
 final class GeneMarkView extends StatelessWidget {
-  /// Whole, on as many lines as it needs.
+  /// Whole, on as many lines as it needs, and with a name for the only region
+  /// it opens.
   const GeneMarkView(this.mark, {super.key, required this.texts}) : _fits = false;
 
   /// On one line, whatever its room: a little smaller, then in fewer words,
@@ -37,7 +38,7 @@ final class GeneMarkView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!_fits) return _line(texts.mark(mark));
+    if (!_fits) return _line(texts.mark(mark, named: true));
     return LayoutBuilder(
       builder: (context, box) => FittedBox(
         fit: BoxFit.scaleDown,

@@ -13,6 +13,9 @@ Counts counts({int helps = 0, int same = 0, int hurts = 0, int opens = 0}) =>
 
 const longWinter = EventId('long_winter');
 
+/// How long [geneView]'s genes take, in ticks.
+const viewDevTicks = 40;
+
 /// A found gene that can be developed now. [soon]: its preview during the
 /// Long Winter that is coming.
 GeneView geneView(
@@ -44,7 +47,7 @@ GeneView geneView(
     cost: revealed ? cost : null,
     progress: display == GeneDisplay.developing ? 0.5 : 0,
     ticksLeft: display == GeneDisplay.developing ? 20 : null,
-    devTicks: revealed ? 40 : null,
+    devTicks: revealed ? viewDevTicks : null,
     preview: revealed ? preview(now, soon == null ? null : (event: longWinter, preview: preview(soon))) : null,
     society: needs == null ? SocietyEffect.none : SocietyEffect(requirement: needs),
   );
@@ -52,10 +55,10 @@ GeneView geneView(
 
 extension WithGenes on Snapshot {
   /// The same moment with these [genes] found; the rest of the trees are «?».
-  Snapshot withGenes(List<GeneView> genes, {Stage? stage, double? ep, List<EventView>? events}) {
+  Snapshot withGenes(List<GeneView> genes, {Stage? stage, double? ep, List<EventView>? events, int? tick, SocietyView? society}) {
     final given = {for (final g in genes) g.id: g};
     return Snapshot(
-      tick: tick,
+      tick: tick ?? this.tick,
       epoch: epoch,
       ticksPerEpoch: ticksPerEpoch,
       epochsPerEra: epochsPerEra,
@@ -72,7 +75,7 @@ extension WithGenes on Snapshot {
       genes: [for (final g in this.genes) given[g.id] ?? geneView(g.id.value, display: GeneDisplay.unknown)],
       offer: offer,
       pickups: pickups,
-      society: society,
+      society: society ?? this.society,
       stageProgress: stageProgress,
       events: events ?? this.events,
       startRegions: startRegions,
