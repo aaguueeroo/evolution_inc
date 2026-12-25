@@ -1,6 +1,5 @@
 // The per-epoch pacing report (docs/design/04d-pacing-audit.md): what one run
-// feels like epoch by epoch, for the batch simulator's policies. Imports only
-// sim.dart, like the rest of tool/batch.
+// feels like epoch by epoch, for the batch simulator's policies.
 
 import 'dart:convert';
 import 'dart:io';

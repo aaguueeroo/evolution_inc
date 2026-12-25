@@ -95,7 +95,7 @@ assets/data/                   world, origins, traits, genes, events, rivals, ba
                                and map (display only: read by app, not by the simulation)
 tool/
   spike/                       phase 1 throwaway spike (not imported by anything)
-  simulate.dart                batch runner (phase 5): imports lib/sim only
+  simulate.dart                batch runner (phase 5): imports lib/sim, and the pure gene advice of lib/app
 test/
   sim/                         unit, scenario, determinism, conservation, save/resume,
                                purity, content validation, benchmark
@@ -113,6 +113,7 @@ flowchart LR
   GAME --> SIM
   APP --> SIM
   TOOL["tool/simulate.dart"] --> SIM
+  TOOL --> APP
   SIM --> NOTHING["dart: core libraries only"]
 ```
 
@@ -1033,7 +1034,7 @@ Unchanged from plan §6.5: `flame` (present), then `path_provider`, `shared_pref
 
 ## 18. Batch simulator
 
-`tool/simulate.dart` (phase 5) imports `lib/sim/sim.dart` only.
+`tool/simulate.dart` (phase 5) imports `lib/sim/sim.dart`, and from `lib/app/` only `gene_advice.dart` and `decline_watch.dart`, which are pure Dart, for the scripted player who follows the game's advice.
 
 - `abstract interface class Policy { List<Command> decide(Snapshot s, PolicyRandom r); }` with `RandomPolicy`, `GreedyPolicy`, `CompetentPolicy` (phase 2 defines their behavior).
 - Runs seeds × origins × policies headless, in parallel isolates (isolates are allowed in `tool/`, never in `lib/sim`).
