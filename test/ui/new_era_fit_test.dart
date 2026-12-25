@@ -1,20 +1,26 @@
-// The way into an era (08 §6.1–§6.3) on three phones, with the notch at
-// either side, in both languages and with large text: nothing cut, nothing
-// under the notch, everything big enough to tap.
+// The way into an era (08 §6.1–§6.3) on five phones, with the notch at either
+// side, in both languages and with large text: nothing cut, nothing under the
+// notch, everything big enough to tap, and every hint of a first era in sight.
 
 import 'package:evolution_inc/app/persistence/repositories.dart';
 import 'package:evolution_inc/app/settings.dart';
 import 'package:evolution_inc/game/map_labels.dart';
 import 'package:evolution_inc/game/start_tag.dart';
 import 'package:evolution_inc/game/world_backdrop.dart';
+import 'package:evolution_inc/game/world_map_game.dart';
 import 'package:evolution_inc/game/world_map_view.dart';
 import 'package:evolution_inc/sim/sim.dart';
+import 'package:evolution_inc/theme/map_tokens.dart';
+import 'package:evolution_inc/theme/start_fit_icon.dart';
 import 'package:evolution_inc/theme/tokens.dart';
 import 'package:evolution_inc/ui/app.dart';
 import 'package:evolution_inc/ui/screens/origin_pick_screen.dart';
 import 'package:evolution_inc/ui/widgets/difficulty_picker.dart';
+import 'package:evolution_inc/ui/widgets/labelled_button.dart';
 import 'package:evolution_inc/ui/widgets/origin_cards.dart';
 import 'package:evolution_inc/ui/widgets/page_strip.dart';
+import 'package:evolution_inc/ui/widgets/side_panel.dart';
+import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +31,8 @@ void main() {
   const frames = [
     (smallPhone, EdgeInsets.zero),
     (smallPhone, EdgeInsets.only(right: 44)),
+    (Size(800, 360), EdgeInsets.only(left: 28, bottom: 24)),
+    (Size(812, 375), EdgeInsets.only(left: 50, bottom: 21)),
     (Size(844, 390), EdgeInsets.only(left: 47, bottom: 21)),
     (largePhone, EdgeInsets.only(left: 59, bottom: 21)),
     (largePhone, EdgeInsets.only(right: 59, bottom: 21)),
@@ -69,8 +77,17 @@ void main() {
     }
   }
 
-  /// The start tags are whole on the map, and leave every name and every chip readable.
+  /// The start tags are whole on the map, apart from each other, and leave
+  /// every name, every chip and the sign of a closed route readable.
   void tagsClearTheLabels(WidgetTester tester, String where) {
+    final game = tester.widget<GameWidget<WorldMapGame>>(find.byWidgetPredicate((w) => w is GameWidget<WorldMapGame>)).game!;
+    final signs = [
+      for (final route in game.snapshot.value!.routes)
+        if (!route.open)
+          Rect.fromCircle(center: game.driver.camera.toScreen(game.atlas.routeById[route.id]!.middle), radius: MapSize.routeDisc),
+    ];
+    expect(signs, isNotEmpty);
+    final names = {for (final region in testContent.regions) ...[region.name.en, region.name.es]};
     // Each label on the map is its own layer.
     final labels = find.descendant(of: find.byType(MapLabels), matching: find.byType(RepaintBoundary));
     final tags = find.ancestor(of: find.byType(StartTag), matching: labels).evaluate().toSet();
@@ -79,11 +96,16 @@ void main() {
         said(find.descendant(of: find.byElementPredicate((e) => e == label), matching: find.byType(RichText)).evaluate().first);
     final map = tester.getRect(find.byType(WorldMapView));
     for (final tag in tags) {
-      final at = placeOf(tag);
+      final at = placeOf(tag).deflate(0.1); // sums of doubles are not exact
       expect(map.expandToInclude(at), map, reason: '$where: «${text(tag)}» is out of the map');
       for (final other in labels.evaluate().where((e) => e != tag)) {
-        expect(at.overlaps(placeOf(other)), isFalse, reason: '$where: «${text(tag)}» over «${text(other)}»');
+        final its = placeOf(other);
+        final kept = tags.contains(other)
+            ? its.inflate(MapSize.chipGap)
+            : (names.contains(text(other)) ? nameLetters(its, game.look.textScaler) : its);
+        expect(at.overlaps(kept), isFalse, reason: '$where: «${text(tag)}» over «${text(other)}»');
       }
+      expect(signs.any(at.overlaps), isFalse, reason: '$where: «${text(tag)}» over a closed route');
     }
   }
 
@@ -107,6 +129,34 @@ void main() {
     }
   }
 
+  /// Where a list ends for whoever reads it: before its fade, if it goes on.
+  double endOf(WidgetTester tester, Finder list) {
+    final more = tester.state<ScrollableState>(list).position.extentAfter > 0;
+    return tester.getRect(list).bottom - (more ? AppSize.scrollFade : 0);
+  }
+
+  /// The chosen card opens in sight, down to its mark.
+  void chosenInSight(WidgetTester tester, String where) {
+    final list = find.descendant(of: find.byType(OriginPickScreen), matching: find.byType(Scrollable));
+    final card = tester.getRect(find.byWidgetPredicate((w) => w is LabelledButton && w.selected == true));
+    final mark = tester.getRect(find.textContaining(RegExp('Good first start|Buen comienzo')));
+    expect(card.top, greaterThanOrEqualTo(tester.getRect(list).top), reason: '$where: the chosen card');
+    expect(mark.bottom, lessThanOrEqualTo(endOf(tester, list)), reason: '$where: the mark of the chosen card');
+  }
+
+  /// How life fits in the land, and how much it reaches there, without
+  /// scrolling its panel.
+  void verdictInSight(WidgetTester tester, String where) {
+    Finder inPanel(Finder what) => find.descendant(of: find.byType(SidePanelSlot), matching: what);
+    final end = endOf(tester, inPanel(find.byType(Scrollable)));
+    final fit = find.ancestor(of: inPanel(find.byType(StartFitIcon)), matching: find.byType(Row)).first;
+    for (final line in [fit, inPanel(find.textContaining(RegExp('Rough ground|Terreno abrupto')))]) {
+      for (final e in line.evaluate()) {
+        expect(placeOf(e).bottom, lessThanOrEqualTo(end), reason: '$where: $line');
+      }
+    }
+  }
+
   Future<void> scrollToEnd(WidgetTester tester) async {
     for (final e in find.byType(Scrollable).hitTestable().evaluate()) {
       final position = (e as StatefulElement).state as ScrollableState;
@@ -117,13 +167,12 @@ void main() {
 
   for (final (size, insets) in frames) {
     for (final language in LanguageSetting.values.skip(1)) {
-      for (final scale in [1.0, 1.3, 2.0]) {
+      for (final scale in [1.0, 1.12, 1.3, 2.0]) {
         final notch = insets.left > 0 ? ', notch left' : (insets.right > 0 ? ', notch right' : '');
         testWidgets('the Title, the origin pick and the placement fit ${size.width.round()}×${size.height.round()}$notch, '
             '${language.name} at ${(scale * 100).round()}%', (tester) async {
           final settings = AppSettings(reduceMotion: ReduceMotionSetting.on, language: language);
-          // No phone this small is known to have a notch: with one, the cards
-          // may scroll and a tag of large text may touch a neighbor's name.
+          // No phone this small is known to have a notch: with one, the cards may scroll.
           final known = size != smallPhone || insets == EdgeInsets.zero;
           onPhone(tester, size);
           final padding = FakeViewPadding(left: insets.left * 3, right: insets.right * 3, bottom: insets.bottom * 3);
@@ -170,6 +219,7 @@ void main() {
           }
 
           await tapText('New era', 'Nueva era');
+          chosenInSight(tester, 'Origin pick');
           await check('Origin pick');
           final names = [for (final o in s.content.origins) language == LanguageSetting.english ? o.name.en : o.name.es];
           if (known && scale <= 1.3) await cardsStand(tester, names, 'Origin pick');
@@ -181,11 +231,13 @@ void main() {
             await tapText(name, name);
             await tapText('Choose $name', 'Elegir $name');
             await check('Placement');
-            if (known) tagsClearTheLabels(tester, name);
+            tagsClearTheLabels(tester, name);
             s.map.tap(RegionId(refused));
             await check('Placement, a refused land');
             for (final start in s.controller.snapshot.value!.startRegions) {
               s.map.tap(start.region);
+              await tester.pumpAndSettle();
+              if (scale <= 1.3) verdictInSight(tester, 'Placement, ${start.region.value}');
               await check('Placement, ${start.region.value}');
               expect(
                 find.text(language == LanguageSetting.english ? 'Place life here' : 'Poner vida aquí').hitTestable(),

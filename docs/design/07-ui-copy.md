@@ -527,6 +527,8 @@ The help lines describe the levers of `01` §5.20. If tuning drops one of them (
 | `placementTagHot` | Too hot | Pasa calor | 14 | new |
 | `placementTagCold` | Too cold | Pasa frío | 14 | new |
 | `placementBestClimate` | No heat or cold to fight here. | Aquí no pasas calor ni frío. | 50 | new; the panel of the best region of a first era, instead of the fit line |
+| `placementBestHeat` | Heat doesn't slow your life here. | El calor no frena tu vida aquí. | 50 | new; instead of `placementBestClimate` when that region is Hot or more: its chip says so, and this life doesn't mind it |
+| `placementBestCold` | Cold doesn't slow your life here. | El frío no frena tu vida aquí. | 50 | new; the same in a region that is Cold or less |
 | `placementBestFood` | The most food your life can reach. | Aquí es donde más alimento alcanzas. | 50 | new; the same, when food is what sets it apart and no other start region reaches more |
 | `placementFit*` | | | | unchanged |
 | `a11yRegionStart` | {region}, you can start here{best, select, true{, good first start} other{}}, {temperature}, {terrain}, {fit}, food {food} of 5, {pct} within reach | {region}, puedes empezar aquí{best, select, true{, buen comienzo} other{}}, {temperature}, {terrain}, {fit}, alimento {food} de 5, alcanzas el {pct} | | changed: adds `best`, `fit` and `pct` |
