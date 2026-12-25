@@ -38,9 +38,9 @@ Choosing genes, the player's main action.
 3. **It helps.** It helps at least one population, and no fewer than it hurts.
 4. **It opens regions,** at least as many as the populations it hurts. Only until the species is a society: from then on, spreading costs cohesion.
 
-For 3 and 4, if the preview also has the counts of an event that is coming, those are the ones that count, not today's.
+When an event is coming that changes them, 3 and 4 count the populations of the event, not today's, and 4 only the regions the event won't close again.
 
-**Their order:**
+**Which are chosen:** the first three, with at most two of the same reason, so that aiming for a society never hides what keeps the species alive. In this order:
 
 1. By reason, in the order above.
 2. Within the same reason:
@@ -52,7 +52,7 @@ For 3 and 4, if the preview also has the counts of an event that is coming, thos
 4. The cheaper.
 5. The order of `genes.json`.
 
-**The picks** are the first three, with at most two of the same reason, so that aiming for a society never hides what keeps the species alive.
+**On the list,** those of them that can be developed now go first: whoever follows the first one never waits for EP while another would already help.
 
 ## Copy
 

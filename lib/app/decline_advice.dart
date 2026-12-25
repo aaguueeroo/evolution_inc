@@ -14,20 +14,24 @@ TraitId? traitAgainst(Cause cause) => switch (cause.kind) {
   _ => null,
 };
 
+/// Found, and waiting for nothing or only for EP or a free slot.
+bool withinReach(GeneView g) =>
+    g.display == GeneDisplay.revealed &&
+    switch (g.blockedBy) {
+      null || RejectionReason.noFreeSlot || RejectionReason.notEnoughEp => true,
+      _ => false,
+    };
+
 /// Genes that answer [cause]: one already on its way, then those to develop
 /// now, or as soon as there is a free slot or enough EP, the most useful
 /// first. None of these hurts more of the populations than it helps.
 List<GeneView> genesAgainst(Cause? cause, Snapshot s, ContentCatalog content, {int most = 2}) {
   final trait = cause == null ? null : traitAgainst(cause);
   if (trait == null) return const [];
-  bool soon(GeneView g) => switch (g.blockedBy) {
-    null || RejectionReason.noFreeSlot || RejectionReason.notEnoughEp => true,
-    _ => false,
-  };
   final ofTrait = s.genes.where((g) => content.geneById[g.id]!.trait == trait);
   final useful = [
     for (final g in ofTrait)
-      if (g.display == GeneDisplay.revealed && soon(g))
+      if (withinReach(g))
         if (g.preview case final p? when p.helped > 0 && p.helped >= p.hurt) g,
   ]..sort((a, b) => b.preview!.helped.compareTo(a.preview!.helped));
   return [...ofTrait.where((g) => g.display == GeneDisplay.developing), ...useful].take(most).toList();
