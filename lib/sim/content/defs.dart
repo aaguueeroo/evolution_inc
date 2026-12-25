@@ -1141,6 +1141,8 @@ final class Balance {
   Map<ModifierKey, double> get playerModifiers => level.playerModifiers;
 
   int get eraTicks => ticksPerEpoch * epochsPerEra;
+
+  DrawbackDef drawback(DrawbackId id) => offerDrawbacks.firstWhere((d) => d.id == id);
 }
 
 Map<Difficulty, DifficultyDef> _difficulties(JsonReader j) {

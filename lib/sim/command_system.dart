@@ -8,7 +8,6 @@ import 'rules/genes.dart' as genes;
 import 'run_types.dart';
 import 'sim_events.dart';
 import 'state/run_state.dart';
-import 'systems/gene_systems.dart' show applyDrawback;
 import 'systems/run_end.dart' as run_end;
 
 /// Everything a command may touch: the player's own species and state, and
@@ -75,8 +74,7 @@ final class PlayerSide {
     final gene = _c.geneById[offer.gene]!;
     final ticks = genes.devTicksFor(gene, origin);
     species.progress.add(GeneProgress.develop(gene.id, ticks, ProgressSource.offer));
-    final drawback = _b.offerDrawbacks.firstWhere((d) => d.id == offer.drawback);
-    applyDrawback(drawback, gene.id, species, epoch);
+    genes.applyDrawback(_b.drawback(offer.drawback), gene.id, species, epoch);
     return [
       OfferResolved(gene.id, OfferResult.accepted),
       GeneDevelopmentStarted(gene.id, 0, ticks, ProgressSource.offer),

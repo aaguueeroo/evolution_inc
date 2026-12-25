@@ -67,6 +67,10 @@ extension ScenarioSim on Simulation {
     }
   }
 
+  /// Rebuilds the snapshot after a fixture edit, with a command that is always
+  /// rejected and so changes nothing.
+  void refresh() => submit(const PlaceLife(RegionId('none')));
+
   double sizeOf(int index, String region) => state.species[index].populationIn(RegionId(region))?.size ?? 0;
 
   void closeAllRoutes() {

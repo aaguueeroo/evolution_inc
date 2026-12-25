@@ -256,7 +256,8 @@ final class GenePreview {
 
   /// The lands the gene would open, in content order: those where the species
   /// doesn't live, that it can reach now, and where it could live with the
-  /// gene but not without it (CR-30). What holds now, not a forecast.
+  /// gene but not without it (CR-30). On an offer, with its drawback too,
+  /// which the counts leave out. What holds now, not a forecast.
   final List<RegionId> opens;
 
   /// The same on the climate of the event that is coming, when the gene could

@@ -30,10 +30,6 @@ void main() {
 
   void reveal(Simulation sim, String id) => sim.state.player.revealed.add(GeneId(id));
 
-  /// Rebuilds the snapshot after a fixture edit, with a command that changes
-  /// nothing.
-  void refresh(Simulation sim) => sim.submit(const DropGene(Traits.communication));
-
   CommandRejected rejected(StepResult r) => r.events.whereType<CommandRejected>().single;
 
   test('root genes are revealed from the start; a child shows as unknown until its parent is owned', () {
@@ -50,7 +46,7 @@ void main() {
 
   test('each GENE-4 rejection comes in order, and blockedBy names the first failing condition', () {
     void expectBlocked(Simulation sim, String id, RejectionReason reason) {
-      refresh(sim);
+      sim.refresh();
       expect(gene(sim, id).blockedBy, reason, reason: id);
       final ep = sim.state.player.ep;
       final progress = sim.state.playerSpecies.progress.length;
@@ -279,7 +275,7 @@ void main() {
       ..submit(const BuyGene(GeneId('ember_skin')))
       ..submit(const BuyGene(GeneId('frost_lattice')));
     sim.state.player.offer = PendingOffer(const GeneId('slow_burn'), const DrawbackId('heavy_gene'), 30);
-    refresh(sim);
+    sim.refresh();
     expect(sim.snapshot.offer!.preview, isNotNull);
     final ep = sim.state.player.ep;
 
@@ -511,7 +507,7 @@ void main() {
       sim.state.player.revealed.addAll(content.genes.map((g) => g.id));
       sim.run(10);
       sim.state.events.add(e);
-      refresh(sim);
+      sim.refresh();
       return sim;
     }
 
@@ -521,7 +517,7 @@ void main() {
     final before = {for (final g in sim.snapshot.genes) g.id: ?g.preview};
     // The same moment with the winter begun: what each gene does then.
     sim.state.events.single.phase = EventPhase.active;
-    refresh(sim);
+    sim.refresh();
     var differ = 0;
     for (final g in sim.snapshot.genes.where((g) => g.preview != null)) {
       final during = before[g.id]!.during;
@@ -538,7 +534,7 @@ void main() {
     expect(flood.snapshot.genes.where((g) => g.preview?.during != null), isEmpty);
     final late_ = warned(event('long_winter', start: 1));
     late_.state.tick = late_.state.events.single.endEpoch * b.ticksPerEpoch - 5;
-    refresh(late_);
+    late_.refresh();
     expect(late_.snapshot.genes.where((g) => g.preview?.during != null), isEmpty);
 
     // A lasting change: more rough ground for good.
@@ -551,7 +547,7 @@ void main() {
   test('the snapshot says which owned gene can be dropped and which gene pins it', () {
     final sim = placed();
     own(sim, ['frost_lattice', 'ice_mantle', 'ember_skin', 'tempered_hide']);
-    refresh(sim);
+    sim.refresh();
     expect(gene(sim, 'ice_mantle').canDrop, isTrue); // the top of Cold
     expect(gene(sim, 'ice_mantle').dropTicks, 12);
     expect(gene(sim, 'frost_lattice').canDrop, isFalse); // the next in its chain needs it

@@ -271,6 +271,14 @@ final class SpeciesState {
 
   double get total => sumAscending(populations.map((p) => p.size));
 
+  /// A copy of all that the player's genome comes from, with no populations
+  /// and nothing developing: for trying a change on (PREVIEW-1).
+  SpeciesState genomeCopy() => SpeciesState.player(origin!)
+    ..baseLevels.addAll(baseLevels)
+    ..owned.addAll(owned)
+    ..surcharges.addAll(surcharges)
+    ..modifiers.addAll(modifiers);
+
   Map<String, Object?> toJson() => {
         'id': id.value,
         'baseLevels': {for (final k in (baseLevels.keys.toList()..sort((a, b) => a.value.compareTo(b.value)))) k.value: baseLevels[k]},

@@ -6,10 +6,11 @@
 //   the routes open now;
 // - life: `newcomerRate` (MIG-2) on the food split of the next tick (T3 to
 //   T6). The land is closed while a newcomer wouldn't grow there (MIG-4), and
-//   opened if with the gene it would, by more than MIG_MARGIN over a full home
-//   (MIG-3), which rests at no growth (GROW-4).
-// How many would leave today (P_FOUND) isn't asked: a home still small sends
-// them later, to a land that is just as good.
+//   opened if with the gene it would.
+// What depends on the home isn't asked, because it passes. A home still small
+// sends enough to found (P_FOUND) later. And a land has to beat home by
+// MIG_MARGIN (MIG-3), but a full home falls under its rest when the gene's
+// upkeep arrives, so even a land just over zero gets life.
 
 import '../content/content_catalog.dart';
 import '../content/defs.dart';
@@ -23,16 +24,15 @@ import 'next_meal.dart';
 
 /// The lands within reach where the species doesn't live and couldn't with the
 /// genome [today], under one climate: today's, or the one of [events]
-/// ([eventsDuring]). Built once per climate and shared by every gene.
+/// ([eventsDuring]) at [epoch]. Built once per climate and shared by every gene.
 final class NewLands {
-  NewLands(RunState s, this._c, Genome today, {List<EventInstance>? events}) : _origin = s.playerSpecies.origin {
+  NewLands(RunState s, this._c, Genome today, {required int epoch, List<EventInstance>? events}) : _origin = s.playerSpecies.origin {
     final player = s.playerSpecies;
     final spores = _origin?.ability is SporesAbility;
     final within = {
       for (final p in player.populations)
         for (final path in destinations(s, p.region.id, spores: spores)) path.region,
     };
-    final epoch = s.tick ~/ _c.balance.ticksPerEpoch;
     final genomes = {
       for (final sp in s.species)
         if (!sp.isPlayer && sp.populations.isNotEmpty) sp.id: Genome.of(sp, _c, epoch),
@@ -53,7 +53,7 @@ final class NewLands {
   /// The lands [genome] would open.
   List<RegionId> openedBy(Genome genome) => [
         for (final land in _closed)
-          if (_growth(land.there, genome) > _c.balance.migMargin * _c.balance.kBirth) land.region,
+          if (_growth(land.there, genome) > 0) land.region,
       ];
 
   /// MIG-2: how fast a newcomer with genome [g] would grow.

@@ -201,7 +201,7 @@ final class SnapshotBuilder {
     if (offer == null) return null;
     final gene = c.geneById[offer.gene]!;
     final blockedBy = genes.eligibility(gene, s, c, first: 2, last: 5);
-    final preview = previews.of(gene);
+    final preview = previews.of(gene, drawback: b.drawback(offer.drawback));
     return OfferView(
       gene: offer.gene,
       drawback: offer.drawback,
