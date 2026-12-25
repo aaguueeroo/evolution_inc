@@ -3,7 +3,6 @@
 
 import 'dart:math' show sqrt;
 
-import '../content/defs.dart';
 import '../ids.dart';
 import '../math.dart';
 import '../rules/genes.dart';
@@ -161,22 +160,5 @@ final class OfferExpirySystem implements TickSystem {
     if (offer == null || ctx.tick < offer.expiresAt) return;
     ctx.state.player.offer = null;
     ctx.emit(OfferResolved(offer.gene, OfferResult.expired));
-  }
-}
-
-/// OFFER-3: applies an accepted offer's drawback to the player's species.
-/// A population loss is booked with cause `mutation`.
-void applyDrawback(DrawbackDef d, GeneId gene, SpeciesState player, int epoch) {
-  switch (d) {
-    case UpkeepSurchargeDrawback(:final factor):
-      player.surcharges[gene] = factor;
-    case TimedModifierDrawback(:final key, :final factor, :final epochs):
-      player.modifiers.add(TimedModifier(key, factor, epoch + epochs));
-    case PopulationLossDrawback(:final fraction):
-      for (final p in player.populations) {
-        final loss = p.size * fraction;
-        p.size -= loss;
-        p.addCause(CauseKind.mutation, -loss);
-      }
   }
 }

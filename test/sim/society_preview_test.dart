@@ -16,8 +16,6 @@ void main() {
   final b = content.balance;
   const thinkers = ['spark_nodes', 'echo_loops', 'thought_web', 'kin_bonds', 'signal_glow'];
 
-  void refresh(Simulation sim) => sim.submit(const DropGene(Traits.mobility)); // rejected: it republishes
-
   /// Four settled regions at rest with [owned], everything found.
   Simulation at(Stage stage, List<String> owned, {double cohesion = 0.6}) {
     final sim = newRun(quiet)..submit(const PlaceLife(RegionId('brimming_basin')));
@@ -39,7 +37,7 @@ void main() {
       sim.run(100);
       sim.state.society?.knowledge = 100;
     }
-    refresh(sim);
+    sim.refresh();
     return sim;
   }
 
@@ -92,7 +90,7 @@ void main() {
     expect(gene(sim, 'thought_web').society.trait, Traits.intelligence);
 
     sim.state.playerSpecies.owned.add(const GeneId('kin_bonds'));
-    refresh(sim);
+    sim.refresh();
     final glow = gene(sim, 'signal_glow').society;
     expect((glow.startsKnowledge, glow.lacksCohesion), (true, false));
     sim.state.playerSpecies.owned.add(const GeneId('signal_glow'));
@@ -105,7 +103,7 @@ void main() {
     for (final p in sim.state.playerSpecies.populations) {
       p.settled = true;
     }
-    refresh(sim);
+    sim.refresh();
     final glow = gene(sim, 'signal_glow').society;
     expect((glow.trait, glow.startsKnowledge, glow.lacksCohesion), (Traits.communication, false, true));
     final civil = twin(sim, (o) => o.add(const GeneId('signal_glow')))..run(150);
@@ -138,7 +136,7 @@ void main() {
     for (final stage in [Stage.cells, Stage.civilization]) {
       final sim = at(stage, thinkers.take(3).toList());
       sim.state.stage = stage;
-      refresh(sim);
+      sim.refresh();
       for (final g in sim.snapshot.genes) {
         expect((g.society.requirement, g.society.knowledge, g.society.startsKnowledge, g.society.cohesion), (null, 0, false, 0));
       }
@@ -148,7 +146,7 @@ void main() {
   test('the time until knowledge is full is the time it takes, and says when the era is too short', () {
     final sim = at(Stage.society, [...thinkers, 'rooted_kin']);
     sim.state.society!.knowledge = b.kCiv - 40;
-    refresh(sim);
+    sim.refresh();
     final v = sim.snapshot.society!;
     expect(v.knowledgeInTime, isTrue);
     var ticks = 0;
@@ -159,7 +157,7 @@ void main() {
     expect(ticks, closeTo(v.knowledgeTicksLeft!, 2));
 
     final late_ = at(Stage.society, [...thinkers, 'rooted_kin'])..state.tick = b.eraTicks - 30;
-    refresh(late_);
+    late_.refresh();
     expect((late_.snapshot.society!.knowledgeTicksLeft! > 30, late_.snapshot.society!.knowledgeInTime), (true, false));
   });
 }
