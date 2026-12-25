@@ -43,6 +43,14 @@ Starting an era: choose an origin and a difficulty, then tap where life begins o
 |---|---|
 | ![](new-run-setup-screens/placement-667-en.png) | ![](new-run-setup-screens/placement-panel-667-es.png) |
 
+| Origin pick, a later era | |
+|---|---|
+| ![](new-run-setup-screens/origin-pick-later-667-en.png) | |
+
+| Origin pick, text at 130% | Placement, text at 130% |
+|---|---|
+| ![](new-run-setup-screens/origin-pick-large-text-667-es.png) | ![](new-run-setup-screens/placement-large-text-667-es.png) |
+
 ## How to test
 
 1. From New era to a placed population in under 30 s (part of E1).
@@ -66,10 +74,12 @@ Starting an era: choose an origin and a difficulty, then tap where life begins o
 - `TouchesWhenShown` keeps a double tap from acting on the page it opens. `Routes` wraps the origin pick and the placement in it.
 - `MapController.selected` is the only record of the chosen land; the panel, the hint and the outline are derived from it.
 - The difficulty chip has no state of its own: it reads and writes `AppSettings.lastDifficulty`, which `newRun` takes. The setting stays null until the player picks a level or an era ends: null reads as Gentle, and `BestEras.onEraEnded` → `SettingsController.eraEnded` then stores Normal. A stored value is always kept, so there is no separate «has finished an era» (OI-63).
-- **First era** is `AppSettings.lastOrigin == null`. For that, the origin is stored when life is placed (`_place`), no longer in `_choose`; `PlacementScreen` must read it before storing it.
+- **First era** is `AppSettings.firstEra` (`lastOrigin == null`). For that, the origin is stored when life is placed (`SettingsController.beginEra`), never when it is chosen; `PlacementScreen` keeps the advice from `initState`, before it is stored.
 - **Which origin is good for a first era is data:** a flag on it in `origins.json` (`firstEra`, CR-31; at most one). Why Earth: simulated first-time players on Gentle reach Civilization in 87% of eras with it, 58% with Fire, 45% with Air and 37% with Water (60 seeds per origin, 2026-12-25). Check it when balance changes.
-- **The best start land is worked out, never listed:** the rule is in 08 §6.3 and reads only `StartRegionView` (stress, reach) and the Food dial. One pure function in `lib/app/`, with tests, gives the land and which criterion decided.
-- `StartTag` replaces `_StartChip` at `_Spot.start`; its place now comes from the `marks` anchor (`LandSpots.start`), free because no population is drawn before placing.
+- **The best start land is worked out, never listed:** the rule is in 08 §6.3 and reads only `StartRegionView` (stress, reach) and the Food dial. `bestStart` (`lib/app/start_advice.dart`) gives the land and which criterion decided. The map gets it in `MapHighlight.starts(best:)`; `startFit` there is the one reading of «fits, hot, cold».
+- **`StartTag` finds its place while painting** (`LandSpots.startTag`), once every name and chip of the map has its own: at the `marks` anchor, free because no population is drawn before placing. With large text it could reach the next land's name (Brimming Basin) or the edge of the world (Furnace Spires): there it steps aside as little as it needs, never off the anchor. A 667-wide phone with a notch has no room for that in Spanish at 130%; none is known.
+- A tag may hang over the coast, so a tap asks for a tag first (`startTagAt`) and then for the land.
+- In a test, `find.text` sees what is read, not what is drawn, in the lines with ▲ or ▼ and in the bar («Strength +1, Rock Feeding»).
 - The origins' cards are buttons behind one table with their texts, so a row starts at the same height in the four. In a test, a tap on a card's text needs `warnIfMissed: false`.
 - Large text has two steps: from 115% (`AppSize.notebookLargeText`) the glyph goes beside the name and the lines lose their icon; above 130%, two columns of cards, and the ability's text after them instead of in the bar.
-- The bar's height comes from the longest of the four abilities at the text size there is, not from the chosen one.
+- The bar's height comes from the longest of the four abilities at the text size there is, not from the chosen one: the four are in an `IndexedStack`.

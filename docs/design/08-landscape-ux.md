@@ -317,7 +317,7 @@ Display only; no rule reads it. `world.json` stays the source for names, dials, 
 - **Only one eligible land:** it is already selected and its panel open.
 - **Tap another land:** it shakes and the hint becomes `placementNotStart` in `warning` with an icon, for 4 s; the panel closes.
 - **Place:** the panel leaves, the first circle grows in the land (`motionSlow`), the strip changes to the game's. The world doesn't jump: it's the same map.
-- **Large text:** the tag's text follows the map's up to 130%; its bar doesn't grow. There it may also go over the coast.
+- **Large text:** the tag's text follows the map's up to 130%; its bar doesn't grow. There it may also go over the coast, and where it would reach another land's name or the edge of the world, it steps aside as little as it needs.
 - **Reader:** back, title, hint, eligible regions first («Folded Ridges, you can start here, good first start, Mild, Rugged, fits well, food 4 of 5, 50% within reach»), then the panel. Other regions are read as «not available».
 
 ### 6.4 Game
