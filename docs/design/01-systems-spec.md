@@ -519,7 +519,7 @@ Edges: no open route and no spores → no migration. A destination where a migra
 
 Each tick, T1 decrements `ticksLeft`; at 0 the gene is owned (`GeneDeveloped`), then GENE-3 runs. A gene bought between ticks `t − 1` and `t` is first decremented in T1 of tick `t`, so with `ticksLeft = d` it is owned in T1 of tick `t + d − 1` and acts from T4 of that tick.
 
-**GENE-6 Cost:** `cost = TIER_COST[tier] · costFactor · (1 + K_COMPLEX · committed)`, `committed` = genes owned + developing (bought or accepted). Fixed when bought.
+**GENE-6 Cost:** `cost = round(TIER_COST[tier] · costFactor · (1 + K_COMPLEX · committed))`, in whole EP, so the price shown is the one paid; `committed` = genes owned + developing (bought or accepted). Fixed when bought.
 
 **GENE-7 Drop** (`DropGene(trait)`): the target is the most recently owned gene with `trait_level(trait)`.
 

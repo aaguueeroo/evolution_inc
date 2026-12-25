@@ -132,15 +132,15 @@ void main() {
     expect(rejected(placed().submit(const BuyGene(GeneId('no_such_gene')))).reason, RejectionReason.notRevealed);
   });
 
-  test('a gene costs TIER_COST × costFactor × (1 + K_COMPLEX × committed), and the snapshot shows that price', () {
+  test('a gene costs TIER_COST × costFactor × (1 + K_COMPLEX × committed), in whole EP, and the snapshot shows that price', () {
     final sim = placed()..state.player.ep = 1000;
     final shown = gene(sim, 'ember_skin').cost!;
     final first = sim.submit(const BuyGene(GeneId('ember_skin'))).events.whereType<GeneDevelopmentStarted>().single;
     expect(first.cost, b.tierCost[0] * 1.0);
     expect(shown, first.cost);
-    expect(gene(sim, 'spark_nodes').cost, closeTo(b.tierCost[0] * (1 + b.kComplex), 1e-12));
+    expect(gene(sim, 'spark_nodes').cost, (b.tierCost[0] * (1 + b.kComplex)).round());
     final second = sim.submit(const BuyGene(GeneId('spark_nodes'))).events.whereType<GeneDevelopmentStarted>().single;
-    expect(second.cost, closeTo(b.tierCost[0] * (1 + b.kComplex), 1e-12));
+    expect(second.cost, (b.tierCost[0] * (1 + b.kComplex)).round());
     expect(sim.state.player.ep, closeTo(1000 - first.cost - second.cost, 1e-9));
     expect(gene(sim, 'ember_skin').cost, isNull);
   });
@@ -285,7 +285,7 @@ void main() {
     expect((started.gene.value, started.cost, started.ticks, started.cause), ('slow_burn', 0.0, 45, ProgressSource.offer));
     expect(sim.state.player.ep, ep);
     expect(sim.state.playerSpecies.surcharges[const GeneId('slow_burn')], 1.0);
-    expect(gene(sim, 'spark_nodes').cost, closeTo(b.tierCost[0] * (1 + 3 * b.kComplex), 1e-12));
+    expect(gene(sim, 'spark_nodes').cost, (b.tierCost[0] * (1 + 3 * b.kComplex)).round());
 
     // A population-loss drawback takes its share from every population.
     final toll = placed();

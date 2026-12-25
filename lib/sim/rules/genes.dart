@@ -39,9 +39,10 @@ bool _dropping(SpeciesState sp, GeneId gene) => sp.progress.any((p) => p.gene ==
 /// GENE-6 `committed`: genes owned (including dropping) plus developing.
 int committed(SpeciesState sp) => sp.owned.length + sp.progress.where((p) => p.gene != null && !p.drop).length;
 
-/// GENE-6: the price of [gene] now.
+/// GENE-6: the price of [gene] now, in whole EP, so that the price the player
+/// reads is the one they pay.
 double geneCost(GeneDef gene, SpeciesState sp, Balance b) =>
-    b.tierCost[gene.tier - 1] * gene.costFactor * (1 + b.kComplex * committed(sp));
+    (b.tierCost[gene.tier - 1] * gene.costFactor * (1 + b.kComplex * committed(sp))).roundToDouble();
 
 /// GENE-4: the first failing condition among [first]..[last] (1-based), or
 /// null when they all hold.
