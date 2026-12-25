@@ -31,7 +31,9 @@ final class GeneMarkView extends StatelessWidget {
   /// Keeps a sign on the line of what it is about.
   static const _joined = '\u00a0';
 
-  static final _style = AppType.nodeStatus.copyWith(fontWeight: FontWeight.w600);
+  /// Without the spacing Material gives to body text: «Nueva etapa ▼ 2» just
+  /// fits on the narrowest card of an iPhone.
+  static final _style = AppType.nodeStatus.copyWith(fontWeight: FontWeight.w600, letterSpacing: 0);
 
   @override
   Widget build(BuildContext context) {
