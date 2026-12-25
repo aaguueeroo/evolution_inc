@@ -146,9 +146,9 @@ void main() {
     await tester.pumpAndSettle();
     await openGene(tester, 'Mind', 'Kin Bonds');
     expect(find.descendant(of: find.byType(GenePane), matching: find.text('▲ A society needs it')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('^Kin Bonds, .*, A society needs it')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('^Signal Glow, .*, A society needs it')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('^Far Mind, .*society')), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('^Kin Bonds, .*, brings the next stage closer, ')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Signal Glow, .*, brings the next stage closer, ')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Far Mind, .*stage')), findsNothing);
     handle.dispose();
   });
 

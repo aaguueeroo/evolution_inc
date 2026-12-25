@@ -41,7 +41,8 @@ final class MarkPainter {
   void startFrame() => _texts.trim();
 
   /// Populations in a row round their anchor; [growth] scales them while the
-  /// first one appears. When [detail] shows, sizes and the food bar too.
+  /// first one appears. When [detail] shows, their sizes too; with [food], the
+  /// land's food bar.
   void paintLand(
     Canvas canvas,
     LandScene land,
@@ -49,6 +50,7 @@ final class MarkPainter {
     required double progress,
     required double zoom,
     required bool detail,
+    required bool food,
     required TextScaler textScaler,
     double growth = 1,
   }) {
@@ -72,7 +74,7 @@ final class MarkPainter {
         bottom = math.max(bottom, at.dy + size.height / 2);
       }
     }
-    if (detail) _food(canvas, land, Offset(spots.food.dx, math.max(spots.food.dy + MapSize.foodDrop, bottom + MapSize.foodPlate / 2 + MapSize.foodGap / 2)));
+    if (food) _food(canvas, land, Offset(spots.food.dx, math.max(spots.food.dy + MapSize.foodDrop, bottom + MapSize.foodPlate / 2 + MapSize.foodGap / 2)));
   }
 
   /// Circle: the player. Triangle up: the peaceful rival; down: the predator
@@ -130,18 +132,13 @@ final class MarkPainter {
   void _food(Canvas canvas, LandScene land, Offset center) {
     final width = land.region.dials.food * MapSize.foodPerStep;
     if (width <= 0) return;
-    const height = MapSize.foodHeight, radius = Radius.circular(height / 2);
+    const height = MapSize.foodHeight;
     const icon = MapSize.foodIcon, gap = MapSize.foodGap;
     final plate = Rect.fromCenter(center: center, width: icon + width + 3 * gap, height: MapSize.foodPlate);
     final track = Rect.fromLTWH(plate.right - gap - width, center.dy - height / 2, width, height);
     canvas.drawRRect(RRect.fromRectAndRadius(plate, const Radius.circular(MapSize.foodPlate / 2)), fill(AppColors.surface.withValues(alpha: 0.92)));
     paintGameIcon(canvas, GameIcon.food, Rect.fromCircle(center: Offset(plate.left + gap + icon / 2, center.dy), radius: icon / 2), AppColors.textSecondary);
-    canvas
-      ..drawRRect(RRect.fromRectAndRadius(track, radius), fill(AppColors.outline))
-      ..drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(track.left, track.top, width * land.stockShare, height), radius),
-        fill(AppColors.textPrimary),
-      );
+    paintFoodBar(canvas, track, land.stockShare);
   }
 
   /// Three shapes travel the route in the direction of the flow; [trip] 0..1.
@@ -212,4 +209,16 @@ final class MarkPainter {
     final random = math.Random(7);
     return [for (var i = 0; i < 48; i++) (random.nextDouble(), random.nextDouble(), random.nextDouble())];
   }();
+}
+
+/// The map's food bar: [track] is what there can be, [share] (0..1) of it is
+/// filled.
+void paintFoodBar(Canvas canvas, Rect track, double share) {
+  final radius = Radius.circular(track.height / 2);
+  canvas
+    ..drawRRect(RRect.fromRectAndRadius(track, radius), fill(AppColors.outline))
+    ..drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(track.left, track.top, track.width * share, track.height), radius),
+      fill(AppColors.textPrimary),
+    );
 }

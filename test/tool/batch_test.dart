@@ -2,6 +2,8 @@
 @Timeout(Duration(minutes: 3))
 library;
 
+import 'package:evolution_inc/app/decline_watch.dart';
+import 'package:evolution_inc/app/gene_advice.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -87,5 +89,45 @@ void main() {
     expect(rowing.preview!.hurt, greaterThan(rowing.preview!.helped));
     final wide = CompetentPolicy(content, const OriginId('air'), 'wide');
     expect(wide.wishList(snap), isNot(contains('rowing_cilia')));
+  });
+
+  test('the advised policy develops the first good pick; a pick\'s card always says something good of it', () {
+    final sim = Simulation.newRun(content, const NewRunParams(origin: OriginId('earth'), difficulty: Difficulty.normal, seed: 5));
+    sim.submit(PlaceLife(sim.snapshot.startRegions.first.region));
+    final policy = AdvisedPolicy(content);
+    final watch = DeclineWatch();
+    var events = <SimEvent>[];
+    var bought = 0;
+    while (sim.snapshot.status == RunStatus.running) {
+      final s = sim.snapshot;
+      watch.observe(StepResult(s, events));
+      final picks = bestPicks(s, content, decline: watch.current);
+      expect(picks.length, lessThanOrEqualTo(3));
+      for (final (:gene, kind: _) in picks) {
+        expect(geneMark(gene, s)!.kind, isNot(anyOf(GeneMarkKind.hurts, GeneMarkKind.same)), reason: '${gene.id.value} at ${s.tick}');
+      }
+      for (final command in policy.decide(s, events, PolicyRandom(1))) {
+        if (command is BuyGene) {
+          expect(command.gene, picks.first.gene.id, reason: 'at ${s.tick}');
+          bought++;
+        }
+        sim.submit(command);
+      }
+      events = sim.step().events;
+    }
+    expect(bought, greaterThan(5));
+  });
+
+  test('who follows the advice does better than who reads the genes, and far better than who buys none', () async {
+    Future<double> score(String policy) async {
+      final runs = await runAll(files,
+          jobsFor(origins: [for (final o in content.origins) o.id.value], policies: [policy], build: 'auto', seeds: 3, difficulty: Difficulty.normal),
+          isolates: 3);
+      return runs.fold(0, (a, r) => a + r.score) / runs.length;
+    }
+
+    final idle = await score('idle'), reader = await score('reader'), advised = await score('advised');
+    expect(advised, greaterThan(reader));
+    expect(reader, greaterThan(idle));
   });
 }

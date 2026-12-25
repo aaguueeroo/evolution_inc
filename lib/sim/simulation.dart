@@ -18,7 +18,7 @@ import 'systems/core_systems.dart';
 import 'tick_context.dart';
 
 /// Version of the rules engine (saves record it, architecture §11).
-const String engineVersion = '1.4.0';
+const String engineVersion = '1.5.1';
 
 final class NewRunParams {
   const NewRunParams({required this.origin, required this.seed, this.difficulty = Difficulty.gentle});

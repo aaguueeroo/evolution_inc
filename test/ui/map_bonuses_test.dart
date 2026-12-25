@@ -79,7 +79,7 @@ void main() {
       ..pull(const Offset(300, 150), const Offset(333, 345) - bonusAt(tester, terraces), 1)
       ..release(Offset.zero);
     await settleFrames(tester);
-    s.controller.debugPublish(const [RegionSettled(crown, SpeciesId.player, firstTimeForPlayer: true)]);
+    s.controller.debugPublish(const [SpeciesExtinct(SpeciesId('cinder_stalkers'))]);
     await settleFrames(tester);
     final news = find.byType(NewsLine);
     expect(tester.getRect(news).contains(bonusAt(tester, terraces)), isTrue);

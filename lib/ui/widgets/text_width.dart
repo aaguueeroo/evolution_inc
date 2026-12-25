@@ -17,6 +17,19 @@ double textWidth(BuildContext context, String text, TextStyle style) {
   return width;
 }
 
+/// Whether [text] fits in [box] on [maxLines] at most, none of them cut.
+bool textFits(BuildContext context, String text, TextStyle style, BoxConstraints box, {required int maxLines}) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: maxLines,
+  )..layout(maxWidth: box.maxWidth);
+  final fits = !painter.didExceedMaxLines && painter.height <= box.maxHeight + 0.5;
+  painter.dispose();
+  return fits;
+}
+
 /// The width of the longest word of [text], which breaks in two in anything
 /// narrower.
 double longestWordWidth(BuildContext context, String text, TextStyle style) =>

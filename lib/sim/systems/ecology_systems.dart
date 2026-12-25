@@ -67,7 +67,7 @@ final class PredationAndClaimsSystem implements TickSystem {
       q.preyFood = hunt.preyFood;
     }
     for (final t in ctx.pops.values) {
-      t.claim = max(0.0, t.need - t.privateFood - t.preyFood) / t.unit.reach;
+      t.claim = gatherClaim(t.need, private: t.privateFood, prey: t.preyFood, reach: t.unit.reach);
     }
   }
 }
@@ -109,7 +109,7 @@ final class CompetitionSystem implements TickSystem {
         ..level = split.level
         ..spare = split.spare;
       final claims = sumAscending(local.map((t) => t.claim));
-      rt.crowding = rt.available <= 0 ? b.crowdingCap : min(b.crowdingCap, claims / rt.available);
+      rt.crowding = crowdingRatio(claims, rt.available, b);
     }
   }
 }
@@ -297,7 +297,7 @@ final class MigrationSystem implements TickSystem {
             if (sp.populationIn(region) case final p? when ctx.pops.containsKey(p))
               exposure(ctx.pops[p]!.sizeAtFreeze, ctx.pops[p]!.genome, b),
       ];
-      total += min(b.predMaxShare, b.kPred * qt.sizeAtFreeze * e1 / (sumAscending(others) + b.predHalf));
+      total += newcomerKills(qt.sizeAtFreeze, e1, sumAscending(others), b);
     }
     return total;
   }

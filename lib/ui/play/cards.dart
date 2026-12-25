@@ -10,6 +10,7 @@ import '../context_ext.dart';
 import '../haptics.dart';
 import '../sounds.dart';
 import '../widgets/buttons.dart';
+import '../widgets/direction_mark.dart';
 import '../widgets/pointing_card.dart';
 import '../widgets/species_bits.dart';
 import 'gene_bits.dart';
@@ -73,13 +74,15 @@ final class _NextEpochHeader extends StatelessWidget {
 enum WarningChoice { genes, ok }
 
 /// A warned world-wide or route event. [places]: the lands it names.
-/// [tip]: the tutorial's beat on the first global warning (05 §7).
+/// [tip]: the tutorial's beat on the first global warning (05 §7). [genes]:
+/// whether a gene answers it, to go and see.
 Future<WarningChoice?> showWarningCard(
   BuildContext context,
   EventDef event, {
   required bool Function(Snapshot) stands,
   List<String> places = const [],
   String? tip,
+  required bool genes,
 }) =>
     showGameCard<WarningChoice>(
       context,
@@ -119,20 +122,41 @@ Future<WarningChoice?> showWarningCard(
               ],
             ],
           ),
-          actions: ButtonPair(
-            left: SecondaryButton(
-              label: l10n.warningGenes,
-              sound: SoundCue.open,
-              onPressed: () => Navigator.of(context).pop(WarningChoice.genes),
-            ),
-            right: PrimaryButton(label: l10n.warningOk, onPressed: () => Navigator.of(context).pop(WarningChoice.ok)),
-          ),
+          actions: _WarningActions(genes: genes),
         );
       }),
     );
 
-/// A rival arriving next epoch.
-Future<void> showRivalCard(BuildContext context, RivalDef rival, {required bool Function(Snapshot) stands}) => showGameCard<void>(
+/// «Got it», and «See genes» while a gene answers what comes.
+final class _WarningActions extends StatelessWidget {
+  const _WarningActions({required this.genes});
+
+  final bool genes;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final ok = PrimaryButton(label: l10n.warningOk, onPressed: () => Navigator.of(context).pop(WarningChoice.ok));
+    if (!genes) return ok;
+    return ButtonPair(
+      left: SecondaryButton(
+        label: l10n.warningGenes,
+        sound: SoundCue.open,
+        onPressed: () => Navigator.of(context).pop(WarningChoice.genes),
+      ),
+      right: ok,
+    );
+  }
+}
+
+/// A rival arriving next epoch. [genes]: whether a gene keeps it off.
+Future<WarningChoice?> showRivalCard(
+  BuildContext context,
+  RivalDef rival, {
+  required bool Function(Snapshot) stands,
+  required bool genes,
+}) =>
+    showGameCard<WarningChoice>(
       context,
       builder: (context) => _WhileItStands(stands: stands, builder: (context, _) {
         final l10n = context.l10n;
@@ -148,7 +172,7 @@ Future<void> showRivalCard(BuildContext context, RivalDef rival, {required bool 
               Text(context.tr(rival.description), style: AppType.body),
             ],
           ),
-          actions: PrimaryButton(label: l10n.warningOk, onPressed: () => Navigator.of(context).pop()),
+          actions: _WarningActions(genes: genes),
         );
       }),
     );
@@ -273,7 +297,7 @@ final class _OfferCard extends StatelessWidget {
           if (reason != null)
             Text(l10n.offerBlocked(reason), style: AppType.label.copyWith(color: AppColors.warning))
           else
-            EffectList(gene: gene, style: AppType.label, main: true),
+            EffectList(gene: gene, society: offer.society, style: AppType.label, main: true),
           const SizedBox(height: AppSpace.xs),
           // Always read whole before Accept (08 §6.8).
           Text(l10n.offerDrawback, style: secondary),
@@ -291,7 +315,7 @@ final class _OfferCard extends StatelessWidget {
             if (p != null) ...[const SizedBox(height: AppSpace.xs), FitPreview(preview: p)],
             SocietyLine(effect: offer.society),
             const SizedBox(height: AppSpace.xs),
-            EffectList(gene: gene, style: AppType.label, main: false),
+            EffectList(gene: gene, society: offer.society, style: AppType.label, main: false),
           ],
         ],
       ),

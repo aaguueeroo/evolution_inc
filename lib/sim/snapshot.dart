@@ -242,9 +242,11 @@ final class GenePreview {
     required this.hurt,
     required List<RegionId> helpedRegions,
     required List<RegionId> hurtRegions,
+    required List<RegionId> opens,
     this.during,
   })  : helpedRegions = List.unmodifiable(helpedRegions),
-        hurtRegions = List.unmodifiable(hurtRegions);
+        hurtRegions = List.unmodifiable(hurtRegions),
+        opens = List.unmodifiable(opens);
 
   final int helped;
   final int unchanged;
@@ -252,8 +254,14 @@ final class GenePreview {
   final List<RegionId> helpedRegions;
   final List<RegionId> hurtRegions;
 
+  /// The lands the gene would open, in content order: those where the species
+  /// doesn't live, that it can reach now, and where it could live with the
+  /// gene but not without it (CR-30). On an offer, with its drawback too,
+  /// which the counts leave out. What holds now, not a forecast.
+  final List<RegionId> opens;
+
   /// The same on the climate of the event that is coming, when the gene could
-  /// be ready before it ends and the counts would differ (CR-13).
+  /// be ready before it ends and the counts or lands would differ (CR-13).
   final ({EventId event, GenePreview preview})? during;
 }
 

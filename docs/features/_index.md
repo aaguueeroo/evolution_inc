@@ -2,7 +2,7 @@
 type: index
 project: Evolution Inc
 tags: [index, project/evolution-inc]
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Evolution Inc features

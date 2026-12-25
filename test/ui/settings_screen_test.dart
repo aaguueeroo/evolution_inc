@@ -131,6 +131,7 @@ void main() {
     expect(h.settings.value.tutorialAgain, isTrue);
     expect(h.settings.value.tutorialSeen, {1, 2, 3}, reason: 'the era being played goes on as it was');
     expect(tester.widget<TextButton>(button).onPressed, isNull);
+    expect(find.text('It will show in your next era.'), findsOneWidget);
   });
 
   testWidgets('About shows the app and content versions', (tester) async {

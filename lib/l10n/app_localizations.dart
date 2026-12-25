@@ -188,18 +188,6 @@ abstract class AppLocalizations {
   /// **'Choose your origin'**
   String get originTitle;
 
-  /// No description provided for @originShines.
-  ///
-  /// In en, this message translates to:
-  /// **'Shines when'**
-  String get originShines;
-
-  /// No description provided for @originStruggles.
-  ///
-  /// In en, this message translates to:
-  /// **'Struggles when'**
-  String get originStruggles;
-
   /// No description provided for @originChoose.
   ///
   /// In en, this message translates to:
@@ -250,7 +238,7 @@ abstract class AppLocalizations {
   /// No description provided for @difficultyNormalHelp.
   ///
   /// In en, this message translates to:
-  /// **'More numerous rivals, more events. Survival takes care.'**
+  /// **'More numerous rivals, more events. Surviving takes effort.'**
   String get difficultyNormalHelp;
 
   /// No description provided for @difficultyHarshHelp.
@@ -271,53 +259,77 @@ abstract class AppLocalizations {
   /// **'{level}{selected, select, true{, selected} other{}}, {help}'**
   String a11yDifficultyRow(String level, String selected, String help);
 
-  /// No description provided for @originAirShines.
+  /// No description provided for @originAirPro.
   ///
   /// In en, this message translates to:
-  /// **'The map is cut: it reaches places others can\'t.'**
-  String get originAirShines;
+  /// **'Crosses closed routes'**
+  String get originAirPro;
 
-  /// No description provided for @originAirStruggles.
+  /// No description provided for @originAirCon.
   ///
   /// In en, this message translates to:
-  /// **'Food is scarce: it has no food bonus.'**
-  String get originAirStruggles;
+  /// **'No extra food'**
+  String get originAirCon;
 
-  /// No description provided for @originFireShines.
+  /// No description provided for @originFirePro.
   ///
   /// In en, this message translates to:
-  /// **'It\'s hot: heat feeds it, and the Warm Pulse helps.'**
-  String get originFireShines;
+  /// **'Heat feeds it'**
+  String get originFirePro;
 
-  /// No description provided for @originFireStruggles.
+  /// No description provided for @originFireCon.
   ///
   /// In en, this message translates to:
-  /// **'The Long Winter comes: its heat food stops.'**
-  String get originFireStruggles;
+  /// **'Weak in the cold'**
+  String get originFireCon;
 
-  /// No description provided for @originEarthShines.
+  /// No description provided for @originEarthPro.
   ///
   /// In en, this message translates to:
-  /// **'It holds rugged ground, whatever the climate.'**
-  String get originEarthShines;
+  /// **'Rock feeds it'**
+  String get originEarthPro;
 
-  /// No description provided for @originEarthStruggles.
+  /// No description provided for @originEarthCon.
   ///
   /// In en, this message translates to:
-  /// **'It needs Mobility before its home pays off.'**
-  String get originEarthStruggles;
+  /// **'Needs Mobility soon'**
+  String get originEarthCon;
 
-  /// No description provided for @originWaterShines.
+  /// No description provided for @originWaterPro.
   ///
   /// In en, this message translates to:
-  /// **'The climate turns: its thermal genes come fast.'**
-  String get originWaterShines;
+  /// **'Adapts faster to climate'**
+  String get originWaterPro;
 
-  /// No description provided for @originWaterStruggles.
+  /// No description provided for @originWaterCon.
   ///
   /// In en, this message translates to:
-  /// **'Rivals crowd its rich home.'**
-  String get originWaterStruggles;
+  /// **'Rivals want its home'**
+  String get originWaterCon;
+
+  /// No description provided for @a11yOriginPro.
+  ///
+  /// In en, this message translates to:
+  /// **'strong: {text}'**
+  String a11yOriginPro(String text);
+
+  /// No description provided for @a11yOriginCon.
+  ///
+  /// In en, this message translates to:
+  /// **'weak: {text}'**
+  String a11yOriginCon(String text);
+
+  /// No description provided for @originBar.
+  ///
+  /// In en, this message translates to:
+  /// **'{trait} +1 · {ability}'**
+  String originBar(String trait, String ability);
+
+  /// No description provided for @firstStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Good first start'**
+  String get firstStart;
 
   /// No description provided for @placementTitle.
   ///
@@ -337,11 +349,23 @@ abstract class AppLocalizations {
   /// **'{origin} life can\'t start there.'**
   String placementNotStart(String origin);
 
-  /// No description provided for @placementStartHere.
+  /// No description provided for @placementTagFits.
   ///
   /// In en, this message translates to:
-  /// **'Start here'**
-  String get placementStartHere;
+  /// **'Fits well'**
+  String get placementTagFits;
+
+  /// No description provided for @placementTagHot.
+  ///
+  /// In en, this message translates to:
+  /// **'Too hot'**
+  String get placementTagHot;
+
+  /// No description provided for @placementTagCold.
+  ///
+  /// In en, this message translates to:
+  /// **'Too cold'**
+  String get placementTagCold;
 
   /// No description provided for @placementFitGood.
   ///
@@ -361,6 +385,30 @@ abstract class AppLocalizations {
   /// **'Heat will slow your life here.'**
   String get placementFitHeat;
 
+  /// No description provided for @placementBestClimate.
+  ///
+  /// In en, this message translates to:
+  /// **'No heat or cold to fight here.'**
+  String get placementBestClimate;
+
+  /// No description provided for @placementBestHeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat doesn\'t slow your life here.'**
+  String get placementBestHeat;
+
+  /// No description provided for @placementBestCold.
+  ///
+  /// In en, this message translates to:
+  /// **'Cold doesn\'t slow your life here.'**
+  String get placementBestCold;
+
+  /// No description provided for @placementBestFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Your life reaches the most food here.'**
+  String get placementBestFood;
+
   /// No description provided for @placementFitReach.
   ///
   /// In en, this message translates to:
@@ -376,13 +424,34 @@ abstract class AppLocalizations {
   /// No description provided for @a11yRegionStart.
   ///
   /// In en, this message translates to:
-  /// **'{region}, you can start here, {temperature}, {terrain}, food {food} of 5'**
+  /// **'{region}, you can start here{best, select, true{, good first start} other{}}, {temperature}, {terrain}, {fit}, food {food} of 5, {pct} within reach'**
   String a11yRegionStart(
     String region,
+    String best,
     String temperature,
     String terrain,
+    String fit,
     String food,
+    String pct,
   );
+
+  /// No description provided for @a11yFitGood.
+  ///
+  /// In en, this message translates to:
+  /// **'fits well'**
+  String get a11yFitGood;
+
+  /// No description provided for @a11yFitHot.
+  ///
+  /// In en, this message translates to:
+  /// **'too hot'**
+  String get a11yFitHot;
+
+  /// No description provided for @a11yFitCold.
+  ///
+  /// In en, this message translates to:
+  /// **'too cold'**
+  String get a11yFitCold;
 
   /// No description provided for @a11yRegionNotStart.
   ///
@@ -477,7 +546,7 @@ abstract class AppLocalizations {
   /// No description provided for @a11yGenesBadge.
   ///
   /// In en, this message translates to:
-  /// **'Genes{n, plural, =0{} one{, 1 gene you can develop} other{, {n} genes you can develop}}'**
+  /// **'Genes{n, plural, =0{} one{, 1 good pick to develop} other{, {n} good picks to develop}}'**
   String a11yGenesBadge(int n);
 
   /// No description provided for @a11yRegion.
@@ -664,7 +733,7 @@ abstract class AppLocalizations {
   /// No description provided for @genesSlots.
   ///
   /// In en, this message translates to:
-  /// **'Developing: {used} of {total}'**
+  /// **'Slots busy: {used} of {total}'**
   String genesSlots(String used, String total);
 
   /// No description provided for @genesNextAffordable.
@@ -718,13 +787,13 @@ abstract class AppLocalizations {
   /// No description provided for @geneEffectTrait.
   ///
   /// In en, this message translates to:
-  /// **'{trait} +1 (level {level})'**
+  /// **'{trait} +1 (level {level})'**
   String geneEffectTrait(String trait, String level);
 
   /// No description provided for @geneEffectUpkeep.
   ///
   /// In en, this message translates to:
-  /// **'This gene\'s upkeep: +{pct} food need'**
+  /// **'Costs {pct} more food'**
   String geneEffectUpkeep(String pct);
 
   /// No description provided for @a11yGenePreview.
@@ -803,6 +872,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Its upkeep stops when it\'s gone, in {epochs}. You get no EP back.'**
   String dialogDropBody(String epochs);
+
+  /// No description provided for @dialogDropHurts.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Without it, {cause} would hurt 1 of your populations.} other{Without it, {cause} would hurt {n} of your populations.}}'**
+  String dialogDropHurts(int n, String cause);
+
+  /// No description provided for @dialogDropHurtsDuring.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Without it, {cause} would hurt 1 of your populations during {event}.} other{Without it, {cause} would hurt {n} of your populations during {event}.}}'**
+  String dialogDropHurtsDuring(int n, String cause, String event);
 
   /// No description provided for @dialogDropConfirm.
   ///
@@ -1143,6 +1224,12 @@ abstract class AppLocalizations {
   /// **'Cohesion {value} · needs {min}'**
   String societyCohesion(String value, String min);
 
+  /// No description provided for @societyCohesionMoving.
+  ///
+  /// In en, this message translates to:
+  /// **'On its way to {target}: it changes little by little.'**
+  String societyCohesionMoving(String target);
+
   /// No description provided for @societyKnowledge.
   ///
   /// In en, this message translates to:
@@ -1479,6 +1566,12 @@ abstract class AppLocalizations {
   /// **'Show the tutorial again'**
   String get settingsTutorialAgain;
 
+  /// No description provided for @settingsTutorialNext.
+  ///
+  /// In en, this message translates to:
+  /// **'It will show in your next era.'**
+  String get settingsTutorialNext;
+
   /// No description provided for @settingsAbout.
   ///
   /// In en, this message translates to:
@@ -1548,13 +1641,13 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialMap.
   ///
   /// In en, this message translates to:
-  /// **'Drag the map, and zoom with two fingers or this button. Tap a region to see what happens there.'**
+  /// **'Zoom in with two fingers or this button, then drag the map. Tap a region to see what happens there.'**
   String get tutorialMap;
 
   /// No description provided for @tutorial2.
   ///
   /// In en, this message translates to:
-  /// **'You have EP for one gene. Choose it in Genes: it helps in some places and costs food in all.'**
+  /// **'You have EP for a gene. Choose it in Genes: it helps in some places and costs food in all.'**
   String get tutorial2;
 
   /// No description provided for @tutorial3.
@@ -1562,6 +1655,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hunger and stress push life into new regions. Each one leaves a bonus on the map: tap it.'**
   String get tutorial3;
+
+  /// No description provided for @tutorialMigrationDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Hunger and stress push life into new regions.'**
+  String get tutorialMigrationDone;
 
   /// No description provided for @tutorial4.
   ///
@@ -1572,8 +1671,8 @@ abstract class AppLocalizations {
   /// No description provided for @tutorial5.
   ///
   /// In en, this message translates to:
-  /// **'A heat or cold gene you develop now is ready before this starts. Drop it when it\'s over.'**
-  String get tutorial5;
+  /// **'A gene against {cause}, developed now, is ready in time. When it\'s over, you can drop it in Genes.'**
+  String tutorial5(String cause);
 
   /// No description provided for @tutorial6.
   ///
@@ -1644,8 +1743,8 @@ abstract class AppLocalizations {
   /// No description provided for @blockedEp.
   ///
   /// In en, this message translates to:
-  /// **'Needs {n} more EP'**
-  String blockedEp(String n);
+  /// **'{n, plural, one{Needs 1 more EP} other{Needs {left} more EP}}'**
+  String blockedEp(int n, String left);
 
   /// No description provided for @modBirths.
   ///
@@ -2469,6 +2568,12 @@ abstract class AppLocalizations {
   /// **'Develop the genes that lead to it and it will show itself.'**
   String get geneUnknownHelp;
 
+  /// No description provided for @geneUnknownNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Develop {genes} and it will show itself.'**
+  String geneUnknownNeeds(String genes);
+
   /// No description provided for @genePreviewTitle.
   ///
   /// In en, this message translates to:
@@ -2505,6 +2610,12 @@ abstract class AppLocalizations {
   /// **'Time stands still while you\'re here.'**
   String get genesTimeStopped;
 
+  /// No description provided for @geneTakesNoSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'A free mutation takes no slot.'**
+  String get geneTakesNoSlot;
+
   /// No description provided for @genesPriceNote.
   ///
   /// In en, this message translates to:
@@ -2516,6 +2627,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{cost} EP, you can develop it'**
   String a11yGeneAffordable(String cost);
+
+  /// No description provided for @geneMarkStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next stage'**
+  String get geneMarkStage;
+
+  /// No description provided for @geneMarkStageShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage'**
+  String get geneMarkStageShort;
+
+  /// No description provided for @geneMarkOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Opens 1 region} other{Opens {n} regions}}'**
+  String geneMarkOpens(int n);
+
+  /// No description provided for @geneMarkOpensOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {region}'**
+  String geneMarkOpensOne(String region);
+
+  /// No description provided for @geneMarkOpensShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {n}'**
+  String geneMarkOpensShort(int n);
+
+  /// No description provided for @geneMarkSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Will help {n}'**
+  String geneMarkSoon(String n);
+
+  /// No description provided for @genePickHelps.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Helps 1 population} other{Helps {n} populations}}'**
+  String genePickHelps(int n);
+
+  /// No description provided for @genePickWillHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Will help 1 population} other{Will help {n} populations}}'**
+  String genePickWillHelp(int n);
+
+  /// No description provided for @geneMarkSame.
+  ///
+  /// In en, this message translates to:
+  /// **'No change'**
+  String get geneMarkSame;
+
+  /// No description provided for @a11yGeneMarkStage.
+  ///
+  /// In en, this message translates to:
+  /// **'brings the next stage closer'**
+  String get a11yGeneMarkStage;
+
+  /// No description provided for @a11yGeneMarkHelps.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{helps 1 of your populations} other{helps {n} of your populations}}'**
+  String a11yGeneMarkHelps(int n);
+
+  /// No description provided for @a11yGeneMarkHurts.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{hurts 1 of your populations} other{hurts {n} of your populations}}'**
+  String a11yGeneMarkHurts(int n);
+
+  /// No description provided for @a11yGeneMarkOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'your species could also live in {regions}'**
+  String a11yGeneMarkOpens(String regions);
+
+  /// No description provided for @a11yGeneMarkSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'during {event}, helps {n} of your populations'**
+  String a11yGeneMarkSoon(String event, int n);
+
+  /// No description provided for @a11yGeneMarkSame.
+  ///
+  /// In en, this message translates to:
+  /// **'changes nothing now'**
+  String get a11yGeneMarkSame;
+
+  /// No description provided for @genePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Good pick now'**
+  String get genePick;
+
+  /// No description provided for @genePickSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Worth saving for'**
+  String get genePickSave;
+
+  /// No description provided for @genePickEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Good for {event}'**
+  String genePickEvent(String event);
+
+  /// No description provided for @a11yGenePick.
+  ///
+  /// In en, this message translates to:
+  /// **'good pick now'**
+  String get a11yGenePick;
+
+  /// No description provided for @a11yGenePickSave.
+  ///
+  /// In en, this message translates to:
+  /// **'worth saving for'**
+  String get a11yGenePickSave;
+
+  /// No description provided for @a11yGenePickEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'good for {event}'**
+  String a11yGenePickEvent(String event);
+
+  /// No description provided for @geneOpensIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your species could also live in: {regions}'**
+  String geneOpensIn(String regions);
+
+  /// No description provided for @genesPicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Good picks now'**
+  String get genesPicks;
+
+  /// No description provided for @genesPicksNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only advice: it changes with the world. Every gene costs food everywhere and makes the next ones cost more.'**
+  String get genesPicksNote;
+
+  /// No description provided for @genesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No good pick right now'**
+  String get genesNone;
+
+  /// No description provided for @genesNoneCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Every gene would cost more than it gives, now or soon. Keep your EP: what helps changes with the climate.'**
+  String get genesNoneCosts;
+
+  /// No description provided for @genesNoneCells.
+  ///
+  /// In en, this message translates to:
+  /// **'For now every gene would cost more than it gives. Keep your EP: Complex life opens stronger genes.'**
+  String get genesNoneCells;
+
+  /// No description provided for @genesNoneCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Your species is shrinking, and no new gene can help it recover now. Keep your EP for when one does.'**
+  String get genesNoneCollapse;
+
+  /// No description provided for @genesNoneEraEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'The era will end before a new gene is ready.'**
+  String get genesNoneEraEnds;
+
+  /// No description provided for @genesNoneCivilization.
+  ///
+  /// In en, this message translates to:
+  /// **'You have what you need'**
+  String get genesNoneCivilization;
+
+  /// No description provided for @genesNoneCivilizationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your species is a civilization and needs no new gene for now. Keep your EP in case the world changes.'**
+  String get genesNoneCivilizationBody;
+
+  /// No description provided for @a11yGenesTree.
+  ///
+  /// In en, this message translates to:
+  /// **'{tree}{n, plural, =0{} one{, 1 good pick} other{, {n} good picks}}'**
+  String a11yGenesTree(String tree, int n);
+
+  /// No description provided for @legendPick.
+  ///
+  /// In en, this message translates to:
+  /// **'A good pick, now or soon'**
+  String get legendPick;
+
+  /// No description provided for @legendTrait.
+  ///
+  /// In en, this message translates to:
+  /// **'The trait it gives, and the level you would reach'**
+  String get legendTrait;
+
+  /// No description provided for @legendOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'Your species could live in more regions'**
+  String get legendOpens;
+
+  /// No description provided for @legendSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Will help when the coming event starts'**
+  String get legendSoon;
+
+  /// No description provided for @legendHelps.
+  ///
+  /// In en, this message translates to:
+  /// **'Populations it would help now'**
+  String get legendHelps;
+
+  /// No description provided for @legendHurts.
+  ///
+  /// In en, this message translates to:
+  /// **'Populations it would hurt'**
+  String get legendHurts;
 
   /// No description provided for @summaryMissingComplex.
   ///
@@ -3123,8 +3462,8 @@ abstract class AppLocalizations {
   /// No description provided for @declineShort.
   ///
   /// In en, this message translates to:
-  /// **'{n} EP short'**
-  String declineShort(String n);
+  /// **'{n, plural, one{1 EP short} other{{left} EP short}}'**
+  String declineShort(int n, String left);
 
   /// No description provided for @declineDrop.
   ///

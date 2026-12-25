@@ -141,8 +141,10 @@ abstract final class AppSize {
   /// The Genes screen (08 §6.6). Its nodes share the width of the tree.
   static const geneNodeMinWidth = 104.0;
   static const geneNodeMaxWidth = 144.0;
-  static const geneNodeHeight = 70.0;
-  static const geneNodeHeightTall = 76.0;
+  static const geneNodeHeight = 73.0;
+  static const geneNodeHeightTall = 80.0;
+  static const geneRowGap = 6.0;
+  static const geneRowGapTall = 8.0;
   static const tallScreen = 400.0;
   static const genePaneWidth = 264.0;
   static const genePaneWidthWide = 300.0;
@@ -153,10 +155,21 @@ abstract final class AppSize {
   static const titleColumnWidth = 292.0;
   static const titleColumnWidthWide = 320.0;
   static const titleTileHeight = 52.0;
+  static const originGlyph = 40.0;
+  static const originGlyphWide = 48.0;
+
+  /// Beside the name, with large text.
+  static const originGlyphSmall = 28.0;
   static const chooseButtonWidth = 180.0;
   static const chooseButtonWidthWide = 220.0;
   static const difficultyCardWidth = 320.0;
   static const difficultyRowHeight = 60.0;
+
+  // The game's advice (08 §8, AdviceMark): beside a text, and on a node's disc.
+  static const adviceMark = 14.0;
+  static const adviceDisc = 20.0;
+  static const adviceOnDisc = 13.0;
+  static const adviceDiscRing = 2.0;
 
   /// What fades at the edge of a list that goes on.
   static const scrollFade = 16.0;
@@ -168,7 +181,8 @@ abstract final class AppSize {
   static const notebookSpecimenRow = 74.0;
   static const notebookSpecimenRowWide = 84.0;
 
-  /// Above this text size the page has fewer entries in a row.
+  /// Above this text size the page has fewer entries in a row; from it on, the
+  /// origins' cards are laid out for large text.
   static const notebookLargeText = 1.15;
   static const notebookMark = 42.0;
   static const notebookMarkWide = 46.0;

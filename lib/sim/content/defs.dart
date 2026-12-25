@@ -316,6 +316,7 @@ final class OriginDef {
     required this.startRule,
     required this.traitBias,
     required this.ability,
+    this.firstEra = false,
   });
 
   factory OriginDef.fromJson(JsonReader j) => OriginDef(
@@ -325,6 +326,7 @@ final class OriginDef {
         startRule: DialFilter.fromJson(j['startRule']),
         traitBias: TraitId(j['traitBias'].asString),
         ability: AbilityDef.fromJson(j['ability']),
+        firstEra: j.optional('firstEra')?.asBool ?? false,
       );
 
   final OriginId id;
@@ -335,6 +337,10 @@ final class OriginDef {
   final DialFilter startRule;
   final TraitId traitBias;
   final AbilityDef ability;
+
+  /// The one the app advises to a player who has never placed life (CR-31).
+  /// No rule reads it.
+  final bool firstEra;
 }
 
 // ---------------------------------------------------------------------------
@@ -1135,6 +1141,8 @@ final class Balance {
   Map<ModifierKey, double> get playerModifiers => level.playerModifiers;
 
   int get eraTicks => ticksPerEpoch * epochsPerEra;
+
+  DrawbackDef drawback(DrawbackId id) => offerDrawbacks.firstWhere((d) => d.id == id);
 }
 
 Map<Difficulty, DifficultyDef> _difficulties(JsonReader j) {

@@ -48,7 +48,7 @@ void main() {
     Future<void> play() async {
       await tester.tap(find.text('New era').hitTestable());
       await settle(tester);
-      await tester.tap(find.text('Choose Air'));
+      await tester.tap(find.text('Choose Earth'));
       await settle(tester);
       final start = s.controller.snapshot.value!.startRegions.first.region;
       await tester.tap(find.text(s.content.regionById[start]!.name.en));
@@ -93,7 +93,7 @@ void main() {
 
       await tester.tap(find.text('New era'));
       await settle(tester);
-      await tester.tap(find.text('Choose Air'));
+      await tester.tap(find.text('Choose Earth'));
       await settle(tester);
       final start = s.controller.snapshot.value!.startRegions.first.region;
       await tester.tap(find.text(s.content.regionById[start]!.name.en));

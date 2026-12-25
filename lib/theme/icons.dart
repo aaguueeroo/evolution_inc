@@ -61,6 +61,7 @@ enum GameIcon {
   zoomIn,
   wholeWorld,
   warning,
+  bookmark,
   // Achievements
   achComplexLife,
   achAfterTheWinter,
@@ -431,6 +432,8 @@ void _draw(Canvas c, GameIcon icon, Paint s, Paint f) {
     case GameIcon.wholeWorld:
       c.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(3, 5, 18, 14), const Radius.circular(3)), s);
       circle(12, 12, 2.5, f);
+    case GameIcon.bookmark:
+      poly([7, 3.5, 17, 3.5, 17, 20.5, 12, 16, 7, 20.5], close: true, paint: f);
     case GameIcon.warning:
       c.drawPath(
         Path()

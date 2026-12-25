@@ -130,6 +130,10 @@ final class Population {
   /// The last tick's results (transient).
   TickResult? last;
 
+  /// [last], or null while the population hasn't lived a whole tick: what
+  /// [last] says of the one it was placed or founded in is not a meal.
+  TickResult? get lastLived => (last?.sizeLastTick ?? 0) > 0 ? last : null;
+
   void addCause(CauseKind kind, double amount, [String? ref]) {
     if (amount == 0) return;
     final k = causeKey(kind, ref);
@@ -266,6 +270,14 @@ final class SpeciesState {
   }
 
   double get total => sumAscending(populations.map((p) => p.size));
+
+  /// A copy of all that the player's genome comes from, with no populations
+  /// and nothing developing: for trying a change on (PREVIEW-1).
+  SpeciesState genomeCopy() => SpeciesState.player(origin!)
+    ..baseLevels.addAll(baseLevels)
+    ..owned.addAll(owned)
+    ..surcharges.addAll(surcharges)
+    ..modifiers.addAll(modifiers);
 
   Map<String, Object?> toJson() => {
         'id': id.value,

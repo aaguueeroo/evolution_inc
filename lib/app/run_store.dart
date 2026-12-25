@@ -263,6 +263,7 @@ final class RunStore {
     switch (e) {
       case LifePlaced():
         genesSeen = const {};
+        save(); // before time runs: the player may look around for long
       case EpochStarted():
         save();
       case RunEnded():

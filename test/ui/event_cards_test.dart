@@ -18,21 +18,10 @@ import 'game_harness.dart';
 import 'test_app.dart';
 
 void main() {
-  void schedule(AppServices s, String event, EventTargetRef target) {
-    final st = debugStateOf(s.controller.simulation!);
-    st.events.add(EventInstance(
-      id: st.nextEventInstance++,
-      def: s.content.eventById[EventId(event)]!,
-      target: target,
-      startEpoch: 1,
-      phase: EventPhase.scheduled,
-    ));
-  }
-
   testWidgets('a world-wide warning pauses with its card, and resumes at the same speed', (tester) async {
     final (s, _) = await pumpGame(tester, settings: played);
     final c = s.controller;
-    schedule(s, 'long_winter', const EventTargetRef.world());
+    scheduleEvent(s, 'long_winter', const EventTargetRef.world());
     c.play(2);
     c.advance(1); // tick 0 warns what starts at epoch 1
     await settleFrames(tester);
@@ -50,8 +39,8 @@ void main() {
   testWidgets('two cards arriving together show one after the other', (tester) async {
     final (s, _) = await pumpGame(tester, settings: played);
     final c = s.controller;
-    schedule(s, 'long_winter', const EventTargetRef.world());
-    schedule(s, 'great_flood', const EventTargetRef.route(RouteId('basin_flats')));
+    scheduleEvent(s, 'long_winter', const EventTargetRef.world());
+    scheduleEvent(s, 'great_flood', const EventTargetRef.route(RouteId('basin_flats')));
     c.advance(1);
     await settleFrames(tester);
     expect(find.text('Long Winter'), findsWidgets);
@@ -246,7 +235,7 @@ void main() {
     }
 
     testWidgets('its card closes by itself, and the news tell the rest', (tester) async {
-      final c = await playing(tester, (s) => schedule(s, 'long_winter', const EventTargetRef.world()));
+      final c = await playing(tester, (s) => scheduleEvent(s, 'long_winter', const EventTargetRef.world()));
       c.advance(perEpoch - 2);
       await settleFrames(tester);
       expect(find.text('Next epoch'), findsOneWidget);
@@ -270,8 +259,8 @@ void main() {
 
     testWidgets('those that waited behind another are never shown, and what still stands is', (tester) async {
       final c = await playing(tester, (s) {
-        schedule(s, 'long_winter', const EventTargetRef.world());
-        schedule(s, 'great_flood', const EventTargetRef.route(RouteId('basin_flats')));
+        scheduleEvent(s, 'long_winter', const EventTargetRef.world());
+        scheduleEvent(s, 'great_flood', const EventTargetRef.route(RouteId('basin_flats')));
       });
       c.debugPublish([
         RivalWarned(c.content.rivals.first.id, 1),
@@ -296,12 +285,10 @@ void main() {
     debugStateOf(c.simulation!).player
       ..ep = 1000
       ..offer = PendingOffer(const GeneId('frost_lattice'), const DrawbackId('heavy_gene'), 50);
+    scheduleEvent(s, 'long_winter', const EventTargetRef.world());
     c
-      ..submit(const DropGene(Traits.communication)) // republish
-      ..debugPublish(const [
-        EventWarned(90, EventId('long_winter'), EventTargetRef.world(), 1),
-        OfferMade(GeneId('frost_lattice'), DrawbackId('heavy_gene'), 50),
-      ]);
+      ..advance(1)
+      ..debugPublish(const [OfferMade(GeneId('frost_lattice'), DrawbackId('heavy_gene'), 50)]);
     await tester.pumpAndSettle();
     await tester.tap(find.text('See genes'));
     await tester.pumpAndSettle();
@@ -357,9 +344,11 @@ void main() {
     for (final language in ['en', 'es']) {
       for (final event in climate) {
         final (s, _) = await pumpGame(tester, settings: played.copyWith(tutorialSeen: {1, 2, 3, 4, 6, 7}), language: language);
-        s.controller.debugPublish([EventWarned(90, event.id, const EventTargetRef.world(), 1)]);
+        scheduleEvent(s, event.id.value, const EventTargetRef.world());
+        s.controller.advance(1);
         await tester.pumpAndSettle();
-        expect(find.text(lookupAppLocalizations(Locale(language)).tutorial5), findsOneWidget);
+        final l10n = lookupAppLocalizations(Locale(language));
+        expect(find.text(l10n.tutorial5(event.id.value == 'long_winter' ? l10n.behindCold : l10n.behindHeat)), findsOneWidget);
         final text = tester.state<ScrollableState>(find.descendant(of: find.byType(PointingCard), matching: find.byType(Scrollable)));
         expect(text.position.maxScrollExtent, 0, reason: '${event.id.value}, $language');
         await tester.pumpWidget(const SizedBox());

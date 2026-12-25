@@ -6,6 +6,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../app/gene_advice.dart';
 import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
@@ -20,10 +21,9 @@ import '../widgets/segment_tabs.dart';
 import '../widgets/text_width.dart';
 
 final class GenesScreen extends StatefulWidget {
-  const GenesScreen({super.key, this.tree, this.gene});
+  const GenesScreen({super.key, this.gene});
 
-  /// The tree and the gene it opens on; the first tree, and none, if null.
-  final TreeId? tree;
+  /// The gene it opens on; if null, none, on the first tree.
   final GeneId? gene;
 
   @override
@@ -40,7 +40,7 @@ final class _GenesScreenState extends State<GenesScreen> {
   @override
   void initState() {
     super.initState();
-    _tree = _content.geneById[_gene]?.tree ?? widget.tree ?? _content.trees.first.id;
+    _tree = _content.geneById[_gene]?.tree ?? _content.trees.first.id;
   }
 
   void _openTree(TreeId tree) => setState(() {
@@ -69,10 +69,13 @@ final class _GenesScreenState extends State<GenesScreen> {
             if (snap == null) return const SizedBox.shrink();
             // A gene of another tree may still be hidden.
             final gene = snap.genes.where((g) => g.id == _gene && g.display != GeneDisplay.hidden).firstOrNull?.id;
+            final decline = context.services.controller.decline.current;
+            final picks = bestPicks(snap, _content, decline: decline);
             return Column(
               children: [
                 _Strip(
                   snapshot: snap,
+                  picks: picks,
                   tree: _tree,
                   onTree: _openTree,
                   legend: _legend,
@@ -84,15 +87,34 @@ final class _GenesScreenState extends State<GenesScreen> {
                     children: [
                       Expanded(
                         child: ClipRect(
-                          child: GeneTree(key: ValueKey(_tree), tree: _tree, snapshot: snap, selected: gene, onSelect: _select),
+                          child: GeneTree(
+                            key: ValueKey(_tree),
+                            tree: _tree,
+                            snapshot: snap,
+                            picks: picks,
+                            selected: gene,
+                            onSelect: _select,
+                          ),
                         ),
                       ),
                       ReadingPaneSlot(
                         pane: _legend
                             ? GenesLegendPane(key: const ValueKey(true), onClose: () => setState(() => _legend = false))
                             : (gene == null
-                                ? GenesSpeciesPane(key: const ValueKey(false), snapshot: snap)
-                                : GenePane(key: ValueKey(gene), id: gene, snapshot: snap)),
+                                ? GenesSpeciesPane(
+                                    key: const ValueKey(false),
+                                    snapshot: snap,
+                                    picks: picks,
+                                    noPick: picks.isEmpty ? noPick(snap, decline: decline) : null,
+                                    onGene: _select,
+                                  )
+                                : GenePane(
+                                    key: ValueKey(gene),
+                                    id: gene,
+                                    snapshot: snap,
+                                    pick: picks.of(gene),
+                                    onClose: () => setState(() => _gene = null),
+                                  )),
                       ),
                     ],
                   ),
@@ -107,9 +129,17 @@ final class _GenesScreenState extends State<GenesScreen> {
 /// Back and title, the development slots, the trees, what the marks mean and
 /// the EP.
 final class _Strip extends StatelessWidget {
-  const _Strip({required this.snapshot, required this.tree, required this.onTree, required this.legend, required this.onLegend});
+  const _Strip({
+    required this.snapshot,
+    required this.picks,
+    required this.tree,
+    required this.onTree,
+    required this.legend,
+    required this.onLegend,
+  });
 
   final Snapshot snapshot;
+  final List<GenePick> picks;
   final TreeId tree;
   final ValueChanged<TreeId> onTree;
   final bool legend;
@@ -149,7 +179,16 @@ final class _Strip extends StatelessWidget {
             SizedBox(width: gap),
             SegmentTabs(
               padding: frame.wide ? AppSpace.xl : AppSpace.m,
-              tabs: [for (final t in content.trees) SegmentTab(t.id, context.tr(t.name))],
+              tabs: [
+                for (final t in content.trees)
+                  if (picks.where((p) => content.geneById[p.gene.id]!.tree == t.id).length case final n)
+                    SegmentTab(
+                      t.id,
+                      context.tr(t.name),
+                      advised: n > 0,
+                      semanticsLabel: l10n.a11yGenesTree(context.tr(t.name), n),
+                    ),
+              ],
               selected: tree,
               onTab: onTree,
             ),
@@ -161,7 +200,7 @@ final class _Strip extends StatelessWidget {
             ),
             Text.rich(
               TextSpan(children: [
-                TextSpan(text: f.whole(snapshot.ep), style: AppType.number),
+                TextSpan(text: f.ep(snapshot.ep), style: AppType.number),
                 TextSpan(text: ' ${l10n.hudEp('').trim()}', style: AppType.caption.copyWith(color: AppColors.textSecondary)),
               ]),
             ),
@@ -172,7 +211,7 @@ final class _Strip extends StatelessWidget {
   }
 }
 
-/// «Developing: 1 of 2»; one dot per slot where the words don't fit.
+/// «Slots busy: 1 of 2»; one dot per slot where the words don't fit.
 final class _Slots extends StatelessWidget {
   const _Slots({required this.used, required this.total});
 

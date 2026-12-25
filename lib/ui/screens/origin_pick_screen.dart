@@ -1,12 +1,15 @@
 // Origin pick (08 §6.2): the four origins side by side, what the chosen one's
-// ability does, and the difficulty of the era in the strip.
+// ability does, and the difficulty of the era in the strip. On a first era the
+// good one to begin with comes chosen and marked.
 
 import 'package:flutter/material.dart';
 
 import '../../app/settings.dart';
 import '../../sim/sim.dart';
+import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../names.dart';
 import '../routes.dart';
 import '../widgets/buttons.dart';
 import '../widgets/difficulty_picker.dart';
@@ -23,17 +26,21 @@ final class OriginPickScreen extends StatefulWidget {
 }
 
 final class _OriginPickScreenState extends State<OriginPickScreen> {
-  /// The last origin played; the first time, the first one.
-  late OriginDef _origin = () {
+  /// The good origin for a first era, if this is one.
+  late final OriginDef? _advised = () {
     final s = context.readServices;
-    final origins = s.content.origins;
-    return origins.where((o) => o.id.value == s.settings.value.lastOrigin).firstOrNull ?? origins.first;
+    return s.settings.value.firstEra ? s.content.origins.where((o) => o.firstEra).firstOrNull : null;
+  }();
+
+  /// The last origin played; the first time, the one to begin with.
+  late OriginDef _origin = () {
+    final s = context.readServices, origins = s.content.origins;
+    return origins.where((o) => o.id.value == s.settings.value.lastOrigin).firstOrNull ?? _advised ?? origins.first;
   }();
 
   void _choose() {
     if (!ModalRoute.of(context)!.isCurrent) return; // a second tap: the placement is already open
     final s = context.readServices;
-    s.settings.update((v) => v.copyWith(lastOrigin: _origin.id.value));
     s.controller.newRun(_origin.id, s.settings.value.lastDifficulty);
     Routes.placement(context);
   }
@@ -43,7 +50,14 @@ final class _OriginPickScreenState extends State<OriginPickScreen> {
     final l10n = context.l10n;
     final s = context.services;
     final frame = GameFrame.of(context);
-    final ability = _Ability(_origin.ability);
+    final origins = s.content.origins;
+    // As tall as the longest of them asks for, so nothing moves when another
+    // origin is chosen.
+    final ability = IndexedStack(
+      alignment: AlignmentDirectional.centerStart,
+      index: origins.indexOf(_origin),
+      children: [for (final origin in origins) _Ability(origin)],
+    );
     // Text this large leaves the cards no room beside a bar with a text in it:
     // two columns, and the ability after them.
     final large = context.largeText;
@@ -65,17 +79,19 @@ final class _OriginPickScreenState extends State<OriginPickScreen> {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: frame.pageMargin),
               child: ScrollFade(
+                above: true,
                 child: LayoutBuilder(
                   builder: (context, box) => SingleChildScrollView(
                     padding: const EdgeInsets.only(top: _over, bottom: AppSpace.xs),
                     child: Column(
                       children: [
                         OriginCards(
-                          origins: s.content.origins,
+                          origins: origins,
                           selected: _origin.id,
                           onSelect: (id) => setState(() => _origin = s.content.originById[id]!),
-                          columns: large ? 2 : s.content.origins.length,
-                          minHeight: box.maxHeight - _over - AppSpace.xs,
+                          advised: _advised?.id,
+                          columns: large ? 2 : origins.length,
+                          height: box.maxHeight - _over - AppSpace.xs,
                         ),
                         if (large) Padding(padding: const EdgeInsets.symmetric(vertical: AppSpace.s), child: ability),
                       ],
@@ -86,18 +102,20 @@ final class _OriginPickScreenState extends State<OriginPickScreen> {
             ),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(frame.pageMargin, large ? AppSpace.xs : AppSpace.s, frame.pageMargin, AppSpace.s + frame.bottom),
+            padding: EdgeInsets.fromLTRB(
+              frame.pageMargin,
+              large ? AppSpace.xs : _barPad,
+              frame.pageMargin,
+              (large ? AppSpace.s : _barPad) + frame.bottom,
+            ),
             child: large
                 ? SizedBox(width: double.infinity, child: choose)
-                : ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: _barHeight),
-                    child: Row(
-                      children: [
-                        Expanded(child: ability),
-                        const SizedBox(width: AppSpace.l),
-                        SizedBox(width: frame.wide ? AppSize.chooseButtonWidthWide : AppSize.chooseButtonWidth, child: choose),
-                      ],
-                    ),
+                : Row(
+                    children: [
+                      Expanded(child: ability),
+                      const SizedBox(width: AppSpace.l),
+                      SizedBox(width: frame.wide ? AppSize.chooseButtonWidthWide : AppSize.chooseButtonWidth, child: choose),
+                    ],
                   ),
           ),
         ],
@@ -108,27 +126,41 @@ final class _OriginPickScreenState extends State<OriginPickScreen> {
   /// From the strip's line to the cards.
   static const _over = 5.0;
 
-  /// Three lines: the cards don't resize as the ability's text changes.
-  static const _barHeight = 54.0;
+  /// Over and under the bar's text.
+  static const _barPad = 7.0;
 }
 
-/// What the chosen origin's ability does.
+/// The chosen origin's trait, and what its ability does.
 final class _Ability extends StatelessWidget {
-  const _Ability(this.ability);
+  const _Ability(this.origin);
 
-  final AbilityDef ability;
+  final OriginDef origin;
+
+  static const _icon = 15.0;
 
   @override
-  Widget build(BuildContext context) => Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: context.tr(ability.name),
-              style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
+  Widget build(BuildContext context) {
+    final ability = origin.ability;
+    final head = context.l10n.originBar(Names(context).trait(origin.traitBias), context.tr(ability.name));
+    return Text.rich(
+      TextSpan(
+        children: [
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(
+              padding: const EdgeInsets.only(right: AppSpace.xs),
+              child: GameIconView(iconForId(origin.traitBias.value)!, color: AppColors.textPrimary, size: _icon),
             ),
-            TextSpan(text: '  ${context.tr(ability.description)}'),
-          ],
-        ),
-        style: AppType.label.copyWith(color: AppColors.textSecondary),
-      );
+          ),
+          TextSpan(
+            text: head,
+            semanticsLabel: spoken(head),
+            style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
+          ),
+          TextSpan(text: ' ${context.tr(ability.description)}'),
+        ],
+      ),
+      style: AppType.label.copyWith(color: AppColors.textSecondary),
+    );
+  }
 }

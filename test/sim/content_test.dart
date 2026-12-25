@@ -75,6 +75,18 @@ void main() {
     });
   }
 
+  test('V-05: one origin at most is good for a first era', () {
+    List<ContentIssue> errors(Iterable<String> marked) => _validate(mutated(files, 'origins.json', (j) {
+          for (final origin in (j['origins'] as List).cast<Map<String, dynamic>>()) {
+            marked.contains(origin['id']) ? origin['firstEra'] = true : origin.remove('firstEra');
+          }
+        })).where((i) => i.level == IssueLevel.error).toList();
+
+    expect(errors([]), isEmpty);
+    expect(errors(['water']), isEmpty);
+    expect(errors(['fire', 'water']).map((i) => i.rule), ['V-05']);
+  });
+
   test('V-20: the new-region pickup must be a whole number', () {
     final broken = mutated(files, 'balance.json', (j) => j['epColony'] = 10.5);
     expect(_validate(broken).where((i) => i.level == IssueLevel.error).map((i) => i.rule), ['V-20']);

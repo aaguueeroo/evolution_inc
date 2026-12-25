@@ -95,7 +95,7 @@ assets/data/                   world, origins, traits, genes, events, rivals, ba
                                and map (display only: read by app, not by the simulation)
 tool/
   spike/                       phase 1 throwaway spike (not imported by anything)
-  simulate.dart                batch runner (phase 5): imports lib/sim only
+  simulate.dart                batch runner (phase 5): imports lib/sim, and the pure gene advice of lib/app
 test/
   sim/                         unit, scenario, determinism, conservation, save/resume,
                                purity, content validation, benchmark
@@ -113,6 +113,7 @@ flowchart LR
   GAME --> SIM
   APP --> SIM
   TOOL["tool/simulate.dart"] --> SIM
+  TOOL --> APP
   SIM --> NOTHING["dart: core libraries only"]
 ```
 
@@ -173,6 +174,7 @@ classDiagram
     +DialFilter startRule
     +TraitId traitBias
     +AbilityDef ability
+    +bool firstEra
   }
   class AbilityDef {
     <<sealed>>
@@ -617,7 +619,7 @@ final class Simulation {
 ```
 
 - There is no command queue: every moment between two `step()` calls is a tick boundary, so `submit` applies the command right there (spec CMD; team-lead decision OI-26). A gene bought while paused is developing at once; `PlaceLife` sets the run running and the next `step()` runs tick 0; `EndRun` ends the run immediately. `replay` applies each logged command just before the tick it was logged with. Because nothing ever waits, a save never holds pending commands.
-- The fit preview (CR-04, PREVIEW-1) is in the snapshot: every buyable gene's `GeneView.preview` and the offer's `OfferView.preview` count the player populations it would help, leave unchanged or hurt, computed by `rules/` (no state change, no RNG). The gene detail's "helps in 3 regions, hurts in 1" comes from there, so widgets never compute rules.
+- The fit preview (CR-04, PREVIEW-1) is in the snapshot: every buyable gene's `GeneView.preview` and the offer's `OfferView.preview` count the player populations it would help, leave unchanged or hurt, and list the lands it would open (CR-30), computed by `rules/` (no state change, no RNG). The gene detail's "helps in 3 regions, hurts in 1" comes from there, so widgets never compute rules.
 
 ### 6.2 No command can edit the world
 
@@ -817,6 +819,7 @@ final class SocietyEffect {
 final class GenePreview {
   final int helped, unchanged, hurt; // player populations whose growth rate rises, stays, falls
   final List<RegionId> helpedRegions, hurtRegions;
+  final List<RegionId> opens;       // empty lands within reach it couldn't live in without the gene (CR-30)
   final ({EventId event, GenePreview preview})? during; // on the climate of a warned event, if it differs (CR-13)
 }
 
@@ -836,7 +839,7 @@ final class SocietyView {
 }
 ```
 
-**PREVIEW-1 (CR-04, CR-09, CR-13; the rule is in 01 §5.8).** For a revealed gene the player doesn't own (and the offered gene), the simulation applies the gene's level and modifiers to a copy of each player population's derived values (fit, reach, need, modifiers) and recomputes the growth rate GROW-3 would give with last tick's food share scaled by the change in need. A population is *helped* if the rate rises by more than `PREVIEW_EPS` (engineering limit, `sim/limits.dart`), *hurt* if it falls by more, *unchanged* otherwise. Deterministic, read-only, never stored in the save; computed when the snapshot is built, so its cost is bounded by 26 genes × 7 populations. `rules/society.dart` works out the society's part (`societyEffect`) with the functions T10 uses.
+**PREVIEW-1 (CR-04, CR-09, CR-13, CR-30, CR-33; the rule is in 01 §5.8).** For a revealed gene the player doesn't own (and the offered gene), the simulation applies the gene's level and modifiers to a copy of each player population's derived values (fit, reach, need, modifiers) and recomputes the growth rate GROW-3 would give with last tick's food share scaled by the change in need; before its first tick, with the food and the size that one will leave it (CR-33). A population is *helped* if the rate rises by more than `PREVIEW_EPS` (engineering limit, `sim/limits.dart`), *hurt* if it falls by more, *unchanged* otherwise. Deterministic, read-only, never stored in the save; computed when the snapshot is built, so its cost is bounded by 26 genes × 7 regions, and once more for each warned event that moves dials. `rules/new_lands.dart` (`NewLands`) works out the lands, and `rules/next_meal.dart` the food split of the next tick, with the functions T3 to T8 use (`destinations`, `regrow`, `gatherClaim`, `waterFill`, `newcomerRate`): a rule changed in a system must be changed in the shared function, never beside it (`test/sim/new_lands_test.dart` holds the lands against the engine's next tick). `rules/society.dart` works out the society's part (`societyEffect`) with the functions T10 uses.
 
 Interpolation: the snapshot carries `sizeLastTick` and the previous stock, so Flame can animate between ticks without keeping history.
 
@@ -872,7 +875,7 @@ One slot: `<app documents>/saves/current_run.json`, written atomically (write `c
 {
   "format": "evolution-inc-run",
   "schemaVersion": 4,
-  "engineVersion": "1.4.0",
+  "engineVersion": "1.5.1",
   "contentVersion": "0.3.0",
   "contentHash": "c3f1e0a29b7d4410",
   "seed": 3141592653,
@@ -1031,7 +1034,7 @@ Unchanged from plan §6.5: `flame` (present), then `path_provider`, `shared_pref
 
 ## 18. Batch simulator
 
-`tool/simulate.dart` (phase 5) imports `lib/sim/sim.dart` only.
+`tool/simulate.dart` (phase 5) imports `lib/sim/sim.dart`, and from `lib/app/` only `gene_advice.dart` and `decline_watch.dart`, which are pure Dart, for the scripted player who follows the game's advice.
 
 - `abstract interface class Policy { List<Command> decide(Snapshot s, PolicyRandom r); }` with `RandomPolicy`, `GreedyPolicy`, `CompetentPolicy` (phase 2 defines their behavior).
 - Runs seeds × origins × policies headless, in parallel isolates (isolates are allowed in `tool/`, never in `lib/sim`).

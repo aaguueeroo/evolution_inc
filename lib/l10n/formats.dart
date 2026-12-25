@@ -1,5 +1,7 @@
 // Number and label formats shared by the map and the screens (07 §1, 05 §6).
 
+import 'dart:math' as math;
+
 import 'package:intl/intl.dart';
 
 import '../sim/sim.dart';
@@ -25,6 +27,9 @@ final class Formats {
   /// Whole numbers (EP, costs, scores).
   String whole(num n) => NumberFormat.decimalPattern(_locale).format(n.round());
 
+  /// The EP the player has: only whole ones buy, and prices are whole.
+  String ep(double ep) => whole(ep.floor());
+
   /// One decimal («1.3», «1,3»).
   String oneDecimal(double x) => NumberFormat('0.0', _locale).format(x);
 
@@ -36,9 +41,10 @@ final class Formats {
       ? items.join()
       : l10n.listAnd(items.sublist(0, items.length - 1).join(', '), items.last);
 
-  /// Durations in epochs with one decimal; exactly 1 reads «1 epoch».
+  /// Durations in epochs with one decimal; exactly 1 reads «1 epoch», and
+  /// what isn't over yet never reads «0.0».
   String epochs(double e) {
-    final rounded = (e * 10).round() / 10;
+    final rounded = e > 0 ? math.max(1, (e * 10).round()) / 10 : 0.0;
     return rounded == 1 ? l10n.unitOneEpoch : l10n.unitEpochs(oneDecimal(rounded));
   }
 

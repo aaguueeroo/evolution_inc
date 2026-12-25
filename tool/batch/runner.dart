@@ -1,5 +1,5 @@
 // Plays one scripted run headless and records what the report needs; runs a
-// grid of jobs across isolates (architecture §18). Imports only sim.dart.
+// grid of jobs across isolates (architecture §18).
 
 import 'dart:io';
 import 'dart:isolate';
@@ -13,7 +13,7 @@ import 'policies.dart';
 const policyNames = ['random', 'greedy', 'competent', 'idle'];
 
 /// With the first-time players of the pacing report (`tool/pacing.dart`).
-const pacingPolicyNames = ['random', 'greedy', 'competent', 'reader', 'guided', 'idle'];
+const pacingPolicyNames = ['random', 'greedy', 'competent', 'reader', 'guided', 'advised', 'idle'];
 
 final class Job {
   const Job(this.origin, this.policy, this.build, this.seed, {this.difficulty = Difficulty.gentle, this.collect, this.collectLate = false});
@@ -161,6 +161,7 @@ Policy policyFor(Job j, ContentCatalog c) => switch (j.policy) {
       'competent' => CompetentPolicy(c, OriginId(j.origin), j.build),
       'reader' => ReaderPolicy(c),
       'guided' => ReaderPolicy(c, guided: true),
+      'advised' => AdvisedPolicy(c),
       'idle' => IdlePolicy(),
       final p => throw ArgumentError('unknown policy $p'),
     };

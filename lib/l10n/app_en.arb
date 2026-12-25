@@ -31,8 +31,6 @@
   "dialogReplaceSaveConfirm": "Start new era",
   "dialogReplaceSaveCancel": "Keep playing it",
   "originTitle": "Choose your origin",
-  "originShines": "Shines when",
-  "originStruggles": "Struggles when",
   "originChoose": "Choose {origin}",
   "@originChoose": {
     "placeholders": {
@@ -63,7 +61,7 @@
   "difficultyNormal": "Normal",
   "difficultyHarsh": "Harsh",
   "difficultyGentleHelp": "Fewer rivals and events, and predators kill less.",
-  "difficultyNormalHelp": "More numerous rivals, more events. Survival takes care.",
+  "difficultyNormalHelp": "More numerous rivals, more events. Surviving takes effort.",
   "difficultyHarshHelp": "Rivals come early, in great numbers, and hunt far more.",
   "a11yDifficulty": "Difficulty, {level}",
   "@a11yDifficulty": {
@@ -87,14 +85,42 @@
       }
     }
   },
-  "originAirShines": "The map is cut: it reaches places others can't.",
-  "originAirStruggles": "Food is scarce: it has no food bonus.",
-  "originFireShines": "It's hot: heat feeds it, and the Warm Pulse helps.",
-  "originFireStruggles": "The Long Winter comes: its heat food stops.",
-  "originEarthShines": "It holds rugged ground, whatever the climate.",
-  "originEarthStruggles": "It needs Mobility before its home pays off.",
-  "originWaterShines": "The climate turns: its thermal genes come fast.",
-  "originWaterStruggles": "Rivals crowd its rich home.",
+  "originAirPro": "Crosses closed routes",
+  "originAirCon": "No extra food",
+  "originFirePro": "Heat feeds it",
+  "originFireCon": "Weak in the cold",
+  "originEarthPro": "Rock feeds it",
+  "originEarthCon": "Needs Mobility soon",
+  "originWaterPro": "Adapts faster to climate",
+  "originWaterCon": "Rivals want its home",
+  "a11yOriginPro": "strong: {text}",
+  "@a11yOriginPro": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yOriginCon": "weak: {text}",
+  "@a11yOriginCon": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "originBar": "{trait} +1 · {ability}",
+  "@originBar": {
+    "placeholders": {
+      "trait": {
+        "type": "String"
+      },
+      "ability": {
+        "type": "String"
+      }
+    }
+  },
+  "firstStart": "Good first start",
   "placementTitle": "Where does life begin?",
   "placementHint": "Tap a bright region to see it.",
   "placementNotStart": "{origin} life can't start there.",
@@ -105,10 +131,16 @@
       }
     }
   },
-  "placementStartHere": "Start here",
+  "placementTagFits": "Fits well",
+  "placementTagHot": "Too hot",
+  "placementTagCold": "Too cold",
   "placementFitGood": "Your life fits well here.",
   "placementFitCold": "Cold will slow your life here.",
   "placementFitHeat": "Heat will slow your life here.",
+  "placementBestClimate": "No heat or cold to fight here.",
+  "placementBestHeat": "Heat doesn't slow your life here.",
+  "placementBestCold": "Cold doesn't slow your life here.",
+  "placementBestFood": "Your life reaches the most food here.",
   "placementFitReach": "Rough ground: you reach {pct} of the food.",
   "@placementFitReach": {
     "placeholders": {
@@ -118,10 +150,13 @@
     }
   },
   "placementPlace": "Place life here",
-  "a11yRegionStart": "{region}, you can start here, {temperature}, {terrain}, food {food} of 5",
+  "a11yRegionStart": "{region}, you can start here{best, select, true{, good first start} other{}}, {temperature}, {terrain}, {fit}, food {food} of 5, {pct} within reach",
   "@a11yRegionStart": {
     "placeholders": {
       "region": {
+        "type": "String"
+      },
+      "best": {
         "type": "String"
       },
       "temperature": {
@@ -130,11 +165,20 @@
       "terrain": {
         "type": "String"
       },
+      "fit": {
+        "type": "String"
+      },
       "food": {
+        "type": "String"
+      },
+      "pct": {
         "type": "String"
       }
     }
   },
+  "a11yFitGood": "fits well",
+  "a11yFitHot": "too hot",
+  "a11yFitCold": "too cold",
   "a11yRegionNotStart": "{region}, you can't start here",
   "@a11yRegionNotStart": {
     "placeholders": {
@@ -204,7 +248,7 @@
   },
   "speedPause": "Pause",
   "speedPlay": "Play",
-  "a11yGenesBadge": "Genes{n, plural, =0{} one{, 1 gene you can develop} other{, {n} genes you can develop}}",
+  "a11yGenesBadge": "Genes{n, plural, =0{} one{, 1 good pick to develop} other{, {n} good picks to develop}}",
   "@a11yGenesBadge": {
     "placeholders": {
       "n": {
@@ -392,7 +436,7 @@
     }
   },
   "genesTitle": "Genes",
-  "genesSlots": "Developing: {used} of {total}",
+  "genesSlots": "Slots busy: {used} of {total}",
   "@genesSlots": {
     "placeholders": {
       "used": {
@@ -439,7 +483,7 @@
       }
     }
   },
-  "geneEffectTrait": "{trait} +1 (level {level})",
+  "geneEffectTrait": "{trait} +1 (level {level})",
   "@geneEffectTrait": {
     "placeholders": {
       "trait": {
@@ -450,7 +494,7 @@
       }
     }
   },
-  "geneEffectUpkeep": "This gene's upkeep: +{pct} food need",
+  "geneEffectUpkeep": "Costs {pct} more food",
   "@geneEffectUpkeep": {
     "placeholders": {
       "pct": {
@@ -544,6 +588,31 @@
   "@dialogDropBody": {
     "placeholders": {
       "epochs": {
+        "type": "String"
+      }
+    }
+  },
+  "dialogDropHurts": "{n, plural, one{Without it, {cause} would hurt 1 of your populations.} other{Without it, {cause} would hurt {n} of your populations.}}",
+  "@dialogDropHurts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "cause": {
+        "type": "String"
+      }
+    }
+  },
+  "dialogDropHurtsDuring": "{n, plural, one{Without it, {cause} would hurt 1 of your populations during {event}.} other{Without it, {cause} would hurt {n} of your populations during {event}.}}",
+  "@dialogDropHurtsDuring": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "cause": {
+        "type": "String"
+      },
+      "event": {
         "type": "String"
       }
     }
@@ -846,6 +915,14 @@
       }
     }
   },
+  "societyCohesionMoving": "On its way to {target}: it changes little by little.",
+  "@societyCohesionMoving": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "societyKnowledge": "Knowledge toward Civilization",
   "societyKnowledgeRate": "+{rate} per second",
   "@societyKnowledgeRate": {
@@ -1018,6 +1095,7 @@
   "settingsReduceMotionOn": "On",
   "settingsReduceMotionOff": "Off",
   "settingsTutorialAgain": "Show the tutorial again",
+  "settingsTutorialNext": "It will show in your next era.",
   "settingsAbout": "Version {version} · content {content}",
   "@settingsAbout": {
     "placeholders": {
@@ -1039,11 +1117,19 @@
   "howto7": "**Society.** Intelligence 3, Cooperation and Communication form a society. The World button shows what you still need.",
   "howto8": "**Civilization.** Knowledge grows while your society holds together. Fill its bar and you have a civilization.",
   "tutorial1": "This is your species. It grows and spreads on its own. The goal: a civilization before the era ends.",
-  "tutorialMap": "Drag the map, and zoom with two fingers or this button. Tap a region to see what happens there.",
-  "tutorial2": "You have EP for one gene. Choose it in Genes: it helps in some places and costs food in all.",
+  "tutorialMap": "Zoom in with two fingers or this button, then drag the map. Tap a region to see what happens there.",
+  "tutorial2": "You have EP for a gene. Choose it in Genes: it helps in some places and costs food in all.",
   "tutorial3": "Hunger and stress push life into new regions. Each one leaves a bonus on the map: tap it.",
+  "tutorialMigrationDone": "Hunger and stress push life into new regions.",
   "tutorial4": "Complex life. The way to a civilization is a society: see what it needs here or in World.",
-  "tutorial5": "A heat or cold gene you develop now is ready before this starts. Drop it when it's over.",
+  "tutorial5": "A gene against {cause}, developed now, is ready in time. When it's over, you can drop it in Genes.",
+  "@tutorial5": {
+    "placeholders": {
+      "cause": {
+        "type": "String"
+      }
+    }
+  },
   "tutorial6": "Fill the knowledge bar and you have a civilization. It only grows while cohesion holds.",
   "tutorialNext": "Next",
   "tutorialSkip": "Skip tutorial",
@@ -1104,10 +1190,13 @@
     }
   },
   "blockedSlots": "Both slots are busy",
-  "blockedEp": "Needs {n} more EP",
+  "blockedEp": "{n, plural, one{Needs 1 more EP} other{Needs {left} more EP}}",
   "@blockedEp": {
     "placeholders": {
       "n": {
+        "type": "int"
+      },
+      "left": {
         "type": "String"
       }
     }
@@ -1706,6 +1795,14 @@
   "geneLockedNode": "Locked",
   "blockedSlotsNode": "Slots busy",
   "geneUnknownHelp": "Develop the genes that lead to it and it will show itself.",
+  "geneUnknownNeeds": "Develop {genes} and it will show itself.",
+  "@geneUnknownNeeds": {
+    "placeholders": {
+      "genes": {
+        "type": "String"
+      }
+    }
+  },
   "genePreviewTitle": "{n, plural, one{Effect now on your population} other{Effect now on your {n} populations}}",
   "@genePreviewTitle": {
     "placeholders": {
@@ -1753,6 +1850,7 @@
     }
   },
   "genesTimeStopped": "Time stands still while you're here.",
+  "geneTakesNoSlot": "A free mutation takes no slot.",
   "genesPriceNote": "Each gene you have makes the next ones cost more.",
   "a11yGeneAffordable": "{cost} EP, you can develop it",
   "@a11yGeneAffordable": {
@@ -1762,6 +1860,148 @@
       }
     }
   },
+  "geneMarkStage": "Next stage",
+  "geneMarkStageShort": "Stage",
+  "geneMarkOpens": "{n, plural, one{Opens 1 region} other{Opens {n} regions}}",
+  "@geneMarkOpens": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "geneMarkOpensOne": "Opens {region}",
+  "@geneMarkOpensOne": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "geneMarkOpensShort": "Opens {n}",
+  "@geneMarkOpensShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "geneMarkSoon": "Will help {n}",
+  "@geneMarkSoon": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "genePickHelps": "{n, plural, one{Helps 1 population} other{Helps {n} populations}}",
+  "@genePickHelps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "genePickWillHelp": "{n, plural, one{Will help 1 population} other{Will help {n} populations}}",
+  "@genePickWillHelp": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "geneMarkSame": "No change",
+  "a11yGeneMarkStage": "brings the next stage closer",
+  "a11yGeneMarkHelps": "{n, plural, one{helps 1 of your populations} other{helps {n} of your populations}}",
+  "@a11yGeneMarkHelps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "a11yGeneMarkHurts": "{n, plural, one{hurts 1 of your populations} other{hurts {n} of your populations}}",
+  "@a11yGeneMarkHurts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "a11yGeneMarkOpens": "your species could also live in {regions}",
+  "@a11yGeneMarkOpens": {
+    "placeholders": {
+      "regions": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yGeneMarkSoon": "during {event}, helps {n} of your populations",
+  "@a11yGeneMarkSoon": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "a11yGeneMarkSame": "changes nothing now",
+  "genePick": "Good pick now",
+  "genePickSave": "Worth saving for",
+  "genePickEvent": "Good for {event}",
+  "@genePickEvent": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yGenePick": "good pick now",
+  "a11yGenePickSave": "worth saving for",
+  "a11yGenePickEvent": "good for {event}",
+  "@a11yGenePickEvent": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "geneOpensIn": "Your species could also live in: {regions}",
+  "@geneOpensIn": {
+    "placeholders": {
+      "regions": {
+        "type": "String"
+      }
+    }
+  },
+  "genesPicks": "Good picks now",
+  "genesPicksNote": "Only advice: it changes with the world. Every gene costs food everywhere and makes the next ones cost more.",
+  "genesNone": "No good pick right now",
+  "genesNoneCosts": "Every gene would cost more than it gives, now or soon. Keep your EP: what helps changes with the climate.",
+  "genesNoneCells": "For now every gene would cost more than it gives. Keep your EP: Complex life opens stronger genes.",
+  "genesNoneCollapse": "Your species is shrinking, and no new gene can help it recover now. Keep your EP for when one does.",
+  "genesNoneEraEnds": "The era will end before a new gene is ready.",
+  "genesNoneCivilization": "You have what you need",
+  "genesNoneCivilizationBody": "Your species is a civilization and needs no new gene for now. Keep your EP in case the world changes.",
+  "a11yGenesTree": "{tree}{n, plural, =0{} one{, 1 good pick} other{, {n} good picks}}",
+  "@a11yGenesTree": {
+    "placeholders": {
+      "tree": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "legendPick": "A good pick, now or soon",
+  "legendTrait": "The trait it gives, and the level you would reach",
+  "legendOpens": "Your species could live in more regions",
+  "legendSoon": "Will help when the coming event starts",
+  "legendHelps": "Populations it would help now",
+  "legendHurts": "Populations it would hurt",
   "@summaryNewBest": {
     "placeholders": {
       "difficulty": {
@@ -2273,10 +2513,13 @@
     }
   },
   "declineHelps": "What can help",
-  "declineShort": "{n} EP short",
+  "declineShort": "{n, plural, one{1 EP short} other{{left} EP short}}",
   "@declineShort": {
     "placeholders": {
       "n": {
+        "type": "int"
+      },
+      "left": {
         "type": "String"
       }
     }

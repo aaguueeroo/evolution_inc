@@ -2,6 +2,7 @@
 // cubic Béziers, and the plain geometry (inside, distance) the map's checks
 // and taps need on its sampled outline.
 
+import 'dart:math' as math;
 import 'dart:ui';
 
 /// Points sampled on each curve of a smooth line, for checks and taps.
@@ -64,6 +65,24 @@ bool insidePolygon(List<Offset> polygon, Offset p) {
     if ((a.dy > p.dy) != (b.dy > p.dy) && p.dx < (b.dx - a.dx) * (p.dy - a.dy) / (b.dy - a.dy) + a.dx) inside = !inside;
   }
   return inside;
+}
+
+/// How much of [box] is inside the closed [polygon], 0..1, measured along
+/// [lines] level lines across it.
+double shareInside(List<Offset> polygon, Rect box, {int lines = 4}) {
+  var inside = 0.0;
+  for (var k = 0; k < lines; k++) {
+    final y = box.top + box.height * (k + 0.5) / lines;
+    final crossings = [
+      for (var i = 0, j = polygon.length - 1; i < polygon.length; j = i++)
+        if ((polygon[i].dy > y) != (polygon[j].dy > y))
+          polygon[i].dx + (polygon[j].dx - polygon[i].dx) * (y - polygon[i].dy) / (polygon[j].dy - polygon[i].dy),
+    ]..sort();
+    for (var i = 0; i < crossings.length; i += 2) {
+      inside += math.max(0, math.min(crossings[i + 1], box.right) - math.max(crossings[i], box.left));
+    }
+  }
+  return inside / (lines * box.width);
 }
 
 /// The distance from [p] to the outline of the closed [polygon].

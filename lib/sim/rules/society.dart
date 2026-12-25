@@ -72,7 +72,7 @@ typedef SocietyInput = ({double size, double fed, double fedRef});
 /// [genome]'s normal fed levels.
 List<SocietyInput> societyInputs(RunState s, Genome genome, Balance b) => [
       for (final p in s.playerSpecies.populations)
-        if (p.last case final last? when last.sizeLastTick > 0)
+        if (p.lastLived case final last?)
           (
             size: last.sizeLastTick,
             fed: last.fed,

@@ -6,11 +6,14 @@ import 'package:evolution_inc/theme/tokens.dart';
 import 'package:evolution_inc/ui/play/gene_pane.dart';
 import 'package:evolution_inc/ui/play/gene_tree.dart';
 import 'package:evolution_inc/ui/screens/genes_screen.dart';
+import 'package:evolution_inc/ui/widgets/buttons.dart';
+import 'package:evolution_inc/ui/widgets/gene_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'game_harness.dart';
+import 'screen_harness.dart';
 import 'test_app.dart';
 
 void main() {
@@ -46,7 +49,7 @@ void main() {
     final (s, _) = await pumpGame(tester);
     await openGenes(tester);
     expect(find.text('Your species'), findsOneWidget);
-    await tester.tap(find.text('Frost Lattice'));
+    await tester.tap(find.widgetWithText(GeneNode, 'Frost Lattice'));
     await tester.pumpAndSettle();
     expect(find.text('Your species'), findsNothing);
     // 20 ticks at Water's speed.
@@ -57,7 +60,7 @@ void main() {
     expect(find.text('0.3 epochs'), findsOneWidget, reason: 'its node');
     expect(find.textContaining('Develop for'), findsNothing);
     expect(find.text("Time stands still while you're here."), findsOneWidget);
-    expect(find.text('Developing: 1 of 2'), findsOneWidget);
+    expect(find.text('Slots busy: 1 of 2'), findsOneWidget);
     await tester.tapAt(const Offset(330, 100));
     await tester.pumpAndSettle();
     expect(find.text('Your species'), findsOneWidget);
@@ -141,7 +144,11 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('Thrift Cells')), findsNothing);
     await reveal('thrift_cells');
     expect(find.text('+ Thrift Cells'), findsOneWidget);
-    expect(find.bySemanticsLabel('Not found yet, needs Thrift Cells and Kin Bonds'), findsOneWidget);
+    final larder = find.bySemanticsLabel('Not found yet, needs Thrift Cells and Kin Bonds');
+    expect(larder, findsOneWidget);
+    await tester.tap(larder);
+    await tester.pumpAndSettle();
+    expect(find.text('Develop Thrift Cells and Kin Bonds and it will show itself.'), findsOneWidget);
 
     // Water starts one level up in Efficiency.
     await reveal('quiet_metabolism');
@@ -150,6 +157,30 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('^Quiet Metabolism, Efficiency level 3,')), findsOneWidget);
     handle.dispose();
   });
+
+  for (final language in ['en', 'es']) {
+    testWidgets('what can\'t be undone is read before choosing, without scrolling, $language', (tester) async {
+      final (s, _) = await pumpGame(tester, settings: played, language: language);
+      final st = debugStateOf(s.controller.simulation!)..player.ep = 1000;
+      st.stage = Stage.society;
+      for (final gene in s.content.genes.where((g) => g.combination)) {
+        st.playerSpecies.owned.addAll(gene.requires);
+        st.player.revealed.addAll([...gene.requires, gene.id]);
+      }
+      s.controller.submit(const DropGene(Traits.communication)); // republish
+      await tester.pumpAndSettle();
+      await openGenes(tester);
+      for (final gene in s.content.genes.where((g) => g.combination)) {
+        await tester.tap(find.text(s.content.treeById[gene.tree]!.name.inLanguage(language)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(gene.name.inLanguage(language)).first);
+        await tester.pumpAndSettle();
+        final warning = find.textContaining(language == 'en' ? 'Permanent.' : 'Permanente.');
+        final text = find.descendant(of: find.byType(GenePane), matching: find.byType(SingleChildScrollView));
+        expect(tester.getRect(warning).bottom, lessThanOrEqualTo(tester.getRect(text).bottom), reason: gene.id.value);
+      }
+    });
+  }
 
   testWidgets('with the legend open, the gene chosen comes back at a tap', (tester) async {
     await pumpGame(tester, settings: played);
@@ -169,13 +200,38 @@ void main() {
   });
 
   testWidgets('«See genes» on a warning opens the gene that answers it', (tester) async {
+    for (final (event, gene) in [
+      ('long_winter', 'Frost Lattice'),
+      ('warm_pulse', 'Ember Skin'),
+      // No gene keeps a land bridge or burning hail away.
+      ('burning_hail', null),
+    ]) {
+      final (s, _) = await pumpGame(tester, settings: played);
+      scheduleEvent(s, event, event == 'burning_hail' ? const EventTargetRef.allRegions() : const EventTargetRef.world());
+      s.controller.advance(1);
+      await tester.pumpAndSettle();
+      expect(find.text('Got it'), findsOneWidget);
+      expect(find.text('See genes'), gene == null ? findsNothing : findsOneWidget, reason: event);
+      if (gene != null) {
+        await tester.tap(find.text('See genes'));
+        await tester.pumpAndSettle();
+        expect(find.descendant(of: find.byType(GenePane), matching: find.text(gene)), findsOneWidget);
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a hunter\'s card leads to Strength, a grazer\'s to no gene', (tester) async {
     final (s, _) = await pumpGame(tester, settings: played);
-    for (final (event, gene) in [('long_winter', 'Frost Lattice'), ('warm_pulse', 'Ember Skin')]) {
-      s.controller.debugPublish([EventWarned(90, EventId(event), const EventTargetRef.world(), 1)]);
+    for (final rival in s.content.rivals) {
+      s.controller.debugPublish([RivalWarned(rival.id, 1)]);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('See genes'));
+      expect(find.text('See genes'), rival.predator ? findsOneWidget : findsNothing, reason: rival.id.value);
+      await tester.tap(find.text(rival.predator ? 'See genes' : 'Got it'));
       await tester.pumpAndSettle();
-      expect(find.descendant(of: find.byType(GenePane), matching: find.text(gene)), findsOneWidget);
+      if (!rival.predator) continue;
+      final gene = tester.widget<GenePane>(find.byType(GenePane)).id;
+      expect(s.content.geneById[gene]!.trait, Traits.strength);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
     }
@@ -212,6 +268,9 @@ void main() {
             expect(r.right, lessThanOrEqualTo(pane), reason: '${chip.widget}');
             final nodes = [for (final n in find.byType(GeneNode).evaluate()) tester.getRect(find.byWidget(n.widget))];
             expect(nodes.where((n) => n.left <= r.left && r.right <= n.right && n.top <= r.bottom && r.top <= n.top), hasLength(1), reason: '${chip.widget}');
+            // It takes no taps of the card above.
+            final touch = tester.getRect(find.ancestor(of: find.byWidget(chip.widget), matching: find.byType(GestureDetector)).first);
+            expect(nodes.where((n) => n.overlaps(touch)), hasLength(1), reason: '${chip.widget}');
           }
           for (final g in genes.where((g) => g.tree == tree.id)) {
             // Its name, with no word broken in two.
@@ -234,7 +293,7 @@ void main() {
             expect(tester.takeException(), isNull, reason: g.id.value);
             // Its action is whole and in reach, with two lines at least to
             // read above it.
-            final button = find.descendant(of: find.byType(GenePane), matching: find.bySubtype<ButtonStyleButton>());
+            final button = find.descendant(of: find.byType(GenePane), matching: find.byWidgetPredicate((w) => w is PrimaryButton || w is SecondaryButton));
             if (button.evaluate().isNotEmpty) {
               expect(tester.getRect(button).bottom, lessThanOrEqualTo(size.height - insets.bottom), reason: g.id.value);
               expect(button.hitTestable(), findsOneWidget, reason: g.id.value);
@@ -246,6 +305,56 @@ void main() {
       });
     }
   }
+
+  testWidgets('a gene chosen from outside the tree is whole in view, with its chip', (tester) async {
+    // At large text the fourth row starts below the screen.
+    final (s, _) = await pumpGame(tester, settings: played, textScale: 1.3, origin: const OriginId('earth'), home: const RegionId('folded_ridges'));
+    debugStateOf(s.controller.simulation!).playerSpecies.populations.first.size *= 40; // it goes hungry
+    setEp(s.controller, 1000);
+    s.controller.advance(2);
+    await tester.pump();
+    await openGenes(tester);
+    Rect node(String name) => tester.getRect(find.widgetWithText(GeneNode, name));
+    expect(node('Slow Burn').bottom, greaterThan(smallPhone.height));
+    await tester.tap(find.descendant(of: find.byType(GenesSpeciesPane), matching: find.text('Slow Burn')));
+    await tester.pumpAndSettle();
+    expect(node('Slow Burn').bottom, lessThanOrEqualTo(smallPhone.height));
+    // The way back to the list.
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GenesSpeciesPane), findsOneWidget);
+  });
+
+  testWidgets('a gene\'s name is whole on any card, and none of its words breaks', (tester) async {
+    final genes = testContent.genes;
+    for (final (language, scale) in [('en', 1.0), ('es', 1.0), ('en', 1.3), ('es', 1.3)]) {
+      for (var node = AppSize.geneNodeMinWidth; node <= AppSize.geneNodeMaxWidth; node += 5) {
+        // A card's padding and border, and the room for a good pick's disc.
+        final width = node - 2 * (AppSpace.s + 1.5) - 10;
+        await pumpScreen(
+          tester,
+          SingleChildScrollView(
+            child: Column(
+              children: [
+                for (final g in genes)
+                  SizedBox(width: width, height: 2 * 16 * scale, child: GeneName(g.name.inLanguage(language), style: AppType.nodeName)),
+              ],
+            ),
+          ),
+          phone: (size: smallPhone, insets: EdgeInsets.zero, language: language, textScale: scale),
+        );
+        for (final g in genes) {
+          final text = g.name.inLanguage(language);
+          final name = tester.renderObject<RenderParagraph>(find.descendant(of: find.text(text), matching: find.byType(RichText)));
+          expect(name.didExceedMaxLines, isFalse, reason: '$text, $width, $scale');
+          for (final word in RegExp(r'\S+').allMatches(text)) {
+            final lines = name.getBoxesForSelection(TextSelection(baseOffset: word.start, extentOffset: word.end)).map((b) => b.top);
+            expect(lines.toSet(), hasLength(1), reason: '$text, $width, $scale');
+          }
+        }
+      }
+    }
+  });
 
   testWidgets('the Species panel opens from the strip with traits, upkeep and income', (tester) async {
     final (s, _) = await pumpGame(tester, settings: played);

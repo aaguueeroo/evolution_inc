@@ -110,7 +110,7 @@ void main() {
   });
 
   testWidgets('an unreadable save shows the error, hides Continue, and stays until a new era is saved over it', (tester) async {
-    final s = testServices(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on), map: true);
+    final s = testServices(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, lastOrigin: 'air'), map: true);
     final slot = s.saves as MemorySaveRepository;
     const unreadable = {'format': 'evolution-inc-run', 'schemaVersion': 1};
     slot.saved = unreadable;
@@ -134,10 +134,8 @@ void main() {
     await tap(find.text('New era'));
     await tap(find.text('Choose Air'));
     await tap(find.text('Glare Flats'));
-    await tap(find.text('Place life here'));
     expect(slot.saved, unreadable);
-    s.controller.advance(1); // the first epoch's autosave
-    await tester.pumpAndSettle();
+    await tap(find.text('Place life here'));
     expect(slot.saved, containsPair('origin', 'air'));
   });
 

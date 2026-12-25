@@ -42,7 +42,8 @@ final class DeclineWatch {
   int? _toldAt;
   Cause? _toldCause;
 
-  /// While the species falls; worked out at the start of each epoch.
+  /// While the species falls: worked out at the start of each epoch, and over
+  /// once it has grown in it.
   Decline? get current => _current;
   Decline? _current;
 
@@ -72,6 +73,7 @@ final class DeclineWatch {
     // The events of the tick that opens an epoch belong to it.
     if (r.events.whereType<EpochStarted>().firstOrNull case final started?) _begin(started.epoch);
     _total = s.playerTotal;
+    if (_current != null && _total > _starts.last) _current = null;
     final ticked = s.tick > (_tick ?? 0);
     _tick = s.tick;
     if (ticked) _stretch?.add(s, r.events);

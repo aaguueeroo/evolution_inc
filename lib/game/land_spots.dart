@@ -21,15 +21,11 @@ final class LandSpots {
     // Beside its chip, a row of marks still stands under the name.
     final underName = name.dy + nameLines * MapSize.nameLineHalf * textScale + MapSize.maxMarkRadius + MapSize.ringGap;
     final underChip = chip.dy + MapSize.chipToMarks + (textScale - 1) * MapSize.chipHeight / 2;
-    // «Start here» may be wide enough to reach a chip at its side, so it stays under it.
-    final start = camera.toScreen(land.food - const Offset(0, MapSize.startChipLift));
-    final clearOfChip = chip.dy + (MapSize.chipHeight + MapSize.startChipHeight) / 2 * textScale + MapSize.chipGap;
     return LandSpots._(
       name: name,
       chip: chip,
       marks: Offset(marksAnchor.dx, math.max(marksAnchor.dy, beside ? underName : underChip)),
       food: camera.toScreen(land.food),
-      start: Offset(start.dx, math.max(start.dy, clearOfChip)),
       badge: camera.toScreen(land.badge),
     );
   }
@@ -39,12 +35,63 @@ final class LandSpots {
     required this.chip,
     required this.marks,
     required this.food,
-    required this.start,
     required this.badge,
   });
 
-  final Offset name, chip, marks, food, start, badge;
+  final Offset name, chip, marks, food, badge;
+
+  /// The place of a start tag of size [tag]: where the first circle will be,
+  /// or near it, never farther than keeps that circle's place in its reach: a
+  /// tag far from its land would tell nothing. Of the places that leave the
+  /// [marked] areas free, [within] the map, it is the nearest, and what hangs
+  /// over the coast ([onLand], 0..1, is the rest) counts as distance: the tag
+  /// steps aside to stay on its land. With no free place, it covers the least.
+  Rect startTag(
+    Size tag, {
+    required List<KeptArea> marked,
+    required Rect within,
+    required double Function(Rect at) onLand,
+  }) {
+    final home = marks - tag.center(Offset.zero);
+    final lefts = {
+      home.dx,
+      chip.dx - tag.width / 2,
+      within.right - tag.width,
+      for (final (:area, cost: _) in marked) ...[area.left - tag.width, area.right],
+    }.where((left) => (left - home.dx).abs() <= tag.width / 2);
+    final tops = {
+      home.dy,
+      within.bottom - tag.height,
+      for (final (:area, cost: _) in marked) ...[area.top - tag.height, area.bottom],
+    }.where((top) => (top - home.dy).abs() <= tag.height);
+    var best = home & tag, least = double.infinity;
+    for (final left in lefts) {
+      for (final top in tops) {
+        final at = Offset(left, top) & tag;
+        var cost = (at.topLeft - home).distance;
+        if (cost >= least) continue;
+        cost += (tag.width * tag.height - _shared(at, within)) * MapSize.tagCovers;
+        for (final kept in marked) {
+          cost += _shared(at, kept.area) * kept.cost;
+        }
+        if (cost >= least) continue;
+        cost += (1 - onLand(at)) * tag.width * MapSize.tagHangs;
+        if (cost < least) (best, least) = (at, cost);
+      }
+    }
+    return best;
+  }
+
+  /// The area that [a] and [b] share.
+  static double _shared(Rect a, Rect b) {
+    final both = a.intersect(b);
+    return both.width <= 0 || both.height <= 0 ? 0 : both.width * both.height;
+  }
 }
+
+/// What a start tag leaves free if it can: covering 1 pt² of [area] is as bad
+/// as standing [cost] pt farther from its place.
+typedef KeptArea = ({Rect area, double cost});
 
 /// The lines a land's name takes, and their size.
 typedef NameFit = ({int lines, Size size});

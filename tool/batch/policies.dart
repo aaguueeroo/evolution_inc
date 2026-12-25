@@ -3,6 +3,9 @@
 // snapshot and the events of the last tick. Each has its own random stream,
 // so a policy change never changes the world's randomness.
 
+import 'package:evolution_inc/app/decline_advice.dart' show helpsMost;
+import 'package:evolution_inc/app/decline_watch.dart';
+import 'package:evolution_inc/app/gene_advice.dart';
 import 'package:evolution_inc/sim/sim.dart';
 
 /// A small seeded stream for policies (splitmix64 over 32-bit halves, so it
@@ -40,7 +43,7 @@ final class PickupCollector {
   PickupCollector({required this.probability, required this.late});
 
   /// Of each policy, unless the command line overrides it.
-  static const byPolicy = {'random': 0.5, 'greedy': 0.8, 'competent': 0.9, 'reader': 0.8, 'guided': 0.8, 'idle': 0.0};
+  static const byPolicy = {'random': 0.5, 'greedy': 0.8, 'competent': 0.9, 'reader': 0.8, 'guided': 0.8, 'advised': 0.8, 'idle': 0.0};
   static const _delayTicks = 5;
 
   final double probability;
@@ -340,6 +343,15 @@ final class CompetentPolicy with _OfferOnce implements Policy {
 /// Whether the preview says a gene is good for the society (CR-09).
 bool servesSociety(SocietyEffect e) => e.requirement != null || e.startsKnowledge || e.knowledge > 0 || e.cohesion > 0;
 
+/// Whether the stage checklist still asks for the trait of [gene].
+bool nextStageAsks(GeneId gene, Snapshot s, ContentCatalog content) =>
+    s.stageProgress.checks.any((k) => k.kind == StageCheckKind.trait && !k.met && k.trait == content.geneById[gene]!.trait);
+
+/// Whether an offer's card looks good to a first-time player: it helps at
+/// least as many populations as it hurts, or the next stage asks for it.
+bool cardTempts(OfferView o, Snapshot s, ContentCatalog content) =>
+    (o.preview != null && helpsMost(o.preview!)) || nextStageAsks(o.gene, s, content);
+
 /// A first-time player who trusts the gene sheet: buys the affordable gene
 /// whose preview helps the most populations net, else one the next stage's
 /// checklist asks for; otherwise waits. Never drops; takes an offer only when
@@ -359,14 +371,8 @@ final class ReaderPolicy with _OfferOnce implements Policy {
   @override
   List<Command> decide(Snapshot s, List<SimEvent> events, PolicyRandom r) {
     final out = <Command>[];
-    final missing = {
-      for (final k in s.stageProgress.checks)
-        if (k.kind == StageCheckKind.trait && !k.met) k.trait,
-    };
-    bool needed(GeneId id, SocietyEffect e) => missing.contains(content.geneById[id]!.trait) || (guided && servesSociety(e));
     if (s.offer case final o? when o.acceptable && _fresh(o)) {
-      final p = o.preview;
-      out.add(AnswerOffer(accept: needed(o.gene, o.society) || (p != null && p.helped > 0 && p.helped >= p.hurt)));
+      out.add(AnswerOffer(accept: cardTempts(o, s, content) || (guided && servesSociety(o.society))));
     }
     // Looks at the Genes screen every 10 s or so.
     if (s.tick % 10 != 0) return out;
@@ -392,7 +398,9 @@ final class ReaderPolicy with _OfferOnce implements Policy {
         best = g;
       }
     }
-    best ??= s.genes.where((g) => g.affordable && needed(g.id, g.society)).firstOrNull;
+    best ??= s.genes
+        .where((g) => g.affordable && (nextStageAsks(g.id, s, content) || (guided && servesSociety(g.society))))
+        .firstOrNull;
     if (best != null) out.add(BuyGene(best.id));
     return out;
   }
@@ -402,6 +410,31 @@ final class ReaderPolicy with _OfferOnce implements Policy {
         final society? => society.status != SocietyStatus.civilized && society.cohesionTarget < society.cohesionNeeded,
         null => s.genes.any((g) => g.society.lacksCohesion),
       };
+}
+
+/// The same first-time player, who takes the game's advice instead of reading
+/// the gene sheets: develops the first of the good picks of the Genes screen,
+/// and saves for it while it can't be paid for. This is how the advice is
+/// proven (spec gene-trees-ui): it must do better than [ReaderPolicy].
+final class AdvisedPolicy with _OfferOnce implements Policy {
+  AdvisedPolicy(this.content);
+
+  final ContentCatalog content;
+  final DeclineWatch _watch = DeclineWatch();
+
+  @override
+  String get name => 'advised';
+
+  @override
+  List<Command> decide(Snapshot s, List<SimEvent> events, PolicyRandom r) {
+    _watch.observe(StepResult(s, events));
+    final out = <Command>[];
+    if (s.offer case final o? when o.acceptable && _fresh(o)) out.add(AnswerOffer(accept: cardTempts(o, s, content)));
+    if (s.tick % 10 != 0) return out;
+    final first = bestPicks(s, content, decline: _watch.current).firstOrNull?.gene;
+    if (first != null && first.affordable) out.add(BuyGene(first.id));
+    return out;
+  }
 }
 
 /// Buys nothing and lets offers expire: how gentle is the world on its own?

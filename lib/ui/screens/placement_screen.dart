@@ -1,6 +1,7 @@
-// Placement (08 §6.3): the world with the origin's start regions lit; tapping
-// one opens its panel beside the map, with how the life fits there and «Place
-// life here»; another one shakes, and the strip says why.
+// Placement (08 §6.3): the world with the origin's start regions lit, each with
+// a tag that tells it apart; tapping one opens its panel beside the map, with
+// how the life fits there and «Place life here»; another one shakes, and the
+// strip says why. On a first era the best of them is marked.
 //
 // Placing turns this very route into the game, over the same map: the panel
 // leaves and the world stays where it is.
@@ -11,23 +12,32 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_scope.dart';
 import '../../app/map_controller.dart';
+import '../../app/start_advice.dart';
 import '../../sim/sim.dart';
+import '../../theme/advice_mark.dart';
 import '../../theme/dial_chip.dart';
 import '../../theme/icons.dart';
+import '../../theme/start_fit_icon.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../names.dart';
 import '../routes.dart';
 import '../sounds.dart';
 import '../widgets/buttons.dart';
+import '../widgets/first_line_icon.dart';
 import '../widgets/game_frame.dart';
 import '../widgets/map_first.dart';
 import '../widgets/page_strip.dart';
 import '../widgets/reading_order.dart';
+import '../widgets/scroll_fade.dart';
 import '../widgets/side_panel.dart';
 import 'game_screen.dart';
 
 Set<RegionId> _startsOf(AppServices s) => {for (final r in s.controller.snapshot.value!.startRegions) r.region};
+
+/// What the game advises for the life about to begin: only on a first era,
+/// which ends as soon as life is placed.
+StartAdvice? _adviceOf(AppServices s) => s.settings.value.firstEra ? bestStart(s.controller.snapshot.value!) : null;
 
 /// Lights the new era's start regions, before the placement opens over the
 /// map: another placement may still be leaving, and listening to it.
@@ -35,7 +45,7 @@ void showStartRegions(AppServices s) {
   final starts = _startsOf(s);
   s.map
     ..reset()
-    ..highlight.value = MapHighlight(MapHighlightKind.startRegions, starts)
+    ..highlight.value = MapHighlight.starts(starts, best: _adviceOf(s)?.region)
     // A choice of one is already made.
     ..selected.value = starts.length == 1 ? starts.first : null;
 }
@@ -52,6 +62,7 @@ final class _PlacementScreenState extends State<PlacementScreen> {
   final _mapKey = GlobalKey();
   late final MapController _map;
   late final Set<RegionId> _starts;
+  late final StartAdvice? _advice;
 
   /// The strip says for a moment that a tapped region can't be used.
   Timer? _refusal;
@@ -64,6 +75,7 @@ final class _PlacementScreenState extends State<PlacementScreen> {
     super.initState();
     final s = context.readServices;
     _starts = _startsOf(s);
+    _advice = _adviceOf(s);
     _map = s.map;
     _map.taps.addListener(_onTap);
     _map.selected.addListener(_onSelected);
@@ -126,7 +138,7 @@ final class _PlacementScreenState extends State<PlacementScreen> {
       ..moveCamera(const ShowWholeWorld());
     s.controller.submit(PlaceLife(region));
     // A first run opens paused for the tutorial's first beats (05 §5.3, §7).
-    if (!s.settings.beginEra()) s.controller.play(1);
+    if (!s.settings.beginEra(s.controller.origin!)) s.controller.play(1);
     setState(() => _placed = true);
     Routes.begun(context);
   }
@@ -150,7 +162,13 @@ final class _PlacementScreenState extends State<PlacementScreen> {
               child: SidePanelSlot(
                 panel: chosen == null
                     ? null
-                    : _StartPanel(key: ValueKey(chosen), region: chosen, onClose: _close, onPlace: () => _place(chosen)),
+                    : _StartPanel(
+                        key: ValueKey(chosen),
+                        region: chosen,
+                        advice: _advice?.region == chosen ? _advice : null,
+                        onClose: _close,
+                        onPlace: () => _place(chosen),
+                      ),
               ),
             ),
           ),
@@ -235,11 +253,14 @@ final class _Hint extends StatelessWidget {
 }
 
 /// A start region: its dials, how the life fits there and what the place is
-/// like.
+/// like; on the best one of a first era, why it is.
 final class _StartPanel extends StatelessWidget {
-  const _StartPanel({super.key, required this.region, required this.onClose, required this.onPlace});
+  const _StartPanel({super.key, required this.region, required this.advice, required this.onClose, required this.onPlace});
 
   final RegionId region;
+
+  /// Null: the game doesn't advise this region.
+  final StartAdvice? advice;
   final VoidCallback onClose;
   final VoidCallback onPlace;
 
@@ -250,50 +271,91 @@ final class _StartPanel extends StatelessWidget {
     final names = Names(context), f = names.formats;
     final snap = s.controller.snapshot.value!;
     final dials = snap.regions.firstWhere((r) => r.id == region).dials;
-    final start = snap.startRegions.firstWhere((r) => r.region == region);
-    final (fit, trouble) = switch (start) {
-      StartRegionView(stressCold: > 0) => (l10n.placementFitCold, GameIcon.coldResistance),
-      StartRegionView(stressHeat: > 0) => (l10n.placementFitHeat, GameIcon.heatResistance),
-      _ => (l10n.placementFitGood, null),
+    final start = snap.startRegions.firstWhere((r) => r.region == region), fit = start.startFit;
+    final why = switch (advice?.reason) {
+      // Beside a chip that says «Hot», there is heat here: it just doesn't hurt this life.
+      StartReason.climate => switch (dials.temperature) {
+          0 => l10n.placementBestClimate,
+          > 0 => l10n.placementBestHeat,
+          _ => l10n.placementBestCold,
+        },
+      StartReason.food => l10n.placementBestFood,
+      null => switch (fit) {
+          StartFit.good => l10n.placementFitGood,
+          StartFit.hot => l10n.placementFitHeat,
+          StartFit.cold => l10n.placementFitCold,
+        },
     };
     final secondary = AppType.label.copyWith(color: AppColors.textSecondary);
+    final conditions = Wrap(
+      spacing: AppSpace.s,
+      runSpacing: AppSpace.s,
+      children: [
+        DialChip(icon: GameIcon.temperature, text: f.temperature(dials.temperature), large: true),
+        DialChip(icon: GameIcon.terrain, text: f.terrain(dials.terrain), large: true),
+        DialChip(icon: GameIcon.food, text: l10n.foodN('${dials.food}'), large: true),
+      ],
+    );
+    final verdict = [
+      _MarkedLine(
+        mark: StartFitIcon(fit, size: _MarkedLine.markWidth),
+        text: why,
+        style: AppType.bodyStrong.copyWith(color: fit == StartFit.good ? AppColors.accent : AppColors.warning),
+      ),
+      if (start.reach < 1)
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpace.xs),
+          child: Text(l10n.placementFitReach(f.percent(start.reach)), style: secondary),
+        ),
+    ];
+    const gap = SizedBox(height: AppSpace.m);
+    // Larger text leaves no room for both without scrolling: what decides goes first.
+    final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
     return SidePanel.titled(
       title: names.region(region),
       onClose: onClose,
       footer: PrimaryButton(label: l10n.placementPlace, sound: null, onPressed: onPlace),
-      child: ListView(
-        padding: SidePanel.contentPadding(context),
-        children: [
-          Wrap(
-            spacing: AppSpace.s,
-            runSpacing: AppSpace.s,
-            children: [
-              DialChip(icon: GameIcon.temperature, text: f.temperature(dials.temperature), large: true),
-              DialChip(icon: GameIcon.terrain, text: f.terrain(dials.terrain), large: true),
-              DialChip(icon: GameIcon.food, text: l10n.foodN('${dials.food}'), large: true),
-            ],
-          ),
-          const SizedBox(height: AppSpace.m),
-          Row(
-            children: [
-              if (trouble != null) ...[
-                GameIconView(trouble, color: AppColors.warning, size: 20),
-                const SizedBox(width: AppSpace.s),
-              ],
-              Expanded(
-                child: Text(fit, style: AppType.bodyStrong.copyWith(color: trouble == null ? AppColors.accent : AppColors.warning)),
+      child: ScrollFade(
+        child: ListView(
+          // The mark goes with the name over it.
+          padding: SidePanel.contentPadding(context).copyWith(top: advice == null ? null : 0),
+          children: [
+            if (advice != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpace.m),
+                child: _MarkedLine(
+                  mark: const AdviceMark(),
+                  text: l10n.firstStart,
+                  style: AppType.label.copyWith(color: AppColors.accent, fontWeight: FontWeight.w600),
+                ),
               ),
-            ],
-          ),
-          if (start.reach < 1)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpace.xs),
-              child: Text(l10n.placementFitReach(f.percent(start.reach)), style: secondary),
-            ),
-          const SizedBox(height: AppSpace.m),
-          Text(context.tr(s.content.regionById[region]!.description), style: secondary),
-        ],
+            if (larger) ...[...verdict, gap, conditions] else ...[conditions, gap, ...verdict],
+            gap,
+            Text(context.tr(s.content.regionById[region]!.description), style: secondary),
+          ],
+        ),
       ),
     );
   }
+}
+
+/// A line of the panel after its mark; the marks are in one column.
+final class _MarkedLine extends StatelessWidget {
+  const _MarkedLine({required this.mark, required this.text, required this.style});
+
+  final Widget mark;
+  final String text;
+  final TextStyle style;
+
+  static const markWidth = 18.0;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: markWidth, child: OnFirstLine(style: style, child: mark)),
+          const SizedBox(width: AppSpace.s),
+          Expanded(child: Text(text, style: style)),
+        ],
+      );
 }

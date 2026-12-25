@@ -98,7 +98,7 @@ function genePane(id) {
     return `<div class="head">${T2('Not found yet', 'Aún sin descubrir')}</div><div style="margin-top:8px">${T2('Grows from', 'Nace de')} <b>${s.join(T2(' and ', ' y '))}</b>${more ? T2(' and another gene', ' y de otro gen') : ''}.</div>`; }
   const t = g.levels?.[0]?.trait ?? g.trait ?? g.effects?.[0]?.trait, tn = by(TRAITS, t);
   return `<div class="head">${tr(g.name)}</div><div class="label row t2" style="gap:6px;margin-top:4px">${icon(TICON[t] ?? 'genes', 16)}${tn ? tr(tn.name) : T2('Combination gene', 'Gen combinado')}</div>` + (st === 'seen' ? `<div class="label strong t2 row" style="gap:5px;margin-top:12px">${tick(0)}${T2('Not developed yet', 'Aún sin desarrollar')}</div>` :
-    `<div class="t2" style="font:italic 400 13px/18px Inter;margin-top:10px">${tr(g.flavor)}</div>${over(T2('Good when', 'Bueno cuando'))}<div class="label">${tr(g.goodWhen)}</div>${over(T2('Bad when', 'Malo cuando'))}<div class="label">${tr(g.badWhen)}</div>` + label([[T2('First', 'Primera vez'), T2('20 Dec 2026', '20 dic 2026')], [T2('Origin', 'Origen'), orow('water')]]));
+    `<div class="t2" style="font:italic 400 13px/18px Inter,system-ui;margin-top:10px">${tr(g.flavor)}</div>${over(T2('Good when', 'Bueno cuando'))}<div class="label">${tr(g.goodWhen)}</div>${over(T2('Bad when', 'Malo cuando'))}<div class="label">${tr(g.badWhen)}</div>` + label([[T2('First', 'Primera vez'), T2('20 Dec 2026', '20 dic 2026')], [T2('Origin', 'Origen'), orow('water')]]));
 }
 const CAT = { climate: ['Climate', 'Clima'], food: ['Food', 'Alimento'], disaster: ['Disaster', 'Desastre'], route: ['Route', 'Ruta'], disease: ['Disease', 'Enfermedad'], cosmic: ['Cosmic', 'Cósmico'] };
 function worldPage(sel, o = {}) {
@@ -111,7 +111,7 @@ function worldPage(sel, o = {}) {
 }
 function worldPane(id) {
   const o = by(ORIGINS, id), r = by(RIVALS, id), e = by(EVENTS, id);
-  if (o) return paneHead(specimen('origin', id, 1, 56), tr(o.name), T2('Origin', 'Origen'), 0) + `<div class="t2" style="font:italic 400 13px/18px Inter;margin-top:10px">${tr(o.flavor)}</div><div class="over" style="margin-top:12px">${T2('Farthest stage', 'Etapa más lejana')}</div>` +
+  if (o) return paneHead(specimen('origin', id, 1, 56), tr(o.name), T2('Origin', 'Origen'), 0) + `<div class="t2" style="font:italic 400 13px/18px Inter,system-ui;margin-top:10px">${tr(o.flavor)}</div><div class="over" style="margin-top:12px">${T2('Farthest stage', 'Etapa más lejana')}</div>` +
     [[T2('Gentle', 'Apacible'), T2('Civilization', 'Civilización'), 1], ['Normal', T2('Society', 'Sociedad'), 1], [T2('Harsh', 'Hostil'), T2('Not yet', 'Todavía no'), 0]].map((x) => `<div class="row sp label" style="height:28px;border-bottom:1px solid #2c3152"><span class="t2">${x[0]}</span><span class="row" style="gap:6px;${x[2] ? '' : `color:${C.text2}`}">${x[1]}${tick(x[2])}</span></div>`).join('');
   if (r) return paneHead(specimen('rival', id, 1, 56), tr(r.name), T2('Rival', 'Rival'), 0) + `<div style="margin-top:12px">${tr(r.description)}</div>` + label([[T2('First', 'Primera vez'), T2('20 Dec 2026', '20 dic 2026')], [T2('Origin', 'Origen'), orow('water')]]);
   return paneHead(specimen('event', id, 1, 56), tr(e.name), T2(...CAT[e.category]), 0) + `<div style="margin-top:12px">${tr(e.description)}</div>` + label([[T2('First', 'Primera vez'), T2('20 Dec 2026', '20 dic 2026')], [T2('Origin', 'Origen'), orow('water')]]);

@@ -227,7 +227,7 @@ void main() {
         final view = tester.getRect(find.byType(MapViewButton));
         expect(tester.getRect(find.byType(CoachMark)).overlaps(view), isFalse);
         expect(tester.getCenter(find.byType(CoachMarkPointer)).dy, closeTo(view.center.dy, 1));
-        s.map.tap(const RegionId('glare_flats'));
+        await tester.tap(find.byType(CornerButton).last); // World
         await frames();
         expect(find.byType(CoachMark), findsNothing, reason: 'it waits for the panel');
         s.map.tapSea();

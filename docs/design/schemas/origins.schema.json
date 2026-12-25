@@ -46,6 +46,11 @@
         "flavor": {
           "$ref": "common.schema.json#/$defs/localizedText"
         },
+        "firstEra": {
+          "description": "The origin the app shows chosen and marked on a first era; at most one has it (V-05, CR-31). No rule reads it.",
+          "type": "boolean",
+          "default": false
+        },
         "startRule": {
           "description": "Regions the player may place life in with this origin, read on the regions' normal dials (spec RUN-2, CR-02).",
           "$ref": "common.schema.json#/$defs/dialFilter"

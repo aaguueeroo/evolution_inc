@@ -1,6 +1,5 @@
 // The per-epoch pacing report (docs/design/04d-pacing-audit.md): what one run
-// feels like epoch by epoch, for the batch simulator's policies. Imports only
-// sim.dart, like the rest of tool/batch.
+// feels like epoch by epoch, for the batch simulator's policies.
 
 import 'dart:convert';
 import 'dart:io';
@@ -113,32 +112,15 @@ final class PacingRun {
 /// preview helps more populations than it hurts, or it raises a trait the
 /// next stage asks for, or it is good for the society.
 int usefulGenes(Snapshot s, ContentCatalog c) {
-  final missing = {
-    for (final k in s.stageProgress.checks)
-      if (k.kind == StageCheckKind.trait && !k.met) k.trait,
-  };
   var n = 0;
   for (final g in s.genes) {
     if (!g.affordable) continue;
     final p = g.preview;
-    final def = c.geneById[g.id]!;
     final helps = p != null && p.helped > p.hurt;
-    final step = missing.contains(def.trait);
-    if (helps || step || servesSociety(g.society)) n++;
+    if (helps || nextStageAsks(g.id, s, c) || servesSociety(g.society)) n++;
   }
   return n;
 }
-
-/// Whether an offer card looks worth taking: its preview helps at least as
-/// many populations as it hurts (and at least one), or the next stage needs
-/// the gene.
-bool cardTempts(Snapshot s, ContentCatalog c, OfferView o) {
-  final p = o.preview;
-  return p != null && (_nextStageNeeds(s, c, o) || (p.helped > 0 && p.helped >= p.hurt));
-}
-
-bool _nextStageNeeds(Snapshot s, ContentCatalog c, OfferView o) =>
-    s.stageProgress.checks.any((k) => k.kind == StageCheckKind.trait && !k.met && k.trait == c.geneById[o.gene]!.trait);
 
 /// Epochs over which a lasting gene is weighed against a passing drawback.
 const _horizon = 8;
@@ -147,7 +129,7 @@ const _horizon = 8;
 /// the gene and its drawback, where a timed drawback or a one-time toll is
 /// spread over [_horizon] epochs.
 bool offerTempts(Snapshot s, ContentCatalog c, OfferView o) {
-  if (_nextStageNeeds(s, c, o)) return true;
+  if (nextStageAsks(o.gene, s, c)) return true;
   final b = c.balance;
   final gene = c.geneById[o.gene]!;
   final drawback = b.offerDrawbacks.firstWhere((d) => d.id == o.drawback);
@@ -234,7 +216,7 @@ PacingRun playPacing(ContentCatalog content, Job j) {
         case OfferMade():
           if (snap.offer case final o?) {
             out.offers.add(OfferStats(tick ~/ b.ticksPerEpoch, o.gene.value, o.drawback.value, o.preview?.helped ?? 0,
-                o.preview?.hurt ?? 0, cardTempts(snap, c, o), offerTempts(snap, c, o)));
+                o.preview?.hurt ?? 0, cardTempts(o, snap, c), offerTempts(snap, c, o)));
           }
         default:
           break;

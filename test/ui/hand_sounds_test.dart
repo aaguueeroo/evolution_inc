@@ -4,6 +4,7 @@ import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/sim/simulation.dart' show debugStateOf;
 import 'package:evolution_inc/ui/app.dart';
 import 'package:evolution_inc/ui/widgets/side_panel.dart';
+import 'package:evolution_inc/ui/play/gene_tree.dart';
 import 'package:evolution_inc/ui/play/news.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -98,7 +99,7 @@ void main() {
     final s = await open(tester);
     Future<(List<String>, List<String>)> touch(Finder f) => heard(tester, () => tester.tap(f));
     expect(await touch(find.text('Genes')), only(opens));
-    expect(await touch(find.text('Frost Lattice')), only(tap));
+    expect(await touch(find.widgetWithText(GeneNode, 'Frost Lattice')), only(tap));
     expect(await touch(find.textContaining('Develop for')), only('gene_develop.m4a', 'lightImpact'));
     expect(await touch(find.byTooltip('What the marks mean')), only(tap));
     expect(await touch(find.byTooltip('Close')), only(closes));
@@ -182,7 +183,8 @@ void main() {
   testWidgets('cards come with the sound of what they tell, and Genes from one opens once', (tester) async {
     final s = await open(tester);
     Future<(List<String>, List<String>)> publish(SimEvent e) => heard(tester, () async => s.controller.debugPublish([e]));
-    expect(await publish(const EventWarned(90, EventId('long_winter'), EventTargetRef.world(), 1)), only('warning.m4a', 'mediumImpact'));
+    scheduleEvent(s, 'long_winter', const EventTargetRef.world());
+    expect(await heard(tester, () async => s.controller.advance(1)), only('warning.m4a', 'mediumImpact'));
     expect(await heard(tester, () => tester.tap(find.text('See genes'))), only(opens));
     expect(await heard(tester, () => tester.tap(find.byTooltip('Back'))), only(closes));
     expect(await publish(RivalWarned(s.content.rivals.first.id, 1)), only('rival_arrives.m4a', 'mediumImpact'));

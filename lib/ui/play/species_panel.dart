@@ -11,11 +11,9 @@ import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../names.dart';
-import '../sounds.dart';
-import '../widgets/labelled_button.dart';
 import '../widgets/side_panel.dart';
-import '../widgets/tap_ink.dart';
 import 'gene_texts.dart';
+import 'help_row.dart';
 
 final class SpeciesPanel extends StatelessWidget {
   const SpeciesPanel({super.key, required this.snapshot, this.decline, required this.onGene, required this.onClose});
@@ -76,9 +74,13 @@ final class DeclineHelp extends StatelessWidget {
           style: AppType.body,
         ),
         PanelHeading(l10n.declineHelps),
-        for (final g in genes) _GeneRow(gene: g, snapshot: snapshot, onTap: () => onGene(g.id)),
+        for (final g in genes)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpace.s),
+            child: _GeneRow(gene: g, snapshot: snapshot, onTap: () => onGene(g.id)),
+          ),
         if (spare != null)
-          _HelpRow(icon: GameIcon.food, text: l10n.declineDrop, onTap: () => onGene(spare))
+          HelpRow(icon: GameIcon.food, text: l10n.declineDrop, label: l10n.declineDrop, onTap: () => onGene(spare))
         else if (genes.isEmpty)
           Text(l10n.declineHold, style: AppType.body),
       ],
@@ -102,69 +104,21 @@ final class _GeneRow extends StatelessWidget {
     final whole = texts.names.formats.whole;
     final cost = gene.cost ?? 0, short = (cost - snapshot.ep).ceil();
     final full = gene.blockedBy == RejectionReason.noFreeSlot;
-    return _HelpRow(
+    final name = texts.names.gene(gene.id);
+    final note = switch (gene.ticksLeft) {
+      final left? => l10n.geneReadyIn(texts.epochs(left, snapshot)),
+      null when full => l10n.blockedSlotsNode,
+      null => short > 0 ? l10n.declineShort(short, whole(short)) : l10n.geneCost(whole(cost)),
+    };
+    final waits = gene.ticksLeft == null && (full || short > 0);
+    return HelpRow(
       icon: iconForId(texts.content.geneById[gene.id]!.trait!.value)!,
-      text: texts.names.gene(gene.id),
-      note: switch (gene.ticksLeft) {
-        final left? => l10n.geneReadyIn(texts.epochs(left, snapshot)),
-        null when full => l10n.blockedSlotsNode,
-        null => short > 0 ? l10n.declineShort(whole(short)) : l10n.geneCost(whole(cost)),
-      },
-      noteColor: gene.ticksLeft == null && (full || short > 0) ? AppColors.textSecondary : AppColors.accent,
+      text: name,
+      note: Text(note, style: AppType.caption.copyWith(color: waits ? AppColors.textSecondary : AppColors.accent)),
+      label: '$name, $note',
       onTap: onTap,
     );
   }
-}
-
-final class _HelpRow extends StatelessWidget {
-  const _HelpRow({required this.icon, required this.text, this.note, this.noteColor, required this.onTap});
-
-  final GameIcon icon;
-  final String text;
-  final String? note;
-  final Color? noteColor;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: AppSpace.s),
-        child: LabelledButton(
-          label: note == null ? text : '$text, $note',
-          sound: SoundCue.open,
-          onTap: onTap,
-          builder: (onTap) => Material(
-            color: AppColors.surfaceRaised,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            child: TapInk(
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              onTap: onTap,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: AppSize.touchTarget),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.xs),
-                  child: Row(
-                    children: [
-                      GameIconView(icon, color: AppColors.accent, size: 20),
-                      const SizedBox(width: AppSpace.m),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(text, style: note == null ? AppType.body : AppType.bodyStrong),
-                            if (note != null) Text(note!, style: AppType.caption.copyWith(color: noteColor)),
-                          ],
-                        ),
-                      ),
-                      const GameIconView(GameIcon.chevron, color: AppColors.textSecondary, size: 16),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
 }
 
 /// The player's species: this panel, and the Genes screen while no gene is

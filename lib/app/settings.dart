@@ -2,7 +2,7 @@
 
 import 'package:flutter/foundation.dart';
 
-import '../sim/sim.dart' show Difficulty;
+import '../sim/sim.dart' show Difficulty, OriginId;
 import 'tutorial.dart';
 
 enum LanguageSetting { system, english, spanish }
@@ -47,8 +47,13 @@ final class AppSettings {
   /// era ([SettingsController.beginEra]).
   final bool tutorialAgain;
 
-  /// The origin of the last run, already chosen in the origin pick (08 §6.2).
+  /// The origin of the last life placed, already chosen in the origin pick
+  /// (08 §6.2).
   final String? lastOrigin;
+
+  /// Life was never placed on this phone: the game advises an origin and a
+  /// land.
+  bool get firstEra => lastOrigin == null;
 
   /// Null until the player picks one, or finishes a first era
   /// ([SettingsController.eraEnded]).
@@ -151,10 +156,14 @@ final class SettingsController extends ValueNotifier<AppSettings> {
     if (value._lastDifficulty == null) update((s) => s.copyWith(lastDifficulty: Difficulty.normal));
   }
 
-  /// Life was placed: a tutorial asked for again starts over with this era.
-  /// Whether its opening beats come now, with the game paused.
-  bool beginEra() {
-    if (value.tutorialAgain) update((s) => s.copyWith(tutorialSeen: const {}, tutorialAgain: false));
+  /// Life of [origin] was placed: it is the last one played, and a tutorial
+  /// asked for again starts over with this era. Whether its opening beats come
+  /// now, with the game paused.
+  bool beginEra(OriginId origin) {
+    update((s) {
+      final played = s.copyWith(lastOrigin: origin.value);
+      return s.tutorialAgain ? played.copyWith(tutorialSeen: const {}, tutorialAgain: false) : played;
+    });
     return TutorialBeat.values.any((b) => b.opening && !b.seenIn(value.tutorialSeen));
   }
 }

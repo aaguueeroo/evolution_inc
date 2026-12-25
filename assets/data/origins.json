@@ -46,6 +46,7 @@
     },
     {
       "id": "earth",
+      "firstEra": true,
       "name": { "en": "Earth", "es": "Tierra" },
       "flavor": {
         "en": "Life grown into stone. It feeds on rock and holds its ground.",

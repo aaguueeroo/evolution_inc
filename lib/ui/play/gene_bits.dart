@@ -7,24 +7,21 @@ import '../../sim/sim.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
+import '../widgets/direction_mark.dart';
+import '../widgets/game_frame.dart';
 import '../widgets/labelled_button.dart';
 import '../widgets/tap_ink.dart';
 import 'gene_texts.dart';
 
-/// «▲ » for good news, «▼ » for bad, before a text that says it in words: the
-/// screen reader skips it.
-TextSpan directionMark({required bool good}) => TextSpan(
-      text: good ? '▲ ' : '▼ ',
-      semanticsLabel: '',
-      style: TextStyle(color: good ? AppColors.accent : AppColors.danger),
-    );
-
 /// The effects of a gene, each with its icon and whether it is good or bad;
 /// what it costs to keep comes last, quieter.
 final class EffectList extends StatelessWidget {
-  const EffectList({super.key, required this.gene, this.style = AppType.body, this.main});
+  const EffectList({super.key, required this.gene, required this.society, this.style = AppType.body, this.main});
 
   final GeneDef gene;
+
+  /// What the [SocietyLine] beside it says.
+  final SocietyEffect society;
   final TextStyle style;
 
   /// Only its first effect, or only the others; null for all.
@@ -36,7 +33,7 @@ final class EffectList extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (i, e) in GeneTexts(context).effects(gene).indexed)
+          for (final (i, e) in GeneTexts(context).effects(gene, society: society).indexed)
             if (main == null || main == (i == 0))
               Padding(
                 padding: const EdgeInsets.only(bottom: 2),
@@ -50,7 +47,7 @@ final class EffectList extends StatelessWidget {
                           if (e.good case final good?) directionMark(good: good),
                           TextSpan(text: e.text),
                         ]),
-                        style: style.copyWith(color: e.upkeep ? AppColors.textSecondary : AppColors.textPrimary),
+                        style: e.upkeep ? AppType.label.copyWith(color: AppColors.textSecondary) : style.copyWith(color: AppColors.textPrimary),
                       ),
                     ),
                   ],
@@ -73,9 +70,10 @@ final class FitPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final now = _FitCounts(preview: preview, regions: regions);
     final during = preview.during;
-    if (during == null) return now;
+    // Only the lands it opens would change: there is nothing to count again.
+    if (during == null || _counts(during.preview) == _counts(preview)) return now;
     // Where there's no room for both, today's opens under the one to come.
-    final folds = !regions && MediaQuery.sizeOf(context).height < AppSize.tallScreen;
+    final folds = !regions && !GameFrame.of(context).tall;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -85,6 +83,8 @@ final class FitPreview extends StatelessWidget {
     );
   }
 }
+
+(int, int, int) _counts(GenePreview p) => (p.helped, p.unchanged, p.hurt);
 
 /// The three counts, now or during [event]. A tap opens the names of the
 /// regions, or [folded].
@@ -107,14 +107,15 @@ final class _FitCountsState extends State<_FitCounts> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final p = widget.preview;
-    final names = GeneTexts(context).names;
+    final texts = GeneTexts(context);
     final total = p.helped + p.unchanged + p.hurt;
     final caption = AppType.caption.copyWith(color: AppColors.textSecondary);
-    final count = AppType.caption.copyWith(fontWeight: FontWeight.w600);
-    String list(List<RegionId> ids) => names.formats.list([for (final r in ids) names.region(r)]);
+    // What is true stands out from the zeros.
+    TextStyle count(int n, Color color) =>
+        AppType.caption.copyWith(fontWeight: FontWeight.w600, color: n == 0 ? AppColors.textSecondary : color);
     final folded = widget.folded;
     final opens = folded != null || widget.regions && p.helpedRegions.length + p.hurtRegions.length > 0;
-    final event = widget.event == null ? null : names.eventInSentence(widget.event!);
+    final event = widget.event == null ? null : texts.names.eventInSentence(widget.event!);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -147,9 +148,9 @@ final class _FitCountsState extends State<_FitCounts> {
                   Wrap(
                     spacing: AppSpace.s,
                     children: [
-                      Text('▲ ${l10n.genePreviewHelps('${p.helped}')}', style: count.copyWith(color: AppColors.accent)),
-                      Text('● ${l10n.genePreviewSame('${p.unchanged}')}', style: count.copyWith(color: AppColors.textSecondary)),
-                      Text('▼ ${l10n.genePreviewHurts('${p.hurt}')}', style: count.copyWith(color: AppColors.danger)),
+                      Text('▲ ${l10n.genePreviewHelps('${p.helped}')}', style: count(p.helped, AppColors.accent)),
+                      Text('● ${l10n.genePreviewSame('${p.unchanged}')}', style: count(p.unchanged, AppColors.textSecondary)),
+                      Text('▼ ${l10n.genePreviewHurts('${p.hurt}')}', style: count(p.hurt, AppColors.danger)),
                     ],
                   ),
                 ],
@@ -159,8 +160,8 @@ final class _FitCountsState extends State<_FitCounts> {
         ),
         if (_open && folded != null) folded,
         if (opens && _open && widget.regions) ...[
-          if (p.helpedRegions.isNotEmpty) Text(l10n.geneHelpsIn(list(p.helpedRegions)), style: caption),
-          if (p.hurtRegions.isNotEmpty) Text(l10n.geneHurtsIn(list(p.hurtRegions)), style: caption),
+          if (p.helpedRegions.isNotEmpty) Text(l10n.geneHelpsIn(texts.regions(p.helpedRegions)), style: caption),
+          if (p.hurtRegions.isNotEmpty) Text(l10n.geneHurtsIn(texts.regions(p.hurtRegions)), style: caption),
         ],
       ],
     );

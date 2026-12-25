@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../app/map_controller.dart';
+import '../app/map_shapes.dart';
 import '../l10n/formats.dart';
 import '../sim/sim.dart';
 import '../theme/icons.dart';
@@ -16,6 +17,7 @@ import 'land_spots.dart';
 import 'map_fonts.dart';
 import 'map_scene.dart';
 import 'map_world.dart';
+import 'start_tag.dart';
 import 'world_map_game.dart';
 
 /// The width a name may take: its land's at zoom 1 (or at the zoom where
@@ -78,7 +80,7 @@ final class MapLabels extends StatelessWidget {
     final highlight = game.map.highlight.value, selected = game.map.selected.value;
     // Big text leaves the chip no room for its thermometer.
     final roomy = game.look.textScaler.scale(1) < 1.2;
-    final labels = <(Land, _Spot, Widget)>[];
+    final labels = <(Land, _Spot, Widget)>[], tags = <(Land, _Spot, Widget)>[];
     for (final land in game.atlas.lands) {
       final region = snapshot.regions.firstWhere((r) => r.id == land.id), dials = region.dials;
       labels
@@ -113,25 +115,56 @@ final class MapLabels extends StatelessWidget {
             ],
           ),
         ));
-      if (canStartAt(highlight, land.id) && selected != land.id) {
-        labels.add((land, _Spot.start, _StartChip(formats.l10n.placementStartHere, fonts.startHere)));
+      final start = snapshot.startRegions.where((r) => r.region == land.id).firstOrNull;
+      if (start != null && canStartAt(highlight, land.id) && selected != land.id) {
+        tags.add((
+          land,
+          _Spot.start,
+          StartTag(
+            land: (start: start, food: dials.food),
+            best: highlight.best == land.id,
+            l10n: formats.l10n,
+            style: fonts.startHere,
+          ),
+        ));
       }
     }
+    // From the south up: under those is the edge of the world, so they choose first.
+    labels.addAll(tags..sort((a, b) => b.$1.geometry.marks.dy.compareTo(a.$1.geometry.marks.dy)));
     return Flow(
-      delegate: _LabelsDelegate(game, highlight, [for (final (land, spot, _) in labels) (land, spot)]),
+      delegate: _LabelsDelegate(
+        game,
+        highlight,
+        [for (final (land, spot, _) in labels) (land, spot)],
+        [
+          for (final route in snapshot.routes)
+            if (!route.open) game.atlas.routeById[route.id]!.middle,
+        ],
+      ),
       children: [for (final (_, _, child) in labels) child],
     );
   }
 }
 
+/// The part of a name's [box] where its letters are: over them, its first line
+/// is empty.
+Rect nameLetters(Rect box, TextScaler scaler) =>
+    Rect.fromLTRB(box.left, box.top + scaler.scale(MapSize.nameBlank), box.right, box.bottom);
+
 enum _Spot { name, chip, start }
 
 final class _LabelsDelegate extends FlowDelegate {
-  _LabelsDelegate(this.game, this.highlight, this.labels) : super(repaint: Listenable.merge([game.driver.moved, game.shaken]));
+  _LabelsDelegate(this.game, this.highlight, this.labels, this.closed)
+      : super(repaint: Listenable.merge([game.driver.moved, game.shaken]));
 
   final WorldMapGame game;
   final MapHighlight highlight;
+
+  /// The start tags last: they find their place among the rest.
   final List<(Land, _Spot)> labels;
+
+  /// Where the signs of the closed routes are, in map units.
+  final List<Offset> closed;
 
   @override
   Size getSize(BoxConstraints constraints) => constraints.biggest;
@@ -142,21 +175,36 @@ final class _LabelsDelegate extends FlowDelegate {
   @override
   void paintChildren(FlowPaintingContext context) {
     if (game.driver.frame == null) return;
-    Land? of;
-    late LandSpots spots;
+    final camera = game.driver.camera;
+    // What the start tags leave readable: the signs and, as they get a place, the labels.
+    final marked = <KeptArea>[
+      for (final sign in closed)
+        (area: Rect.fromCircle(center: camera.toScreen(sign), radius: MapSize.routeDisc + 1), cost: MapSize.tagCovers),
+    ];
     for (final (i, (land, spot)) in labels.indexed) {
-      if (land != of) spots = game.spotsOf(land);
-      of = land;
-      final center = switch (spot) {
-        _Spot.name => spots.name,
-        _Spot.chip => spots.chip,
-        _Spot.start => spots.start,
+      final spots = game.spotsOf(land), size = context.getChildSize(i)!;
+      Rect around(Offset center) => Rect.fromCenter(center: center, width: size.width, height: size.height);
+      final place = switch (spot) {
+        _Spot.name => around(spots.name),
+        _Spot.chip => around(spots.chip),
+        _Spot.start => spots.startTag(
+            size,
+            marked: marked,
+            // To the edge of what shows with the whole world in view.
+            within: camera.rectToScreen(Offset.zero & game.atlas.size).inflate(AppSpace.s),
+            onLand: (at) => shareInside(land.outline, camera.rectToWorld(at)),
+          ),
       };
-      final size = context.getChildSize(i)!;
+      final roomy = place.inflate(MapSize.chipGap);
+      marked.addAll(switch (spot) {
+        _Spot.name => [(area: nameLetters(place, game.look.textScaler), cost: MapSize.tagCovers)],
+        _Spot.chip => [(area: place, cost: MapSize.tagCovers), (area: roomy, cost: MapSize.tagCrowds)],
+        _Spot.start => [(area: roomy, cost: MapSize.tagCovers)],
+      });
       // Whole pixels are not needed: the map moves smoothly under the texts.
-      final at = center - Offset(size.width, size.height) / 2 + Offset(game.shiftOf(land.id), 0);
-      if (!(at & size).overlaps(Offset.zero & context.size)) continue;
-      context.paintChild(i, transform: Matrix4.translationValues(at.dx, at.dy, 0), opacity: landOpacity(highlight, land.id));
+      final at = place.shift(Offset(game.shiftOf(land.id), 0));
+      if (!at.overlaps(Offset.zero & context.size)) continue;
+      context.paintChild(i, transform: Matrix4.translationValues(at.left, at.top, 0), opacity: landOpacity(highlight, land.id));
     }
   }
 
@@ -244,22 +292,4 @@ final class _Arrow extends CustomPainter {
 
   @override
   bool shouldRepaint(_Arrow old) => old.up != up;
-}
-
-final class _StartChip extends StatelessWidget {
-  const _StartChip(this.text, this.style);
-
-  final String text;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    final height = MediaQuery.textScalerOf(context).scale(MapSize.startChipHeight);
-    return Container(
-      height: height,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
-      decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(height / 2)),
-      child: Center(widthFactor: 1, child: Text(text, style: style)),
-    );
-  }
 }

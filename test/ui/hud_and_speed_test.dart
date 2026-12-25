@@ -66,7 +66,7 @@ void main() {
     final (s, _) = await pumpGame(tester, settings: played);
     await tester.tap(find.text('Genes'));
     await settleFrames(tester);
-    s.controller.debugPublish(const [RegionSettled(RegionId('pale_crown'), SpeciesId.player, firstTimeForPlayer: true)]);
+    settleIn(s, const RegionId('pale_crown'));
     await tester.pump(AppMotion.bannerLong);
     expect(find.text('New region: Pale Crown', skipOffstage: false), findsNothing);
     await tester.tap(find.byTooltip('Back'));
@@ -90,10 +90,8 @@ void main() {
       expect(find.text('Resume'), findsNothing);
     }
 
-    s.controller.debugPublish(const [
-      RegionSettled(RegionId('pale_crown'), SpeciesId.player, firstTimeForPlayer: true),
-      StageReached(Stage.complexLife),
-    ]);
+    settleIn(s, const RegionId('pale_crown'));
+    s.controller.debugPublish(const [StageReached(Stage.complexLife)]);
     await settleFrames(tester);
     expect(moment, findsOneWidget);
     await lookAtTheMenu();
@@ -103,10 +101,7 @@ void main() {
     expect(moment, findsNothing);
     expect(news, findsOneWidget);
     await lookAtTheMenu();
-    expect(news, findsOneWidget);
-    await tester.pump(AppMotion.banner);
-    await settleFrames(tester);
-    expect(news, findsNothing);
+    expect(news, findsNothing, reason: 'it was up long enough to be read');
   });
 
   testWidgets('speeds change the clock; pause only pauses, and Play goes on at the last speed', (tester) async {
@@ -184,6 +179,49 @@ void main() {
     expect(find.byType(SummaryView), findsOneWidget);
   });
 
+  testWidgets('news that is no longer so when its turn comes is never told', (tester) async {
+    final (s, _) = await pumpGame(tester, settings: played);
+    final c = s.controller, perEpoch = s.content.balance.ticksPerEpoch;
+    const crown = EventTargetRef.region(RegionId('pale_crown')), warned = RegionId('glare_flats');
+    c.advance(1);
+    await tester.tap(find.text('Genes'));
+    await settleFrames(tester);
+    c.debugPublish(const [
+      EventWarned(90, EventId('drought'), EventTargetRef.region(warned), 1),
+      EventStarted(91, EventId('eruption'), crown),
+    ]);
+    c.advance(perEpoch);
+    expect(c.snapshot.value!.epoch, 1);
+    c.debugPublish(const [EventStarted(92, EventId('blight'), crown)]);
+    await tester.tap(find.byTooltip('Back'));
+    final told = <String>{};
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+      if (find.byType(NewsLine).evaluate().isNotEmpty) told.add(tester.widget<NewsLine>(find.byType(NewsLine).last).item.kind);
+    }
+    expect(told, contains('started:blight'));
+    expect(told, isNot(contains('warned:drought')));
+    expect(told, isNot(contains('started:eruption')));
+  });
+
+  test('a lost land goes before small news, after a collapse', () {
+    NewsItem item(String kind, [NewsRank rank = NewsRank.plain]) => NewsItem(kind: kind, text: kind, rank: rank);
+    final queue = NewsQueue();
+    addTearDown(queue.dispose);
+    queue
+      ..add(item('a'))
+      ..add(item('b'))
+      ..add(item('lost 1', NewsRank.loss))
+      ..add(item('lost 2', NewsRank.loss))
+      ..add(item('collapse', NewsRank.urgent));
+    final told = <String>[];
+    while (queue.current != null) {
+      told.add(queue.current!.kind);
+      queue.dismiss();
+    }
+    expect(told, ['collapse', 'lost 1', 'lost 2', 'a', 'b']);
+  });
+
   testWidgets('quiet news waits for all the rest, even of its own tick, and none is lost', (tester) async {
     final queue = NewsQueue();
     final shown = <String>[];
@@ -191,8 +229,8 @@ void main() {
       if (queue.current case final item?) shown.add(item.text);
     });
     queue
-      ..add(const NewsItem(kind: 'noted:1', text: 'noted 1', quiet: true))
-      ..add(const NewsItem(kind: 'noted:2', text: 'noted 2', quiet: true))
+      ..add(const NewsItem(kind: 'noted:1', text: 'noted 1', rank: NewsRank.quiet))
+      ..add(const NewsItem(kind: 'noted:2', text: 'noted 2', rank: NewsRank.quiet))
       ..add(const NewsItem(kind: 'a', text: 'a'));
     await tester.pump();
     queue.add(const NewsItem(kind: 'b', text: 'b'));
@@ -204,8 +242,8 @@ void main() {
     // Two in one tick, and nothing else to say.
     shown.clear();
     queue
-      ..add(const NewsItem(kind: 'noted:3', text: 'noted 3', quiet: true))
-      ..add(const NewsItem(kind: 'noted:4', text: 'noted 4', quiet: true));
+      ..add(const NewsItem(kind: 'noted:3', text: 'noted 3', rank: NewsRank.quiet))
+      ..add(const NewsItem(kind: 'noted:4', text: 'noted 4', rank: NewsRank.quiet));
     await tester.pump(const Duration(milliseconds: 1));
     expect(shown, ['noted 3']);
     await tester.pump(queue.showFor);

@@ -30,10 +30,6 @@ void main() {
 
   void reveal(Simulation sim, String id) => sim.state.player.revealed.add(GeneId(id));
 
-  /// Rebuilds the snapshot after a fixture edit, with a command that changes
-  /// nothing.
-  void refresh(Simulation sim) => sim.submit(const DropGene(Traits.communication));
-
   CommandRejected rejected(StepResult r) => r.events.whereType<CommandRejected>().single;
 
   test('root genes are revealed from the start; a child shows as unknown until its parent is owned', () {
@@ -50,7 +46,7 @@ void main() {
 
   test('each GENE-4 rejection comes in order, and blockedBy names the first failing condition', () {
     void expectBlocked(Simulation sim, String id, RejectionReason reason) {
-      refresh(sim);
+      sim.refresh();
       expect(gene(sim, id).blockedBy, reason, reason: id);
       final ep = sim.state.player.ep;
       final progress = sim.state.playerSpecies.progress.length;
@@ -136,15 +132,15 @@ void main() {
     expect(rejected(placed().submit(const BuyGene(GeneId('no_such_gene')))).reason, RejectionReason.notRevealed);
   });
 
-  test('a gene costs TIER_COST × costFactor × (1 + K_COMPLEX × committed), and the snapshot shows that price', () {
+  test('a gene costs TIER_COST × costFactor × (1 + K_COMPLEX × committed), in whole EP, and the snapshot shows that price', () {
     final sim = placed()..state.player.ep = 1000;
     final shown = gene(sim, 'ember_skin').cost!;
     final first = sim.submit(const BuyGene(GeneId('ember_skin'))).events.whereType<GeneDevelopmentStarted>().single;
     expect(first.cost, b.tierCost[0] * 1.0);
     expect(shown, first.cost);
-    expect(gene(sim, 'spark_nodes').cost, closeTo(b.tierCost[0] * (1 + b.kComplex), 1e-12));
+    expect(gene(sim, 'spark_nodes').cost, (b.tierCost[0] * (1 + b.kComplex)).round());
     final second = sim.submit(const BuyGene(GeneId('spark_nodes'))).events.whereType<GeneDevelopmentStarted>().single;
-    expect(second.cost, closeTo(b.tierCost[0] * (1 + b.kComplex), 1e-12));
+    expect(second.cost, (b.tierCost[0] * (1 + b.kComplex)).round());
     expect(sim.state.player.ep, closeTo(1000 - first.cost - second.cost, 1e-9));
     expect(gene(sim, 'ember_skin').cost, isNull);
   });
@@ -279,7 +275,7 @@ void main() {
       ..submit(const BuyGene(GeneId('ember_skin')))
       ..submit(const BuyGene(GeneId('frost_lattice')));
     sim.state.player.offer = PendingOffer(const GeneId('slow_burn'), const DrawbackId('heavy_gene'), 30);
-    refresh(sim);
+    sim.refresh();
     expect(sim.snapshot.offer!.preview, isNotNull);
     final ep = sim.state.player.ep;
 
@@ -289,7 +285,7 @@ void main() {
     expect((started.gene.value, started.cost, started.ticks, started.cause), ('slow_burn', 0.0, 45, ProgressSource.offer));
     expect(sim.state.player.ep, ep);
     expect(sim.state.playerSpecies.surcharges[const GeneId('slow_burn')], 1.0);
-    expect(gene(sim, 'spark_nodes').cost, closeTo(b.tierCost[0] * (1 + 3 * b.kComplex), 1e-12));
+    expect(gene(sim, 'spark_nodes').cost, (b.tierCost[0] * (1 + 3 * b.kComplex)).round());
 
     // A population-loss drawback takes its share from every population.
     final toll = placed();
@@ -476,6 +472,27 @@ void main() {
     expect(preview.hurtRegions.toSet().intersection(stressed), isEmpty);
   });
 
+  test('life just placed is previewed as its first tick will leave it: the advice doesn\'t change a second later', () {
+    var same = 0;
+    for (final origin in content.origins) {
+      for (final start in newRun(content, origin: origin.id.value).snapshot.startRegions) {
+        final home = start.region;
+        Map<String, (bool helps, bool hurts)> previews(Simulation sim) => {
+          for (final g in sim.snapshot.genes)
+            if (g.preview case final p?) g.id.value: (p.helpedRegions.contains(home), p.hurtRegions.contains(home)),
+        };
+        final sim = newRun(content, origin: origin.id.value)..submit(PlaceLife(home));
+        final placed = previews(sim);
+        sim.step();
+        // Where some already leave, those left eat better: nobody can tell.
+        if (sim.state.playerSpecies.populations.length > 1) continue;
+        expect(placed, previews(sim), reason: '${origin.id.value} on ${home.value}');
+        same++;
+      }
+    }
+    expect(same, greaterThan(5));
+  });
+
   test('under a warned change of climate the preview also gives the counts it will have then', () {
     EventInstance event(String id, {EventTargetRef target = const EventTargetRef.world(), int start = 1}) =>
         EventInstance(id: 1, def: content.eventById[EventId(id)]!, target: target, startEpoch: start, phase: EventPhase.warned);
@@ -490,7 +507,7 @@ void main() {
       sim.state.player.revealed.addAll(content.genes.map((g) => g.id));
       sim.run(10);
       sim.state.events.add(e);
-      refresh(sim);
+      sim.refresh();
       return sim;
     }
 
@@ -500,7 +517,7 @@ void main() {
     final before = {for (final g in sim.snapshot.genes) g.id: ?g.preview};
     // The same moment with the winter begun: what each gene does then.
     sim.state.events.single.phase = EventPhase.active;
-    refresh(sim);
+    sim.refresh();
     var differ = 0;
     for (final g in sim.snapshot.genes.where((g) => g.preview != null)) {
       final during = before[g.id]!.during;
@@ -517,7 +534,7 @@ void main() {
     expect(flood.snapshot.genes.where((g) => g.preview?.during != null), isEmpty);
     final late_ = warned(event('long_winter', start: 1));
     late_.state.tick = late_.state.events.single.endEpoch * b.ticksPerEpoch - 5;
-    refresh(late_);
+    late_.refresh();
     expect(late_.snapshot.genes.where((g) => g.preview?.during != null), isEmpty);
 
     // A lasting change: more rough ground for good.
@@ -530,7 +547,7 @@ void main() {
   test('the snapshot says which owned gene can be dropped and which gene pins it', () {
     final sim = placed();
     own(sim, ['frost_lattice', 'ice_mantle', 'ember_skin', 'tempered_hide']);
-    refresh(sim);
+    sim.refresh();
     expect(gene(sim, 'ice_mantle').canDrop, isTrue); // the top of Cold
     expect(gene(sim, 'ice_mantle').dropTicks, 12);
     expect(gene(sim, 'frost_lattice').canDrop, isFalse); // the next in its chain needs it

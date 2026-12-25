@@ -66,12 +66,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get originTitle => 'Choose your origin';
 
   @override
-  String get originShines => 'Shines when';
-
-  @override
-  String get originStruggles => 'Struggles when';
-
-  @override
   String originChoose(String origin) {
     return 'Choose $origin';
   }
@@ -108,7 +102,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get difficultyNormalHelp =>
-      'More numerous rivals, more events. Survival takes care.';
+      'More numerous rivals, more events. Surviving takes effort.';
 
   @override
   String get difficultyHarshHelp =>
@@ -129,34 +123,46 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get originAirShines =>
-      'The map is cut: it reaches places others can\'t.';
+  String get originAirPro => 'Crosses closed routes';
 
   @override
-  String get originAirStruggles => 'Food is scarce: it has no food bonus.';
+  String get originAirCon => 'No extra food';
 
   @override
-  String get originFireShines =>
-      'It\'s hot: heat feeds it, and the Warm Pulse helps.';
+  String get originFirePro => 'Heat feeds it';
 
   @override
-  String get originFireStruggles =>
-      'The Long Winter comes: its heat food stops.';
+  String get originFireCon => 'Weak in the cold';
 
   @override
-  String get originEarthShines =>
-      'It holds rugged ground, whatever the climate.';
+  String get originEarthPro => 'Rock feeds it';
 
   @override
-  String get originEarthStruggles =>
-      'It needs Mobility before its home pays off.';
+  String get originEarthCon => 'Needs Mobility soon';
 
   @override
-  String get originWaterShines =>
-      'The climate turns: its thermal genes come fast.';
+  String get originWaterPro => 'Adapts faster to climate';
 
   @override
-  String get originWaterStruggles => 'Rivals crowd its rich home.';
+  String get originWaterCon => 'Rivals want its home';
+
+  @override
+  String a11yOriginPro(String text) {
+    return 'strong: $text';
+  }
+
+  @override
+  String a11yOriginCon(String text) {
+    return 'weak: $text';
+  }
+
+  @override
+  String originBar(String trait, String ability) {
+    return '$trait +1 · $ability';
+  }
+
+  @override
+  String get firstStart => 'Good first start';
 
   @override
   String get placementTitle => 'Where does life begin?';
@@ -170,7 +176,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get placementStartHere => 'Start here';
+  String get placementTagFits => 'Fits well';
+
+  @override
+  String get placementTagHot => 'Too hot';
+
+  @override
+  String get placementTagCold => 'Too cold';
 
   @override
   String get placementFitGood => 'Your life fits well here.';
@@ -180,6 +192,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placementFitHeat => 'Heat will slow your life here.';
+
+  @override
+  String get placementBestClimate => 'No heat or cold to fight here.';
+
+  @override
+  String get placementBestHeat => 'Heat doesn\'t slow your life here.';
+
+  @override
+  String get placementBestCold => 'Cold doesn\'t slow your life here.';
+
+  @override
+  String get placementBestFood => 'Your life reaches the most food here.';
 
   @override
   String placementFitReach(String pct) {
@@ -192,12 +216,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String a11yRegionStart(
     String region,
+    String best,
     String temperature,
     String terrain,
+    String fit,
     String food,
+    String pct,
   ) {
-    return '$region, you can start here, $temperature, $terrain, food $food of 5';
+    String _temp0 = intl.Intl.selectLogic(best, {
+      'true': ', good first start',
+      'other': '',
+    });
+    return '$region, you can start here$_temp0, $temperature, $terrain, $fit, food $food of 5, $pct within reach';
   }
+
+  @override
+  String get a11yFitGood => 'fits well';
+
+  @override
+  String get a11yFitHot => 'too hot';
+
+  @override
+  String get a11yFitCold => 'too cold';
 
   @override
   String a11yRegionNotStart(String region) {
@@ -265,8 +305,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: ', $n genes you can develop',
-      one: ', 1 gene you can develop',
+      other: ', $n good picks to develop',
+      one: ', 1 good pick to develop',
       zero: '',
     );
     return 'Genes$_temp0';
@@ -424,7 +464,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String genesSlots(String used, String total) {
-    return 'Developing: $used of $total';
+    return 'Slots busy: $used of $total';
   }
 
   @override
@@ -462,12 +502,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String geneEffectTrait(String trait, String level) {
-    return '$trait +1 (level $level)';
+    return '$trait +1 (level $level)';
   }
 
   @override
   String geneEffectUpkeep(String pct) {
-    return 'This gene\'s upkeep: +$pct food need';
+    return 'Costs $pct more food';
   }
 
   @override
@@ -533,6 +573,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String dialogDropBody(String epochs) {
     return 'Its upkeep stops when it\'s gone, in $epochs. You get no EP back.';
+  }
+
+  @override
+  String dialogDropHurts(int n, String cause) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Without it, $cause would hurt $n of your populations.',
+      one: 'Without it, $cause would hurt 1 of your populations.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dialogDropHurtsDuring(int n, String cause, String event) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          'Without it, $cause would hurt $n of your populations during $event.',
+      one: 'Without it, $cause would hurt 1 of your populations during $event.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -786,6 +849,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String societyCohesionMoving(String target) {
+    return 'On its way to $target: it changes little by little.';
+  }
+
+  @override
   String get societyKnowledge => 'Knowledge toward Civilization';
 
   @override
@@ -998,6 +1066,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTutorialAgain => 'Show the tutorial again';
 
   @override
+  String get settingsTutorialNext => 'It will show in your next era.';
+
+  @override
   String settingsAbout(String version, String content) {
     return 'Version $version · content $content';
   }
@@ -1043,23 +1114,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutorialMap =>
-      'Drag the map, and zoom with two fingers or this button. Tap a region to see what happens there.';
+      'Zoom in with two fingers or this button, then drag the map. Tap a region to see what happens there.';
 
   @override
   String get tutorial2 =>
-      'You have EP for one gene. Choose it in Genes: it helps in some places and costs food in all.';
+      'You have EP for a gene. Choose it in Genes: it helps in some places and costs food in all.';
 
   @override
   String get tutorial3 =>
       'Hunger and stress push life into new regions. Each one leaves a bonus on the map: tap it.';
 
   @override
+  String get tutorialMigrationDone =>
+      'Hunger and stress push life into new regions.';
+
+  @override
   String get tutorial4 =>
       'Complex life. The way to a civilization is a society: see what it needs here or in World.';
 
   @override
-  String get tutorial5 =>
-      'A heat or cold gene you develop now is ready before this starts. Drop it when it\'s over.';
+  String tutorial5(String cause) {
+    return 'A gene against $cause, developed now, is ready in time. When it\'s over, you can drop it in Genes.';
+  }
 
   @override
   String get tutorial6 =>
@@ -1110,8 +1186,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blockedSlots => 'Both slots are busy';
 
   @override
-  String blockedEp(String n) {
-    return 'Needs $n more EP';
+  String blockedEp(int n, String left) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Needs $left more EP',
+      one: 'Needs 1 more EP',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1650,6 +1732,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Develop the genes that lead to it and it will show itself.';
 
   @override
+  String geneUnknownNeeds(String genes) {
+    return 'Develop $genes and it will show itself.';
+  }
+
+  @override
   String genePreviewTitle(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
@@ -1690,6 +1777,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get genesTimeStopped => 'Time stands still while you\'re here.';
 
   @override
+  String get geneTakesNoSlot => 'A free mutation takes no slot.';
+
+  @override
   String get genesPriceNote =>
       'Each gene you have makes the next ones cost more.';
 
@@ -1697,6 +1787,190 @@ class AppLocalizationsEn extends AppLocalizations {
   String a11yGeneAffordable(String cost) {
     return '$cost EP, you can develop it';
   }
+
+  @override
+  String get geneMarkStage => 'Next stage';
+
+  @override
+  String get geneMarkStageShort => 'Stage';
+
+  @override
+  String geneMarkOpens(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Opens $n regions',
+      one: 'Opens 1 region',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String geneMarkOpensOne(String region) {
+    return 'Opens $region';
+  }
+
+  @override
+  String geneMarkOpensShort(int n) {
+    return 'Opens $n';
+  }
+
+  @override
+  String geneMarkSoon(String n) {
+    return 'Will help $n';
+  }
+
+  @override
+  String genePickHelps(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Helps $n populations',
+      one: 'Helps 1 population',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String genePickWillHelp(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Will help $n populations',
+      one: 'Will help 1 population',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get geneMarkSame => 'No change';
+
+  @override
+  String get a11yGeneMarkStage => 'brings the next stage closer';
+
+  @override
+  String a11yGeneMarkHelps(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'helps $n of your populations',
+      one: 'helps 1 of your populations',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String a11yGeneMarkHurts(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'hurts $n of your populations',
+      one: 'hurts 1 of your populations',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String a11yGeneMarkOpens(String regions) {
+    return 'your species could also live in $regions';
+  }
+
+  @override
+  String a11yGeneMarkSoon(String event, int n) {
+    return 'during $event, helps $n of your populations';
+  }
+
+  @override
+  String get a11yGeneMarkSame => 'changes nothing now';
+
+  @override
+  String get genePick => 'Good pick now';
+
+  @override
+  String get genePickSave => 'Worth saving for';
+
+  @override
+  String genePickEvent(String event) {
+    return 'Good for $event';
+  }
+
+  @override
+  String get a11yGenePick => 'good pick now';
+
+  @override
+  String get a11yGenePickSave => 'worth saving for';
+
+  @override
+  String a11yGenePickEvent(String event) {
+    return 'good for $event';
+  }
+
+  @override
+  String geneOpensIn(String regions) {
+    return 'Your species could also live in: $regions';
+  }
+
+  @override
+  String get genesPicks => 'Good picks now';
+
+  @override
+  String get genesPicksNote =>
+      'Only advice: it changes with the world. Every gene costs food everywhere and makes the next ones cost more.';
+
+  @override
+  String get genesNone => 'No good pick right now';
+
+  @override
+  String get genesNoneCosts =>
+      'Every gene would cost more than it gives, now or soon. Keep your EP: what helps changes with the climate.';
+
+  @override
+  String get genesNoneCells =>
+      'For now every gene would cost more than it gives. Keep your EP: Complex life opens stronger genes.';
+
+  @override
+  String get genesNoneCollapse =>
+      'Your species is shrinking, and no new gene can help it recover now. Keep your EP for when one does.';
+
+  @override
+  String get genesNoneEraEnds => 'The era will end before a new gene is ready.';
+
+  @override
+  String get genesNoneCivilization => 'You have what you need';
+
+  @override
+  String get genesNoneCivilizationBody =>
+      'Your species is a civilization and needs no new gene for now. Keep your EP in case the world changes.';
+
+  @override
+  String a11yGenesTree(String tree, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: ', $n good picks',
+      one: ', 1 good pick',
+      zero: '',
+    );
+    return '$tree$_temp0';
+  }
+
+  @override
+  String get legendPick => 'A good pick, now or soon';
+
+  @override
+  String get legendTrait => 'The trait it gives, and the level you would reach';
+
+  @override
+  String get legendOpens => 'Your species could live in more regions';
+
+  @override
+  String get legendSoon => 'Will help when the coming event starts';
+
+  @override
+  String get legendHelps => 'Populations it would help now';
+
+  @override
+  String get legendHurts => 'Populations it would hurt';
 
   @override
   String summaryMissingComplex(String population, String regions, String peak) {
@@ -2171,8 +2445,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get declineHelps => 'What can help';
 
   @override
-  String declineShort(String n) {
-    return '$n EP short';
+  String declineShort(int n, String left) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$left EP short',
+      one: '1 EP short',
+    );
+    return '$_temp0';
   }
 
   @override

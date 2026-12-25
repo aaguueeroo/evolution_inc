@@ -5,7 +5,7 @@ tags: [feature, project/evolution-inc]
 status: shipped
 milestone: M2
 depends: ["[[hud-and-speed]]", "[[society-and-civilization]]"]
-updated: 2026-12-06
+updated: 2026-12-25
 ---
 
 # Society meter and sheet
@@ -15,7 +15,7 @@ updated: 2026-12-06
 Keeping a society together.
 
 - **Society meter** inside the strip's stage chip from stage 3: cohesion with the mark of the level it needs (warning color below it) and knowledge. Tapping it opens the Society tab.
-- **Society tab** of the World panel: status, cohesion with the terms that make it, knowledge toward Civilization with its rate or «stopped», and one tip about the largest loss shown. Before stage 3 it says what a society needs.
+- **Society tab** of the World panel: status, cohesion with the terms that make it (and where it is heading, while it isn't there yet: it changes little by little), knowledge toward Civilization with its rate or «stopped», and one tip about the largest loss shown. Before stage 3 it says what a society needs.
 - Terms that round to 0.00 are not listed, and the tip never talks about something the list doesn't show.
 
 ## Copy

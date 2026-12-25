@@ -59,6 +59,9 @@ const ICON = {
   spiral: P('M12,12' + Array.from({ length: 60 }, (_, i) => { const t = i * .21, r = .7 * t; return `L${(12 + r * Math.cos(t)).toFixed(1)},${(12 + r * Math.sin(t)).toFixed(1)}`; }).join('')),
   menu: P('M4,7H20M4,12H20M4,17H20'), stage: P('M3,20H9V14H15V8H21'),
   society: `<circle cx="12" cy="6.5" r="3"/><circle cx="6.5" cy="16.5" r="3"/><circle cx="17.5" cy="16.5" r="3"/>` + P('M10.5,9L8,14M13.5,9L16,14M9.5,16.5H14.5'),
+  why: `<circle cx="12" cy="12" r="9"/>` + P('M9.5,9.5a2.5,2.5 0 1 1 3.6,2.2c-.8,.4 -1.1,1 -1.1,1.800') + dots([[12, 16.6, 1.2]]),
+  starving2: `<circle cx="12" cy="12" r="8.500" stroke-opacity=".4"/>` + P('M12,3.500a8.500,8.500 0 0 1 8.500,8.500'),
+  bookmark: `<path d="M7,3.5H17V20.5L12,16L7,20.5Z" fill="currentColor"/>`,
   timer: `<circle cx="12" cy="13" r="8"/>` + P('M12,13V8.5M10,3H14'), plus: P('M12,6V18M6,12H18'),
   zoomIn: `<circle cx="10.5" cy="10.5" r="6.5"/>` + P('M15.5,15.5L21,21M10.5,7.5V13.5M7.5,10.5H13.5'),
   wholeWorld: P('M4,9V5H8M16,5H20V9M20,15V19H16M8,19H4V15') + `<circle cx="12" cy="12" r="3"/>`,
@@ -70,11 +73,11 @@ const icon = (n, s = 24, c = 'currentColor', x) => `<svg ${x === undefined ? '' 
 
 const markR = (units, z) => Math.min(13, 4 + 3.7 * Math.log10(1 + units)) * Math.min(1.25, z);
 
-function textW(s, size, w = 600) { const c = textW.c ??= document.createElement('canvas').getContext('2d'); c.font = `${w} ${size}px Inter`; return c.measureText(s).width; }
+function textW(s, size, w = 600) { const c = textW.c ??= document.createElement('canvas').getContext('2d'); c.font = `${w} ${size}px Inter,system-ui`; return c.measureText(s).width; }
 
 /** opts: w,h, cam {s,x,y} (pt per unit, offset), z (zoom), regions state, routes state, … */
 function drawMap(map, world, o) {
-  const { w, h, cam, z = 1 } = o, f = ([x, y]) => [cam.x + x * cam.s, cam.y + y * cam.s];
+  const { w, h, cam, z = 1, ts = 1 } = o, f = ([x, y]) => [cam.x + x * cam.s, cam.y + y * cam.s];
   const def = Object.fromEntries(world.regions.map((r) => [r.id, r]));
   const st = (id) => o.regions?.[id] ?? {}, temp = (id) => Math.max(-3, Math.min(3, def[id].temperature + (o.global ?? 0) + (st(id).dT ?? 0)));
   const paths = Object.fromEntries(map.regions.map((r) => [r.id, smooth(r.outline, f)]));
@@ -147,15 +150,22 @@ function drawMap(map, world, o) {
     for (const t of [.22, .5, .78]) { let x, y; if (q.length === 3) { const i = t < .5 ? 0 : 1, k = t < .5 ? t * 2 : t * 2 - 1; x = q[i][0] + (q[i + 1][0] - q[i][0]) * k; y = q[i][1] + (q[i + 1][1] - q[i][1]) * k; } else { x = q[0][0] + (q[1][0] - q[0][0]) * t; y = q[0][1] + (q[1][1] - q[0][1]) * t; }
       s += shape(m.sp, x, y, 4.5) + ` fill="${COL[m.sp]}" stroke="${C.canvas}" stroke-width="2"/>`; } }
   const T = (x, y, t, size, col = C.text, wgt = 600, anchor = 'middle', extra = '') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${wgt}" fill="${col}" text-anchor="${anchor}" ${extra}>${t}</text>`;
-  const chip = (cx, cy, text, ic, moved) => { const tw = textW(text, 11) + (moved ? 11 : 0), W = tw + 26, x = cx - W / 2, y = cy - 9;
-    return `<g><rect x="${x}" y="${y}" width="${W}" height="18" rx="9" fill="${C.surface}" fill-opacity=".92" ${moved ? `stroke="${C.warning}" stroke-width="1.25"` : ''}/>${icon(ic, 12, C.text, [x + 6, y + 3])}${T(x + 20, cy + 4, text, 11, C.text, 600, 'start')}${moved ? icon(moved > 0 ? 'up' : 'downT', 8, C.warning, [x + W - 14, y + 5]) : ''}</g>`; };
+  const chip = (cx, cy, text, ic, moved) => { const tw = textW(text, 11 * ts) + (moved ? 11 : 0), W = tw + 26, H = 18 * ts, x = cx - W / 2, y = cy - H / 2;
+    return `<g><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="${H / 2}" fill="${C.surface}" fill-opacity=".92" ${moved ? `stroke="${C.warning}" stroke-width="1.25"` : ''}/>${icon(ic, 12, C.text, [x + 6, cy - 6])}${T(x + 20, cy + 4 * ts, text, 11 * ts, C.text, 600, 'start')}${moved ? icon(moved > 0 ? 'up' : 'downT', 8, C.warning, [x + W - 14, cy - 4]) : ''}</g>`; };
   if (!o.bare) for (const r of map.regions) {
     const A = r.anchors, R = st(r.id), [lx, ly] = f(A.label), name = def[r.id].name[o.lang ?? 'en'];
-    let q = T(lx, ly + 4, name, z >= 1.5 ? 14 : 12, C.text, 600, 'middle', `paint-order="stroke" stroke="${C.canvas}" stroke-opacity=".55" stroke-width="3" stroke-linejoin="round"`);
-    const c0 = f(A.chip), cx = c0[0], cy = Math.max(c0[1], ly + 17), t = temp(r.id), moved = Math.sign(t - def[r.id].temperature), word = (o.lang === 'es' ? ['Glacial', 'Helado', 'Frío', 'Templado', 'Cálido', 'Abrasador', 'Infernal'] : TNAME)[t + 3];
+    let q = T(lx, ly + 4 * ts, name, (z >= 1.5 ? 14 : 12) * ts, C.text, 600, 'middle', `paint-order="stroke" stroke="${C.canvas}" stroke-opacity=".55" stroke-width="3" stroke-linejoin="round"`);
+    const c0 = f(A.chip), cx = c0[0], cy = Math.max(c0[1], ly + 17 * ts), t = temp(r.id), moved = Math.sign(t - def[r.id].temperature), word = (o.lang === 'es' ? ['Glacial', 'Helado', 'Frío', 'Templado', 'Cálido', 'Abrasador', 'Infernal'] : TNAME)[t + 3];
     if (z >= 1.5) { const w1 = textW(word, 11) + 26 + (moved ? 11 : 0), w2 = textW('0', 11) + 26, tot = w1 + w2 + 4; q += chip(cx - tot / 2 + w1 / 2, cy, word, 'temperature', moved) + chip(cx + tot / 2 - w2 / 2, cy, String(def[r.id].terrain), 'terrain', 0); }
     else q += chip(cx, cy, word, 'temperature', moved);
-    if (start(r.id) && !o.selected) { const [mx, my] = f([A.food[0], A.food[1] - 6]), W = textW('Start here', 12) + 24; q += `<rect x="${mx - W / 2}" y="${my - 12}" width="${W}" height="24" rx="12" fill="${C.accent}"/>` + T(mx, my + 4, 'Start here', 12, C.onAccent); }
+    // What this start would be like: how it fits, or that it is a good first one, and the food within reach (§6.3). A plate, not a button.
+    const tag = o.startTags?.[r.id];
+    if (tag && o.selected !== r.id) {
+      const [mx, my] = f(A.marks), lh = 16 * ts, [ic, text, col] = tag.best ? ['bookmark', tag.best, C.accent] : [tag.bad ?? 'check', tag.text, tag.bad ? C.warning : C.accent];
+      const barW = def[r.id].food * 14, W = 16 + Math.max(barW, textW(text, 12 * ts)) + 16, H = lh + 17, x = mx - W / 2, beside = x > cx + textW(word, 11 * ts) / 2 + 17, y = beside ? Math.max(my - H / 2, ly + 7 + 4 * ts) : Math.max(my - H / 2, cy + 9 * ts + 4);
+      q += `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="10" fill="${C.surface}" fill-opacity=".92"/>` + icon(ic, 12, col, [x + 8, y + lh / 2 - 2]) + T(x + 24, y + lh / 2 + 4 + 4 * ts, text, 12 * ts, tag.best ? C.accent : C.text, 600, 'start');
+      const by = y + H - 11; q += icon('food', 11, C.text, [x + 8, by - 3]) + `<rect x="${x + 24}" y="${by}" width="${barW}" height="5" rx="2.5" fill="${C.outline}"/><rect x="${x + 24}" y="${by}" width="${barW * tag.reach}" height="5" rx="2.5" fill="${C.text}"/>`;
+    }
     const pops = R.pops ?? [], rs = pops.map((p) => markR(p.n, z)), gap = 9, tot = rs.reduce((a, v) => a + 2 * v, 0) + gap * (rs.length - 1);
     let [x, y] = f(A.marks); if (Math.abs(A.marks[0] - A.chip[0]) < 40) y = Math.max(y, cy + 28); x -= tot / 2;
     pops.forEach((p, i) => { const r0 = rs[i]; x += r0; const me = p.sp === 'player';
@@ -169,7 +179,6 @@ function drawMap(map, world, o) {
     if (R.pickup) { const [px, py] = f(A.pickup); q += pickup(px, py, R.pickup, R.left ?? .7); }
     s += `<g opacity="${dim(r.id) ? .4 : 1}">${q}</g>`;
   }
-  function start(id) { return o.start?.includes(id); }
   return s + (o.extra?.(f) ?? '') + '</svg>';
 }
 // A pickup: a light diamond with a sign inside and a ring of time left.

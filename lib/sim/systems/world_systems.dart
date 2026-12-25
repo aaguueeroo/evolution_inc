@@ -4,7 +4,6 @@
 import '../ids.dart';
 import '../rules/environment.dart';
 import '../sim_events.dart';
-import '../state/run_state.dart';
 import '../tick_context.dart';
 import 'system.dart';
 
@@ -71,19 +70,8 @@ final class RegrowthSystem implements TickSystem {
   void run(TickContext ctx) {
     for (final r in ctx.state.regions) {
       final before = r.stock;
-      r.stock = regrow(r, ctx);
+      r.stock = regrow(before, ctx.dials(r), ctx.b);
       ctx.regionTick(r.id).regrowth += r.stock - before;
     }
   }
-}
-
-/// FOOD-3: the stock after one tick of regrowth.
-double regrow(RegionState r, TickContext ctx) {
-  final b = ctx.b;
-  final d = ctx.dials(r);
-  final cap = capacity(b, d);
-  final x = r.stock / cap;
-  final grow = b.kRegrow * d.food * (b.regrowFloor + (1 - b.regrowFloor) * 4 * x * (1 - x));
-  final next = r.stock + grow;
-  return next < cap ? next : cap;
 }

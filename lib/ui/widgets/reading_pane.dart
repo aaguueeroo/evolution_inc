@@ -10,6 +10,7 @@ import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../sounds.dart';
 import 'cross_fade.dart';
+import 'first_line_icon.dart';
 import 'game_frame.dart';
 
 /// The pane's place, at the right, through the inset. Its [pane] cross-fades
@@ -46,6 +47,7 @@ final class ReadingPane extends StatelessWidget {
     this.takeFocus = false,
     this.onClose,
     this.mark,
+    this.sign,
     this.status,
     required this.children,
     this.pinned,
@@ -61,10 +63,15 @@ final class ReadingPane extends StatelessWidget {
   /// Left of the title.
   final Widget? mark;
 
+  /// Before the title, on its first line.
+  final Widget? sign;
+
   /// Under the title.
   final Widget? status;
   final List<Widget> children;
   final Widget? pinned;
+
+  static const _afterSign = 10.0;
 
   /// Clear of the inset at the right and the bottom.
   static EdgeInsets paddingOf(BuildContext context) {
@@ -75,6 +82,7 @@ final class ReadingPane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final padding = paddingOf(context);
+    final name = _Title(title, style: titleStyle, takeFocus: takeFocus);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -90,7 +98,20 @@ final class ReadingPane extends StatelessWidget {
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [_Title(title, style: titleStyle, takeFocus: takeFocus), ?status],
+                        children: [
+                          if (sign case final sign?)
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                OnFirstLine(style: titleStyle, child: sign),
+                                const SizedBox(width: _afterSign),
+                                Expanded(child: name),
+                              ],
+                            )
+                          else
+                            name,
+                          ?status,
+                        ],
                       ),
                     ),
                     if (onClose != null)
