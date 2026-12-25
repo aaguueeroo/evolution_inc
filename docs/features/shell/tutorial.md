@@ -2,10 +2,10 @@
 type: feature
 project: Evolution Inc
 tags: [feature, project/evolution-inc]
-status: shipped
+status: in-progress
 milestone: M2
 depends: ["[[new-run-setup]]", "[[gene-trees-ui]]", "[[event-cards-and-offers]]", "[[society-panel]]"]
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # First-run tutorial and How to play
@@ -26,7 +26,12 @@ A first run that teaches by doing.
 | Climate | A heat or cold gene now is ready in time | Inside the first warning of an event that changes the world's climate | Paused by the card |
 | Society | Knowledge, and the cohesion that holds it | After the stage moment; points at the stage | Running |
 
-- During a paused beat, Play or a speed counts as Next and keeps that speed; opening the menu and tapping Resume comes back to the paused beat.
+- **The tips follow what the player does.** Nothing is taught twice, and a tip never says something that isn't true any more:
+  - The Map beat is over as soon as the player has dragged, zoomed or opened a region, even before it shows.
+  - The Genes beat is over as soon as the player has opened Genes or has a gene developing, even before it shows. It only shows while at least one gene can be paid for.
+  - The Migration beat says nothing of a bonus already collected.
+- **Play plays.** During a paused beat, Play or a speed ends that beat and time runs at that speed, always; it never opens Genes or stops at the next tip. Opening beats still to come wait for the end of the epoch, then show, paused, if they are still useful.
+- Opening the menu and tapping Resume comes back to the paused beat.
 - The marks about the map (Species, Map, Migration) wait while a side panel is open and come back when it closes; Play and Resume close it when one of them holds the game.
 - The land a mark speaks of is brought into view first, if the map is zoomed in.
 - A mark never covers a population or its land's name, and covers as little of that land as it can. Large text scrolls inside it, with its buttons always in reach.
@@ -59,11 +64,12 @@ A first run that teaches by doing.
 ## How to test
 
 1. A new player goes from New era to their first developed gene in under 60 s following the marks (E1).
-2. The map beat ends with Next, dragging, pinching, double tap or the zoom button; opening a region hides it, and closing the region's panel brings it back.
-3. Start with each origin and on each start land: the species mark stands beside its circle and never over it.
-4. The climate tip shows on the first Long Winter, Warm Pulse or similar, and never on a land bridge or hail.
-5. Skipping ends every remaining mark; «Show the tutorial again» restarts them on the next era. Close the app after each beat and come back.
-6. 667×375 and 932×430, English and Spanish, text at 100%, 130% and 200%, notch on each side, reduce motion, VoiceOver and TalkBack.
+2. Buy a gene during the Species or the Map beat: the Genes beat never comes. Press 1×, 2× or 4× during each opening beat: time runs at once, Genes stays closed, and a beat still useful shows at the next epoch. Drag the map during the Species beat: the Map beat never comes.
+3. The map beat ends with Next, dragging, pinching, double tap or the zoom button; opening a region hides it, and closing the region's panel brings it back.
+4. Start with each origin and on each start land: the species mark stands beside its circle and never over it.
+5. The climate tip shows on the first Long Winter, Warm Pulse or similar, and never on a land bridge or hail.
+6. Skipping ends every remaining mark; «Show the tutorial again» restarts them on the next era. Close the app after each beat and come back.
+7. 667×375 and 932×430, English and Spanish, text at 100%, 130% and 200%, notch on each side, reduce motion, VoiceOver and TalkBack.
 
 ---
 
