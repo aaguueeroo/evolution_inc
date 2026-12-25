@@ -225,6 +225,7 @@ final class SnapshotBuilder {
       hurt: p.hurt,
       helpedRegions: p.helpedRegions,
       hurtRegions: p.hurtRegions,
+      opens: p.opens,
       during: during,
     );
 

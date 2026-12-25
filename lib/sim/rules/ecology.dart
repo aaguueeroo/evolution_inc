@@ -1,7 +1,8 @@
-// COMP-2 water filling, per-tick event losses and MIG-2's growth for one
-// newcomer: pure functions shared by the tick systems and gene previews.
+// Gather claims, COMP-2 water filling, crowding, per-tick event losses and
+// MIG-2's growth for one newcomer: pure functions shared by the tick systems
+// and gene previews.
 
-import 'dart:math' show min;
+import 'dart:math' show max, min;
 
 import '../content/defs.dart';
 import '../ids.dart';
@@ -9,6 +10,11 @@ import '../math.dart';
 import '../state/run_state.dart';
 import 'derive.dart';
 import 'environment.dart';
+
+/// DER-8: what a population asks of the stock for the food it needs beyond its
+/// [private] food and its [prey].
+double gatherClaim(double need, {required double private, required double prey, required double reach}) =>
+    max(0.0, need - private - prey) / reach;
 
 /// One claimant of COMP-2.
 final class Claimant {
@@ -84,16 +90,28 @@ final class PerTickLoss {
   double share(double crowding) => crowdingScaled ? fraction * crowding : fraction;
 }
 
-List<PerTickLoss> perTickLosses(RunState s, RegionId region) => [
-      for (final e in activeEvents(s))
+/// The per-tick losses on [region] now, or with [events] in force instead of
+/// the active ones ([eventsDuring]).
+List<PerTickLoss> perTickLosses(RunState s, RegionId region, {Iterable<EventInstance>? events}) => [
+      for (final e in events ?? activeEvents(s))
         if (e.target.hits(region))
           for (final x in e.def.effects)
             if (x is PopulationLossEffect && x.perTick) PerTickLoss(e.def.id, x.fraction, crowdingScaled: x.crowdingScaled),
     ];
 
+/// COMP-5: how many times over the [claims] of a region ask for its
+/// [available] food.
+double crowdingRatio(double claims, double available, Balance b) =>
+    available <= 0 ? b.crowdingCap : min(b.crowdingCap, claims / available);
+
 /// PRED-1: a population's exposure to the predator.
 double exposure(double size, Genome g, Balance b) =>
     size * g.mod(ModifierKey.predationLoss) / (1 + b.kDef * g.level(Traits.strength));
+
+/// MIG-2's `pred1`: PRED-2 for one newcomer unit with exposure [e1], beside
+/// prey whose exposures add up to [others], hunted by [predators].
+double newcomerKills(double predators, double e1, double others, Balance b) =>
+    min(b.predMaxShare, b.kPred * predators * e1 / (others + b.predHalf));
 
 /// What MIG-2 needs to know about the destination region.
 final class Destination {

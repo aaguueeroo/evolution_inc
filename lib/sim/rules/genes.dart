@@ -10,6 +10,7 @@ import '../run_types.dart';
 import '../state/run_state.dart';
 import 'derive.dart';
 import 'environment.dart';
+import 'new_lands.dart';
 import 'society.dart';
 
 /// The `percent` of the origin's dev_speed ability for [gene], else 100.
@@ -105,12 +106,20 @@ List<GeneDef> newlyRevealable(RunState s, ContentCatalog c) => [
         if (!s.player.revealed.contains(g.id) && g.requires.isNotEmpty && g.requires.every(s.playerSpecies.owned.contains)) g,
     ];
 
-/// The player's populations a gene would help, leave the same and hurt.
-typedef GeneCounts = ({int helped, int unchanged, int hurt, List<RegionId> helpedRegions, List<RegionId> hurtRegions});
+/// The player's populations a gene would help, leave the same and hurt, and
+/// the new lands it would open (CR-30).
+typedef GeneCounts = ({
+  int helped,
+  int unchanged,
+  int hurt,
+  List<RegionId> helpedRegions,
+  List<RegionId> hurtRegions,
+  List<RegionId> opens,
+});
 
-/// PREVIEW-1 for one gene: its counts [now]; on the climate of the event that
-/// is coming, when they differ (CR-13); and what it would do for the society
-/// (CR-09).
+/// PREVIEW-1 for one gene: its counts and lands [now]; on the climate of the
+/// event that is coming, when they differ (CR-13); and what it would do for
+/// the society (CR-09).
 typedef GeneFit = ({GeneCounts now, ({EventId event, GeneCounts counts})? during, SocietyEffect society});
 
 /// OFFER-1: whether a gene is worth offering now: it helps some population and
@@ -118,11 +127,12 @@ typedef GeneFit = ({GeneCounts now, ({EventId event, GeneCounts counts})? during
 bool isApt(GeneFit f) => f.society.requirement != null || (f.now.helped > 0 && f.now.hurt <= f.now.helped);
 
 /// The player's populations under one set of dials, with their growth rates
-/// as the genome is.
-typedef _Climate = List<({Population p, EffectiveDials dials, double rate})>;
+/// as the genome is, and the lands closed to them.
+typedef _Climate = ({List<({Population p, EffectiveDials dials, double rate})> pops, NewLands lands});
 
-/// PREVIEW-1's baseline: each player population's growth rate with the
-/// genome as it is. Built once per snapshot and shared by every gene.
+/// PREVIEW-1's baseline with the genome as it is: each player population's
+/// growth rate, and the lands closed to the species. Built once per snapshot
+/// and shared by every gene.
 final class PreviewBase {
   PreviewBase(RunState s, ContentCatalog c)
       : _s = s,
@@ -133,7 +143,7 @@ final class PreviewBase {
     _now = _climate(null);
     _coming = [
       for (final e in s.events)
-        if (e.phase == EventPhase.warned && movesDials(e.def)) (event: e, pops: _climate(eventsDuring(s, e))),
+        if (e.phase == EventPhase.warned && movesDials(e.def)) (event: e, climate: _climate(eventsDuring(s, e))),
     ]..sort((a, z) => a.event.startEpoch != z.event.startEpoch ? a.event.startEpoch - z.event.startEpoch : a.event.id - z.event.id);
   }
 
@@ -145,18 +155,21 @@ final class PreviewBase {
   late final _Climate _now;
 
   /// The warned events that move dials, the nearest first.
-  late final List<({EventInstance event, _Climate pops})> _coming;
+  late final List<({EventInstance event, _Climate climate})> _coming;
 
   _Climate _climate(List<EventInstance>? events) {
     final b = _c.balance;
     final origin = _s.playerSpecies.origin;
-    return [
-      for (final p in _s.playerSpecies.populations)
-        () {
-          final d = effectiveDials(_s, _s.region(p.region.id), b, events: events);
-          return (p: p, dials: d, rate: _rate(_genome, unitValues(_genome, origin, d, b), p, b));
-        }(),
-    ];
+    return (
+      pops: [
+        for (final p in _s.playerSpecies.populations)
+          () {
+            final d = effectiveDials(_s, _s.region(p.region.id), b, events: events);
+            return (p: p, dials: d, rate: _rate(_genome, unitValues(_genome, origin, d, b), p, b));
+          }(),
+      ],
+      lands: NewLands(_s, _c, _genome, events: events),
+    );
   }
 
   /// What owning [gene] now would do.
@@ -165,11 +178,11 @@ final class PreviewBase {
     final now = _counts(g1, _now);
     final ready = _s.tick + devTicksFor(gene, _s.origin);
     ({EventId event, GeneCounts counts})? during;
-    for (final (:event, :pops) in _coming) {
+    for (final (:event, :climate) in _coming) {
       // One that changes a dial for good doesn't end.
       final lasts = event.def.durationEpochs == 0 || ready < event.endEpoch * _c.balance.ticksPerEpoch;
-      final then = lasts ? _counts(g1, pops) : now;
-      if ((then.helped, then.unchanged, then.hurt) != (now.helped, now.unchanged, now.hurt)) {
+      final then = lasts ? _counts(g1, climate) : now;
+      if (_differ(then, now)) {
         during = (event: event.def.id, counts: then);
         break;
       }
@@ -177,9 +190,14 @@ final class PreviewBase {
     return (now: now, during: during, society: _effect(g1, dropped: false));
   }
 
+  static bool _differ(GeneCounts a, GeneCounts z) =>
+      (a.helped, a.unchanged, a.hurt, a.opens.length) != (z.helped, z.unchanged, z.hurt, z.opens.length) ||
+      !a.opens.every(z.opens.contains);
+
   /// Each population's growth rate with [g1] against today's genome, with last
-  /// tick's food held fixed.
-  GeneCounts _counts(Genome g1, _Climate pops) {
+  /// tick's food held fixed; and the lands [g1] opens.
+  GeneCounts _counts(Genome g1, _Climate climate) {
+    final pops = climate.pops;
     final b = _c.balance;
     final helped = <RegionId>[], hurt = <RegionId>[];
     for (final x in pops) {
@@ -193,6 +211,7 @@ final class PreviewBase {
       hurt: hurt.length,
       helpedRegions: helped,
       hurtRegions: hurt,
+      opens: climate.lands.openedBy(g1),
     );
   }
 
