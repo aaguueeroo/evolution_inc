@@ -11,6 +11,7 @@ import '../state/run_state.dart';
 import 'derive.dart';
 import 'environment.dart';
 import 'new_lands.dart';
+import 'next_meal.dart';
 import 'society.dart';
 
 /// The `percent` of the origin's dev_speed ability for [gene], else 100.
@@ -126,9 +127,13 @@ typedef GeneFit = ({GeneCounts now, ({EventId event, GeneCounts counts})? during
 /// hurts no more than it helps, or the next stage needs it.
 bool isApt(GeneFit f) => f.society.requirement != null || (f.now.helped > 0 && f.now.hurt <= f.now.helped);
 
+/// A population after a tick and the food it got in it, held as they are while
+/// a gene changes its need and its reach.
+typedef _Fed = ({RegionId region, double size, double gathered, double prey});
+
 /// The player's populations under one set of dials, with their growth rates
 /// as the genome is, and the lands closed to them.
-typedef _Climate = ({List<({Population p, EffectiveDials dials, double rate})> pops, NewLands lands});
+typedef _Climate = ({List<({_Fed fed, EffectiveDials dials, double rate})> pops, NewLands lands});
 
 /// PREVIEW-1's baseline with the genome as it is: each player population's
 /// growth rate, and the lands closed to the species. Built once per snapshot
@@ -152,6 +157,7 @@ final class PreviewBase {
   final int _epoch;
   final Genome _genome;
   late final List<SocietyInput> _society;
+  late final List<_Fed> _fed = [for (final p in _s.playerSpecies.populations) _afterTick(p)];
   late final _Climate _now;
 
   /// The warned events that move dials, the nearest first.
@@ -162,14 +168,31 @@ final class PreviewBase {
     final origin = _s.playerSpecies.origin;
     return (
       pops: [
-        for (final p in _s.playerSpecies.populations)
+        for (final fed in _fed)
           () {
-            final d = effectiveDials(_s, _s.region(p.region.id), b, events: events);
-            return (p: p, dials: d, rate: _rate(_genome, unitValues(_genome, origin, d, b), p, b));
+            final d = effectiveDials(_s, _s.region(fed.region), b, events: events);
+            return (fed: fed, dials: d, rate: _rate(_genome, unitValues(_genome, origin, d, b), fed, b));
           }(),
       ],
       lands: NewLands(_s, _c, _genome, events: events),
     );
+  }
+
+  /// [p] after its last tick; before its first one, as that one will leave it.
+  _Fed _afterTick(Population p) {
+    final id = p.region.id;
+    if (p.lastLived case final last?) return (region: id, size: p.size, gathered: last.gathered, prey: last.preyFood);
+    final genomes = {
+      _s.playerSpecies.id: _genome,
+      for (final sp in _s.species)
+        if (!sp.isPlayer && sp.populationIn(id) != null) sp.id: Genome.of(sp, _c, _epoch),
+    };
+    final b = _c.balance;
+    final meal = nextMeal(_s, _s.region(id), genomes, b);
+    final gathered = meal.split.gathered[meal.here.indexWhere((x) => x.sp.isPlayer)];
+    final now = (region: id, size: p.size, gathered: gathered, prey: 0.0);
+    final rate = _rate(_genome, unitValues(_genome, _s.playerSpecies.origin, meal.dials, b), now, b);
+    return (region: id, size: p.size * (1 + rate), gathered: gathered, prey: 0);
   }
 
   /// What owning [gene] now would do.
@@ -194,16 +217,16 @@ final class PreviewBase {
       (a.helped, a.unchanged, a.hurt, a.opens.length) != (z.helped, z.unchanged, z.hurt, z.opens.length) ||
       !a.opens.every(z.opens.contains);
 
-  /// Each population's growth rate with [g1] against today's genome, with last
-  /// tick's food held fixed; and the lands [g1] opens.
+  /// Each population's growth rate with [g1] against today's genome, on the
+  /// food of its last tick; and the lands [g1] opens.
   GeneCounts _counts(Genome g1, _Climate climate) {
     final pops = climate.pops;
     final b = _c.balance;
     final helped = <RegionId>[], hurt = <RegionId>[];
     for (final x in pops) {
-      final change = _rate(g1, unitValues(g1, _s.playerSpecies.origin, x.dials, b), x.p, b) - x.rate;
-      if (change > previewEps) helped.add(x.p.region.id);
-      if (change < -previewEps) hurt.add(x.p.region.id);
+      final change = _rate(g1, unitValues(g1, _s.playerSpecies.origin, x.dials, b), x.fed, b) - x.rate;
+      if (change > previewEps) helped.add(x.fed.region);
+      if (change < -previewEps) hurt.add(x.fed.region);
     }
     return (
       helped: helped.length,
@@ -223,14 +246,12 @@ final class PreviewBase {
       societyEffect(_s, now: _genome, then: then, inputs: _society, b: _c.balance, dropped: dropped);
 }
 
-/// GROW-1..3 per unit for [p] with genome [g], holding last tick's gathered
-/// and prey food fixed: a gene changes the need, reach and private food.
-double _rate(Genome g, UnitValues v, Population p, Balance b) {
-  final last = p.last;
+/// GROW-1..3 per unit for a population with genome [g], holding the size and
+/// the gathered and prey food of [p] fixed: a gene changes the need, reach and
+/// private food.
+double _rate(Genome g, UnitValues v, _Fed p, Balance b) {
   final need = p.size * v.upkeep;
-  final fed = last == null || need <= 0
-      ? 1.0
-      : clampDouble((v.reach * last.gathered + need * v.privateShare + last.preyFood) / need, 0, 1);
+  final fed = need <= 0 ? 1.0 : clampDouble((v.reach * p.gathered + need * v.privateShare + p.prey) / need, 0, 1);
   return b.kBirth * fed * v.fit * g.mod(ModifierKey.births) -
       b.kNatural -
       b.kStress * v.stress * g.mod(ModifierKey.stressDeaths) -

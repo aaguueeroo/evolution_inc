@@ -214,15 +214,13 @@ void main() {
   });
 
   testWidgets('the Genes beat never leads to a screen where nothing helps yet: it waits for a good pick', (tester) async {
-    // Fire on its best land: no gene helps until it grows.
-    final (s, _) = await pumpGame(
-      tester,
-      settings: firstRun.copyWith(tutorialSeen: {1, 7}),
-      origin: const OriginId('fire'),
-      home: const RegionId('cinder_terraces'),
-    );
+    // Water where it lives well with what it has: no gene helps until it grows.
+    final (s, _) = await pumpGame(tester, settings: firstRun.copyWith(tutorialSeen: {1, 7}), home: const RegionId('glare_flats'));
     await settle(tester);
     expect(s.controller.snapshot.value!.genes.any((g) => g.affordable), isTrue);
+    expect(find.text(genesBeat), findsNothing);
+    toNextEpoch(s);
+    await settle(tester);
     expect(find.text(genesBeat), findsNothing);
     toNextEpoch(s);
     await settle(tester);

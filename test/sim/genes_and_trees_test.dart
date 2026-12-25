@@ -476,6 +476,27 @@ void main() {
     expect(preview.hurtRegions.toSet().intersection(stressed), isEmpty);
   });
 
+  test('life just placed is previewed as its first tick will leave it: the advice doesn\'t change a second later', () {
+    var same = 0;
+    for (final origin in content.origins) {
+      for (final start in newRun(content, origin: origin.id.value).snapshot.startRegions) {
+        final home = start.region;
+        Map<String, (bool helps, bool hurts)> previews(Simulation sim) => {
+          for (final g in sim.snapshot.genes)
+            if (g.preview case final p?) g.id.value: (p.helpedRegions.contains(home), p.hurtRegions.contains(home)),
+        };
+        final sim = newRun(content, origin: origin.id.value)..submit(PlaceLife(home));
+        final placed = previews(sim);
+        sim.step();
+        // Where some already leave, those left eat better: nobody can tell.
+        if (sim.state.playerSpecies.populations.length > 1) continue;
+        expect(placed, previews(sim), reason: '${origin.id.value} on ${home.value}');
+        same++;
+      }
+    }
+    expect(same, greaterThan(5));
+  });
+
   test('under a warned change of climate the preview also gives the counts it will have then', () {
     EventInstance event(String id, {EventTargetRef target = const EventTargetRef.world(), int start = 1}) =>
         EventInstance(id: 1, def: content.eventById[EventId(id)]!, target: target, startEpoch: start, phase: EventPhase.warned);

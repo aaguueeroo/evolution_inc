@@ -839,7 +839,7 @@ final class SocietyView {
 }
 ```
 
-**PREVIEW-1 (CR-04, CR-09, CR-13, CR-30; the rule is in 01 §5.8).** For a revealed gene the player doesn't own (and the offered gene), the simulation applies the gene's level and modifiers to a copy of each player population's derived values (fit, reach, need, modifiers) and recomputes the growth rate GROW-3 would give with last tick's food share scaled by the change in need. A population is *helped* if the rate rises by more than `PREVIEW_EPS` (engineering limit, `sim/limits.dart`), *hurt* if it falls by more, *unchanged* otherwise. Deterministic, read-only, never stored in the save; computed when the snapshot is built, so its cost is bounded by 26 genes × 7 regions, twice while an event that moves dials is warned. `rules/new_lands.dart` (`NewLands`) works out the lands with the functions T3 to T8 use (`destinations`, `regrow`, `gatherClaim`, `waterFill`, `newcomerRate`): a rule changed in a system must be changed in the shared function, never beside it. `rules/society.dart` works out the society's part (`societyEffect`) with the functions T10 uses.
+**PREVIEW-1 (CR-04, CR-09, CR-13, CR-30, CR-33; the rule is in 01 §5.8).** For a revealed gene the player doesn't own (and the offered gene), the simulation applies the gene's level and modifiers to a copy of each player population's derived values (fit, reach, need, modifiers) and recomputes the growth rate GROW-3 would give with last tick's food share scaled by the change in need; before its first tick, with the food and the size that one will leave it (CR-33). A population is *helped* if the rate rises by more than `PREVIEW_EPS` (engineering limit, `sim/limits.dart`), *hurt* if it falls by more, *unchanged* otherwise. Deterministic, read-only, never stored in the save; computed when the snapshot is built, so its cost is bounded by 26 genes × 7 regions, twice while an event that moves dials is warned. `rules/new_lands.dart` (`NewLands`) works out the lands, and `rules/next_meal.dart` the food split of the next tick, with the functions T3 to T8 use (`destinations`, `regrow`, `gatherClaim`, `waterFill`, `newcomerRate`): a rule changed in a system must be changed in the shared function, never beside it. `rules/society.dart` works out the society's part (`societyEffect`) with the functions T10 uses.
 
 Interpolation: the snapshot carries `sizeLastTick` and the previous stock, so Flame can animate between ticks without keeping history.
 
@@ -875,7 +875,7 @@ One slot: `<app documents>/saves/current_run.json`, written atomically (write `c
 {
   "format": "evolution-inc-run",
   "schemaVersion": 4,
-  "engineVersion": "1.4.0",
+  "engineVersion": "1.5.0",
   "contentVersion": "0.3.0",
   "contentHash": "c3f1e0a29b7d4410",
   "seed": 3141592653,

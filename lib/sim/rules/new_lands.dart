@@ -19,7 +19,7 @@ import '../state/run_state.dart';
 import 'derive.dart';
 import 'ecology.dart';
 import 'environment.dart';
-import 'rivals.dart';
+import 'next_meal.dart';
 
 /// The lands within reach where the species doesn't live and couldn't with the
 /// genome [today], under one climate: today's, or the one of [events]
@@ -64,33 +64,14 @@ final class NewLands {
   /// they are and their [genomes].
   Destination _newcomerAt(RunState s, RegionState r, Map<SpeciesId, Genome> genomes, List<EventInstance>? events) {
     final b = _c.balance;
-    final d = effectiveDials(s, r, b, events: events);
-    final cap = capacity(b, d);
-    final available = b.gatherShare * regrow(r.stock < cap ? r.stock : cap, d, b);
-    final here = [
-      for (final sp in s.species)
-        if (sp.populationIn(r.id) case final p?)
-          (sp: sp, size: p.size, genome: genomes[sp.id]!, unit: unitValues(genomes[sp.id]!, sp.origin, d, b)),
+    final (:dials, :available, :here, :claims, :split) = nextMeal(s, r, genomes, b, events: events);
+    final predators = [
+      for (final x in here)
+        if (x.sp.rival?.predator ?? false)
+          (size: x.size, exposures: sumAscending([for (final o in here) if (o.sp != x.sp) exposure(o.size, genomes[o.sp.id]!, b)])),
     ];
-    final predators = <({double size, double exposures})>[];
-    final claims = <Claimant>[];
-    for (final x in here) {
-      final need = x.size * x.unit.upkeep;
-      var preyFood = 0.0;
-      if (x.sp.rival?.predator ?? false) {
-        final prey = [for (final o in here) if (o.sp != x.sp) o];
-        preyFood = predation(x.size, need, [for (final o in prey) o.size], [for (final o in prey) o.genome], b).preyFood;
-        predators.add((size: x.size, exposures: sumAscending([for (final o in prey) exposure(o.size, o.genome, b)])));
-      }
-      claims.add(Claimant(
-        claim: gatherClaim(need, private: need * x.unit.privateShare, prey: preyFood, reach: x.unit.reach),
-        weight: x.size * x.unit.weightPerUnit,
-        speciesIndex: x.sp.index,
-      ));
-    }
-    final split = waterFill(available, claims);
     return Destination(
-      dials: d,
+      dials: dials,
       level: split.level,
       spare: split.spare,
       crowding: crowdingRatio(sumAscending(claims.map((c) => c.claim)), available, b),

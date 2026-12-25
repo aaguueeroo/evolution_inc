@@ -548,9 +548,9 @@ The drop takes `max(1, ceilDiv(devTicks · DROP_PERCENT · speedPercent, 10000))
 
 Modifier keys (closed): `upkeep` (DER-1), `births` (GROW-1), `starvation` (GROW-2), `stress_deaths` (GROW-2), `migration` (MIG-3), `transit_loss` (MIG-5), `predation_loss` (PRED-1), `knowledge` (SOC-3), `cohesion` (SOC-2 gain terms). `M_key` = product of the factors of every owned gene and every active timed modifier with that key (1 if none). Free-mutation drawbacks reuse the same keys (OFFER-3).
 
-**PREVIEW-1 What a gene would do now** (CR-04, CR-09, CR-13, CR-30; read-only, never saved, no balance effect). For every revealed gene the player doesn't own, and for the gene on offer:
+**PREVIEW-1 What a gene would do now** (CR-04, CR-09, CR-13, CR-30, CR-33; read-only, never saved, no balance effect). For every revealed gene the player doesn't own, and for the gene on offer:
 
-1. **Fit:** each player population is *helped*, *unchanged* or *hurt* by comparing GROW-3's rate with and without the gene, with last tick's gathered and prey food held fixed (`PREVIEW_EPS`, `sim/limits.dart`).
+1. **Fit:** each player population is *helped*, *unchanged* or *hurt* by comparing GROW-3's rate with and without the gene, with last tick's gathered and prey food held fixed (`PREVIEW_EPS`, `sim/limits.dart`). A population that hasn't lived a whole tick yet, just placed or founded, is taken as its first one will leave it: the food that tick's split will give it, and the size it will then have (CR-33).
 2. **New lands** (CR-30): the lands the gene would open, in content order. A land where the species has no population is one of them if all of this holds, on the food split of the next tick (FOOD-3, PRED-2, COMP) with the rivals there as they are:
    - **Within reach:** it is a destination of MIG-3 (spores included) from a land the species lives in, over the routes open now.
    - **Closed today:** a newcomer would not grow there (MIG-2's rate ≤ 0: MIG-4 founds nothing).
