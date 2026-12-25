@@ -28,7 +28,7 @@ Every user-facing capability of Evolution Inc, grouped by area. Agents read this
 ## evolution
 
 - [[genes-and-trees]]: gene trees, buying, development, dropping, EP, free mutations, fit preview · M1 · `shipped`
-- [[gene-trees-ui]]: Genes screen, gene sheet, species sheet · M2 · `in-progress`
+- [[gene-trees-ui]]: Genes screen, gene sheet, species sheet · M2 · `shipped`
 
 ## society
 
@@ -39,7 +39,7 @@ Every user-facing capability of Evolution Inc, grouped by area. Agents read this
 
 - [[stages-and-score]]: stages, end of run, score and tiers · M1 · `shipped`
 - [[save-format]]: save JSON, versions, replay · M1 · `shipped`
-- [[new-run-setup]]: origin, difficulty and start placement, on the map · M2 · `in-progress`
+- [[new-run-setup]]: origin, difficulty and start placement, on the map · M2 · `shipped`
 - [[hud-and-speed]]: the frame round the map: strip, speed, Genes and World buttons, menu, news, the notice of a collapse · M2 · `shipped`
 - [[event-log]]: the run's log · M2 · `shipped`
 - [[save-and-resume]]: autosave, Continue, save errors · M2 · `shipped`
