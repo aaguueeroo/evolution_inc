@@ -46,7 +46,7 @@ Placeholders in `{braces}` are filled by the app; `{n, plural, …}` follows ICU
 
 ## 3. Origin pick
 
-> **§17.4 removes** `a11y.originPager`, `origin.startsWith` and `origin.startRegions`, and adds the difficulty texts.
+> **§17.4 removes** `a11y.originPager`, `origin.startsWith`, `origin.startRegions`, `origin.shines`, `origin.struggles` and the four origins' «shines / struggles» lines, and adds each origin's strength and weakness and the difficulty texts.
 
 | Element | When it shows | EN | ES | Limit |
 |:--|:--|:--|:--|:--|
@@ -67,11 +67,11 @@ Placeholders in `{braces}` are filled by the app; `{n, plural, …}` follows ICU
 | `origin.water.struggles` | | Rivals crowd its rich home. | Los rivales abarrotan su rico hogar. | 60 |
 | `a11y.originPager` | screen reader | Origin {index} of {count}, {origin} | Origen {index} de {count}, {origin} | |
 
-Note: the origin «shines / struggles» lines describe content. If origins ever change in tuning, move them into `origins.json` with a change request.
+Note: each origin's strength and weakness (§17.4) describe content. If origins ever change in tuning, check them.
 
 ## 4. Start placement
 
-> **§17.5 replaces** `placement.place`.
+> **§17.5 replaces** `placement.place` and **removes** `placement.startHere`.
 
 | Element | When it shows | EN | ES | Limit |
 |:--|:--|:--|:--|:--|
@@ -413,7 +413,7 @@ Screen reader labels join parts with commas, never with «·», «/» or «|», 
 - **«Develop» / «Desarrollar»** for buying a gene: genes take time, and the button says what happens.
 - **«Hambrienta»** for the starving band agrees with *la población* (the band labels a population), never with the reader.
 - **«Glacial» and «Infernal»** for −3 and +3 (OI-34): the same word in both languages, short, and clear past Frozen and Scorching.
-- Origin «shines / struggles» lines are UI copy for now (§3 note).
+- An origin's strength and weakness are UI copy for now (§3 note).
 
 ## 17. Landscape, pickups and difficulty (CR-06 to CR-08)
 
@@ -499,7 +499,19 @@ A bonus that fades says nothing.
 | `a11yOriginCard` | {origin}, {index} of {count}{selected, select, true{, selected} other{}} | {origin}, {index} de {count}{selected, select, true{, seleccionado} other{}} | | new; the card's texts follow («seleccionado» agrees with «origen») |
 | `a11yOriginPager` | | | | removed |
 | `originStartsWith`, `originStartRegions` | | | | removed if nothing else uses them: the card shows «{trait} +1» with its icon, and the map shows the start regions |
-| `originTitle`, `originShines`, `originStruggles`, `originChoose` | | | | unchanged |
+| `originTitle`, `originChoose` | | | | unchanged |
+| `originShines`, `originStruggles`, `originAirShines` … `originWaterStruggles` | | | | removed: the ten of them, for the lines below |
+| `originAirPro` | Crosses closed routes | Cruza rutas cerradas | 24 | new; the card's strength, up to two lines after ▲, with no word over 10 letters |
+| `originAirCon` | No extra food | Sin alimento extra | 24 | new; the weakness, after ▼ |
+| `originFirePro` | Heat feeds it | Se nutre de calor | 24 | new |
+| `originFireCon` | Weak in the cold | Débil ante el frío | 24 | new |
+| `originEarthPro` | Rock feeds it | Se nutre de roca | 24 | new |
+| `originEarthCon` | Needs Mobility soon | Le falta Movilidad | 24 | new |
+| `originWaterPro` | Changes with the climate | Cambia con el clima | 24 | new |
+| `originWaterCon` | Rivals want its home | Su hogar atrae rivales | 24 | new |
+| `a11yOriginPro`, `a11yOriginCon` | strong: {text} · weak: {text} | a favor: {text} · en contra: {text} | | new; the two lines as read after the card's name |
+| `originBar` | {trait} +1 · {ability} | {trait} +1 · {ability} | 44 | new; in semibold, before the ability's description. The reader hears a comma for «·» |
+| `firstStart` | Good first start | Buen comienzo | 18 | new; beside the bookmark, on a first era only: the origin's card, the best region's tag (instead of `placementTagFits`) and its panel. Read as it is, after «selected» or «you can start here» |
 
 The help lines describe the levers of `01` §5.20. If tuning drops one of them (rival strength, arrival, population, event frequency, hunger, heat and cold), the line changes with it.
 
@@ -510,7 +522,15 @@ The help lines describe the levers of `01` §5.20. If tuning drops one of them (
 | `placementPlace` | Place life here | Poner vida aquí | 24 | changed: without `{region}` |
 | `placementHint` | Tap a bright region to see it. | Toca una región iluminada para verla. | 40 | unchanged |
 | `placementNotStart` | {origin} life can't start there. | La vida de {origin} no puede empezar ahí. | 44 | unchanged |
-| `a11yRegionStart` | {region}, you can start here, {temperature}, {terrain}, food {food} of 5 | {region}, puedes empezar aquí, {temperature}, {terrain}, alimento {food} de 5 | | new |
+| `placementStartHere` | | | | removed: it looked like a button and only opened the panel |
+| `placementTagFits` | Fits well | Encaja bien | 14 | new; the tag on a start region |
+| `placementTagHot` | Too hot | Pasa calor | 14 | new |
+| `placementTagCold` | Too cold | Pasa frío | 14 | new |
+| `placementBestClimate` | No heat or cold to fight here. | Aquí no pasas calor ni frío. | 50 | new; the panel of the best region of a first era, instead of the fit line |
+| `placementBestFood` | The most food your life can reach. | Aquí es donde más alimento alcanzas. | 50 | new; the same, when food is what sets it apart and no other start region reaches more |
+| `placementFit*` | | | | unchanged |
+| `a11yRegionStart` | {region}, you can start here{best, select, true{, good first start} other{}}, {temperature}, {terrain}, {fit}, food {food} of 5, {pct} within reach | {region}, puedes empezar aquí{best, select, true{, buen comienzo} other{}}, {temperature}, {terrain}, {fit}, alimento {food} de 5, alcanzas el {pct} | | changed: adds `best`, `fit` and `pct` |
+| `a11yFitGood`, `a11yFitHot`, `a11yFitCold` | fits well · too hot · too cold | encaja bien · pasa calor · pasa frío | | new; the `{fit}` above |
 | `a11yRegionNotStart` | {region}, you can't start here | {region}, aquí no puedes empezar | | new |
 
 ### 17.6 Region panel
@@ -534,6 +554,7 @@ All other `region*`, `route*`, `cause*` and `fedBand*` keys: unchanged. None nam
 | `blockedSlotsNode` | Slots busy | Huecos llenos | 14 | the node of a gene that only waits for a free development slot, instead of «Locked»; the pane says `blockedSlots` |
 | `geneUnknownHelp` | Develop the genes that lead to it and it will show itself. | Desarrolla los genes que llevan hasta él y se mostrará. | 90 | new; under `geneUnknown` |
 | `geneEffectUpkeep` | This gene's upkeep: +{pct} food need | Mantener este gen: +{pct} de alimento | 40 | changed: it is the price of having the gene, so it no longer contradicts «Efficiency +1» |
+| `geneEffectTrait` | | | | changed: a no-break space in «(level 2)», so its number never starts a line alone |
 | `genePreviewTitle` | {n, plural, one{Effect now on your population} other{Effect now on your {n} populations}} | {n, plural, one{Efecto ahora en tu población} other{Efecto ahora en tus {n} poblaciones}} | 40 | new line (`caption`, secondary) above the three counts; `n` int = helped + unchanged + hurt |
 | `genePreviewHelps` | Helps {n} | Ayuda a {n} | 12 | new; one key per count, since each has its icon and color |
 | `genePreviewSame` | No change {n} | Igual {n} | 14 | new |
@@ -549,7 +570,31 @@ All other `region*`, `route*`, `cause*` and `fedBand*` keys: unchanged. None nam
 | `geneReadyIn`, `geneDropsIn`, `geneReadyInNode`, `geneDropsInNode` | | | | unchanged: nodes and the Species panel, where there's less room |
 | `geneDevelopsIn` | | | | removed: replaced by `geneReadyInTime` |
 | `genesTimeStopped` | Time stands still while you're here. | Aquí el tiempo está parado. | 40 | new line (`caption`) under the progress bar: the game pauses in Genes (LX-01), so a bar that doesn't move needs a reason |
-| `genesPriceNote` | Each gene you have makes the next ones cost more. | Cada gen que tienes encarece los siguientes. | 60 | new line (`caption`, secondary): on top of «Your species» in the pane; in a gene's pane only when the EP are short, under its action |
+| `genesPriceNote` | Each gene you have makes the next ones cost more. | Cada gen que tienes encarece los siguientes. | 60 | changed place: only in a gene's pane, when the EP are short, under its action. On top of the species, `genesPicksNote` says it |
+| `geneMarkStage` | Next stage | Nueva etapa | 12 | new; the mark on a gene's card and in the list of picks. For «Helps 3» and «Hurts 1», `genePreviewHelps` and `genePreviewHurts` |
+| `geneMarkStageShort`, `geneMarkOpensShort` | Stage · Opens {n} | Etapa · Abre {n} | 9 | new; the same two marks on a card where they don't fit (08 §6.6). Never in the list of picks, nor read aloud; `n` int |
+| `geneMarkOpens` | {n, plural, one{Opens 1 region} other{Opens {n} regions}} | {n, plural, one{Abre 1 región} other{Abre {n} regiones}} | 16 | new; `n` int |
+| `geneMarkSoon` | Will help {n} | Ayudará a {n} | 16 | new; in the event that is coming, whose icon it has |
+| `geneMarkSame` | No change | Sin cambios | 14 | new |
+| `a11yGeneMarkStage` | brings the next stage closer | acerca la siguiente etapa | | new; the marks as read in a card's label, after its trait |
+| `a11yGeneMarkHelps` | {n, plural, one{helps 1 of your populations} other{helps {n} of your populations}} | {n, plural, one{ayuda a 1 de tus poblaciones} other{ayuda a {n} de tus poblaciones}} | | new; `n` int |
+| `a11yGeneMarkHurts` | {n, plural, one{hurts 1 of your populations} other{hurts {n} of your populations}} | {n, plural, one{daña a 1 de tus poblaciones} other{daña a {n} de tus poblaciones}} | | new; also for the «▼ 2» after another mark; `n` int |
+| `a11yGeneMarkOpens` | could also live in {regions} | también podría vivir en {regions} | | new; `regions` joined with `listAnd`: names, since a card only has room for how many |
+| `a11yGeneMarkSoon` | during {event}, helps {n} of your populations | durante {event}, ayuda a {n} de tus poblaciones | | new; `n` int; `event` with its article |
+| `a11yGeneMarkSame` | changes nothing now | ahora no cambia nada | | new |
+| `genePick` | Good pick now | Buena opción ahora | 22 | new; under a pick's name in its pane, beside the bookmark |
+| `a11yGenePick` | good pick now | buena opción ahora | | new; in a card's label, before its mark |
+| `geneOpensIn` | Could also live in: {regions} | También podría vivir en: {regions} | 90 | new; `regions` joined with `listAnd`; hidden when there are none |
+| `genesPicks` | Good picks now | Buenas opciones | 20 | new; heading of the list, on opening Genes |
+| `genesPicksSave` | Worth saving for | Vale la pena ahorrar | 20 | new; the same heading while none can be paid for |
+| `genesPicksNote` | Advice for the world as it is now. Every gene costs food everywhere and makes the next ones cost more. | Consejo para el mundo tal como está. Cada gen gasta alimento en todas partes y encarece los siguientes. | 110 | new; under the list |
+| `genesNone` | Nothing helps right now | Ahora mismo nada ayuda | 26 | new; heading, when no gene is a good pick |
+| `genesNoneBody` | Keeping your EP is a good move too: what helps changes with the climate and with where you live. | Guardar los PE también es buena jugada: lo que ayuda depende del clima y de dónde vives. | 110 | new; under it |
+| `a11yGenesTree` | {tree}{n, plural, =0{} one{, 1 good pick} other{, {n} good picks}} | {tree}{n, plural, =0{} one{, 1 buena opción} other{, {n} buenas opciones}} | | new; a tree's tab; `n` int |
+| `legendPick` | Good pick for the world as it is now | Buena opción para el mundo tal como está | 80 | new; beside the bookmark |
+| `legendOpens` | Your species could live in more regions | Tu especie podría vivir en más regiones | 80 | new; beside the world |
+| `legendSoon` | Will help when the coming event starts | Ayudará cuando empiece el evento que se acerca | 80 | new; beside the event's icon |
+| `legendHurts` | Populations it would hurt now | Poblaciones a las que dañaría ahora | 80 | new; beside ▼ |
 | `genesNextAffordable` | Next gene affordable in about {epochs}. | Próximo gen asequible en {epochs}, aprox. | 50 | changed in Spanish only: «en unas 1 época» was wrong |
 | `legendLock` | Not available yet; tap it to see why | Aún no disponible; tócalo para ver por qué | 80 | changed: the node only says «Locked» or «Slots busy» now |
 | `a11yGeneAffordable` | {cost} EP, you can develop it | {cost} PE, puedes desarrollarlo | | new; the `{status}` of `a11yGeneNode` when affordable |
@@ -564,7 +609,7 @@ All other `region*`, `route*`, `cause*` and `fedBand*` keys: unchanged. None nam
 | `societyLacksCohesion` | Cohesion too low for knowledge | Cohesión baja para el conocimiento | 34 | new (CR-09); on the last trait a society needs, when the species is too spread out or hungry for knowledge to grow |
 | `societyRaisesCohesion` | Raises cohesion | Sube la cohesión | 34 | new (CR-09) |
 | `societyLowersCohesion` | Lowers cohesion | Baja la cohesión | 34 | new (CR-09) |
-| `legendSociety` | Brings the next stage closer | Acerca la siguiente etapa | 80 | new (CR-09) |
+| `legendSociety` | Brings the next stage closer | Acerca la siguiente etapa | 80 | new (CR-09); beside the society's icon, without a disc |
 | `listAnd` | {items} and {last} | {items} y {last} | | new helper; `items` are joined with commas. No region name, nor any trait that can come last, starts with an «i» sound, so Spanish «y» is always right |
 
 ### 17.8 World panel
@@ -745,6 +790,11 @@ Seven beats instead of six: `tutorialMap` is new and shows right after beat 1. T
 - **The gene's upkeep keeps its word.** It is still upkeep; the line now says whose it is.
 - **The summary's line says what the stage needed, not what the player did wrong.**
 - **Tier numbers leave the screen.** «Level» belongs to traits alone.
+- **«Good pick», never «best» or «recommended».** It is advice for the world as it is now and the player may know better; «best» would be an order. The team says «best picks» among itself.
+- **«Opens 1 region» and «Could also live in»** say the life *could*, not that it will: it still has to spread there.
+- **«Pasa calor / Pasa frío»**: what is said in Spanish of someone who is too hot or too cold, and it is half as long as «demasiado».
+- **An origin's lines in Spanish have no pronoun for it.** «Lo alimenta» (el Fuego) and «la alimenta» (la Tierra, la vida) can't agree across four cards; «se nutre de» can.
+- **«Nueva etapa», not «Siguiente etapa»**, on a card: with «▼ 2» after it, the long one doesn't fit in Spanish on the smallest phone. The legend and the reader say it whole.
 
 ## 18. Notebook, achievements and summary (CR-20)
 

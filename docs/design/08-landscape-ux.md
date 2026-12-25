@@ -1,7 +1,7 @@
 ---
 type: design
 document: D8 landscape UX and world map
-status: ready to build (CR-06, accepted by Julia 2026-12-22; §6.10, §6.11 and §6.15 completed for CR-20, 2026-12-24)
+status: ready to build (CR-06, accepted by Julia 2026-12-22; §6.10, §6.11 and §6.15 completed for CR-20, 2026-12-24; choices you can read in §6.2, §6.3 and §6.6, 2026-12-25)
 owner: Designer
 date: 2026-12-22
 inputs:
@@ -15,7 +15,7 @@ inputs:
 
 The game is played in landscape, on a map of a world that isn't ours. This document says how every screen looks and works in landscape. It **replaces the layouts** of `05-ux-ui-spec.md`; what 05 says about behavior, numbers and causes stays unless §9 lists it. Tokens and components come from `06-design-system.md`; new ones are in §8.
 
-Mockups: `docs/design/ux/landscape/*.png`, drawn from the real `map.json` and `world.json` (`node docs/design/ux/landscape/render.cjs`). Where a mockup and this text differ, the text wins. Texts in mockups that aren't in the ARB files yet are placeholders (§10).
+Mockups: `docs/design/ux/landscape/*.png`, drawn from the real `map.json` and `world.json` (`node docs/design/ux/landscape/render.cjs`; it needs Playwright; `&lang=es` and `&t=1.3` in a shot give Spanish and text at 130%). Where a mockup and this text differ, the text wins. Texts in mockups that aren't in the ARB files yet are placeholders (§10).
 
 ## Contents
 
@@ -174,7 +174,7 @@ Lands close to each other without a line are not connected. Routes aren't tappab
 | State | Look |
 |---|---|
 | Selected land | 3 pt `accent` outline on a 7 pt `canvas` casing, elevation 2 (drawn above its neighbors), its open routes brighter |
-| Can start here | 2.5 pt dashed `accent` outline + «Start here» chip (24 high, `accent`) 6 units above the `food` anchor; the rest at 40% |
+| Can start here | 2.5 pt dashed `accent` outline + a start tag (§6.3), a plate that informs and isn't a button; the rest at 40% |
 | Named by a card | Full brightness, 3 pt `warning` outline (offer: none); the rest at 40% |
 | Helped or hurt by a gene | The map isn't visible from Genes; the gene pane names the regions instead (§6.6) |
 | Refused tap | The land shakes sideways 0.35 s, 6 pt; reduce motion: the hint text changes color once |
@@ -272,33 +272,53 @@ Display only; no rule reads it. `world.json` stays the source for names, dials, 
 
 ### 6.2 Origin pick, with difficulty
 
-*Goal: compare four beginnings and take one.* Mockups 08, 09, 26.
+*Goal: tell four beginnings apart at a glance and take one.* Mockups 08, 09, 49 (first era), 50 (later), 59 (text at 130%), 26.
 
 ```
-[‹  Choose your origin                      (Difficulty  Normal ⌄)]   strip
-[ Air ]  [ Fire ✓ ]  [ Earth ]  [ Water ]                            four cards
-[Heat Feeding: what it does, 2–3 lines]        [ Choose Fire ]       68 + B
+[‹  Choose your origin                      (Difficulty  Gentle ⌄)]   strip
+[ Air ]  [ Fire ]  [ Earth ✓ ]  [ Water ]                            four cards
+[≡ Strength +1 · Rock Feeding: 2–3 lines]      [ Choose Earth ]      68 + B
 ```
 
-- **Cards** (`OriginCard`, new layout): equal columns, 8 apart, side margin 12 (or I), from y 56 to 72 + B above the bottom. Inside, 10 padding (14 from 740 wide): glyph 28 + name (`headline`), trait icon + short name «Heat +1» (`label`), ability icon + name (`label` semibold), **Shines when** and **Struggles when** (heading `caption` semibold secondary, text `caption` in `textPrimary`). Same rows at the same height in the four, so eyes compare across.
-- **Selected:** 2 pt `accent` border, `accent` 10% fill, ✓. The whole card is the button. First time: Air is selected; later, the last origin played.
-- **Bottom bar:** the selected origin's ability, name in semibold + description (`label`, up to 3 lines); on the right the primary button «Choose Fire», 180 wide (220).
-- **Difficulty:** a chip in the strip, `Difficulty` + the current level + ⌄, 36 high in a 48 target. It opens a 320-wide card under it over the scrim: three rows of 60 (name, one line that explains it, ✓ on the current). Tapping a row chooses and closes. It remembers the last one picked; until then, Gentle for a first era and Normal once an era has ended (OI-63). A setting with a good default stays out of the way of the real choice (LX-06).
-- **Flavor and start regions** leave the cards: the next screen shows the regions on the map; flavor is in the Species panel.
-- **Overflow** (Spanish on 667, large text): the four cards scroll together vertically under a 16 pt fade; above 130% they become a 2×2 grid.
-- **Reader:** back, title, difficulty («Difficulty, Normal, button»), cards («Fire, 2 of 4, selected», then its texts), ability, Choose.
+- **Cards** (`OriginCard`): equal columns, 8 apart, side margin 12 (or I), from y 56 to 4 above the bar, 10 padding (14 from 740 wide). Three rows and nothing else, each starting at the same height in the four, however many lines the others take:
+  1. Glyph 40 (48 from 740 wide), and under it, 8 apart, the name (`headline`).
+  2. **Its one strength:** icon 18 + ▲ (`accent`) + a few words (`label`, or `body` from 400 high; `textPrimary`, at most two lines).
+  3. **Its one weakness:** the same with ▼ (`danger`). 10 above each line (12).
+
+  | Origin | Strength: icon | Weakness: icon |
+  |---|---|---|
+  | Air | Mobility | Food |
+  | Fire | Heat resistance | Long Winter |
+  | Earth | Terrain | Mobility |
+  | Water | Temperature | Strength |
+
+- **Selected:** 2 pt `accent` border, drawn inward so that nothing in the card moves, `accent` 10% fill, glyph in `accent`, ✓ at the top right. The whole card is the button.
+- **Which comes selected:** on a **first era** (no life was ever placed) the origin that `origins.json` marks as good for a first era: Earth. Later, the last origin played.
+- **Good first start:** only on a first era, that card says so on its bottom edge: bookmark 14 in the column of the icons above it, + `firstStart` (`caption` semibold, `accent`). It stays on its card when another one is chosen.
+- **Bottom bar:** the selected origin's trait icon 15, then «Strength +1 · Rock Feeding» in semibold and the ability's whole description (`label`, up to 3 lines); on the right the primary button «Choose Earth», 180 wide (220). The bar is as tall as the longest of the four abilities asks for at that text size (68 at 100%, 84 at 130%), so the cards never resize as the choice changes.
+- **Difficulty:** a chip in the strip, `Difficulty` + the current level + ⌄, 36 high in a 48 target. It opens a 320-wide card under it over the scrim: three rows of at least 60 (name, one or two lines that explain it, ✓ on the current). Tapping a row chooses and closes. It remembers the last one picked; until then, Gentle for a first era and Normal once an era has ended (OI-63). A setting with a good default stays out of the way of the real choice (LX-06).
+- **Not here:** the long «shines / struggles» lines, flavor and start regions. The next screen shows the regions on the map; flavor is in the Species panel.
+- **Large text:** the four stay whole and side by side up to 130%, also at 667×375. From 115%, the glyph (28) goes beside the name and the two lines lose their icon, never their ▲ or ▼: the words say the same and need the width. Above 130%, a 2×2 grid that scrolls under a 16 pt fade, with the ability after it, not in the bar.
+- **Reader:** back, title, difficulty («Difficulty, Gentle, button»), cards («Earth, 3 of 4, selected, good first start, strong: rock feeds it, weak: needs Mobility soon»), ability, Choose.
 
 ### 6.3 Placement
 
-*Goal: choose where life begins, on the world itself.* Mockups 10, 11.
+*Goal: choose where life begins, on the world itself.* Mockups 10, 11, 51, 60 (text at 130%).
 
 - **Strip:** back · `placementTitle`; at the right the hint `placementHint` (`label`, secondary).
-- **Map** at zoom 1 from the first frame. Eligible lands bright, dashed `accent` outline and «Start here»; the rest at 40%. Pan and zoom work. No corner buttons, no populations.
-- **Tap an eligible land →** selected outline; side panel: name (`title`), dial chips, **fit line** (`body` semibold: `accent` when good, `warning` with the cold or heat icon when not), reach line if under 100%, the region's description; pinned at the bottom the primary button `placementPlace` («Place life here»).
+- **Map** at zoom 1 from the first frame. Eligible lands bright with a dashed `accent` outline and a start tag; the rest at 40%. Pan and zoom work. No corner buttons, no populations.
+- **Start tag** (`StartTag`): what tells the start lands apart, before opening any. A plate like the temperature chip's (`surface` at 92%, radius 10, 8 beside, 5 above and below), **never filled with `accent`: it isn't a button, the whole land is what you tap**. Two lines, the same in every land, so that they compare:
+  1. **How the life fits** (16 high, icon 12, text `MapType.startHere` in `textPrimary`): ✓ (`accent`) `placementTagFits`, or the heat or cold icon (`warning`) with `placementTagHot` or `placementTagCold`. On the best land of a first era, bookmark + `firstStart`, in `accent`, take the place of the ✓. If even the best one is hot or cold, the bookmark's line goes over that one.
+  2. **Food within reach:** the food icon 11 and the map's food bar (§4.3), 5 high, 14 per Food step. The track's length is the region's Food; its fill, the share this life reaches there. The longer the white, the more it eats.
+  - It is centered on the `marks` anchor, where the first circle will be. Its top is at least 4 under the temperature chip; in a land with `chip` and `marks` side by side, it stands beside the chip if it clears it, or under it. It may cover a peak or a port of its own land, never a name or a chip. The selected land hides its tag: its panel says all of it.
+- **The best land of a first era**, for whichever origin was chosen: the start land with the fewest steps of heat or cold against that life; among equals, the one with the most food within reach (Food × reach); then the first in `world.json`. No mark if there is only one start land.
+- **Tap an eligible land →** selected outline; side panel, top to bottom: name (`title`); on the best land of a first era, bookmark 14 + `firstStart` (`label` semibold, `accent`), aligned with the fit line's icon and text; dial chips; **fit line** (`bodyStrong`: ✓ and `accent` when good, the cold or heat icon and `warning` when not); reach line if under 100%; the region's description. Pinned at the bottom the primary button `placementPlace` («Place life here»): the only thing on this screen that places life, and the only thing that looks like it.
+  - **Why it is the best** takes the fit line's place on that land: `placementBestClimate` if fewer steps of heat or cold set it apart from the next best, `placementBestFood` if it was the food and no start land reaches more. Otherwise, or if it has stress itself, the fit line stays.
 - **Only one eligible land:** it is already selected and its panel open.
 - **Tap another land:** it shakes and the hint becomes `placementNotStart` in `warning` with an icon, for 4 s; the panel closes.
 - **Place:** the panel leaves, the first circle grows in the land (`motionSlow`), the strip changes to the game's. The world doesn't jump: it's the same map.
-- **Reader:** back, title, hint, eligible regions first («Cinder Terraces, you can start here, Hot, Broken, food 3»), then the panel. Other regions are read as «not available».
+- **Large text:** the tag's text follows the map's up to 130%; its bar doesn't grow. There it may also go over the coast.
+- **Reader:** back, title, hint, eligible regions first («Folded Ridges, you can start here, good first start, Mild, Rugged, fits well, food 4 of 5, 50% within reach»), then the panel. Other regions are read as «not available».
 
 ### 6.4 Game
 
@@ -338,7 +358,7 @@ One scrolling page, no detents: what matters most is on the first screenful.
 
 ### 6.6 Genes
 
-*Goal: decide the next gene, seeing the tree and what the gene does at once.* Mockups 06, 07.
+*Goal: see what each gene would do now, and decide the next one or keep the EP.* Mockups 06, 52, 55, 56 (on opening), 07, 53 (a gene), 54 (nothing helps), 57, 58 (text at 130%).
 
 ```
 [‹  Genes          Developing: 1 of 2   [Survival | Body | Mind]   142 EP]
@@ -347,7 +367,7 @@ One scrolling page, no detents: what matters most is on the first screenful.
 ```
 
 - **Full screen. The game pauses while Genes is open** and resumes at the previous speed (LX-01).
-- **Tree:** tiers are **columns, left to right**; chains are rows. Node 114–144 wide (`(width − 36) / 3`), 70 high (76 from 400 high), 18 between columns, 8 between rows. Four rows fit without scrolling.
+- **Tree:** tiers are **columns, left to right**; chains are rows. Node 114–144 wide (`(width − 36) / 3`), 73 high (80 from 400 high), 18 between columns, 6 between rows and above the first (8 from 400 high). Four rows fit without scrolling at 100% text.
 
   | Tree | Rows, top to bottom |
   |---|---|
@@ -356,7 +376,7 @@ One scrolling page, no detents: what matters most is on the first screenful.
   | Mind | Echo Loops → Thought Web → Far Mind · Kin Bonds → Rooted Kin · Common Larder (tier 3, from Kin Bonds; chip «+ Thrift Cells») · Signal Glow → (gap) → Chorus. Spark Nodes sits in column 1, centered over the rows, linked to the three tier 2 genes |
 
   Mind has four columns: under 740 wide the tree scrolls sideways, opens showing the last revealed column, and a 16 pt fade marks the cut side.
-- **Node** (`GeneNode`, new layout): name (13/16, up to 2 lines) on top; bottom row: status left (11/14), trait icon 14 + level right. The chip of a parent in another tree sits on its top edge, never wider than the node: a longer name is cut with «…» and is whole in the pane.
+- **Node** (`GeneNode`): name (13/16, up to 2 lines) on top; then, on a gene the player could get, its **mark** (11/14); bottom row: status left (11/14), trait icon 14 + level right. Padding 5 above and below (6 from 400 high). The chip of a parent in another tree sits on its top edge, never wider than the node (on a good pick, 20 less, clear of its disc): a longer name is cut with «…» and is whole in the pane.
 
   | State | Look | Status |
   |---|---|---|
@@ -369,17 +389,41 @@ One scrolling page, no detents: what matters most is on the first screenful.
   | Dropping | ring in `warning`, emptying | «0.3 epochs» |
   | Combination | double border | as its state |
   | Selected | 2 pt `accent` ring, 2 pt away | — |
-  | Brings the next stage closer | a filled `accent` disc, 20, on the top right corner, with the society's icon in `canvas` (CR-09) | as its state |
+  | Good pick now | `accent` border without fill, and a filled `accent` disc, 20, on the top right corner and 4 outside it, with the bookmark 13 in `canvas` and a 2 pt `canvas` ring. The name keeps 10 free at its right and takes its second line sooner | as its state |
 
+- **The mark: what the gene would do now.** On every revealed gene that is free to develop or only waits for EP or a slot; one per card, the first of these that is true. Icon 12 in its color, 3, text `nodeStatus` semibold in `textPrimary` (`textSecondary` for «No change»). A stage-locked or unknown gene has none.
+
+  | | When | Icon | Text |
+  |---|---|---|---|
+  | 1 | It brings the next stage closer (`society.requirement`) | society, `accent` | `geneMarkStage`; short, `geneMarkStageShort` |
+  | 2 | It helps some population now, and no fewer than it hurts | ▲ `accent` | `genePreviewHelps` |
+  | 3 | It opens regions (`opens`) | world, `accent` | `geneMarkOpens`: how many; short, `geneMarkOpensShort` |
+  | 4 | It helps some population in the event that is coming (`during`), and no fewer than it hurts | the event's, `accent` | `geneMarkSoon` |
+  | 5 | It hurts some population now | ▼ `danger` | `genePreviewHurts` |
+  | 6 | None of them | ● `textSecondary` | `geneMarkSame` |
+
+  - **The price is never hidden:** when marks 1 to 4 also hurt someone now, «▼ 2» (`danger`, 2 between them) follows the text, 4 after it. When mark 5 also helps someone, «▲ 1».
+  - **What doesn't fit** in the node's width shrinks by up to a tenth. If that isn't enough, marks 1 and 3 take their short text («Etapa ▼ 2», «Abre 3 ▼ 1»), and the others shrink as they need. Its icon and «▼ 2» always stay. The pane and the list always have the long one.
+- **Best picks:** at most three over the three trees, chosen by the rule in the spec ([[gene-trees-ui]], «The best picks»). A pick has the state above. Each tab whose tree has one shows a bookmark 14, `accent`, hanging from its top edge, 5 from its right one (9 from 740 wide), over the tab's padding: tabs don't change width.
 - **Pane** (`surface`, scrolls; action pinned):
-  1. Name (`headline`) · 2. effects card (icon + signed text; before a modifier, ▲ in `accent` when it is good news and ▼ in `danger` when it is bad, none for migration; food need secondary) · 3. **fit now:** ▲ Helps 3 · ● No change 1 · ▼ Hurts 0 (12, semibold); tapping it opens the names of the regions under it; a second row, «During Long Winter», with the counts under the climate that is coming, if they differ (CR-13); and under them what the gene does for the society: its icon and at most two facts (CR-09). For a gene the next stage needs, those facts go over «fit now» · 4. event line when a climate event is warned («Ready before Long Winter starts») · 5. **Good when**, **Bad when** · 6. permanent line (combinations) · 7. flavor (italic) last.
+  1. Name (`headline`); on a best pick, under it, bookmark 13 + `genePick` (`caption` semibold, `accent`) · 2. effects card (icon + signed text, whose number never goes alone to the next line; before a modifier, ▲ in `accent` when it is good news and ▼ in `danger` when it is bad, none for migration; food need secondary) · 3. **the regions it opens**, if any: world icon 14 + `geneOpensIn` with their names (`caption` semibold, `accent`) · then **fit now:** ▲ Helps 3 · ● No change 1 · ▼ Hurts 0 (12, semibold; a count of 0 in `textSecondary`, so what is true stands out); tapping it opens the names of the regions under it; a second row, «During Long Winter», with the counts under the climate that is coming, if they differ (CR-13); and under them what the gene does for the society: its icon and at most two facts (CR-09). For a gene the next stage needs, those facts go over «fit now» · 4. event line when a climate event is warned («Ready before Long Winter starts») · 5. **Good when**, **Bad when** · 6. permanent line (combinations) · 7. flavor (italic) last.
   - **Action, by state:** affordable → primary, two lines: `geneDevelop` + «Ready in 1.0 epochs» (11). Not possible → the same button disabled, its label is the reason. Developing or dropping → 6 pt progress bar + «Ready in 0.4 epochs», no button. Developed → secondary `geneDrop`; required by another → `geneRequiredBy` as text. Unknown → «Not found yet» + one line on how genes are revealed.
   - After Develop the player **stays here**: the node's ring starts, the pane shows the progress, EP drop, `hapticLight`.
-- **Nothing selected** (on opening): the pane shows **Your species**: origin and ability, the 8 traits with pips, upkeep, EP income. Same content as the Species panel. Tapping empty tree space returns to it. `genesNextAffordable` or `genesSlotsBusy` sits on top of it.
-- **What the marks mean** (from «?» in the strip): the same pane, one row per mark, 12 apart: the mark as the tree draws it, in a 24 box, 12, then its text (`label`). Marks: a dashed 20×16 frame with «?»; lock 16; the ring, 20, at 60%; ✓ 16 in `accent`; a double 20×16 frame; the society disc, 20.
+- **Nothing selected** (on opening): the pane starts with the advice, then **Your species** (`headline`, 12 above): origin and ability, the 8 traits with pips, upkeep, EP income. Tapping empty tree space returns to it. The advice is one of these:
+
+  | When | What shows |
+  |---|---|
+  | There are picks | Bookmark 16 + `genesPicks` (`headline`); a row per pick, 6 apart; `genesPicksNote` (`caption`, secondary) |
+  | There are picks and none can be paid for yet | The same with `genesPicksSave` as heading. While no gene at all can be paid for, also `genesNextAffordable`, over the note |
+  | There are genes to get and no pick | `genesNone` (`headline`) and `genesNoneBody` (`label`): saving is a move too |
+  | Both slots busy | `genesSlotsBusy`, as today. No picks: nothing can start |
+  | No gene left to get | Nothing: the pane starts with the species |
+
+  **Pick row:** the row of «What can help» (§6.7): `surfaceRaised`, radius 12, 48 high, padding 10; trait icon 20 in `accent` (genes icon for a combination), 10, the gene in `bodyStrong` over its mark and its price (`accent` semibold if it can be paid for, secondary if not; they wrap if they must), chevron 16. Tap → its tree, with the gene selected.
+- **What the marks mean** (from «?» in the strip): the same pane, one row per mark, 12 apart: the mark as the tree draws it, in a 24 box, 12, then its text (`label`). Marks: a dashed 20×16 frame with «?»; lock 16; the ring, 20, at 60%; ✓ 16 in `accent`; a double 20×16 frame; the bookmark disc, 20; and the icons of the marks: society, world, the Warm Pulse's (for any event that is coming) and ▼, 16.
 - «See genes» on a card opens the right tree with the first useful gene selected.
-- **Large text:** nodes follow text up to 130% and grow in height (the tree scrolls); the pane goes to 200%.
-- **Reader:** back, title, slots, tabs, EP; nodes by row then column («Thrift Cells, Efficiency level 2, 92 EP, affordable, needs Slow Burn»); then the pane. Focus moves to the pane's name when a node is activated.
+- **Large text:** nodes follow text up to 130%. They keep their width and grow in height, to 91 at 130%: at 667×375 the fourth row then shows only its top, which says that the tree scrolls. Names shrink rather than break a word. The pane goes to 200%; a heading of two lines keeps its bookmark on the first, and a pick row grows as its name or price wrap.
+- **Reader:** back, title, slots, tabs, EP; tabs say their picks («Mind, 2 good picks»); nodes by row then column («Thrift Cells, Efficiency level 2, good pick now, helps 3 of your populations, hurts 1, 92 EP, you can develop it, needs Slow Burn»); then the pane. Focus moves to the pane's name when a node is activated.
 
 ### 6.7 World panel and Species panel
 
@@ -581,7 +625,7 @@ Strip, corner buttons, map labels and gene nodes follow the system's size up to 
 ### 7.3 Accessibility
 
 - **Targets:** 48×48 minimum; lands 64. 36-high chips have 48 of touch height.
-- **Contrast (checked):** `routeOpen` on sea 10.3, on every land ≥ 3.3; `accent` and `warning` on every land ≥ 3.2, always on a `canvas` casing or halo; coasts on sea 3.3–10.5; `outline` on sea 3.4; texts on lands ≥ 5.0; `canvas` sign on `pickup` 17.0; `onAccent` on `warning` 10.0.
+- **Contrast (checked):** `routeOpen` on sea 10.3, on every land ≥ 3.3; `accent` and `warning` on every land ≥ 3.2, always on a `canvas` casing or halo; coasts on sea 3.3–10.5; `outline` on sea 3.4; texts on lands ≥ 5.0; `canvas` sign on `pickup` 17.0; `onAccent` on `warning` 10.0. Advice: bookmark on its disc 10.8, `accent` on a card, a pane or a start tag ≥ 8.1; ▼ in `danger` on a node 5.5, on the selected origin ≥ 5.1; the food bar's track on a start tag ≥ 3.1, its fill on the track 4.5.
 - **Never color alone:** temperature (texture + word), routes (dash + ✕), species (shape), fed (ring length + word), events (icon + effect), pickups (diamond + sign), selection (thickness + lift).
 - **Screen reader order on the game:** epoch, stage (with society), population, EP, speed, menu, world condition, **map** (regions in `world.json` order, each followed by its pickup if any), Genes, World, map view, news (live region, polite). With a panel open, the panel comes right after the region that opened it.
 - A pickup is announced once, politely: «Bonus in Chill Drift, 5 Evolution Points». It is a button with that label.
@@ -605,7 +649,7 @@ Strip, corner buttons, map labels and gene nodes follow the system's size up to 
 | `panelWidth` | 300 · 340 (≥ 740) · 380 tablets | Side panels |
 | `cardWidth` | 290 · 330 (≥ 740) | Cards that point |
 | `buttonHeight` | 48 (was 52) | Landscape height is scarce |
-| `geneNode` | 114–144 × 70 · 76 | §6.6 |
+| `geneNode` | 114–144 × 73 · 80 (from 400 high); rows 6 · 8 apart | §6.6. The notebook's nodes keep their own sizes |
 | `motionPickup` | 900 ms | Collected tag |
 | `motionEraReplay` | 1,200 ms, easeInOut | The era record and the score at the end of an era |
 | `notebookCell` | row 80 · 88; mark 42 · 46 | §6.15 |
@@ -620,12 +664,15 @@ Strip, corner buttons, map labels and gene nodes follow the system's size up to 
 | `MapViewButton`, `WorldConditionChip` | §3, §2.4 |
 | `LandShape`, `CoastRings`, `ReliefMarks`, `RoutePath`, `PickupMark` (Flame) | §4; the first replaces `RegionShape`, the fourth `RouteLine` |
 | `DifficultyPicker` | §6.2 |
+| `AdviceMark` | The game's advice, everywhere the same: a bookmark in `accent`, bare beside a text (12–16) or in `canvas` on an `accent` disc of 20 on a node. Bare, its box is as wide as its shape (10 of the 24 of the grid), so that it lines up with the text's edge; under other icons, it is centered in their column. Beside a text it grows with it. Always with its words nearby, or in the legend. For advice only: never for something new, chosen or earned |
+| `StartTag` | §6.3; replaces the «Start here» pill |
+| `GeneMark` | §6.6: icon + short text + what it hurts. On the node, where it gives way to fit, and in the pick rows, where it wraps |
 | `AchievementMark` | A mark in its hexagon. Earned: `accent` fill, `onAccent` mark. Not earned: `canvas` fill, 1.5 `outline` border, `textSecondary` mark. Hidden: dashed border, «?». Hard: six short rays. New: `accent` dot 10, 2.5 `canvas` ring, top right. Filled or hollow, dashed and rays carry the meaning without color |
 | `SpecimenMark` | Origin, rival or event in the notebook, met or not (§6.15) |
 | `NotebookCell` | Mark + name in a cell; the whole cell is the button. Selected: `surfaceRaised` fill, 2 pt `accent` ring, radius 12 |
 | `SpecimenLabel` | Top rule and rows of 22: name (`caption`) 66 wide (74 in Spanish), value (`label`). When and as what an entry was first met |
 | `EraRecordStrip`, `NudgeRow`, `TitleTile` | §6.10, §6.1 |
-| Icons | World (globe with two bands), Menu (three lines), Zoom in, Whole world (frame with a dot), Notebook (book with a hexagon), the 24 achievement marks. SVG masters and how to turn them into `GameIcon`s: `ux/notebook/icons/README.md` |
+| Icons | Bookmark (24 grid, filled: `M7,3.5H17V20.5L12,16L7,20.5Z`), World (globe with two bands), Menu (three lines), Zoom in, Whole world (frame with a dot), Notebook (book with a hexagon), the 24 achievement marks. SVG masters and how to turn them into `GameIcon`s: `ux/notebook/icons/README.md` |
 
 Reused: `SpeedControl`, `StageChip` (now holds `SocietyMeter`), `EraBar`, `DialChip`, `FoodBar`, `FedBandChip`, `PopulationRow`, `CauseList`, `EffectList`, `FitPreview`, `GeneNode`, `TreeConnector`, `AppBanner`, `StageMoment`, `CoachMark`, `OriginCard`, `LeaderboardRow`, `LogTile`.
 
@@ -762,6 +809,17 @@ No longer used: `dockLog`, `a11yLogBadge`, `a11yOriginPager`, `genesYourSpecies`
 | LX-27 | The way into the notebook from the summary is the entries row and the nudge | A fifth button in the bar would make the end of an era a menu |
 | LX-28 | Three equal tiles on the Title | Three icon-and-word buttons don't fit in 292 in Spanish |
 | LX-29 | An origin filter shows its name only when chosen, from 740 wide | With the difficulty switch, five named chips run into the title in Spanish |
+| LX-30 | A bookmark is the one sign of the game's advice: origin, first land, genes | It is what a field notebook uses to say «look here». Star, medal and yellow are taken or read as a prize; ✓ means chosen or developed |
+| LX-31 | Origin cards hold one strength and one weakness; trait and ability go to the bar | Four cards of five rows were read one by one. Two lines each are compared across, and the detail is one tap away |
+| LX-32 | On the map, a filled `accent` shape is always a button; what a land is like goes on a dark plate | «Start here» looked like the button and only opened the panel |
+| LX-33 | Tapping a start land opens its panel; it doesn't place life | Placing can't be undone, and the panel is where the land is understood |
+| LX-34 | Food within reach is a bar, not a word | «Little» or «plenty» would need limits nobody has set; lengths compare by themselves |
+| LX-35 | One mark per gene; the society's disc of CR-09 becomes one of them | Two marks on a node of 114 compete. The corner is now only for advice |
+| LX-36 | What it hurts follows the mark on the same line | A recommendation that hides its price would be an order |
+| LX-37 | The picks are also a list in the pane, with nothing selected | One look and one tap, without going through three tabs |
+| LX-38 | On the best start land, «Good first start» takes the place of «Fits well» | Three lines went over the coast at 667×375 and, with text at 130%, over the next land's name. Two lines everywhere also compare better; the panel says the fit |
+| LX-39 | From 115% text, the origins' lines lose their icon, not their size | With it, Spanish at 130% took three lines and the cards scrolled: the four beginnings no longer fitted in one look |
+| LX-40 | A mark that doesn't fit takes a shorter text before it shrinks more than a tenth | At 8 pt, «▼ 2» was there but couldn't be read, and it is the price of the advice |
 
 ## 12. How to test
 
@@ -772,7 +830,7 @@ No longer used: `dockLog`, `a11yLogBadge`, `a11yOriginPager`, `genesYourSpecies`
 5. Epoch 8 (Land Bridge) and 15 (Great Flood): warned, then the bridge rises, then the border floods and comes back after four epochs.
 6. Each event of §4.7 warned and active, also in a color-blind simulation (three kinds).
 7. Pickups: collect, let one expire, collect while paused, a new-region one left alone (its EP arrive).
-8. Genes: all node states; Develop keeps you there; time resumes at the earlier speed on leaving. Mind with four tiers at 667.
+8. Genes: all node states, and each of the six marks with and without «▼ n»; Develop keeps you there; time resumes at the earlier speed on leaving. Mind with four tiers at 667.
 9. Cards: each kind lights its lands; setting «Pause for offers» on and off; the longest Spanish warning (110).
 10. Text at 130% and 200%; reduce motion; VoiceOver and TalkBack orders of §7.3.
 11. Difficulty: chosen, remembered, shown in the menu, the summary and Best eras.
@@ -780,6 +838,8 @@ No longer used: `dockLog`, `a11yLogBadge`, `a11yOriginPager`, `genesYourSpecies`
 13. **Notebook:** first launch, half filled, full; each entry state; the dot appears on the Title, on the tab and on the entry, and is gone the next time; no trace of a hidden gene, also with the reader. Longest Spanish names («Levantamiento», «Ningún lugar vacío», «Firme como una roca») at 667 wide: no cut, no overlap.
 14. Marks in grayscale: earned, not earned, hidden and hard are told apart at 28 and 42.
 15. In one glance at a running game, can you say who is where, what is coming and what you can buy?
+16. Spanish at 667×375 with text at 130%: the four origin cards whole, no start tag over a name or a chip, every mark on a gene at least as big as at 100%.
+17. First-ever era, without reading a text twice: which origin and which land would you take, and what does the first gene do? Then the same in Spanish at 667 wide.
 
 ## 13. Context for agents
 

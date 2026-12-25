@@ -119,7 +119,7 @@ Triangles mean rivals: the terrain's peaks never stand in or beside the row of p
 | Minimum touch target | 48 × 48 (regions 64) |
 | HUD height | 56 + safe area (72 from stage 3, with the society row) |
 | Dock height | 64 + home indicator |
-| Gene node | 108 × 88 (3 columns + 2 gaps of 8 = 340 pt) |
+| Gene node | 08 §8 |
 | Button height | 52 (primary, secondary), 44 (text button, chip button) |
 
 **Elevation:** two levels on the dark canvas, shown by surface color and a soft shadow (0, 8, 24, black 40%): level 1 sheets and dock; level 2 modal cards and the selected region.
@@ -161,7 +161,7 @@ One set, 24 pt grid, 2 pt rounded strokes, drawn for this game (no stock creatur
 | Dials | Temperature (thermometer), Terrain (two peaks), Food (three grains) |
 | Fed bands | Thriving (filled ring), At capacity (¾ ring), Starving (¼ ring over a full one at 40%) |
 | Events | Long Winter (snow crystal), Warm Pulse (sun ring), Land Bridge (arch), Great Flood (waves), Drought (cracked ground), Mineral Bloom (sparkle), Eruption (cone with burst), Blight (speckled circle), Uplift (arrow up over peak), Burning Hail (falling streaks) |
-| Interface | Genes (double helix drawn as two crossing waves), Log (list), Pause, Play, Close, Back, Chevron, Lock, Check, Why (question in circle), Spiral (free mutation), Timer, Stage (step), Society (three linked circles), Civilization (a triangle of linked dots; the mark of «First Civilization»; from 20 up, at 18 and under the stage step), Leaderboard (podium), Settings (sliders) |
+| Interface | Genes (double helix drawn as two crossing waves), Log (list), Pause, Play, Close, Back, Chevron, Lock, Check, Why (question in circle), Spiral (free mutation), Timer, Stage (step), Society (three linked circles), Civilization (a triangle of linked dots; the mark of «First Civilization»; from 20 up, at 18 and under the stage step), Leaderboard (podium), Settings (sliders), Bookmark (the game's advice; 08 §8) |
 
 **What a gene changes** (rows of its effects): its trait's icon for the level; births, the cells of the achievement «Complex life»; starvation, Starving; heat and cold deaths, Temperature; migration and losses on the way, Mobility; losses to rivals, Strength; cohesion and knowledge, Society; upkeep, Food.
 
@@ -188,7 +188,7 @@ Each component lives in `lib/ui/widgets/` and takes its colors and sizes from th
 | `FedBandChip` | New | Ring icon + band name; thriving `accent`, at capacity `textSecondary`, starving `danger` |
 | `PopulationRow` | New | Shape icon · species name · size · trend · `FedBandChip` · «Why?» chevron; expands to `CauseList` |
 | `CauseList` | New | Signed rows (icon, cause, amount) that add up to the change; gains in `accent`, losses in `danger`, each with a +/− sign |
-| `GeneNode` | New | 108 × 88 card: trait icon + level top-right, name (2 lines, `headline` 13/16), status (2 lines, `caption` 11/14); states in 05 §5.6; progress ring 2 pt around the trait icon |
+| `GeneNode` | New | Layout, sizes and states in 08 §6.6: name, what it would do now (`GeneMark`), status, trait and level |
 | `TreeConnector` | New | 1.5 pt lines in `outline`; owned paths in `accent` |
 | `EffectList` | New | One line per effect from data (OI-31): icon + signed text |
 | `FitPreview` | New | Three counts with icons (helped `accent`, unchanged `textSecondary`, hurt `danger`), tapping highlights the regions on the map |
@@ -197,7 +197,7 @@ Each component lives in `lib/ui/widgets/` and takes its colors and sizes from th
 | `AppBanner` | New | Above the dock, `surfaceRaised`, icon + one line + optional action; warning style has a `warning` left edge |
 | `StageMoment` | New | Full-width card from the top, stage icon, name, one line, 3 s |
 | `CoachMark` | New | Small `surfaceRaised` card with a pointer, text (≤ 2 lines), `tutorial.next` and «Skip tutorial» |
-| `OriginCard` | New | One of four columns with the same rows (08 §6.2): glyph 28 and name, trait, ability, shines when, struggles when |
+| `OriginCard` | New | One of four columns with the same three rows (08 §6.2): glyph and name, one strength, one weakness |
 | `EraRecordStrip` | New | The era across the summary, a cell per epoch with its climate, its marks above (08 §6.10); replaces `TimelineStrip` |
 | `LeaderboardRow` | New | Rank · tier icon · score · origin glyph · details · date |
 
