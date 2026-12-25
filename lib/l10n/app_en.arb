@@ -138,6 +138,8 @@
   "placementFitCold": "Cold will slow your life here.",
   "placementFitHeat": "Heat will slow your life here.",
   "placementBestClimate": "No heat or cold to fight here.",
+  "placementBestHeat": "Heat doesn't slow your life here.",
+  "placementBestCold": "Cold doesn't slow your life here.",
   "placementBestFood": "The most food your life can reach.",
   "placementFitReach": "Rough ground: you reach {pct} of the food.",
   "@placementFitReach": {

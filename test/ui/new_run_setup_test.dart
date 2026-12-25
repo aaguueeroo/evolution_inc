@@ -146,7 +146,8 @@ void main() {
     // Cinder Terraces (Hot) is a start region for Fire: the panel shows its fit.
     await tap(tester, 'Cinder Terraces');
     final view = s.controller.snapshot.value!.startRegions.firstWhere((r) => r.region == const RegionId('cinder_terraces'));
-    expect(find.text('No heat or cold to fight here.'), findsOneWidget); // it starts with Heat resistance 1
+    // It starts with Heat resistance 1; a line that denied the heat would contradict the chip over it.
+    expect(find.text('Heat doesn\'t slow your life here.'), findsOneWidget);
     expect(find.text('Rough ground: you reach ${(view.reach * 100).round()}% of the food.'), findsOneWidget);
     expect(find.text('Tap a bright region to see it.'), findsNothing);
 

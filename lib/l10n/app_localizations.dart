@@ -391,6 +391,18 @@ abstract class AppLocalizations {
   /// **'No heat or cold to fight here.'**
   String get placementBestClimate;
 
+  /// No description provided for @placementBestHeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat doesn\'t slow your life here.'**
+  String get placementBestHeat;
+
+  /// No description provided for @placementBestCold.
+  ///
+  /// In en, this message translates to:
+  /// **'Cold doesn\'t slow your life here.'**
+  String get placementBestCold;
+
   /// No description provided for @placementBestFood.
   ///
   /// In en, this message translates to:

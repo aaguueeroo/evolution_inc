@@ -29,6 +29,7 @@ import '../widgets/game_frame.dart';
 import '../widgets/map_first.dart';
 import '../widgets/page_strip.dart';
 import '../widgets/reading_order.dart';
+import '../widgets/scroll_fade.dart';
 import '../widgets/side_panel.dart';
 import 'game_screen.dart';
 
@@ -272,7 +273,12 @@ final class _StartPanel extends StatelessWidget {
     final dials = snap.regions.firstWhere((r) => r.id == region).dials;
     final start = snap.startRegions.firstWhere((r) => r.region == region), fit = start.startFit;
     final why = switch (advice?.reason) {
-      StartReason.climate => l10n.placementBestClimate,
+      // Beside a chip that says «Hot», there is heat here: it just doesn't hurt this life.
+      StartReason.climate => switch (dials.temperature) {
+          0 => l10n.placementBestClimate,
+          > 0 => l10n.placementBestHeat,
+          _ => l10n.placementBestCold,
+        },
       StartReason.food => l10n.placementBestFood,
       null => switch (fit) {
           StartFit.good => l10n.placementFitGood,
@@ -281,46 +287,53 @@ final class _StartPanel extends StatelessWidget {
         },
     };
     final secondary = AppType.label.copyWith(color: AppColors.textSecondary);
+    final conditions = Wrap(
+      spacing: AppSpace.s,
+      runSpacing: AppSpace.s,
+      children: [
+        DialChip(icon: GameIcon.temperature, text: f.temperature(dials.temperature), large: true),
+        DialChip(icon: GameIcon.terrain, text: f.terrain(dials.terrain), large: true),
+        DialChip(icon: GameIcon.food, text: l10n.foodN('${dials.food}'), large: true),
+      ],
+    );
+    final verdict = [
+      _MarkedLine(
+        mark: StartFitIcon(fit, size: _MarkedLine.markWidth),
+        text: why,
+        style: AppType.bodyStrong.copyWith(color: fit == StartFit.good ? AppColors.accent : AppColors.warning),
+      ),
+      if (start.reach < 1)
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpace.xs),
+          child: Text(l10n.placementFitReach(f.percent(start.reach)), style: secondary),
+        ),
+    ];
+    const gap = SizedBox(height: AppSpace.m);
+    // Larger text leaves no room for both without scrolling: what decides goes first.
+    final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
     return SidePanel.titled(
       title: names.region(region),
       onClose: onClose,
       footer: PrimaryButton(label: l10n.placementPlace, sound: null, onPressed: onPlace),
-      child: ListView(
-        // The mark goes with the name over it.
-        padding: SidePanel.contentPadding(context).copyWith(top: advice == null ? null : 0),
-        children: [
-          if (advice != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpace.m),
-              child: _MarkedLine(
-                mark: const AdviceMark(),
-                text: l10n.firstStart,
-                style: AppType.label.copyWith(color: AppColors.accent, fontWeight: FontWeight.w600),
+      child: ScrollFade(
+        child: ListView(
+          // The mark goes with the name over it.
+          padding: SidePanel.contentPadding(context).copyWith(top: advice == null ? null : 0),
+          children: [
+            if (advice != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpace.m),
+                child: _MarkedLine(
+                  mark: const AdviceMark(),
+                  text: l10n.firstStart,
+                  style: AppType.label.copyWith(color: AppColors.accent, fontWeight: FontWeight.w600),
+                ),
               ),
-            ),
-          Wrap(
-            spacing: AppSpace.s,
-            runSpacing: AppSpace.s,
-            children: [
-              DialChip(icon: GameIcon.temperature, text: f.temperature(dials.temperature), large: true),
-              DialChip(icon: GameIcon.terrain, text: f.terrain(dials.terrain), large: true),
-              DialChip(icon: GameIcon.food, text: l10n.foodN('${dials.food}'), large: true),
-            ],
-          ),
-          const SizedBox(height: AppSpace.m),
-          _MarkedLine(
-            mark: StartFitIcon(fit, size: _MarkedLine.markWidth),
-            text: why,
-            style: AppType.bodyStrong.copyWith(color: fit == StartFit.good ? AppColors.accent : AppColors.warning),
-          ),
-          if (start.reach < 1)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpace.xs),
-              child: Text(l10n.placementFitReach(f.percent(start.reach)), style: secondary),
-            ),
-          const SizedBox(height: AppSpace.m),
-          Text(context.tr(s.content.regionById[region]!.description), style: secondary),
-        ],
+            if (larger) ...[...verdict, gap, conditions] else ...[conditions, gap, ...verdict],
+            gap,
+            Text(context.tr(s.content.regionById[region]!.description), style: secondary),
+          ],
+        ),
       ),
     );
   }

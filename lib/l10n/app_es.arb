@@ -48,6 +48,8 @@
   "placementFitCold": "El frío frenará tu vida aquí.",
   "placementFitHeat": "El calor frenará tu vida aquí.",
   "placementBestClimate": "Aquí no pasas calor ni frío.",
+  "placementBestHeat": "El calor no frena tu vida aquí.",
+  "placementBestCold": "El frío no frena tu vida aquí.",
   "placementBestFood": "Aquí es donde más alimento alcanzas.",
   "placementFitReach": "Terreno abrupto: alcanzas el {pct} del alimento.",
   "placementPlace": "Poner vida aquí",

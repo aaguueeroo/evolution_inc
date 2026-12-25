@@ -197,6 +197,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placementBestClimate => 'No heat or cold to fight here.';
 
   @override
+  String get placementBestHeat => 'Heat doesn\'t slow your life here.';
+
+  @override
+  String get placementBestCold => 'Cold doesn\'t slow your life here.';
+
+  @override
   String get placementBestFood => 'The most food your life can reach.';
 
   @override
