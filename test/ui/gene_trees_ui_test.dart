@@ -60,7 +60,7 @@ void main() {
     expect(find.text('0.3 epochs'), findsOneWidget, reason: 'its node');
     expect(find.textContaining('Develop for'), findsNothing);
     expect(find.text("Time stands still while you're here."), findsOneWidget);
-    expect(find.text('Developing: 1 of 2'), findsOneWidget);
+    expect(find.text('Slots busy: 1 of 2'), findsOneWidget);
     await tester.tapAt(const Offset(330, 100));
     await tester.pumpAndSettle();
     expect(find.text('Your species'), findsOneWidget);
@@ -144,7 +144,11 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('Thrift Cells')), findsNothing);
     await reveal('thrift_cells');
     expect(find.text('+ Thrift Cells'), findsOneWidget);
-    expect(find.bySemanticsLabel('Not found yet, needs Thrift Cells and Kin Bonds'), findsOneWidget);
+    final larder = find.bySemanticsLabel('Not found yet, needs Thrift Cells and Kin Bonds');
+    expect(larder, findsOneWidget);
+    await tester.tap(larder);
+    await tester.pumpAndSettle();
+    expect(find.text('Develop Thrift Cells and Kin Bonds and it will show itself.'), findsOneWidget);
 
     // Water starts one level up in Efficiency.
     await reveal('quiet_metabolism');
@@ -153,6 +157,30 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('^Quiet Metabolism, Efficiency level 3,')), findsOneWidget);
     handle.dispose();
   });
+
+  for (final language in ['en', 'es']) {
+    testWidgets('what can\'t be undone is read before choosing, without scrolling, $language', (tester) async {
+      final (s, _) = await pumpGame(tester, settings: played, language: language);
+      final st = debugStateOf(s.controller.simulation!)..player.ep = 1000;
+      st.stage = Stage.society;
+      for (final gene in s.content.genes.where((g) => g.combination)) {
+        st.playerSpecies.owned.addAll(gene.requires);
+        st.player.revealed.addAll([...gene.requires, gene.id]);
+      }
+      s.controller.submit(const DropGene(Traits.communication)); // republish
+      await tester.pumpAndSettle();
+      await openGenes(tester);
+      for (final gene in s.content.genes.where((g) => g.combination)) {
+        await tester.tap(find.text(s.content.treeById[gene.tree]!.name.inLanguage(language)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(gene.name.inLanguage(language)).first);
+        await tester.pumpAndSettle();
+        final warning = find.textContaining(language == 'en' ? 'Permanent.' : 'Permanente.');
+        final text = find.descendant(of: find.byType(GenePane), matching: find.byType(SingleChildScrollView));
+        expect(tester.getRect(warning).bottom, lessThanOrEqualTo(tester.getRect(text).bottom), reason: gene.id.value);
+      }
+    });
+  }
 
   testWidgets('with the legend open, the gene chosen comes back at a tap', (tester) async {
     await pumpGame(tester, settings: played);

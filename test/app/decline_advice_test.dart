@@ -59,6 +59,28 @@ void main() {
     expect(spare(mild.take(1).toList(), []), isNull);
   });
 
+  test('dropping a resistance says how many it would leave to the heat or the cold, now or in the climate to come', () {
+    final e = StagedEra(origin: 'air')..own(['ember_skin']);
+    DropCost? cost(List<String> regions, String gene) {
+      e.liveIn(regions);
+      e.see();
+      return dropCost(testContent.geneById[GeneId(gene)]!, e.sim.snapshot, testContent);
+    }
+
+    final cool = [for (final r in testContent.regions) if (r.temperature <= 0) r.id.value];
+    expect(cost([...hot.take(2), ...cool.take(1)], 'ember_skin'), (kind: CauseKind.heat, populations: 2, event: null));
+    expect(cost(cool, 'ember_skin'), isNull);
+    expect(cost(hot, 'slow_burn'), isNull);
+    e.state.events.add(EventInstance(
+      id: 90,
+      def: testContent.eventById[const EventId('warm_pulse')]!,
+      target: const EventTargetRef.world(),
+      startEpoch: 1,
+      phase: EventPhase.warned,
+    ));
+    expect(cost(mild.take(1).toList(), 'ember_skin'), (kind: CauseKind.heat, populations: 1, event: const EventId('warm_pulse')));
+  });
+
   group('a resistance is not spare while an event only hides the heat or the cold it is for:', () {
     final regions = testContent.regions;
     for (final (event, gene, land) in [

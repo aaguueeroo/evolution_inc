@@ -6,7 +6,6 @@ import 'package:evolution_inc/sim/simulation.dart' show Simulation, debugStateOf
 import 'package:evolution_inc/sim/state/run_state.dart';
 import 'package:evolution_inc/ui/era_words.dart';
 import 'package:evolution_inc/ui/names.dart';
-import 'package:evolution_inc/ui/play/gene_pane.dart';
 import 'package:evolution_inc/ui/play/log_tab.dart';
 import 'package:evolution_inc/ui/play/region_panel.dart';
 import 'package:evolution_inc/ui/widgets/species_bits.dart';
@@ -35,16 +34,16 @@ const movesADial = {'long_winter', 'warm_pulse', 'drought', 'mineral_bloom', 'er
 void main() {
   const home = RegionId('brimming_basin'), flats = RegionId('glare_flats'); // the flats have room for more food
 
-  /// A young era with [event] in [phase], in the flats or over the whole world.
-  Snapshot during(EventDef event, EventPhase phase, {bool world = false}) {
+  /// A young era with [event] under way in the flats.
+  Snapshot during(EventDef event) {
     final sim = Simulation.newRun(testContent, const NewRunParams(origin: OriginId('water'), seed: 7))
       ..submit(const PlaceLife(home));
     debugStateOf(sim).events.add(EventInstance(
           id: 1,
           def: event,
-          target: world ? const EventTargetRef.world() : const EventTargetRef.region(flats),
-          startEpoch: phase == EventPhase.active ? 0 : 1,
-          phase: phase,
+          target: const EventTargetRef.region(flats),
+          startEpoch: 0,
+          phase: EventPhase.active,
         ));
     sim.submit(const DropGene(Traits.communication)); // rejected: only a new snapshot
     return sim.snapshot;
@@ -98,20 +97,11 @@ void main() {
         );
 
         if (movesADial.contains(id)) {
-          await show(RegionPanel(snapshot: during(event, EventPhase.active), region: flats, onRegion: (_) {}, onClose: () {}));
+          await show(RegionPanel(snapshot: during(event), region: flats, onRegion: (_) {}, onClose: () {}));
           expect(find.text(es ? 'Por $the' : 'Because of $the', skipOffstage: false), findsOneWidget, reason: id);
         }
 
-        final warned = during(event, EventPhase.warned, world: true);
-        final buyable = warned.genes.where((g) => g.devTicks != null).map((g) => g.id);
-        for (final gene in {buyable.first, buyable.last}) {
-          await show(GenePane(id: gene, snapshot: warned, pick: null, onClose: () {}));
-          expect(
-            find.text(es ? 'Listo antes de que empiece $the' : 'Ready before $the starts', skipOffstage: false),
-            findsOneWidget,
-            reason: '$id, $gene',
-          );
-        }
+        expect(l10n.geneEventBefore(names.eventInSentence(event.id)), es ? 'Listo antes de que empiece $the' : 'Ready before $the starts');
       }
     });
   }

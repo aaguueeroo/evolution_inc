@@ -138,7 +138,7 @@ final class _Readings extends StatelessWidget {
     final stage = f.stage(s.stage);
     final population = f.population(s.playerTotal);
     final trend = populationTrend(s);
-    final ep = f.whole(s.ep);
+    final ep = f.ep(s.ep);
     final unit = l10n.hudEp('').trim();
     final rate = s.epIncome.perTick / context.services.content.balance.tickSeconds;
     final epWidth = textWidth(context, ep, AppType.number) + AppSpace.xs;

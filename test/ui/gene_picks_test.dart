@@ -36,14 +36,14 @@ void main() {
     // Each opens a land of its own, which the list names.
     expect(find.text('\ufffc\u00a0Opens Furnace Spires ▼\u00a01', findRichText: true), findsOneWidget);
     expect(find.text('\ufffc\u00a0Opens Pale Crown ▼\u00a01', findRichText: true), findsOneWidget);
-    const opens = 'could also live in Furnace Spires, hurts 1 of your populations, 25 EP, you can develop it';
+    const opens = 'your species could also live in Furnace Spires, hurts 1 of your populations, 25 EP, you can develop it';
     expect(find.bySemanticsLabel('Ember Skin, Heat resistance level 1, good pick now, $opens'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Slow Burn, Efficiency level 1, hurts 1 of your populations, 25 EP')), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Ember Skin, $opens'));
     await tester.pumpAndSettle();
     expect(inPane(GenePane, 'Good pick now'), findsOneWidget);
-    expect(inPane(GenePane, 'Could also live in: Furnace Spires'), findsOneWidget);
+    expect(inPane(GenePane, 'Your species could also live in: Furnace Spires'), findsOneWidget);
     await tester.tap(find.text('Develop for 25 EP'));
     await tester.pumpAndSettle();
     expect(inPane(GenePane, 'Good pick now'), findsNothing);
@@ -88,19 +88,19 @@ void main() {
 
   testWidgets('the genes of the list stand under when they pay; a warned event has its own', (tester) async {
     final (s, _) = await pumpGame(tester, settings: played);
-    GeneView view(String id, {Counts at = (helps: 1, same: 0, hurts: 0, opens: 0), Counts? soon, RejectionReason? blockedBy}) =>
-        geneView(id, now: at, soon: soon, blockedBy: blockedBy);
     final genes = [
-      view('slow_burn'),
-      view('ember_skin', blockedBy: RejectionReason.notEnoughEp),
-      view('frost_lattice', at: counts(hurts: 3), soon: counts(helps: 1, hurts: 2)),
+      geneView('slow_burn', now: counts(helps: 1)),
+      geneView('spark_nodes', needs: StageCheckKind.trait, blockedBy: RejectionReason.notEnoughEp),
+      geneView('frost_lattice', now: counts(hurts: 3), soon: counts(helps: 2, hurts: 1)),
     ];
     final snapshot = s.controller.snapshot.value!.withGenes(genes);
     final picks = bestPicks(snapshot, testContent);
     await pumpScreen(tester, Scaffold(body: GenesSpeciesPane(snapshot: snapshot, picks: picks, noPick: null, onGene: (_) {})), services: s);
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
-    final order = ['Good picks now', 'Slow Burn', 'Worth saving for', 'Ember Skin', 'Good for the Long Winter', 'Frost Lattice'].map(top).toList();
+    final order = ['Good picks now', 'Slow Burn', 'Good for the Long Winter', 'Frost Lattice', 'Worth saving for', 'Spark Nodes'].map(top).toList();
     expect(order, [...order]..sort());
+    // Both numbers are of the winter, not one of it and one of today.
+    expect(find.text('\ufffc\u00a0Will help 2 populations ▼\u00a01', findRichText: true), findsOneWidget);
   });
 
   testWidgets('with no good pick, it says why', (tester) async {

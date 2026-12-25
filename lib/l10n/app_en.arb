@@ -91,7 +91,7 @@
   "originFireCon": "Weak in the cold",
   "originEarthPro": "Rock feeds it",
   "originEarthCon": "Needs Mobility soon",
-  "originWaterPro": "Changes with the climate",
+  "originWaterPro": "Adapts faster to climate",
   "originWaterCon": "Rivals want its home",
   "a11yOriginPro": "strong: {text}",
   "@a11yOriginPro": {
@@ -140,7 +140,7 @@
   "placementBestClimate": "No heat or cold to fight here.",
   "placementBestHeat": "Heat doesn't slow your life here.",
   "placementBestCold": "Cold doesn't slow your life here.",
-  "placementBestFood": "The most food your life can reach.",
+  "placementBestFood": "Your life reaches the most food here.",
   "placementFitReach": "Rough ground: you reach {pct} of the food.",
   "@placementFitReach": {
     "placeholders": {
@@ -436,7 +436,7 @@
     }
   },
   "genesTitle": "Genes",
-  "genesSlots": "Developing: {used} of {total}",
+  "genesSlots": "Slots busy: {used} of {total}",
   "@genesSlots": {
     "placeholders": {
       "used": {
@@ -494,7 +494,7 @@
       }
     }
   },
-  "geneEffectUpkeep": "This gene's upkeep: +{pct} food need",
+  "geneEffectUpkeep": "Costs {pct} more food",
   "@geneEffectUpkeep": {
     "placeholders": {
       "pct": {
@@ -588,6 +588,31 @@
   "@dialogDropBody": {
     "placeholders": {
       "epochs": {
+        "type": "String"
+      }
+    }
+  },
+  "dialogDropHurts": "{n, plural, one{Without it, {cause} would hurt 1 of your populations.} other{Without it, {cause} would hurt {n} of your populations.}}",
+  "@dialogDropHurts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "cause": {
+        "type": "String"
+      }
+    }
+  },
+  "dialogDropHurtsDuring": "{n, plural, one{Without it, {cause} would hurt 1 of your populations during {event}.} other{Without it, {cause} would hurt {n} of your populations during {event}.}}",
+  "@dialogDropHurtsDuring": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "cause": {
+        "type": "String"
+      },
+      "event": {
         "type": "String"
       }
     }
@@ -1149,10 +1174,13 @@
     }
   },
   "blockedSlots": "Both slots are busy",
-  "blockedEp": "Needs {n} more EP",
+  "blockedEp": "{n, plural, one{Needs 1 more EP} other{Needs {left} more EP}}",
   "@blockedEp": {
     "placeholders": {
       "n": {
+        "type": "int"
+      },
+      "left": {
         "type": "String"
       }
     }
@@ -1751,6 +1779,14 @@
   "geneLockedNode": "Locked",
   "blockedSlotsNode": "Slots busy",
   "geneUnknownHelp": "Develop the genes that lead to it and it will show itself.",
+  "geneUnknownNeeds": "Develop {genes} and it will show itself.",
+  "@geneUnknownNeeds": {
+    "placeholders": {
+      "genes": {
+        "type": "String"
+      }
+    }
+  },
   "genePreviewTitle": "{n, plural, one{Effect now on your population} other{Effect now on your {n} populations}}",
   "@genePreviewTitle": {
     "placeholders": {
@@ -1798,6 +1834,7 @@
     }
   },
   "genesTimeStopped": "Time stands still while you're here.",
+  "geneTakesNoSlot": "A free mutation takes no slot.",
   "genesPriceNote": "Each gene you have makes the next ones cost more.",
   "a11yGeneAffordable": "{cost} EP, you can develop it",
   "@a11yGeneAffordable": {
@@ -1841,6 +1878,22 @@
       }
     }
   },
+  "genePickHelps": "{n, plural, one{Helps 1 population} other{Helps {n} populations}}",
+  "@genePickHelps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "genePickWillHelp": "{n, plural, one{Will help 1 population} other{Will help {n} populations}}",
+  "@genePickWillHelp": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "geneMarkSame": "No change",
   "a11yGeneMarkStage": "brings the next stage closer",
   "a11yGeneMarkHelps": "{n, plural, one{helps 1 of your populations} other{helps {n} of your populations}}",
@@ -1859,7 +1912,7 @@
       }
     }
   },
-  "a11yGeneMarkOpens": "could also live in {regions}",
+  "a11yGeneMarkOpens": "your species could also live in {regions}",
   "@a11yGeneMarkOpens": {
     "placeholders": {
       "regions": {
@@ -1899,7 +1952,7 @@
       }
     }
   },
-  "geneOpensIn": "Could also live in: {regions}",
+  "geneOpensIn": "Your species could also live in: {regions}",
   "@geneOpensIn": {
     "placeholders": {
       "regions": {
@@ -1908,13 +1961,14 @@
     }
   },
   "genesPicks": "Good picks now",
-  "genesPicksNote": "Advice for the world as it is now. Every gene costs food everywhere and makes the next ones cost more.",
+  "genesPicksNote": "Only advice: it changes with the world. Every gene costs food everywhere and makes the next ones cost more.",
   "genesNone": "No good pick right now",
-  "genesNoneCosts": "Today every gene would cost more than it gives. Keep your EP: what helps changes with the climate.",
-  "genesNoneCollapse": "While your species shrinks, recovering comes first, and no new gene helps with that now.",
+  "genesNoneCosts": "Every gene would cost more than it gives, now or soon. Keep your EP: what helps changes with the climate.",
+  "genesNoneCells": "For now every gene would cost more than it gives. Keep your EP: Complex life opens stronger genes.",
+  "genesNoneCollapse": "Your species is shrinking, and no new gene can help it recover now. Keep your EP for when one does.",
   "genesNoneEraEnds": "The era will end before a new gene is ready.",
   "genesNoneCivilization": "You have what you need",
-  "genesNoneCivilizationBody": "Your species is a civilization. From here on, EP are only for the next climate shift.",
+  "genesNoneCivilizationBody": "Your species is a civilization and needs no new gene for now. Keep your EP in case the world changes.",
   "a11yGenesTree": "{tree}{n, plural, =0{} one{, 1 good pick} other{, {n} good picks}}",
   "@a11yGenesTree": {
     "placeholders": {
@@ -1926,10 +1980,12 @@
       }
     }
   },
-  "legendPick": "Good pick for the world as it is now",
+  "legendPick": "A good pick, now or soon",
+  "legendTrait": "The trait it gives, and the level you would reach",
   "legendOpens": "Your species could live in more regions",
   "legendSoon": "Will help when the coming event starts",
-  "legendHurts": "Populations it would hurt now",
+  "legendHelps": "Populations it would help now",
+  "legendHurts": "Populations it would hurt",
   "@summaryNewBest": {
     "placeholders": {
       "difficulty": {
@@ -2441,10 +2497,13 @@
     }
   },
   "declineHelps": "What can help",
-  "declineShort": "{n} EP short",
+  "declineShort": "{n, plural, one{1 EP short} other{{left} EP short}}",
   "@declineShort": {
     "placeholders": {
       "n": {
+        "type": "int"
+      },
+      "left": {
         "type": "String"
       }
     }

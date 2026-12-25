@@ -16,9 +16,12 @@ import 'gene_texts.dart';
 /// The effects of a gene, each with its icon and whether it is good or bad;
 /// what it costs to keep comes last, quieter.
 final class EffectList extends StatelessWidget {
-  const EffectList({super.key, required this.gene, this.style = AppType.body, this.main});
+  const EffectList({super.key, required this.gene, required this.society, this.style = AppType.body, this.main});
 
   final GeneDef gene;
+
+  /// What the [SocietyLine] beside it says.
+  final SocietyEffect society;
   final TextStyle style;
 
   /// Only its first effect, or only the others; null for all.
@@ -30,7 +33,7 @@ final class EffectList extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (i, e) in GeneTexts(context).effects(gene).indexed)
+          for (final (i, e) in GeneTexts(context).effects(gene, society: society).indexed)
             if (main == null || main == (i == 0))
               Padding(
                 padding: const EdgeInsets.only(bottom: 2),
@@ -44,7 +47,7 @@ final class EffectList extends StatelessWidget {
                           if (e.good case final good?) directionMark(good: good),
                           TextSpan(text: e.text),
                         ]),
-                        style: style.copyWith(color: e.upkeep ? AppColors.textSecondary : AppColors.textPrimary),
+                        style: e.upkeep ? AppType.label.copyWith(color: AppColors.textSecondary) : style.copyWith(color: AppColors.textPrimary),
                       ),
                     ),
                   ],

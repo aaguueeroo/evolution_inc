@@ -108,7 +108,7 @@ final class _GeneRow extends StatelessWidget {
     final note = switch (gene.ticksLeft) {
       final left? => l10n.geneReadyIn(texts.epochs(left, snapshot)),
       null when full => l10n.blockedSlotsNode,
-      null => short > 0 ? l10n.declineShort(whole(short)) : l10n.geneCost(whole(cost)),
+      null => short > 0 ? l10n.declineShort(short, whole(short)) : l10n.geneCost(whole(cost)),
     };
     final waits = gene.ticksLeft == null && (full || short > 0);
     return HelpRow(

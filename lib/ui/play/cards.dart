@@ -274,7 +274,7 @@ final class _OfferCard extends StatelessWidget {
           if (reason != null)
             Text(l10n.offerBlocked(reason), style: AppType.label.copyWith(color: AppColors.warning))
           else
-            EffectList(gene: gene, style: AppType.label, main: true),
+            EffectList(gene: gene, society: offer.society, style: AppType.label, main: true),
           const SizedBox(height: AppSpace.xs),
           // Always read whole before Accept (08 §6.8).
           Text(l10n.offerDrawback, style: secondary),
@@ -292,7 +292,7 @@ final class _OfferCard extends StatelessWidget {
             if (p != null) ...[const SizedBox(height: AppSpace.xs), FitPreview(preview: p)],
             SocietyLine(effect: offer.society),
             const SizedBox(height: AppSpace.xs),
-            EffectList(gene: gene, style: AppType.label, main: false),
+            EffectList(gene: gene, society: offer.society, style: AppType.label, main: false),
           ],
         ],
       ),

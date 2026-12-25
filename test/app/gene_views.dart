@@ -55,7 +55,7 @@ GeneView geneView(
 
 extension WithGenes on Snapshot {
   /// The same moment with these [genes] found; the rest of the trees are «?».
-  Snapshot withGenes(List<GeneView> genes, {Stage? stage, double? ep, List<EventView>? events, int? tick, SocietyView? society}) {
+  Snapshot withGenes(List<GeneView> genes, {Stage? stage, double? ep, double? income, List<EventView>? events, int? tick, SocietyView? society}) {
     final given = {for (final g in genes) g.id: g};
     return Snapshot(
       tick: tick ?? this.tick,
@@ -67,7 +67,7 @@ extension WithGenes on Snapshot {
       difficulty: difficulty,
       outcome: outcome,
       ep: ep ?? this.ep,
-      epIncome: epIncome,
+      epIncome: income == null ? epIncome : EpIncomeView(fromPopulation: income, fromHarsh: 0),
       globalClimate: globalClimate,
       regions: regions,
       routes: routes,

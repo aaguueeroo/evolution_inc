@@ -49,7 +49,7 @@ void main() {
       'Crosses closed routes', 'No extra food', //
       'Heat feeds it', 'Weak in the cold',
       'Rock feeds it', 'Needs Mobility soon',
-      'Changes with the climate', 'Rivals want its home',
+      'Adapts faster to climate', 'Rivals want its home',
     ]) {
       expect(find.textContaining(line), findsOneWidget);
     }

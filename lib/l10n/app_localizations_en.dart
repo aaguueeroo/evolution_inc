@@ -141,7 +141,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get originEarthCon => 'Needs Mobility soon';
 
   @override
-  String get originWaterPro => 'Changes with the climate';
+  String get originWaterPro => 'Adapts faster to climate';
 
   @override
   String get originWaterCon => 'Rivals want its home';
@@ -203,7 +203,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placementBestCold => 'Cold doesn\'t slow your life here.';
 
   @override
-  String get placementBestFood => 'The most food your life can reach.';
+  String get placementBestFood => 'Your life reaches the most food here.';
 
   @override
   String placementFitReach(String pct) {
@@ -464,7 +464,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String genesSlots(String used, String total) {
-    return 'Developing: $used of $total';
+    return 'Slots busy: $used of $total';
   }
 
   @override
@@ -507,7 +507,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String geneEffectUpkeep(String pct) {
-    return 'This gene\'s upkeep: +$pct food need';
+    return 'Costs $pct more food';
   }
 
   @override
@@ -573,6 +573,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String dialogDropBody(String epochs) {
     return 'Its upkeep stops when it\'s gone, in $epochs. You get no EP back.';
+  }
+
+  @override
+  String dialogDropHurts(int n, String cause) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Without it, $cause would hurt $n of your populations.',
+      one: 'Without it, $cause would hurt 1 of your populations.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dialogDropHurtsDuring(int n, String cause, String event) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          'Without it, $cause would hurt $n of your populations during $event.',
+      one: 'Without it, $cause would hurt 1 of your populations during $event.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1154,8 +1177,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blockedSlots => 'Both slots are busy';
 
   @override
-  String blockedEp(String n) {
-    return 'Needs $n more EP';
+  String blockedEp(int n, String left) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Needs $left more EP',
+      one: 'Needs 1 more EP',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1694,6 +1723,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Develop the genes that lead to it and it will show itself.';
 
   @override
+  String geneUnknownNeeds(String genes) {
+    return 'Develop $genes and it will show itself.';
+  }
+
+  @override
   String genePreviewTitle(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
@@ -1732,6 +1766,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genesTimeStopped => 'Time stands still while you\'re here.';
+
+  @override
+  String get geneTakesNoSlot => 'A free mutation takes no slot.';
 
   @override
   String get genesPriceNote =>
@@ -1775,6 +1812,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String genePickHelps(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Helps $n populations',
+      one: 'Helps 1 population',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String genePickWillHelp(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Will help $n populations',
+      one: 'Will help 1 population',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get geneMarkSame => 'No change';
 
   @override
@@ -1804,7 +1863,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String a11yGeneMarkOpens(String regions) {
-    return 'could also live in $regions';
+    return 'your species could also live in $regions';
   }
 
   @override
@@ -1839,7 +1898,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String geneOpensIn(String regions) {
-    return 'Could also live in: $regions';
+    return 'Your species could also live in: $regions';
   }
 
   @override
@@ -1847,18 +1906,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genesPicksNote =>
-      'Advice for the world as it is now. Every gene costs food everywhere and makes the next ones cost more.';
+      'Only advice: it changes with the world. Every gene costs food everywhere and makes the next ones cost more.';
 
   @override
   String get genesNone => 'No good pick right now';
 
   @override
   String get genesNoneCosts =>
-      'Today every gene would cost more than it gives. Keep your EP: what helps changes with the climate.';
+      'Every gene would cost more than it gives, now or soon. Keep your EP: what helps changes with the climate.';
+
+  @override
+  String get genesNoneCells =>
+      'For now every gene would cost more than it gives. Keep your EP: Complex life opens stronger genes.';
 
   @override
   String get genesNoneCollapse =>
-      'While your species shrinks, recovering comes first, and no new gene helps with that now.';
+      'Your species is shrinking, and no new gene can help it recover now. Keep your EP for when one does.';
 
   @override
   String get genesNoneEraEnds => 'The era will end before a new gene is ready.';
@@ -1868,7 +1931,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genesNoneCivilizationBody =>
-      'Your species is a civilization. From here on, EP are only for the next climate shift.';
+      'Your species is a civilization and needs no new gene for now. Keep your EP in case the world changes.';
 
   @override
   String a11yGenesTree(String tree, int n) {
@@ -1883,7 +1946,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get legendPick => 'Good pick for the world as it is now';
+  String get legendPick => 'A good pick, now or soon';
+
+  @override
+  String get legendTrait => 'The trait it gives, and the level you would reach';
 
   @override
   String get legendOpens => 'Your species could live in more regions';
@@ -1892,7 +1958,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legendSoon => 'Will help when the coming event starts';
 
   @override
-  String get legendHurts => 'Populations it would hurt now';
+  String get legendHelps => 'Populations it would help now';
+
+  @override
+  String get legendHurts => 'Populations it would hurt';
 
   @override
   String summaryMissingComplex(String population, String regions, String peak) {
@@ -2367,8 +2436,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get declineHelps => 'What can help';
 
   @override
-  String declineShort(String n) {
-    return '$n EP short';
+  String declineShort(int n, String left) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$left EP short',
+      one: '1 EP short',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -6,6 +6,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../app/decline_advice.dart';
 import '../../app/gene_advice.dart';
 import '../../l10n/app_localizations.dart';
 import '../../sim/sim.dart';
@@ -48,19 +49,16 @@ final class GenePane extends StatelessWidget {
         titleStyle: AppType.headline,
         takeFocus: true,
         onClose: onClose,
-        children: [Text(l10n.geneUnknownHelp, style: AppType.body)],
+        children: [Text(texts.unknownHelp(gene, snapshot), style: AppType.body)],
       );
     }
-    // The event line is for world-wide warnings (the Long Winter, the Warm
-    // Pulse), not a regional event elsewhere.
-    final warned = snapshot.events
-        .where((e) => e.phase == EventPhase.warned && e.target.region == null && e.target.route == null && !e.target.allRegions)
-        .firstOrNull;
     final parents = [for (final r in gene.requires) names.gene(r)];
     // Very large text would leave no room to read above the action: only the
     // control stays pinned.
     final large = MediaQuery.textScalerOf(context).scale(1) > AppSize.maxTextScaleHud;
-    final needed = v.display == GeneDisplay.revealed && v.society.requirement != null;
+    final found = v.display == GeneDisplay.revealed;
+    final needed = found && v.society.requirement != null;
+    final inTime = readyForEvent(v, snapshot);
     final (control, notes) = _action(context, texts, gene, v, large: large);
     return ReadingPane(
       title: context.tr(gene.name),
@@ -81,51 +79,44 @@ final class GenePane extends StatelessWidget {
             ),
       children: [
         if (large && notes.isNotEmpty) ...[...notes, const SizedBox(height: AppSpace.s)],
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
-          decoration: BoxDecoration(color: AppColors.surfaceRaised, borderRadius: BorderRadius.circular(AppRadius.card)),
-          child: EffectList(gene: gene),
-        ),
+        // Why it is worth it goes first, and what can't be undone: under the
+        // fold, neither would count for the choice.
         if (v.preview case final p? when p.opens.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpace.s),
-            child: _GoodNews(
-              mark: const GameIconView(GameIcon.world, color: AppColors.accent, size: 14),
-              text: l10n.geneOpensIn(texts.regions(p.opens)),
-            ),
+          _GoodNews(
+            mark: const GameIconView(GameIcon.world, color: AppColors.accent, size: 14),
+            text: l10n.geneOpensIn(texts.regions(p.opens)),
           ),
-        // What opens the next stage is said before what it hurts today.
         if (needed) SocietyLine(effect: v.society),
-        if (v.preview case final p? when p.helped + p.unchanged + p.hurt > 0) ...[
-          const SizedBox(height: AppSpace.xs),
-          FitPreview(preview: p, regions: true),
-        ],
-        if (!needed && v.display == GeneDisplay.revealed) SocietyLine(effect: v.society),
-        if (warned != null && v.devTicks != null)
-          Builder(builder: (context) {
-            final before = v.devTicks! <= warned.startEpoch * snapshot.ticksPerEpoch - snapshot.tick;
-            final event = names.eventInSentence(warned.event);
-            return Padding(
-              padding: const EdgeInsets.only(top: AppSpace.xs),
-              child: Text(
-                before ? l10n.geneEventBefore(event) : l10n.geneEventAfter(event),
-                style: AppType.body.copyWith(color: before ? AppColors.accent : AppColors.warning),
-              ),
-            );
-          }),
-        PaneHeading(l10n.geneGoodWhen),
-        Text(context.tr(gene.goodWhen), style: AppType.body),
-        PaneHeading(l10n.geneBadWhen),
-        Text(context.tr(gene.badWhen), style: AppType.body),
-        if (gene.combination && parents.length >= 2) ...[
-          const SizedBox(height: AppSpace.s),
+        if (gene.combination && parents.length >= 2)
           Text(
             v.display == GeneDisplay.owned
                 ? l10n.genePermanentOwned(parents[0], parents[1])
                 : l10n.genePermanent(parents[0], parents[1]),
-            style: AppType.body.copyWith(color: AppColors.warning),
+            style: AppType.caption.copyWith(color: AppColors.warning, fontWeight: FontWeight.w600),
           ),
+        const SizedBox(height: AppSpace.s),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
+          decoration: BoxDecoration(color: AppColors.surfaceRaised, borderRadius: BorderRadius.circular(AppRadius.card)),
+          child: EffectList(gene: gene, society: v.society),
+        ),
+        if (v.preview case final p? when p.helped + p.unchanged + p.hurt > 0) ...[
+          const SizedBox(height: AppSpace.xs),
+          FitPreview(preview: p, regions: true),
         ],
+        if (found && !needed) SocietyLine(effect: v.society),
+        if (inTime case (:final event, :final before))
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpace.xs),
+            child: Text(
+              before ? l10n.geneEventBefore(names.eventInSentence(event)) : l10n.geneEventAfter(names.eventInSentence(event)),
+              style: AppType.body.copyWith(color: before ? AppColors.accent : AppColors.warning),
+            ),
+          ),
+        PaneHeading(l10n.geneGoodWhen),
+        Text(context.tr(gene.goodWhen), style: AppType.body),
+        PaneHeading(l10n.geneBadWhen),
+        Text(context.tr(gene.badWhen), style: AppType.body),
         const SizedBox(height: AppSpace.s),
         Text(
           context.tr(gene.flavor),
@@ -177,6 +168,8 @@ final class GenePane extends StatelessWidget {
               semanticsLabel: dropping ? null : ready.spoken,
               style: AppType.label.copyWith(color: AppColors.textPrimary),
             ),
+            if (!dropping && !snapshot.species.first.developing.any((d) => d.target == id.value && d.source == ProgressSource.bought))
+              Text(l10n.geneTakesNoSlot, style: caption),
             Text(l10n.genesTimeStopped, style: caption),
           ],
         );
@@ -203,7 +196,17 @@ final class GenePane extends StatelessWidget {
       context,
       title: l10n.dialogDropTitle(context.tr(gene.name)),
       body: l10n.dialogDropBody(texts.epochs(v.dropTicks ?? 0, snapshot)),
-      detail: SocietyLine(effect: v.society, dropped: true),
+      detail: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (dropCost(gene, snapshot, texts.content) case final cost?)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.s),
+              child: Text(texts.dropCost(cost), style: AppType.bodyStrong.copyWith(color: AppColors.warning)),
+            ),
+          SocietyLine(effect: v.society, dropped: true),
+        ],
+      ),
       keep: l10n.dialogDropCancel,
       confirm: l10n.dialogDropConfirm,
       confirmSound: null,
@@ -295,6 +298,7 @@ final class GenesSpeciesPane extends StatelessWidget {
         NoPick.eraEnds => (l10n.genesNone, l10n.genesNoneEraEnds),
         NoPick.collapse => (l10n.genesNone, l10n.genesNoneCollapse),
         NoPick.civilization => (l10n.genesNoneCivilization, l10n.genesNoneCivilizationBody),
+        NoPick.cells => (l10n.genesNone, l10n.genesNoneCells),
         NoPick.costs => (l10n.genesNone, l10n.genesNoneCosts),
         null => null,
       };
@@ -365,6 +369,16 @@ final class GenesLegendPane extends StatelessWidget {
       children: [
         for (final (mark, text) in [
           (const GeneFrameMark.unknown(), l10n.legendUnknown),
+          (
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const GameIconView(GameIcon.heatResistance, color: AppColors.textPrimary, size: 14),
+                Text(' 1', style: AppType.nodeStatus.copyWith(color: AppColors.textPrimary)),
+              ],
+            ),
+            l10n.legendTrait,
+          ),
           (const GameIconView(GameIcon.lock, color: AppColors.textSecondary, size: 16), l10n.legendLock),
           (
             const SizedBox.square(
@@ -385,6 +399,7 @@ final class GenesLegendPane extends StatelessWidget {
           (const GameIconView(GameIcon.society, color: AppColors.accent, size: 16), l10n.legendSociety),
           (const GameIconView(GameIcon.world, color: AppColors.accent, size: 16), l10n.legendOpens),
           (const GameIconView(GameIcon.warmPulse, color: AppColors.accent, size: 16), l10n.legendSoon),
+          (const Text('▲', style: TextStyle(color: AppColors.accent, fontSize: 13, height: 1)), l10n.legendHelps),
           (const Text('▼', style: TextStyle(color: AppColors.danger, fontSize: 13, height: 1)), l10n.legendHurts),
         ])
           Padding(

@@ -201,7 +201,7 @@ final class _Strip extends StatelessWidget {
             ),
             Text.rich(
               TextSpan(children: [
-                TextSpan(text: f.whole(snapshot.ep), style: AppType.number),
+                TextSpan(text: f.ep(snapshot.ep), style: AppType.number),
                 TextSpan(text: ' ${l10n.hudEp('').trim()}', style: AppType.caption.copyWith(color: AppColors.textSecondary)),
               ]),
             ),
@@ -212,7 +212,7 @@ final class _Strip extends StatelessWidget {
   }
 }
 
-/// «Developing: 1 of 2»; one dot per slot where the words don't fit.
+/// «Slots busy: 1 of 2»; one dot per slot where the words don't fit.
 final class _Slots extends StatelessWidget {
   const _Slots({required this.used, required this.total});
 

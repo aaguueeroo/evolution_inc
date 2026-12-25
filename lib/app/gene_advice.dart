@@ -2,6 +2,8 @@
 // (spec gene-trees-ui, 08 §6.6). Decided here once, from the same preview the
 // Genes screen shows: the cards, the list, the tabs and the pane only show it.
 
+import 'dart:math' as math;
+
 import '../sim/sim.dart';
 import 'decline_advice.dart';
 import 'decline_watch.dart';
@@ -14,8 +16,8 @@ enum GeneMarkKind {
   /// It helps some population now, and no fewer than it hurts.
   helps,
 
-  /// It readies the species for the event that is coming: it will help more
-  /// populations in it than now.
+  /// It will help some population in the event that is coming, and no fewer
+  /// than it hurts then.
   soon,
 
   /// It opens regions.
@@ -36,8 +38,9 @@ final class GeneMark {
   /// How many populations, or [regions], it is about.
   final int count;
 
-  /// The price, which is never hidden: how many populations it hurts now
-  /// besides. 0 for [GeneMarkKind.hurts], which says them itself.
+  /// The price, which is never hidden: how many populations it hurts besides,
+  /// now or, for [GeneMarkKind.soon], in its event, so that both numbers are
+  /// of the same moment. 0 for [GeneMarkKind.hurts], which says them itself.
   final int alsoHurts;
 
   /// For [GeneMarkKind.hurts].
@@ -56,8 +59,8 @@ GeneMark? geneMark(GeneView g, Snapshot s) {
   if (p == null || !withinReach(g)) return null;
   if (_bringsStage(g, s)) return GeneMark(GeneMarkKind.stage, alsoHurts: p.hurt);
   if (helpsMost(p)) return GeneMark(GeneMarkKind.helps, count: p.helped, alsoHurts: p.hurt);
-  if (p.during case (:final event, :final preview) when helpsMost(preview) || _readies(g)) {
-    return GeneMark(GeneMarkKind.soon, count: preview.helped, event: event, alsoHurts: p.hurt);
+  if (p.during case (:final event, :final preview) when helpsMost(preview)) {
+    return GeneMark(GeneMarkKind.soon, count: preview.helped, event: event, alsoHurts: preview.hurt);
   }
   if (p.opens.isNotEmpty) return GeneMark(GeneMarkKind.opens, count: p.opens.length, regions: p.opens, alsoHurts: p.hurt);
   return p.hurt > 0 ? GeneMark(GeneMarkKind.hurts, count: p.hurt, alsoHelps: p.helped) : const GeneMark(GeneMarkKind.same);
@@ -70,8 +73,36 @@ bool _bringsStage(GeneView g, Snapshot s) {
   return g.society.requirement != null && readyInEra(g, s) && (without == null || g.devTicks! < without);
 }
 
-/// The event that is coming raises the number of populations it helps.
-bool _readies(GeneView g) => _ahead(g).helped > g.preview!.helped;
+/// The event that is coming raises the number of populations it helps, and it
+/// helps no fewer than it hurts then: a gene that is worse than nothing in the
+/// event it is for is no way to get ready for it.
+bool _readies(GeneView g) => _ahead(g).helped > g.preview!.helped && helpsMost(_ahead(g));
+
+/// For a gene that helps more populations in the event that is coming than
+/// now: whether it would be ready [before] the event starts, counting the EP
+/// and the free slot it still waits for. Null for the others.
+({EventId event, bool before})? readyForEvent(GeneView g, Snapshot s) {
+  final event = g.preview?.during?.event;
+  if (event == null || !withinReach(g) || _ahead(g).helped <= g.preview!.helped) return null;
+  final starts = [
+    for (final e in s.events)
+      if (e.event == event && e.phase == EventPhase.warned) e.startEpoch * s.ticksPerEpoch,
+  ];
+  if (starts.isEmpty) return null;
+  return (event: event, before: s.tick + _ticksToStart(g, s) + g.devTicks! <= starts.reduce(math.min));
+}
+
+/// In how many ticks there will be EP and a free slot for [g].
+double _ticksToStart(GeneView g, Snapshot s) {
+  final short = math.max(0.0, g.cost! - s.ep), income = s.epIncome.perTick;
+  final slot = g.blockedBy != RejectionReason.noFreeSlot
+      ? 0
+      : [
+          for (final d in s.species.first.developing)
+            if (!d.drop && d.source == ProgressSource.bought) d.ticksLeft,
+        ].reduce(math.min);
+  return math.max(slot.toDouble(), short == 0 ? 0 : (income > 0 ? (short / income).ceilToDouble() : double.infinity));
+}
 
 /// What a good pick is good for, in the order of the list.
 enum PickKind {
@@ -109,12 +140,11 @@ const _most = 3, _mostPerReason = 2;
 /// Civilization less often. [decline]: while the species collapses.
 List<GenePick> bestPicks(Snapshot s, ContentCatalog content, {Decline? decline}) {
   final against = decline == null ? const <GeneId>[] : [for (final g in genesAgainst(decline.cause, s, content)) g.id];
-  final found = <_Candidate>[], readying = <_Candidate>[];
-  for (final (place, gene) in s.genes.indexed) {
-    if (!_startable(gene) || !readyInEra(gene, s)) continue;
-    if (_reason(gene, s, against, collapses: decline != null) case final reason?) found.add((gene: gene, reason: reason, place: place));
-    if (_readies(gene)) readying.add((gene: gene, reason: _Reason.event, place: place));
-  }
+  final found = <_Candidate>[
+    for (final (place, gene) in s.genes.indexed)
+      if (_startable(gene) && readyInEra(gene, s))
+        if (_reason(gene, s, against, collapses: decline != null) case final reason?) (gene: gene, reason: reason, place: place),
+  ];
   int rank(_Candidate a, _Candidate b) => _compare([
         (a.reason.index, b.reason.index),
         ..._within(a.reason, a.gene, b.gene, against),
@@ -128,7 +158,11 @@ List<GenePick> bestPicks(Snapshot s, ContentCatalog content, {Decline? decline})
     best.add(c);
     taken.update(c.reason, (n) => n + 1, ifAbsent: () => 1);
   }
-  final ready = best.any((c) => _readies(c.gene)) ? null : (readying..sort(rank)).firstOrNull;
+  final readying = [
+    for (final c in found)
+      if (_readies(c.gene)) (gene: c.gene, reason: _Reason.event, place: c.place),
+  ]..sort(rank);
+  final ready = best.any((c) => _readies(c.gene)) ? null : readying.firstOrNull;
   if (ready != null && best.length == _most) best.removeLast();
   return [
     for (final kind in PickKind.values)
@@ -153,7 +187,11 @@ enum NoPick {
   /// The species is a civilization, and none helps it today.
   civilization,
 
-  /// Each would hurt more than it gives today.
+  /// Each would hurt more than it gives, and the next stage opens stronger
+  /// ones.
+  cells,
+
+  /// Each would hurt more than it gives.
   costs,
 }
 
@@ -163,7 +201,11 @@ NoPick? noPick(Snapshot s, {Decline? decline}) {
   if (found.isEmpty) return null;
   if (!found.any((g) => readyInEra(g, s))) return NoPick.eraEnds;
   if (decline != null) return NoPick.collapse;
-  return s.stage == Stage.civilization ? NoPick.civilization : NoPick.costs;
+  return switch (s.stage) {
+    Stage.civilization => NoPick.civilization,
+    Stage.cells => NoPick.cells,
+    _ => NoPick.costs,
+  };
 }
 
 /// It waits for nothing, or only for EP.

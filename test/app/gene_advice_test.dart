@@ -19,10 +19,10 @@ void main() {
       ('brings the next stage closer', geneView('ember_skin', needs: trait, now: counts(helps: 3)), GeneMarkKind.stage, 0, 0, 0),
       ('and says what it hurts', geneView('ember_skin', needs: trait, now: counts(helps: 1, hurts: 2)), GeneMarkKind.stage, 0, 2, 0),
       ('helps, and no fewer than it hurts', geneView('ember_skin', now: counts(helps: 2, hurts: 2, opens: 1)), GeneMarkKind.helps, 2, 2, 0),
-      ('will help in the event', geneView('ember_skin', now: counts(hurts: 1, opens: 1), soon: counts(helps: 2, hurts: 1)), GeneMarkKind.soon, 2, 1, 0),
-      ('will help more in it than now, though it hurts more', geneView('ember_skin', now: counts(hurts: 5), soon: counts(helps: 2, hurts: 3)), GeneMarkKind.soon, 2, 5, 0),
+      ('will help in the event, and says what it hurts in it, not today', geneView('ember_skin', now: counts(hurts: 4, opens: 1), soon: counts(helps: 2, hurts: 1)), GeneMarkKind.soon, 2, 1, 0),
       ('opens regions', geneView('ember_skin', now: counts(helps: 1, hurts: 2, opens: 3)), GeneMarkKind.opens, 3, 2, 0),
       ('hurts', geneView('ember_skin', now: counts(helps: 1, hurts: 2), soon: counts(helps: 1, hurts: 2)), GeneMarkKind.hurts, 2, 0, 1),
+      ('hurts more than it helps in the event it is for', geneView('ember_skin', now: counts(hurts: 5), soon: counts(helps: 1, hurts: 6)), GeneMarkKind.hurts, 5, 0, 0),
       ('changes nothing', geneView('ember_skin', now: counts(same: 3), soon: counts(hurts: 1)), GeneMarkKind.same, 0, 0, 0),
     ]) {
       test(what, () {
@@ -80,6 +80,28 @@ void main() {
     }
     expect(geneMark(gene, era.withGenes([gene], tick: lastEpoch - 1))!.kind, GeneMarkKind.stage);
     expect(geneMark(gene, era.withGenes([gene], tick: lastEpoch))!.kind, GeneMarkKind.hurts);
+  });
+
+  test('ready for the event: counting the wait for EP and for a slot; only a gene that helps more in it', () {
+    const winter = EventView(
+      instance: 1,
+      event: longWinter,
+      target: EventTargetRef.world(),
+      phase: EventPhase.warned,
+      startEpoch: 1,
+      endEpoch: 3,
+    );
+    bool? before(GeneView g, {double ep = 50, int tick = 0}) =>
+        readyForEvent(g, era.withGenes([g], ep: ep, income: 0.5, tick: tick, events: [winter]))?.before;
+    final cold = geneView('frost_lattice', now: counts(hurts: 1), soon: counts(helps: 1));
+    final lastChance = era.ticksPerEpoch - viewDevTicks;
+    expect(before(cold, tick: lastChance), isTrue);
+    expect(before(cold, tick: lastChance + 1), isFalse);
+    final dear = geneView('frost_lattice', now: counts(hurts: 1), soon: counts(helps: 1), blockedBy: RejectionReason.notEnoughEp);
+    expect(before(dear, ep: 50 - 0.5 * lastChance), isTrue);
+    expect(before(dear, ep: 50 - 0.5 * (lastChance + 1)), isFalse);
+    expect(before(geneView('chorus', now: counts(helps: 1), soon: counts(helps: 1, hurts: 1))), isNull);
+    expect(before(geneView('ice_mantle', now: counts(hurts: 1), soon: counts(helps: 1), blockedBy: RejectionReason.needsParent)), isNull);
   });
 
   group('the best picks:', () {
@@ -189,19 +211,20 @@ void main() {
     });
 
     test('the last one readies most for the event that is coming, unless another does already', () {
-      GeneView cold(String id, {Counts? soon}) => geneView(id, now: counts(hurts: 5), soon: soon ?? counts(helps: 2, hurts: 3));
+      GeneView cold(String id, {Counts? soon}) => geneView(id, now: counts(hurts: 5), soon: soon ?? counts(helps: 3, hurts: 2));
       final stage = [for (final id in ['spark_nodes', 'echo_loops']) geneView(id, needs: StageCheckKind.trait)];
-      final helping = geneView('slow_burn', now: helps);
+      final helping = geneView('slow_burn', now: counts(helps: 3));
       expect(picks([cold('frost_lattice')]), ['frost_lattice']);
       // In the place of the third, and after what can't be paid for yet.
       expect(picks([...stage, helping, cold('frost_lattice')]), ['spark_nodes', 'echo_loops', 'frost_lattice']);
-      expect(
-        picks([geneView('slow_burn', now: helps, blockedBy: dear), cold('frost_lattice')]),
-        ['slow_burn', 'frost_lattice'],
-      );
+      final saving = [for (final id in ['spark_nodes', 'echo_loops']) geneView(id, needs: StageCheckKind.trait, blockedBy: dear)];
+      expect(picks([...saving, helping, cold('frost_lattice')]), ['spark_nodes', 'echo_loops', 'frost_lattice']);
       // One of them is enough: the one that hurts fewest for whom it helps.
-      expect(picks([cold('ember_skin', soon: counts(helps: 2, hurts: 4)), cold('frost_lattice')]), ['frost_lattice']);
-      expect(picks([geneView('slow_burn', now: helps, soon: counts(helps: 2)), cold('frost_lattice')]), ['slow_burn']);
+      expect(picks([...stage, helping, cold('ember_skin', soon: counts(helps: 3, hurts: 3)), cold('frost_lattice')]), ['spark_nodes', 'echo_loops', 'frost_lattice']);
+      final another = geneView('slow_burn', now: helps, soon: counts(helps: 2));
+      expect(picks([...stage, another, cold('frost_lattice')]), ['spark_nodes', 'echo_loops', 'slow_burn']);
+      // Never one that hurts more than it helps in the event it is for.
+      expect(picks([cold('frost_lattice', soon: counts(helps: 1, hurts: 6))]), isEmpty);
       // The event must raise whom it helps.
       expect(picks([geneView('frost_lattice', now: counts(helps: 1, hurts: 2), soon: counts(helps: 1, hurts: 2))]), isEmpty);
     });
@@ -214,11 +237,11 @@ void main() {
       ];
       expect(picks(genes), ['slow_burn', 'frost_lattice', 'ember_skin']);
       expect(kinds(genes), [PickKind.now, PickKind.event, PickKind.saving]);
-      expect(kinds([geneView('frost_lattice', now: counts(hurts: 5), soon: counts(helps: 2, hurts: 3), blockedBy: dear)]), [PickKind.event]);
+      expect(kinds([geneView('frost_lattice', now: counts(hurts: 5), soon: counts(helps: 3, hurts: 2), blockedBy: dear)]), [PickKind.saving]);
     });
 
     test('only what is ready before the era ends, also in a collapse', () {
-      final genes = [geneView('ember_skin', now: helps), geneView('frost_lattice', now: counts(hurts: 1), soon: counts(helps: 1, hurts: 2))];
+      final genes = [geneView('ember_skin', now: helps), geneView('frost_lattice', now: counts(hurts: 1), soon: counts(helps: 1, hurts: 1))];
       expect(picks(genes, tick: lastEpoch - 1), hasLength(2));
       for (final collapse in [null, CauseKind.heat]) {
         expect(picks(genes, tick: lastEpoch, collapse: collapse), isEmpty);
@@ -229,7 +252,8 @@ void main() {
       NoPick? why(List<GeneView> genes, {Stage? stage, CauseKind? collapse, int? tick}) =>
           noPick(era.withGenes(genes, stage: stage, tick: tick), decline: falls(collapse));
       final found = [geneView('ember_skin', now: counts(hurts: 1))];
-      expect(why(found), NoPick.costs);
+      expect(why(found, stage: Stage.cells), NoPick.cells);
+      expect(why(found, stage: Stage.complexLife), NoPick.costs);
       expect(why(found, stage: Stage.civilization), NoPick.civilization);
       expect(why(found, stage: Stage.civilization, collapse: CauseKind.hunger), NoPick.collapse);
       expect(why(found, collapse: CauseKind.hunger, tick: lastEpoch), NoPick.eraEnds);

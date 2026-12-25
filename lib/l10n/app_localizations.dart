@@ -298,7 +298,7 @@ abstract class AppLocalizations {
   /// No description provided for @originWaterPro.
   ///
   /// In en, this message translates to:
-  /// **'Changes with the climate'**
+  /// **'Adapts faster to climate'**
   String get originWaterPro;
 
   /// No description provided for @originWaterCon.
@@ -406,7 +406,7 @@ abstract class AppLocalizations {
   /// No description provided for @placementBestFood.
   ///
   /// In en, this message translates to:
-  /// **'The most food your life can reach.'**
+  /// **'Your life reaches the most food here.'**
   String get placementBestFood;
 
   /// No description provided for @placementFitReach.
@@ -733,7 +733,7 @@ abstract class AppLocalizations {
   /// No description provided for @genesSlots.
   ///
   /// In en, this message translates to:
-  /// **'Developing: {used} of {total}'**
+  /// **'Slots busy: {used} of {total}'**
   String genesSlots(String used, String total);
 
   /// No description provided for @genesNextAffordable.
@@ -793,7 +793,7 @@ abstract class AppLocalizations {
   /// No description provided for @geneEffectUpkeep.
   ///
   /// In en, this message translates to:
-  /// **'This gene\'s upkeep: +{pct} food need'**
+  /// **'Costs {pct} more food'**
   String geneEffectUpkeep(String pct);
 
   /// No description provided for @a11yGenePreview.
@@ -872,6 +872,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Its upkeep stops when it\'s gone, in {epochs}. You get no EP back.'**
   String dialogDropBody(String epochs);
+
+  /// No description provided for @dialogDropHurts.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Without it, {cause} would hurt 1 of your populations.} other{Without it, {cause} would hurt {n} of your populations.}}'**
+  String dialogDropHurts(int n, String cause);
+
+  /// No description provided for @dialogDropHurtsDuring.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Without it, {cause} would hurt 1 of your populations during {event}.} other{Without it, {cause} would hurt {n} of your populations during {event}.}}'**
+  String dialogDropHurtsDuring(int n, String cause, String event);
 
   /// No description provided for @dialogDropConfirm.
   ///
@@ -1719,8 +1731,8 @@ abstract class AppLocalizations {
   /// No description provided for @blockedEp.
   ///
   /// In en, this message translates to:
-  /// **'Needs {n} more EP'**
-  String blockedEp(String n);
+  /// **'{n, plural, one{Needs 1 more EP} other{Needs {left} more EP}}'**
+  String blockedEp(int n, String left);
 
   /// No description provided for @modBirths.
   ///
@@ -2544,6 +2556,12 @@ abstract class AppLocalizations {
   /// **'Develop the genes that lead to it and it will show itself.'**
   String get geneUnknownHelp;
 
+  /// No description provided for @geneUnknownNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Develop {genes} and it will show itself.'**
+  String geneUnknownNeeds(String genes);
+
   /// No description provided for @genePreviewTitle.
   ///
   /// In en, this message translates to:
@@ -2579,6 +2597,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time stands still while you\'re here.'**
   String get genesTimeStopped;
+
+  /// No description provided for @geneTakesNoSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'A free mutation takes no slot.'**
+  String get geneTakesNoSlot;
 
   /// No description provided for @genesPriceNote.
   ///
@@ -2628,6 +2652,18 @@ abstract class AppLocalizations {
   /// **'Will help {n}'**
   String geneMarkSoon(String n);
 
+  /// No description provided for @genePickHelps.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Helps 1 population} other{Helps {n} populations}}'**
+  String genePickHelps(int n);
+
+  /// No description provided for @genePickWillHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Will help 1 population} other{Will help {n} populations}}'**
+  String genePickWillHelp(int n);
+
   /// No description provided for @geneMarkSame.
   ///
   /// In en, this message translates to:
@@ -2655,7 +2691,7 @@ abstract class AppLocalizations {
   /// No description provided for @a11yGeneMarkOpens.
   ///
   /// In en, this message translates to:
-  /// **'could also live in {regions}'**
+  /// **'your species could also live in {regions}'**
   String a11yGeneMarkOpens(String regions);
 
   /// No description provided for @a11yGeneMarkSoon.
@@ -2709,7 +2745,7 @@ abstract class AppLocalizations {
   /// No description provided for @geneOpensIn.
   ///
   /// In en, this message translates to:
-  /// **'Could also live in: {regions}'**
+  /// **'Your species could also live in: {regions}'**
   String geneOpensIn(String regions);
 
   /// No description provided for @genesPicks.
@@ -2721,7 +2757,7 @@ abstract class AppLocalizations {
   /// No description provided for @genesPicksNote.
   ///
   /// In en, this message translates to:
-  /// **'Advice for the world as it is now. Every gene costs food everywhere and makes the next ones cost more.'**
+  /// **'Only advice: it changes with the world. Every gene costs food everywhere and makes the next ones cost more.'**
   String get genesPicksNote;
 
   /// No description provided for @genesNone.
@@ -2733,13 +2769,19 @@ abstract class AppLocalizations {
   /// No description provided for @genesNoneCosts.
   ///
   /// In en, this message translates to:
-  /// **'Today every gene would cost more than it gives. Keep your EP: what helps changes with the climate.'**
+  /// **'Every gene would cost more than it gives, now or soon. Keep your EP: what helps changes with the climate.'**
   String get genesNoneCosts;
+
+  /// No description provided for @genesNoneCells.
+  ///
+  /// In en, this message translates to:
+  /// **'For now every gene would cost more than it gives. Keep your EP: Complex life opens stronger genes.'**
+  String get genesNoneCells;
 
   /// No description provided for @genesNoneCollapse.
   ///
   /// In en, this message translates to:
-  /// **'While your species shrinks, recovering comes first, and no new gene helps with that now.'**
+  /// **'Your species is shrinking, and no new gene can help it recover now. Keep your EP for when one does.'**
   String get genesNoneCollapse;
 
   /// No description provided for @genesNoneEraEnds.
@@ -2757,7 +2799,7 @@ abstract class AppLocalizations {
   /// No description provided for @genesNoneCivilizationBody.
   ///
   /// In en, this message translates to:
-  /// **'Your species is a civilization. From here on, EP are only for the next climate shift.'**
+  /// **'Your species is a civilization and needs no new gene for now. Keep your EP in case the world changes.'**
   String get genesNoneCivilizationBody;
 
   /// No description provided for @a11yGenesTree.
@@ -2769,8 +2811,14 @@ abstract class AppLocalizations {
   /// No description provided for @legendPick.
   ///
   /// In en, this message translates to:
-  /// **'Good pick for the world as it is now'**
+  /// **'A good pick, now or soon'**
   String get legendPick;
+
+  /// No description provided for @legendTrait.
+  ///
+  /// In en, this message translates to:
+  /// **'The trait it gives, and the level you would reach'**
+  String get legendTrait;
 
   /// No description provided for @legendOpens.
   ///
@@ -2784,10 +2832,16 @@ abstract class AppLocalizations {
   /// **'Will help when the coming event starts'**
   String get legendSoon;
 
+  /// No description provided for @legendHelps.
+  ///
+  /// In en, this message translates to:
+  /// **'Populations it would help now'**
+  String get legendHelps;
+
   /// No description provided for @legendHurts.
   ///
   /// In en, this message translates to:
-  /// **'Populations it would hurt now'**
+  /// **'Populations it would hurt'**
   String get legendHurts;
 
   /// No description provided for @summaryMissingComplex.
@@ -3396,8 +3450,8 @@ abstract class AppLocalizations {
   /// No description provided for @declineShort.
   ///
   /// In en, this message translates to:
-  /// **'{n} EP short'**
-  String declineShort(String n);
+  /// **'{n, plural, one{1 EP short} other{{left} EP short}}'**
+  String declineShort(int n, String left);
 
   /// No description provided for @declineDrop.
   ///
