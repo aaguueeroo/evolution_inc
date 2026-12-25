@@ -79,6 +79,7 @@ final class _OriginPickScreenState extends State<OriginPickScreen> {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: frame.pageMargin),
               child: ScrollFade(
+                above: true,
                 child: LayoutBuilder(
                   builder: (context, box) => SingleChildScrollView(
                     padding: const EdgeInsets.only(top: _over, bottom: AppSpace.xs),
@@ -90,7 +91,7 @@ final class _OriginPickScreenState extends State<OriginPickScreen> {
                           onSelect: (id) => setState(() => _origin = s.content.originById[id]!),
                           advised: _advised?.id,
                           columns: large ? 2 : origins.length,
-                          minHeight: box.maxHeight - _over - AppSpace.xs,
+                          height: box.maxHeight - _over - AppSpace.xs,
                         ),
                         if (large) Padding(padding: const EdgeInsets.symmetric(vertical: AppSpace.s), child: ability),
                       ],

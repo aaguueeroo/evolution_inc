@@ -1,12 +1,18 @@
-// The bottom edge of a scrolling part (08 §6.2): while there is more below,
-// it fades out instead of ending in a cut line.
+// The bottom edge of a scrolling part (08 §6.2), and the top one of some: while
+// there is more past it, it fades out instead of ending in a cut line.
+
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../../theme/tokens.dart';
 
 final class ScrollFade extends StatefulWidget {
-  const ScrollFade({super.key, required this.child});
+  const ScrollFade({super.key, this.above = false, required this.child});
+
+  /// Whether the top edge fades too, while there is more over it: for what may
+  /// open already scrolled.
+  final bool above;
 
   /// One vertical scrollable.
   final Widget child;
@@ -16,10 +22,11 @@ final class ScrollFade extends StatefulWidget {
 }
 
 final class _ScrollFadeState extends State<ScrollFade> {
-  bool _more = false;
+  /// Whether there is more over the top edge, and under the bottom one.
+  (bool, bool) _more = (false, false);
 
   bool _follow(ScrollMetrics metrics) {
-    final more = metrics.extentAfter > 0;
+    final more = (widget.above && metrics.extentBefore > 0, metrics.extentAfter > 0);
     if (more != _more) setState(() => _more = more);
     return false;
   }
@@ -31,12 +38,21 @@ final class _ScrollFadeState extends State<ScrollFade> {
           onNotification: (n) => _follow(n.metrics),
           child: ShaderMask(
             blendMode: BlendMode.dstIn,
-            shaderCallback: (rect) => LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [AppColors.canvas, _more ? AppColors.none : AppColors.canvas],
-              stops: [1 - AppSize.scrollFade / rect.height, 1],
-            ).createShader(rect),
+            shaderCallback: (rect) {
+              final fade = math.min(AppSize.scrollFade / rect.height, 0.5);
+              final (over, under) = _more;
+              return LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  over ? AppColors.none : AppColors.canvas,
+                  AppColors.canvas,
+                  AppColors.canvas,
+                  under ? AppColors.none : AppColors.canvas,
+                ],
+                stops: [0, fade, 1 - fade, 1],
+              ).createShader(rect);
+            },
             child: widget.child,
           ),
         ),

@@ -14,9 +14,22 @@ import '../../theme/tokens.dart';
 import '../context_ext.dart';
 import '../play/gene_bits.dart' show directionMark;
 import 'first_line_icon.dart';
+import 'first_that_fits.dart';
 import 'game_frame.dart';
 import 'labelled_button.dart';
 import 'tap_ink.dart';
+
+/// How a card is laid out: with the [wide] sizes or the narrow ones, and its
+/// glyph over the name or [beside] it, where the lines have no icon.
+typedef _Look = ({bool wide, bool beside});
+
+/// From the roomiest.
+const _looks = <_Look>[
+  (wide: true, beside: false),
+  (wide: false, beside: false),
+  (wide: true, beside: true),
+  (wide: false, beside: true),
+];
 
 final class OriginCards extends StatelessWidget {
   const OriginCards({
@@ -25,8 +38,8 @@ final class OriginCards extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     required this.columns,
+    required this.height,
     this.advised,
-    this.minHeight = 0,
   });
 
   final List<OriginDef> origins;
@@ -37,35 +50,38 @@ final class OriginCards extends StatelessWidget {
   /// The good one for a first era, marked; null when nothing is.
   final OriginId? advised;
 
-  /// The room there is: the cards fill it.
-  final double minHeight;
+  /// The room there is: the cards fill it. One row of them takes the roomiest
+  /// look that fits in it; more than one may go on, and scroll.
+  final double height;
 
   static const _gap = AppSpace.s;
 
   @override
   Widget build(BuildContext context) {
-    final rows = (origins.length / columns).ceil();
+    final rows = (origins.length / columns).ceil(), rowHeight = math.max<double>(0, (height - (rows - 1) * _gap) / rows);
     return Column(
       children: [
         for (var from = 0; from < origins.length; from += columns) ...[
           if (from > 0) const SizedBox(height: _gap),
           ConstrainedBox(
-            constraints: BoxConstraints(minHeight: math.max(0, (minHeight - (rows - 1) * _gap) / rows)),
-            child: _row(context, from, math.min(from + columns, origins.length)),
+            constraints: BoxConstraints(minHeight: rowHeight),
+            child: _row(
+              context,
+              origins.sublist(from, math.min(from + columns, origins.length)),
+              height: rows == 1 ? rowHeight : double.infinity,
+            ),
           ),
         ],
       ],
     );
   }
 
-  /// The cards behind, and one table of their contents over them; the mark of
-  /// the advised one, at the bottom.
-  Widget _row(BuildContext context, int from, int to) {
-    final contents = [
-      for (var i = from; i < to; i++)
-        _OriginRows(context, origins[i], selected: origins[i].id == selected, advised: origins[i].id == advised),
-    ];
-    final pad = GameFrame.of(context).wide ? AppSpace.panel : 10.0;
+  /// The cards behind, and their contents over them, in the first look that is
+  /// no higher than [height].
+  Widget _row(BuildContext context, List<OriginDef> origins, {required double height}) {
+    final wide = GameFrame.of(context).wide;
+    // Larger letters need the width of the lines' icons.
+    final large = MediaQuery.textScalerOf(context).scale(1) >= AppSize.notebookLargeText;
     return Stack(
       // The contents are as tall as the cards.
       fit: StackFit.passthrough,
@@ -74,73 +90,87 @@ final class OriginCards extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (var i = from; i < to; i++) ...[
-                if (i > from) const SizedBox(width: _gap),
-                Expanded(
-                  child: _CardButton(
-                    selected: origins[i].id == selected,
-                    label: [
-                      context.l10n.a11yOriginCard(
-                        contents[i - from].name,
-                        '${i + 1}',
-                        '${origins.length}',
-                        '${origins[i].id == selected}',
-                      ),
-                      ...contents[i - from].spokenRows,
-                    ].join(', '),
-                    onTap: () => onSelect(origins[i].id),
-                  ),
-                ),
+              for (final (i, origin) in origins.indexed) ...[
+                if (i > 0) const SizedBox(width: _gap),
+                Expanded(child: _card(context, origin)),
               ],
             ],
           ),
         ),
         IgnorePointer(
           child: ExcludeSemantics(
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: pad),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Table(
-                    columnWidths: {for (var c = 1; c < 2 * contents.length - 1; c += 2) c: const FixedColumnWidth(_gap)},
-                    children: [
-                      for (var r = 0; r < contents.first.rows.length; r++)
-                        TableRow(
-                          children: [
-                            for (final (i, content) in contents.indexed) ...[
-                              if (i > 0) const SizedBox.shrink(),
-                              Padding(padding: EdgeInsets.symmetric(horizontal: pad), child: content.rows[r]),
-                            ],
-                          ],
-                        ),
-                    ],
-                  ),
-                  if (contents.any((c) => c.advised))
-                    Row(
-                      children: [
-                        for (final (i, content) in contents.indexed) ...[
-                          if (i > 0) const SizedBox(width: _gap),
-                          Expanded(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(horizontal: pad),
-                              child: content.advised ? content.advice : null,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                ],
-              ),
+            child: FirstThatFits(
+              height: height,
+              children: [
+                for (final look in _looks)
+                  if ((wide || !look.wide) && (look.beside || !large)) _contents(context, origins, look),
+              ],
             ),
           ),
         ),
       ],
     );
   }
+
+  Widget _card(BuildContext context, OriginDef origin) {
+    final l10n = context.l10n, chosen = origin.id == selected, lines = _originCase(l10n, origin.id);
+    return _CardButton(
+      selected: chosen,
+      label: [
+        l10n.a11yOriginCard(context.tr(origin.name), '${origins.indexOf(origin) + 1}', '${origins.length}', '$chosen'),
+        if (origin.id == advised) l10n.firstStart,
+        l10n.a11yOriginPro(lines.pro),
+        l10n.a11yOriginCon(lines.con),
+      ].join(', '),
+      onTap: () => onSelect(origin.id),
+    );
+  }
+
+  /// One table, so a row starts at the same height in all the cards; and the
+  /// mark of the advised one, at the bottom.
+  Widget _contents(BuildContext context, List<OriginDef> origins, _Look look) {
+    final contents = [for (final origin in origins) _OriginRows(context, origin, look, selected: origin.id == selected)];
+    final pad = look.wide ? AppSpace.panel : 10.0;
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: pad),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Table(
+            columnWidths: {for (var c = 1; c < 2 * contents.length - 1; c += 2) c: const FixedColumnWidth(_gap)},
+            children: [
+              for (var r = 0; r < contents.first.rows.length; r++)
+                TableRow(
+                  children: [
+                    for (final (i, content) in contents.indexed) ...[
+                      if (i > 0) const SizedBox.shrink(),
+                      Padding(padding: EdgeInsets.symmetric(horizontal: pad), child: content.rows[r]),
+                    ],
+                  ],
+                ),
+            ],
+          ),
+          if (origins.any((o) => o.id == advised))
+            Row(
+              children: [
+                for (final (i, content) in contents.indexed) ...[
+                  if (i > 0) const SizedBox(width: _gap),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: pad),
+                      child: origins[i].id == advised ? content.advice : null,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+        ],
+      ),
+    );
+  }
 }
 
-final class _CardButton extends StatelessWidget {
+final class _CardButton extends StatefulWidget {
   const _CardButton({required this.selected, required this.label, required this.onTap});
 
   final bool selected;
@@ -148,16 +178,35 @@ final class _CardButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_CardButton> createState() => _CardButtonState();
+}
+
+final class _CardButtonState extends State<_CardButton> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.selected) WidgetsBinding.instance.addPostFrameCallback((_) => _showWhole());
+  }
+
+  /// The card that comes chosen is in sight from the start, clear of the
+  /// list's fade.
+  void _showWhole() {
+    if (!mounted) return;
+    final card = context.findRenderObject()! as RenderBox;
+    card.showOnScreen(rect: Offset.zero & Size(card.size.width, card.size.height + AppSize.scrollFade));
+  }
+
+  @override
   Widget build(BuildContext context) => LabelledButton(
-        selected: selected,
-        label: label,
-        onTap: onTap,
+        selected: widget.selected,
+        label: widget.label,
+        onTap: widget.onTap,
         builder: (onTap) => Material(
-          color: selected ? AppColors.accentFill : AppColors.surface,
+          color: widget.selected ? AppColors.accentFill : AppColors.surface,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.card),
-            side: selected ? const BorderSide(color: AppColors.accent, width: 2) : const BorderSide(color: AppColors.outline),
+            side: widget.selected ? const BorderSide(color: AppColors.accent, width: 2) : const BorderSide(color: AppColors.outline),
           ),
           child: TapInk(onTap: onTap),
         ),
@@ -166,41 +215,26 @@ final class _CardButton extends StatelessWidget {
 
 /// One card's rows, from the top.
 final class _OriginRows {
-  _OriginRows(BuildContext context, OriginDef origin, {required this.selected, required this.advised})
-      : name = context.tr(origin.name),
+  _OriginRows(BuildContext context, OriginDef origin, this._look, {required this.selected})
+      : _name = context.tr(origin.name),
         _origin = origin,
         _l10n = context.l10n,
-        _wide = GameFrame.of(context).wide,
-        _large = MediaQuery.textScalerOf(context).scale(1) >= AppSize.notebookLargeText,
         _lineStyle = (MediaQuery.sizeOf(context).height >= AppSize.tallScreen ? AppType.body : AppType.label)
             .copyWith(color: AppColors.textPrimary);
 
   final OriginDef _origin;
   final AppLocalizations _l10n;
+  final _Look _look;
   final bool selected;
-
-  /// The good one for a first era.
-  final bool advised;
-  final String name;
-  final bool _wide;
-
-  /// Text that needs the icons' width.
-  final bool _large;
+  final String _name;
   final TextStyle _lineStyle;
 
   static const _lineIcon = 18.0;
 
   late final ({GameIcon proIcon, String pro, GameIcon conIcon, String con}) _case = _originCase(_l10n, _origin.id);
 
-  /// What the card says, as it is read after its name.
-  List<String> get spokenRows => [
-        if (advised) _l10n.firstStart,
-        _l10n.a11yOriginPro(_case.pro),
-        _l10n.a11yOriginCon(_case.con),
-      ];
-
   List<Widget> get rows => [
-        _large ? _besideName() : _overName(),
+        _look.beside ? _besideName() : _overName(),
         _line(_case.proIcon, _case.pro, good: true),
         _line(_case.conIcon, _case.con, good: false),
       ];
@@ -210,8 +244,8 @@ final class _OriginRows {
         padding: const EdgeInsets.only(top: AppSpace.s),
         child: Row(
           children: [
-            _large ? const AdviceMark() : const SizedBox(width: _lineIcon, child: Center(child: AdviceMark())),
-            SizedBox(width: _large ? AppSpace.s - 2 : AppSpace.s),
+            _look.beside ? const AdviceMark() : const SizedBox(width: _lineIcon, child: Center(child: AdviceMark())),
+            SizedBox(width: _look.beside ? AppSpace.s - 2 : AppSpace.s),
             Expanded(
               child: Text(
                 _l10n.firstStart,
@@ -223,7 +257,7 @@ final class _OriginRows {
       );
 
   Widget _overName() {
-    final glyph = _wide ? AppSize.originGlyphWide : AppSize.originGlyph;
+    final glyph = _look.wide ? AppSize.originGlyphWide : AppSize.originGlyph;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -237,7 +271,7 @@ final class _OriginRows {
           ],
         ),
         const SizedBox(height: AppSpace.s),
-        _name,
+        _nameText,
       ],
     );
   }
@@ -247,7 +281,7 @@ final class _OriginRows {
           _glyph(AppSize.originGlyphSmall),
           const SizedBox(width: AppSpace.s),
           // Its size is the same with the tick and without it.
-          Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: _name)),
+          Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: _nameText)),
           SizedBox(width: _tickSize, child: selected ? _tick : null),
         ],
       );
@@ -255,18 +289,18 @@ final class _OriginRows {
   Widget _glyph(double size) =>
       GameIconView(iconForId(_origin.id.value)!, color: selected ? AppColors.accent : AppColors.textPrimary, size: size);
 
-  Widget get _name => Text(name, style: AppType.headline.copyWith(color: AppColors.textPrimary));
+  Widget get _nameText => Text(_name, style: AppType.headline.copyWith(color: AppColors.textPrimary));
 
   /// Never the color alone.
   static const _tick = GameIconView(GameIcon.check, color: AppColors.accent, size: _tickSize);
   static const _tickSize = 20.0;
 
   Widget _line(GameIcon icon, String text, {required bool good}) => Padding(
-        padding: EdgeInsets.only(top: _wide ? AppSpace.m : 10),
+        padding: EdgeInsets.only(top: _look.wide ? AppSpace.m : 10),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (!_large) ...[
+            if (!_look.beside) ...[
               FirstLineIcon(icon, style: _lineStyle, color: AppColors.textPrimary, size: _lineIcon),
               const SizedBox(width: AppSpace.s),
             ],
