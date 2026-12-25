@@ -188,18 +188,6 @@ abstract class AppLocalizations {
   /// **'Choose your origin'**
   String get originTitle;
 
-  /// No description provided for @originShines.
-  ///
-  /// In en, this message translates to:
-  /// **'Shines when'**
-  String get originShines;
-
-  /// No description provided for @originStruggles.
-  ///
-  /// In en, this message translates to:
-  /// **'Struggles when'**
-  String get originStruggles;
-
   /// No description provided for @originChoose.
   ///
   /// In en, this message translates to:
@@ -271,53 +259,77 @@ abstract class AppLocalizations {
   /// **'{level}{selected, select, true{, selected} other{}}, {help}'**
   String a11yDifficultyRow(String level, String selected, String help);
 
-  /// No description provided for @originAirShines.
+  /// No description provided for @originAirPro.
   ///
   /// In en, this message translates to:
-  /// **'The map is cut: it reaches places others can\'t.'**
-  String get originAirShines;
+  /// **'Crosses closed routes'**
+  String get originAirPro;
 
-  /// No description provided for @originAirStruggles.
+  /// No description provided for @originAirCon.
   ///
   /// In en, this message translates to:
-  /// **'Food is scarce: it has no food bonus.'**
-  String get originAirStruggles;
+  /// **'No extra food'**
+  String get originAirCon;
 
-  /// No description provided for @originFireShines.
+  /// No description provided for @originFirePro.
   ///
   /// In en, this message translates to:
-  /// **'It\'s hot: heat feeds it, and the Warm Pulse helps.'**
-  String get originFireShines;
+  /// **'Heat feeds it'**
+  String get originFirePro;
 
-  /// No description provided for @originFireStruggles.
+  /// No description provided for @originFireCon.
   ///
   /// In en, this message translates to:
-  /// **'The Long Winter comes: its heat food stops.'**
-  String get originFireStruggles;
+  /// **'Weak in the cold'**
+  String get originFireCon;
 
-  /// No description provided for @originEarthShines.
+  /// No description provided for @originEarthPro.
   ///
   /// In en, this message translates to:
-  /// **'It holds rugged ground, whatever the climate.'**
-  String get originEarthShines;
+  /// **'Rock feeds it'**
+  String get originEarthPro;
 
-  /// No description provided for @originEarthStruggles.
+  /// No description provided for @originEarthCon.
   ///
   /// In en, this message translates to:
-  /// **'It needs Mobility before its home pays off.'**
-  String get originEarthStruggles;
+  /// **'Needs Mobility soon'**
+  String get originEarthCon;
 
-  /// No description provided for @originWaterShines.
+  /// No description provided for @originWaterPro.
   ///
   /// In en, this message translates to:
-  /// **'The climate turns: its thermal genes come fast.'**
-  String get originWaterShines;
+  /// **'Changes with the climate'**
+  String get originWaterPro;
 
-  /// No description provided for @originWaterStruggles.
+  /// No description provided for @originWaterCon.
   ///
   /// In en, this message translates to:
-  /// **'Rivals crowd its rich home.'**
-  String get originWaterStruggles;
+  /// **'Rivals want its home'**
+  String get originWaterCon;
+
+  /// No description provided for @a11yOriginPro.
+  ///
+  /// In en, this message translates to:
+  /// **'strong: {text}'**
+  String a11yOriginPro(String text);
+
+  /// No description provided for @a11yOriginCon.
+  ///
+  /// In en, this message translates to:
+  /// **'weak: {text}'**
+  String a11yOriginCon(String text);
+
+  /// No description provided for @originBar.
+  ///
+  /// In en, this message translates to:
+  /// **'{trait} +1 · {ability}'**
+  String originBar(String trait, String ability);
+
+  /// No description provided for @firstStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Good first start'**
+  String get firstStart;
 
   /// No description provided for @placementTitle.
   ///
@@ -337,11 +349,23 @@ abstract class AppLocalizations {
   /// **'{origin} life can\'t start there.'**
   String placementNotStart(String origin);
 
-  /// No description provided for @placementStartHere.
+  /// No description provided for @placementTagFits.
   ///
   /// In en, this message translates to:
-  /// **'Start here'**
-  String get placementStartHere;
+  /// **'Fits well'**
+  String get placementTagFits;
+
+  /// No description provided for @placementTagHot.
+  ///
+  /// In en, this message translates to:
+  /// **'Too hot'**
+  String get placementTagHot;
+
+  /// No description provided for @placementTagCold.
+  ///
+  /// In en, this message translates to:
+  /// **'Too cold'**
+  String get placementTagCold;
 
   /// No description provided for @placementFitGood.
   ///
@@ -361,6 +385,18 @@ abstract class AppLocalizations {
   /// **'Heat will slow your life here.'**
   String get placementFitHeat;
 
+  /// No description provided for @placementBestClimate.
+  ///
+  /// In en, this message translates to:
+  /// **'No heat or cold to fight here.'**
+  String get placementBestClimate;
+
+  /// No description provided for @placementBestFood.
+  ///
+  /// In en, this message translates to:
+  /// **'The most food your life can reach.'**
+  String get placementBestFood;
+
   /// No description provided for @placementFitReach.
   ///
   /// In en, this message translates to:
@@ -376,13 +412,34 @@ abstract class AppLocalizations {
   /// No description provided for @a11yRegionStart.
   ///
   /// In en, this message translates to:
-  /// **'{region}, you can start here, {temperature}, {terrain}, food {food} of 5'**
+  /// **'{region}, you can start here{best, select, true{, good first start} other{}}, {temperature}, {terrain}, {fit}, food {food} of 5, {pct} within reach'**
   String a11yRegionStart(
     String region,
+    String best,
     String temperature,
     String terrain,
+    String fit,
     String food,
+    String pct,
   );
+
+  /// No description provided for @a11yFitGood.
+  ///
+  /// In en, this message translates to:
+  /// **'fits well'**
+  String get a11yFitGood;
+
+  /// No description provided for @a11yFitHot.
+  ///
+  /// In en, this message translates to:
+  /// **'too hot'**
+  String get a11yFitHot;
+
+  /// No description provided for @a11yFitCold.
+  ///
+  /// In en, this message translates to:
+  /// **'too cold'**
+  String get a11yFitCold;
 
   /// No description provided for @a11yRegionNotStart.
   ///

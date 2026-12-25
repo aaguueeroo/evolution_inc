@@ -13,6 +13,7 @@ import '../app/app_scope.dart';
 import '../app/map_controller.dart';
 import '../app/map_geometry.dart';
 import '../app/settings.dart';
+import '../app/start_advice.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/formats.dart';
 import '../sim/sim.dart';
@@ -25,6 +26,7 @@ import 'map_scene.dart';
 import 'map_world.dart';
 import 'pickup_marks.dart';
 import 'quiet_game.dart';
+import 'start_tag.dart';
 import 'world_map_game.dart';
 
 final class WorldMapView extends StatefulWidget {
@@ -303,7 +305,7 @@ final class _HandsState extends State<_Hands> {
       case _OnMap():
         _first = _Tap(_up, at, _game.driver.camera.toWorld(at));
         _awaitSecondTap(details.globalPosition);
-        final region = _game.landAt(at);
+        final region = startTagAt(context, details.globalPosition) ?? _game.landAt(at);
         region == null ? _game.map.tapSea() : _game.map.tap(region);
     }
   }
@@ -410,7 +412,7 @@ final class _RegionList extends StatelessWidget {
               enabled: placing ? canStartAt(highlight, region.id) : null,
               // While placing life, where it can start comes first.
               sortKey: OrdinalSortKey((placing && !canStartAt(highlight, region.id) ? snapshot.regions.length : 0) + i.toDouble()),
-              label: placing ? _startLabel(region, canStart: canStartAt(highlight, region.id)) : _label(region),
+              label: placing ? _startLabel(region, snapshot.startRegions, best: highlight.best == region.id) : _label(region),
               onTap: () => services.map.tap(region.id),
               child: const SizedBox.expand(),
             ),
@@ -452,14 +454,23 @@ final class _RegionList extends StatelessWidget {
     return label(nameOf(region), value.round());
   }
 
-  String _startLabel(RegionView region, {required bool canStart}) => canStart
-      ? formats.l10n.a11yRegionStart(
-          nameOf(region.id),
-          formats.temperature(region.dials.temperature),
-          formats.terrain(region.dials.terrain),
-          '${region.dials.food}',
-        )
-      : formats.l10n.a11yRegionNotStart(nameOf(region.id));
+  String _startLabel(RegionView region, List<StartRegionView> starts, {required bool best}) {
+    final l10n = formats.l10n, start = starts.where((r) => r.region == region.id).firstOrNull;
+    if (start == null) return l10n.a11yRegionNotStart(nameOf(region.id));
+    return l10n.a11yRegionStart(
+      nameOf(region.id),
+      '$best',
+      formats.temperature(region.dials.temperature),
+      formats.terrain(region.dials.terrain),
+      switch (start.startFit) {
+        StartFit.good => l10n.a11yFitGood,
+        StartFit.hot => l10n.a11yFitHot,
+        StartFit.cold => l10n.a11yFitCold,
+      },
+      '${region.dials.food}',
+      formats.percent(start.reach),
+    );
+  }
 
   String _label(RegionView region) {
     final l10n = formats.l10n;

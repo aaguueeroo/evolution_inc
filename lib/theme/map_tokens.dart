@@ -34,7 +34,7 @@ abstract final class MapType {
   static const name = TextStyle(fontSize: 12, height: 14 / 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
   static const nameZoomed = TextStyle(fontSize: 14, height: 17 / 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
   static const chip = TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
-  static const startHere = TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w600, color: AppColors.onAccent);
+  static const startHere = TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
   static const pickupTip = TextStyle(fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w600, color: AppColors.canvas);
   static const badgeCount = TextStyle(fontSize: 9, height: 1.2, fontWeight: FontWeight.w700, color: AppColors.onAccent);
 }
@@ -124,8 +124,18 @@ abstract final class MapSize {
   static const sideBySide = 40.0;
   static const chipHeight = 18.0;
   static const chipGap = 4.0;
-  static const startChipHeight = 24.0;
-  static const startChipLift = 6.0; // units over the food anchor
+
+  /// A start tag: its padding, its line of text (which grows with it), and
+  /// where texts and bars begin, after an icon. The food's line is little
+  /// higher than its bar: its icon goes a little into the padding.
+  static const tagRadius = 10.0;
+  static const tagPadding = EdgeInsets.fromLTRB(8, 4, 8, 5);
+  static const tagLine = 16.0;
+  static const tagIcon = 12.0;
+  static const tagText = 16.0;
+  static const tagFoodPerStep = 14.0;
+  static const tagFoodLine = 7.0;
+  static const tagFoodGap = 1.0;
 
   static const maxMarkRadius = 13.0;
   static const markZoomed = 1.25;

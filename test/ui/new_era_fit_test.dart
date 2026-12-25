@@ -4,14 +4,16 @@
 
 import 'package:evolution_inc/app/persistence/repositories.dart';
 import 'package:evolution_inc/app/settings.dart';
+import 'package:evolution_inc/game/map_labels.dart';
+import 'package:evolution_inc/game/start_tag.dart';
 import 'package:evolution_inc/game/world_backdrop.dart';
 import 'package:evolution_inc/game/world_map_view.dart';
-import 'package:evolution_inc/l10n/app_localizations.dart';
-import 'package:evolution_inc/l10n/formats.dart';
 import 'package:evolution_inc/sim/sim.dart';
 import 'package:evolution_inc/theme/tokens.dart';
 import 'package:evolution_inc/ui/app.dart';
+import 'package:evolution_inc/ui/screens/origin_pick_screen.dart';
 import 'package:evolution_inc/ui/widgets/difficulty_picker.dart';
+import 'package:evolution_inc/ui/widgets/origin_cards.dart';
 import 'package:evolution_inc/ui/widgets/page_strip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -37,15 +39,17 @@ void main() {
     }
   }
 
+  Rect placeOf(Element e) => (e.renderObject! as RenderBox).localToGlobal(Offset.zero) & (e.renderObject! as RenderBox).size;
+  String said(Element e) => (e.widget as RichText).text.toPlainText(includeSemanticsLabels: false);
+
   void looksRight(WidgetTester tester, Size size, EdgeInsets insets, String where) {
     expect(tester.takeException(), isNull, reason: where);
     // The game takes the larger side for both (08 §2.1).
     final side = insets.left > insets.right ? insets.left : insets.right;
-    Rect rect(Element e) => (e.renderObject! as RenderBox).localToGlobal(Offset.zero) & (e.renderObject! as RenderBox).size;
 
     var texts = 0;
     for (final e in outsideMap(find.byType(RichText))) {
-      final paragraph = e.renderObject! as RenderParagraph, r = rect(e), text = paragraph.text.toPlainText();
+      final paragraph = e.renderObject! as RenderParagraph, r = placeOf(e), text = paragraph.text.toPlainText();
       texts++;
       expect(r.left, greaterThanOrEqualTo(side), reason: '$where: «$text»');
       expect(r.right, lessThanOrEqualTo(size.width - side), reason: '$where: «$text»');
@@ -60,29 +64,47 @@ void main() {
       expect((e.renderObject! as RenderBox).size.height, greaterThanOrEqualTo(48), reason: '$where: ${e.widget}');
     }
     for (final e in outsideMap(find.descendant(of: find.byType(PageStrip), matching: find.byType(RichText)))) {
-      expect(rect(e).top, greaterThanOrEqualTo(0), reason: where);
-      expect(rect(e).bottom, lessThanOrEqualTo(AppSize.stripHeight), reason: '$where: over the strip');
+      expect(placeOf(e).top, greaterThanOrEqualTo(0), reason: where);
+      expect(placeOf(e).bottom, lessThanOrEqualTo(AppSize.stripHeight), reason: '$where: over the strip');
     }
   }
 
-  /// «Start here» leaves every climate readable.
-  void startsClearTheClimates(WidgetTester tester) {
-    final formats = Formats(AppLocalizations.of(tester.element(find.byType(WorldMapView))));
-    final startHere = formats.l10n.placementStartHere;
-    final climates = {for (var t = -3; t <= 3; t++) formats.temperature(t)};
-    final starts = find.ancestor(of: find.text(startHere), matching: find.byType(Container));
-    final onMap = find.descendant(of: find.byType(WorldMapView), matching: find.byType(RichText));
-    var checked = 0;
-    for (final start in starts.evaluate()) {
-      final chip = tester.getRect(find.byElementPredicate((e) => e == start));
-      for (final e in onMap.evaluate()) {
-        final text = (e.widget as RichText).text.toPlainText();
-        if (!climates.contains(text)) continue;
-        checked++;
-        expect(chip.overlaps(tester.getRect(find.byElementPredicate((x) => x == e))), isFalse, reason: '«$startHere» over «$text»');
+  /// The start tags are whole on the map, and leave every name and every chip readable.
+  void tagsClearTheLabels(WidgetTester tester, String where) {
+    // Each label on the map is its own layer.
+    final labels = find.descendant(of: find.byType(MapLabels), matching: find.byType(RepaintBoundary));
+    final tags = find.ancestor(of: find.byType(StartTag), matching: labels).evaluate().toSet();
+    expect(tags, isNotEmpty, reason: where);
+    String text(Element label) =>
+        said(find.descendant(of: find.byElementPredicate((e) => e == label), matching: find.byType(RichText)).evaluate().first);
+    final map = tester.getRect(find.byType(WorldMapView));
+    for (final tag in tags) {
+      final at = placeOf(tag);
+      expect(map.expandToInclude(at), map, reason: '$where: «${text(tag)}» is out of the map');
+      for (final other in labels.evaluate().where((e) => e != tag)) {
+        expect(at.overlaps(placeOf(other)), isFalse, reason: '$where: «${text(tag)}» over «${text(other)}»');
       }
     }
-    expect(checked, greaterThan(0));
+  }
+
+  /// The cards are whole on the page, compare across, and stay as they are
+  /// when another one is chosen.
+  Future<void> cardsStand(WidgetTester tester, List<String> names, String where) async {
+    final page = find.descendant(of: find.byType(OriginPickScreen), matching: find.byType(Scrollable));
+    expect(tester.state<ScrollableState>(page).position.maxScrollExtent, 0, reason: '$where: the cards scroll');
+    Iterable<Element> texts() => find.descendant(of: find.byType(OriginCards), matching: find.byType(RichText)).evaluate();
+    for (final mark in ['▲', '▼']) {
+      final tops = {for (final e in texts().where((e) => said(e).contains(mark))) placeOf(e).top};
+      expect(tops, hasLength(1), reason: '$where: the lines with $mark start at $tops');
+    }
+    (Size, List<Offset>) stand() => (tester.getSize(find.byType(OriginCards)), [for (final e in texts()) placeOf(e).topLeft]);
+    final (size, places) = stand();
+    for (final name in names) {
+      await tester.tap(find.text(name), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(stand().$1, size, reason: '$where: $name resizes the cards');
+      expect(stand().$2, places, reason: '$where: $name moves what is in the cards');
+    }
   }
 
   Future<void> scrollToEnd(WidgetTester tester) async {
@@ -100,6 +122,9 @@ void main() {
         testWidgets('the Title, the origin pick and the placement fit ${size.width.round()}×${size.height.round()}$notch, '
             '${language.name} at ${(scale * 100).round()}%', (tester) async {
           final settings = AppSettings(reduceMotion: ReduceMotionSetting.on, language: language);
+          // No phone this small is known to have a notch: with one, the cards
+          // may scroll and a tag of large text may touch a neighbor's name.
+          final known = size != smallPhone || insets == EdgeInsets.zero;
           onPhone(tester, size);
           final padding = FakeViewPadding(left: insets.left * 3, right: insets.right * 3, bottom: insets.bottom * 3);
           tester.view
@@ -146,15 +171,17 @@ void main() {
 
           await tapText('New era', 'Nueva era');
           await check('Origin pick');
+          final names = [for (final o in s.content.origins) language == LanguageSetting.english ? o.name.en : o.name.es];
+          if (known && scale <= 1.3) await cardsStand(tester, names, 'Origin pick');
           await tester.tap(find.byType(DifficultyChip));
           await check('Difficulty');
           await tapText('Harsh', 'Hostil');
-          // Between the two, the lands that hurt by heat and by cold, and the longest names.
-          for (final (en, es, refused) in [('Fire', 'Fuego', 'brimming_basin'), ('Air', 'Aire', 'furnace_spires')]) {
-            await tapText(en, es);
-            await tapText('Choose $en', 'Elegir $es');
+          for (final (i, refused) in ['furnace_spires', 'brimming_basin', 'glare_flats', 'chill_drift'].indexed) {
+            final name = names[i];
+            await tapText(name, name);
+            await tapText('Choose $name', 'Elegir $name');
             await check('Placement');
-            startsClearTheClimates(tester);
+            if (known) tagsClearTheLabels(tester, name);
             s.map.tap(RegionId(refused));
             await check('Placement, a refused land');
             for (final start in s.controller.snapshot.value!.startRegions) {

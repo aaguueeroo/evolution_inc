@@ -7,6 +7,7 @@ import 'package:evolution_inc/game/map_camera.dart';
 import 'package:evolution_inc/game/map_scene.dart';
 import 'package:evolution_inc/game/map_world.dart';
 import 'package:evolution_inc/game/route_painter.dart';
+import 'package:evolution_inc/game/start_tag.dart';
 import 'package:evolution_inc/game/world_map_game.dart';
 import 'package:evolution_inc/game/world_map_view.dart';
 import 'package:evolution_inc/l10n/app_localizations.dart';
@@ -317,14 +318,24 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('start placement lights the start regions with «Start here»', (tester) async {
-    final services = await pumpMap(tester);
-    services.map.highlight.value = const MapHighlight(MapHighlightKind.startRegions, {RegionId('brimming_basin'), RegionId('folded_ridges')});
+  testWidgets('placing life, a tap on a start tag is a tap on its land, also where the tag goes over the coast', (tester) async {
+    final services = await pumpMap(tester, textScale: 1.3);
+    services.controller.newRun(const OriginId('fire'), Difficulty.gentle);
+    const terraces = RegionId('cinder_terraces');
+    services.map.highlight.value = MapHighlight.starts(
+      {for (final start in services.controller.snapshot.value!.startRegions) start.region},
+      best: terraces,
+    );
     await tester.pump();
-    expect(find.text('Start here'), findsNWidgets(2));
+    expect(find.byType(StartTag), findsNWidgets(2));
+    final tag = tester.getRect(find.ancestor(of: find.text('Good first start'), matching: find.byType(StartTag)));
+    final past = tag.centerRight - const Offset(2, 0);
+    expect(gameOf(tester).landAt(past), isNot(terraces), reason: 'the tag no longer goes over the coast: tap elsewhere');
+    await touchAt(tester, past);
+    expect(services.map.selected.value, terraces);
     services.map.highlight.value = MapHighlight.none;
     await tester.pump();
-    expect(find.text('Start here'), findsNothing);
+    expect(find.byType(StartTag), findsNothing);
   });
 
   testWidgets('a Long Winter shows Glacial on Pale Crown', (tester) async {

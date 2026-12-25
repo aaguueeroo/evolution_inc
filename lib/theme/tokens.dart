@@ -153,6 +153,11 @@ abstract final class AppSize {
   static const titleColumnWidth = 292.0;
   static const titleColumnWidthWide = 320.0;
   static const titleTileHeight = 52.0;
+  static const originGlyph = 40.0;
+  static const originGlyphWide = 48.0;
+
+  /// Beside the name, with large text.
+  static const originGlyphSmall = 28.0;
   static const chooseButtonWidth = 180.0;
   static const chooseButtonWidthWide = 220.0;
   static const difficultyCardWidth = 320.0;
@@ -174,7 +179,8 @@ abstract final class AppSize {
   static const notebookSpecimenRow = 74.0;
   static const notebookSpecimenRowWide = 84.0;
 
-  /// Above this text size the page has fewer entries in a row.
+  /// Above this text size the page has fewer entries in a row; from it on, the
+  /// origins' cards are laid out for large text.
   static const notebookLargeText = 1.15;
   static const notebookMark = 42.0;
   static const notebookMarkWide = 46.0;

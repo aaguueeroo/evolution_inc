@@ -13,7 +13,8 @@ enum MapHighlightKind {
   /// Nothing lit.
   none,
 
-  /// Start placement: these regions bright with «Start here», the rest dim.
+  /// Start placement: these regions bright, each with its start tag; the rest
+  /// dim.
   startRegions,
 
   /// Regions to point at (a warning card, a fit preview): these bright and
@@ -23,7 +24,9 @@ enum MapHighlightKind {
 
 @immutable
 final class MapHighlight {
-  const MapHighlight(this.kind, [this.regions = const {}, this.outlined = true]);
+  const MapHighlight(this.kind, [this.regions = const {}, this.outlined = true]) : best = null;
+
+  const MapHighlight.starts(this.regions, {this.best}) : kind = MapHighlightKind.startRegions, outlined = true;
 
   static const none = MapHighlight(MapHighlightKind.none);
 
@@ -34,12 +37,19 @@ final class MapHighlight {
   /// left bright (08 §4.6).
   final bool outlined;
 
-  @override
-  bool operator ==(Object other) =>
-      other is MapHighlight && other.kind == kind && other.outlined == outlined && setEquals(other.regions, regions);
+  /// Start placement: the one of [regions] advised for a first era.
+  final RegionId? best;
 
   @override
-  int get hashCode => Object.hash(kind, outlined, Object.hashAllUnordered(regions));
+  bool operator ==(Object other) =>
+      other is MapHighlight &&
+      other.kind == kind &&
+      other.outlined == outlined &&
+      other.best == best &&
+      setEquals(other.regions, regions);
+
+  @override
+  int get hashCode => Object.hash(kind, outlined, best, Object.hashAllUnordered(regions));
 }
 
 /// What a screen asks of the camera (08 §3). The map carries it out with

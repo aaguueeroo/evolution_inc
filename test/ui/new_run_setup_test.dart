@@ -34,38 +34,89 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the origin pick starts at Air; a tap on a card chooses it, and the bar follows', (tester) async {
+  Future<void> back(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a first era comes on Earth, marked; a tap on another card chooses it, the bar follows and the mark stays', (tester) async {
     final handle = tester.ensureSemantics();
     await openOriginPick(tester);
-    expect(find.text('Choose Air'), findsOneWidget);
-    // The four are there to compare; what the ability does, only of the chosen one.
-    for (final ability in ['Windseed', 'Heat Feeding', 'Rock Feeding', 'Fluid Shape']) {
-      expect(find.text(ability), findsOneWidget);
+    expect(find.text('Choose Earth'), findsOneWidget);
+    expect(find.text('Good first start'), findsOneWidget);
+    // One strength and one weakness each, to compare; the ability, only of the chosen one.
+    for (final line in [
+      'Crosses closed routes', 'No extra food', //
+      'Heat feeds it', 'Weak in the cold',
+      'Rock feeds it', 'Needs Mobility soon',
+      'Changes with the climate', 'Rivals want its home',
+    ]) {
+      expect(find.textContaining(line), findsOneWidget);
     }
-    expect(find.textContaining('Your migrants can cross closed routes'), findsOneWidget);
+    expect(find.textContaining('Strength +1, Rock Feeding'), findsOneWidget); // as it is read
+    expect(find.textContaining('rock covers 45% of the food you need'), findsOneWidget);
     await tap(tester, 'Fire');
     expect(find.text('Choose Fire'), findsOneWidget);
     expect(find.textContaining('heat covers 20% of the food you need'), findsOneWidget);
-    expect(find.textContaining('Your migrants can cross closed routes'), findsNothing);
+    expect(find.textContaining('rock covers 45% of the food you need'), findsNothing);
     expect(
-      tester.getSemantics(find.bySemanticsLabel(RegExp('^Fire, 2 of 4, selected, Heat resistance \\+1, Heat Feeding, Shines when: '))),
+      tester.getSemantics(find.bySemanticsLabel('Fire, 2 of 4, selected, strong: Heat feeds it, weak: Weak in the cold')),
       isSemantics(isButton: true, isSelected: true, hasTapAction: true),
     );
+    expect(find.bySemanticsLabel('Earth, 3 of 4, Good first start, strong: Rock feeds it, weak: Needs Mobility soon'), findsOneWidget);
     handle.dispose();
   });
 
-  testWidgets('the last origin played is the one chosen', (tester) async {
+  testWidgets('it is a first era until life is placed; its best land is marked, for any origin, and its panel says why', (tester) async {
+    final handle = tester.ensureSemantics();
+    final s = await openOriginPick(tester);
+    await tap(tester, 'Air');
+    await tap(tester, 'Choose Air');
+    expect(find.text('Good first start'), findsOneWidget);
+    expect((find.text('Fits well').evaluate().length, find.text('Too cold').evaluate().length), (1, 1));
+    for (final land in [
+      'Brimming Basin, you can start here, good first start, Mild, Open, fits well, food 5 of 5, 100% within reach',
+      'Chill Drift, you can start here, Cold, Open, too cold, food 4 of 5, 100% within reach',
+    ]) {
+      expect(find.bySemanticsLabel(land), findsOneWidget);
+    }
+    await back(tester);
+    await back(tester);
+    await tap(tester, 'New era');
+    expect(find.text('Choose Earth'), findsOneWidget, reason: 'nothing was placed');
+    expect(find.text('Good first start'), findsOneWidget);
+
+    await tap(tester, 'Choose Earth');
+    await tap(tester, 'Good first start'); // the tag itself opens its land's panel
+    expect(s.map.selected.value, const RegionId('folded_ridges'));
+    expect(find.text('Good first start'), findsOneWidget, reason: 'the tag gives way to the panel');
+    expect(find.text('No heat or cold to fight here.'), findsOneWidget);
+    expect(find.text('Your life fits well here.'), findsNothing);
+    await tap(tester, 'Furnace Spires');
+    expect(find.text('Heat will slow your life here.'), findsOneWidget);
+    await tap(tester, 'Folded Ridges');
+    await tap(tester, 'Place life here');
+    expect(s.settings.value.lastOrigin, 'earth');
+    handle.dispose();
+  });
+
+  testWidgets('from the second era on, the last origin played is the one chosen, and nothing is marked', (tester) async {
     await openOriginPick(tester, settings: still.copyWith(lastOrigin: 'water'));
     expect(find.text('Choose Water'), findsOneWidget);
+    expect(find.text('Good first start'), findsNothing);
+    await tap(tester, 'Choose Water');
+    expect(find.text('Fits well'), findsNWidgets(3));
+    expect(find.text('Good first start'), findsNothing);
+    await tap(tester, 'Brimming Basin');
+    expect(find.text('Your life fits well here.'), findsOneWidget);
   });
 
   testWidgets('a first era is Gentle until another difficulty is picked, which the run gets and the next era keeps', (tester) async {
     final handle = tester.ensureSemantics();
     final s = await openOriginPick(tester);
-    await tap(tester, 'Choose Air');
+    await tap(tester, 'Choose Earth');
     expect(s.controller.snapshot.value!.difficulty, Difficulty.gentle);
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
+    await back(tester);
 
     await tester.tap(find.bySemanticsLabel('Difficulty, Gentle'));
     await settleCard(tester);
@@ -73,13 +124,11 @@ void main() {
     await tap(tester, 'Harsh');
     expect(find.bySemanticsLabel('Difficulty, Harsh'), findsOneWidget);
     expect(find.text('Gentle'), findsNothing); // the card closed
-    await tap(tester, 'Choose Air');
+    await tap(tester, 'Choose Earth');
     expect(s.controller.snapshot.value!.difficulty, Difficulty.harsh);
     // Leaving to the Title: the next era starts with it.
-    for (var i = 0; i < 2; i++) {
-      await tester.tap(find.byTooltip('Back'));
-      await tester.pumpAndSettle();
-    }
+    await back(tester);
+    await back(tester);
     await tap(tester, 'New era');
     expect(find.bySemanticsLabel('Difficulty, Harsh'), findsOneWidget);
     handle.dispose();
@@ -90,15 +139,14 @@ void main() {
     final s = await openOriginPick(tester);
     await tap(tester, 'Fire');
     await tap(tester, 'Choose Fire');
-    expect(s.settings.value.lastOrigin, 'fire');
     expect(find.text('Tap a bright region to see it.'), findsOneWidget);
     final starts = s.controller.snapshot.value!.startRegions.map((r) => r.region).toSet();
-    expect(s.map.highlight.value, MapHighlight(MapHighlightKind.startRegions, starts));
+    expect(s.map.highlight.value, MapHighlight.starts(starts, best: const RegionId('cinder_terraces')));
 
     // Cinder Terraces (Hot) is a start region for Fire: the panel shows its fit.
     await tap(tester, 'Cinder Terraces');
     final view = s.controller.snapshot.value!.startRegions.firstWhere((r) => r.region == const RegionId('cinder_terraces'));
-    expect(find.text('Your life fits well here.'), findsOneWidget); // it starts with Heat resistance 1
+    expect(find.text('No heat or cold to fight here.'), findsOneWidget); // it starts with Heat resistance 1
     expect(find.text('Rough ground: you reach ${(view.reach * 100).round()}% of the food.'), findsOneWidget);
     expect(find.text('Tap a bright region to see it.'), findsNothing);
 
@@ -150,14 +198,16 @@ void main() {
     }
   });
 
-  testWidgets('the only start region opens by itself; back closes its panel, and the arrow leaves', (tester) async {
+  testWidgets('the only start region opens by itself, with no mark; back closes its panel, and the arrow leaves', (tester) async {
     final oneStart = ContentCatalog.fromFiles(mutated(shippedContentFiles(), 'origins.json', (j) {
       final water = ((j['origins']! as List).cast<Map<String, Object?>>()).firstWhere((o) => o['id'] == 'water');
       water['startRule'] = {'food': {'min': 5}};
     }));
-    final s = await openOriginPick(tester, settings: still.copyWith(lastOrigin: 'water'), content: oneStart);
+    final s = await openOriginPick(tester, content: oneStart);
+    await tap(tester, 'Water');
     await tap(tester, 'Choose Water');
     expect(s.controller.snapshot.value!.startRegions, hasLength(1));
+    expect(find.text('Good first start'), findsNothing, reason: 'there is no choice to help with');
     final panel = find.descendant(of: find.byType(SidePanelSlot), matching: find.text('Brimming Basin'));
     expect(panel, findsOneWidget);
     await tester.binding.handlePopRoute();
@@ -175,7 +225,7 @@ void main() {
 
   testWidgets('a returning player starts running at 1×; the menu names the era, and leaving it leads to the Title', (tester) async {
     final handle = tester.ensureSemantics();
-    final s = await openOriginPick(tester, settings: still.copyWith(tutorialSeen: {1, 2, 3, 4, 5, 6}, lastDifficulty: Difficulty.gentle));
+    final s = await openOriginPick(tester, settings: still.copyWith(tutorialSeen: {1, 2, 3, 4, 5, 6}, lastOrigin: 'air', lastDifficulty: Difficulty.gentle));
     await tap(tester, 'Choose Air');
     final start = s.controller.snapshot.value!.startRegions.first.region;
     await tap(tester, s.content.regionById[start]!.name.en);
@@ -197,10 +247,6 @@ void main() {
   testWidgets('double taps do each thing once, and never reach the next screen', (tester) async {
     final s = await openOriginPick(tester);
     final titleOnTop = find.text('New era').hitTestable();
-    Future<void> back() async {
-      await tester.tap(find.byTooltip('Back'));
-      await tester.pumpAndSettle();
-    }
 
     /// Both taps in one frame, or the second while the next screen comes in.
     Future<void> doubleTap(String text, {bool slow = false}) async {
@@ -214,18 +260,18 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await back();
+    await back(tester);
     await s.settings.update((v) => v.copyWith(lastOrigin: 'fire'));
     await doubleTap('New era', slow: true); // Air's card comes under the finger
     expect(find.text('Choose Fire'), findsOneWidget);
-    await back();
+    await back(tester);
     await doubleTap('New era');
-    await back();
+    await back(tester);
     expect(titleOnTop, findsOneWidget);
 
     await tap(tester, 'New era');
     await doubleTap('Choose Fire');
-    await back();
+    await back(tester);
     expect(find.text('Choose Fire').hitTestable(), findsOneWidget);
     await tap(tester, 'Choose Fire');
     await tap(tester, 'Cinder Terraces');
@@ -240,7 +286,7 @@ void main() {
   });
 
   testWidgets('a second tap on «Place life here» does not open what the panel uncovers', (tester) async {
-    await openOriginPick(tester, settings: still.copyWith(tutorialSeen: {1, 2, 3, 4, 5, 6}));
+    await openOriginPick(tester, settings: still.copyWith(tutorialSeen: {1, 2, 3, 4, 5, 6}, lastOrigin: 'air'));
     await tap(tester, 'Choose Air');
     await tap(tester, 'Glare Flats');
     final at = tester.getCenter(find.text('Place life here')) + const Offset(60, 0);
@@ -258,7 +304,7 @@ void main() {
   });
 
   testWidgets('back from placement with a panel open, another origin can be chosen while the page leaves', (tester) async {
-    final s = await openOriginPick(tester);
+    final s = await openOriginPick(tester, settings: still.copyWith(lastOrigin: 'air'));
     await tap(tester, 'Choose Air');
     await tap(tester, 'Glare Flats');
     // With motion the map never settles, so from here time passes in steps.

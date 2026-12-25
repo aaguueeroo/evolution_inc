@@ -1,6 +1,6 @@
-// The origins side by side (OriginCard, 08 §6.2): every card shows the same
-// rows, and a row starts at the same height in all of them, so eyes compare
-// across. The whole card is the button.
+// The origins side by side (OriginCard, 08 §6.2): every card says its name, its
+// one strength and its one weakness, and a row starts at the same height in all
+// of them, so eyes compare across. The whole card is the button.
 
 import 'dart:math' as math;
 
@@ -8,10 +8,11 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../sim/sim.dart';
+import '../../theme/advice_mark.dart';
 import '../../theme/icons.dart';
 import '../../theme/tokens.dart';
 import '../context_ext.dart';
-import '../names.dart';
+import '../play/gene_bits.dart' show directionMark;
 import 'first_line_icon.dart';
 import 'game_frame.dart';
 import 'labelled_button.dart';
@@ -24,6 +25,7 @@ final class OriginCards extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     required this.columns,
+    this.advised,
     this.minHeight = 0,
   });
 
@@ -31,6 +33,9 @@ final class OriginCards extends StatelessWidget {
   final OriginId selected;
   final ValueChanged<OriginId> onSelect;
   final int columns;
+
+  /// The good one for a first era, marked; null when nothing is.
+  final OriginId? advised;
 
   /// The room there is: the cards fill it.
   final double minHeight;
@@ -53,11 +58,17 @@ final class OriginCards extends StatelessWidget {
     );
   }
 
-  /// The cards behind, and one table of their contents over them.
+  /// The cards behind, and one table of their contents over them; the mark of
+  /// the advised one, at the bottom.
   Widget _row(BuildContext context, int from, int to) {
-    final contents = [for (var i = from; i < to; i++) _OriginRows(context, origins[i], selected: origins[i].id == selected)];
+    final contents = [
+      for (var i = from; i < to; i++)
+        _OriginRows(context, origins[i], selected: origins[i].id == selected, advised: origins[i].id == advised),
+    ];
     final pad = GameFrame.of(context).wide ? AppSpace.panel : 10.0;
     return Stack(
+      // The contents are as tall as the cards.
+      fit: StackFit.passthrough,
       children: [
         Positioned.fill(
           child: Row(
@@ -86,22 +97,41 @@ final class OriginCards extends StatelessWidget {
         ),
         IgnorePointer(
           child: ExcludeSemantics(
-            child: Table(
-              columnWidths: {for (var c = 1; c < 2 * columns - 1; c += 2) c: const FixedColumnWidth(_gap)},
-              children: [
-                for (var r = 0; r < contents.first.rows.length; r++)
-                  TableRow(
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: pad),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Table(
+                    columnWidths: {for (var c = 1; c < 2 * contents.length - 1; c += 2) c: const FixedColumnWidth(_gap)},
                     children: [
-                      for (final (i, content) in contents.indexed) ...[
-                        if (i > 0) const SizedBox.shrink(),
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(pad, r == 0 ? pad : 0, pad, r == contents.first.rows.length - 1 ? pad : 0),
-                          child: content.rows[r],
+                      for (var r = 0; r < contents.first.rows.length; r++)
+                        TableRow(
+                          children: [
+                            for (final (i, content) in contents.indexed) ...[
+                              if (i > 0) const SizedBox.shrink(),
+                              Padding(padding: EdgeInsets.symmetric(horizontal: pad), child: content.rows[r]),
+                            ],
+                          ],
                         ),
-                      ],
                     ],
                   ),
-              ],
+                  if (contents.any((c) => c.advised))
+                    Row(
+                      children: [
+                        for (final (i, content) in contents.indexed) ...[
+                          if (i > 0) const SizedBox(width: _gap),
+                          Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(horizontal: pad),
+                              child: content.advised ? content.advice : null,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -136,78 +166,121 @@ final class _CardButton extends StatelessWidget {
 
 /// One card's rows, from the top.
 final class _OriginRows {
-  _OriginRows(BuildContext context, OriginDef origin, {required this.selected})
+  _OriginRows(BuildContext context, OriginDef origin, {required this.selected, required this.advised})
       : name = context.tr(origin.name),
         _origin = origin,
         _l10n = context.l10n,
-        _trait = '${Names(context).trait(origin.traitBias)} +1',
-        _ability = context.tr(origin.ability.name);
+        _wide = GameFrame.of(context).wide,
+        _large = MediaQuery.textScalerOf(context).scale(1) >= AppSize.notebookLargeText,
+        _lineStyle = (MediaQuery.sizeOf(context).height >= AppSize.tallScreen ? AppType.body : AppType.label)
+            .copyWith(color: AppColors.textPrimary);
 
   final OriginDef _origin;
   final AppLocalizations _l10n;
   final bool selected;
+
+  /// The good one for a first era.
+  final bool advised;
   final String name;
-  final String _trait;
-  final String _ability;
+  final bool _wide;
 
-  late final (String, String) _lines = originLines(_l10n, _origin.id);
+  /// Text that needs the icons' width.
+  final bool _large;
+  final TextStyle _lineStyle;
 
-  /// The rows' texts as they are read after the card's name.
+  static const _lineIcon = 18.0;
+
+  late final ({GameIcon proIcon, String pro, GameIcon conIcon, String con}) _case = _originCase(_l10n, _origin.id);
+
+  /// What the card says, as it is read after its name.
   List<String> get spokenRows => [
-        _trait,
-        _ability,
-        '${_l10n.originShines}: ${_lines.$1}',
-        '${_l10n.originStruggles}: ${_lines.$2}',
+        if (advised) _l10n.firstStart,
+        _l10n.a11yOriginPro(_case.pro),
+        _l10n.a11yOriginCon(_case.con),
       ];
 
   List<Widget> get rows => [
-        Padding(
-          padding: const EdgeInsets.only(bottom: AppSpace.xs),
-          child: Row(
-            children: [
-              GameIconView(iconForId(_origin.id.value)!, color: selected ? AppColors.accent : AppColors.textPrimary, size: 28),
-              const SizedBox(width: AppSpace.s),
-              Expanded(child: Text(name, style: AppType.headline.copyWith(color: AppColors.textPrimary))),
-              // Never the color alone.
-              if (selected) const GameIconView(GameIcon.check, color: AppColors.accent, size: 20),
-            ],
-          ),
-        ),
-        _fact(iconForId(_origin.traitBias.value)!, _trait, AppType.label),
-        _fact(GameIcon.genes, _ability, AppType.label.copyWith(fontWeight: FontWeight.w600)),
-        _case(_l10n.originShines, _lines.$1),
-        _case(_l10n.originStruggles, _lines.$2),
+        _large ? _besideName() : _overName(),
+        _line(_case.proIcon, _case.pro, good: true),
+        _line(_case.conIcon, _case.con, good: false),
       ];
 
-  static Widget _fact(GameIcon icon, String text, TextStyle style) => Padding(
-        padding: const EdgeInsets.only(top: AppSpace.xs),
+  /// On the card's bottom edge, its mark under the icons of the lines.
+  Widget get advice => Padding(
+        padding: const EdgeInsets.only(top: AppSpace.s),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            FirstLineIcon(icon, style: style, color: AppColors.textPrimary, size: 16),
-            const SizedBox(width: AppSpace.s - 2),
-            Expanded(child: Text(text, style: style.copyWith(color: AppColors.textPrimary))),
+            _large ? const AdviceMark() : const SizedBox(width: _lineIcon, child: Center(child: AdviceMark())),
+            SizedBox(width: _large ? AppSpace.s - 2 : AppSpace.s),
+            Expanded(
+              child: Text(
+                _l10n.firstStart,
+                style: AppType.caption.copyWith(color: AppColors.accent, fontWeight: FontWeight.w600),
+              ),
+            ),
           ],
         ),
       );
 
-  static Widget _case(String heading, String text) => Padding(
-        padding: const EdgeInsets.only(top: AppSpace.s),
-        child: Column(
+  Widget _overName() {
+    final glyph = _wide ? AppSize.originGlyphWide : AppSize.originGlyph;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(heading, style: AppType.caption.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
-            Text(text, style: AppType.caption.copyWith(color: AppColors.textPrimary)),
+            // An icon keeps an eighth of its box free: this lines its shape up with the name.
+            Transform.translate(offset: Offset(-glyph / 8, 0), child: _glyph(glyph)),
+            const Spacer(),
+            if (selected) _tick,
+          ],
+        ),
+        const SizedBox(height: AppSpace.s),
+        _name,
+      ],
+    );
+  }
+
+  Widget _besideName() => Row(
+        children: [
+          _glyph(AppSize.originGlyphSmall),
+          const SizedBox(width: AppSpace.s),
+          // Its size is the same with the tick and without it.
+          Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: _name)),
+          SizedBox(width: _tickSize, child: selected ? _tick : null),
+        ],
+      );
+
+  Widget _glyph(double size) =>
+      GameIconView(iconForId(_origin.id.value)!, color: selected ? AppColors.accent : AppColors.textPrimary, size: size);
+
+  Widget get _name => Text(name, style: AppType.headline.copyWith(color: AppColors.textPrimary));
+
+  /// Never the color alone.
+  static const _tick = GameIconView(GameIcon.check, color: AppColors.accent, size: _tickSize);
+  static const _tickSize = 20.0;
+
+  Widget _line(GameIcon icon, String text, {required bool good}) => Padding(
+        padding: EdgeInsets.only(top: _wide ? AppSpace.m : 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!_large) ...[
+              FirstLineIcon(icon, style: _lineStyle, color: AppColors.textPrimary, size: _lineIcon),
+              const SizedBox(width: AppSpace.s),
+            ],
+            Expanded(child: Text.rich(TextSpan(children: [directionMark(good: good), TextSpan(text: text)]), style: _lineStyle)),
           ],
         ),
       );
 }
 
-/// The «shines when / struggles when» lines of an origin (07 §3: UI copy for
-/// now, by origin id).
-(String, String) originLines(AppLocalizations l10n, OriginId id) => switch (id.value) {
-      'air' => (l10n.originAirShines, l10n.originAirStruggles),
-      'fire' => (l10n.originFireShines, l10n.originFireStruggles),
-      'earth' => (l10n.originEarthShines, l10n.originEarthStruggles),
-      _ => (l10n.originWaterShines, l10n.originWaterStruggles),
+/// The one strength and the one weakness of an origin (07 §17.4: UI copy, by
+/// origin id).
+({GameIcon proIcon, String pro, GameIcon conIcon, String con}) _originCase(AppLocalizations l10n, OriginId id) => switch (id.value) {
+      'air' => (proIcon: GameIcon.mobility, pro: l10n.originAirPro, conIcon: GameIcon.food, con: l10n.originAirCon),
+      'fire' => (proIcon: GameIcon.heatResistance, pro: l10n.originFirePro, conIcon: GameIcon.longWinter, con: l10n.originFireCon),
+      'earth' => (proIcon: GameIcon.terrain, pro: l10n.originEarthPro, conIcon: GameIcon.mobility, con: l10n.originEarthCon),
+      _ => (proIcon: GameIcon.temperature, pro: l10n.originWaterPro, conIcon: GameIcon.strength, con: l10n.originWaterCon),
     };

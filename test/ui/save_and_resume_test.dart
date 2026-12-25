@@ -110,7 +110,7 @@ void main() {
   });
 
   testWidgets('an unreadable save shows the error, hides Continue, and stays until a new era is saved over it', (tester) async {
-    final s = testServices(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on), map: true);
+    final s = testServices(settings: const AppSettings(reduceMotion: ReduceMotionSetting.on, lastOrigin: 'air'), map: true);
     final slot = s.saves as MemorySaveRepository;
     const unreadable = {'format': 'evolution-inc-run', 'schemaVersion': 1};
     slot.saved = unreadable;

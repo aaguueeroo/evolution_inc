@@ -66,12 +66,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get originTitle => 'Choose your origin';
 
   @override
-  String get originShines => 'Shines when';
-
-  @override
-  String get originStruggles => 'Struggles when';
-
-  @override
   String originChoose(String origin) {
     return 'Choose $origin';
   }
@@ -129,34 +123,46 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get originAirShines =>
-      'The map is cut: it reaches places others can\'t.';
+  String get originAirPro => 'Crosses closed routes';
 
   @override
-  String get originAirStruggles => 'Food is scarce: it has no food bonus.';
+  String get originAirCon => 'No extra food';
 
   @override
-  String get originFireShines =>
-      'It\'s hot: heat feeds it, and the Warm Pulse helps.';
+  String get originFirePro => 'Heat feeds it';
 
   @override
-  String get originFireStruggles =>
-      'The Long Winter comes: its heat food stops.';
+  String get originFireCon => 'Weak in the cold';
 
   @override
-  String get originEarthShines =>
-      'It holds rugged ground, whatever the climate.';
+  String get originEarthPro => 'Rock feeds it';
 
   @override
-  String get originEarthStruggles =>
-      'It needs Mobility before its home pays off.';
+  String get originEarthCon => 'Needs Mobility soon';
 
   @override
-  String get originWaterShines =>
-      'The climate turns: its thermal genes come fast.';
+  String get originWaterPro => 'Changes with the climate';
 
   @override
-  String get originWaterStruggles => 'Rivals crowd its rich home.';
+  String get originWaterCon => 'Rivals want its home';
+
+  @override
+  String a11yOriginPro(String text) {
+    return 'strong: $text';
+  }
+
+  @override
+  String a11yOriginCon(String text) {
+    return 'weak: $text';
+  }
+
+  @override
+  String originBar(String trait, String ability) {
+    return '$trait +1 · $ability';
+  }
+
+  @override
+  String get firstStart => 'Good first start';
 
   @override
   String get placementTitle => 'Where does life begin?';
@@ -170,7 +176,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get placementStartHere => 'Start here';
+  String get placementTagFits => 'Fits well';
+
+  @override
+  String get placementTagHot => 'Too hot';
+
+  @override
+  String get placementTagCold => 'Too cold';
 
   @override
   String get placementFitGood => 'Your life fits well here.';
@@ -180,6 +192,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placementFitHeat => 'Heat will slow your life here.';
+
+  @override
+  String get placementBestClimate => 'No heat or cold to fight here.';
+
+  @override
+  String get placementBestFood => 'The most food your life can reach.';
 
   @override
   String placementFitReach(String pct) {
@@ -192,12 +210,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String a11yRegionStart(
     String region,
+    String best,
     String temperature,
     String terrain,
+    String fit,
     String food,
+    String pct,
   ) {
-    return '$region, you can start here, $temperature, $terrain, food $food of 5';
+    String _temp0 = intl.Intl.selectLogic(best, {
+      'true': ', good first start',
+      'other': '',
+    });
+    return '$region, you can start here$_temp0, $temperature, $terrain, $fit, food $food of 5, $pct within reach';
   }
+
+  @override
+  String get a11yFitGood => 'fits well';
+
+  @override
+  String get a11yFitHot => 'too hot';
+
+  @override
+  String get a11yFitCold => 'too cold';
 
   @override
   String a11yRegionNotStart(String region) {

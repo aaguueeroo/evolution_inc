@@ -31,8 +31,6 @@
   "dialogReplaceSaveConfirm": "Start new era",
   "dialogReplaceSaveCancel": "Keep playing it",
   "originTitle": "Choose your origin",
-  "originShines": "Shines when",
-  "originStruggles": "Struggles when",
   "originChoose": "Choose {origin}",
   "@originChoose": {
     "placeholders": {
@@ -87,14 +85,42 @@
       }
     }
   },
-  "originAirShines": "The map is cut: it reaches places others can't.",
-  "originAirStruggles": "Food is scarce: it has no food bonus.",
-  "originFireShines": "It's hot: heat feeds it, and the Warm Pulse helps.",
-  "originFireStruggles": "The Long Winter comes: its heat food stops.",
-  "originEarthShines": "It holds rugged ground, whatever the climate.",
-  "originEarthStruggles": "It needs Mobility before its home pays off.",
-  "originWaterShines": "The climate turns: its thermal genes come fast.",
-  "originWaterStruggles": "Rivals crowd its rich home.",
+  "originAirPro": "Crosses closed routes",
+  "originAirCon": "No extra food",
+  "originFirePro": "Heat feeds it",
+  "originFireCon": "Weak in the cold",
+  "originEarthPro": "Rock feeds it",
+  "originEarthCon": "Needs Mobility soon",
+  "originWaterPro": "Changes with the climate",
+  "originWaterCon": "Rivals want its home",
+  "a11yOriginPro": "strong: {text}",
+  "@a11yOriginPro": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yOriginCon": "weak: {text}",
+  "@a11yOriginCon": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "originBar": "{trait} +1 · {ability}",
+  "@originBar": {
+    "placeholders": {
+      "trait": {
+        "type": "String"
+      },
+      "ability": {
+        "type": "String"
+      }
+    }
+  },
+  "firstStart": "Good first start",
   "placementTitle": "Where does life begin?",
   "placementHint": "Tap a bright region to see it.",
   "placementNotStart": "{origin} life can't start there.",
@@ -105,10 +131,14 @@
       }
     }
   },
-  "placementStartHere": "Start here",
+  "placementTagFits": "Fits well",
+  "placementTagHot": "Too hot",
+  "placementTagCold": "Too cold",
   "placementFitGood": "Your life fits well here.",
   "placementFitCold": "Cold will slow your life here.",
   "placementFitHeat": "Heat will slow your life here.",
+  "placementBestClimate": "No heat or cold to fight here.",
+  "placementBestFood": "The most food your life can reach.",
   "placementFitReach": "Rough ground: you reach {pct} of the food.",
   "@placementFitReach": {
     "placeholders": {
@@ -118,10 +148,13 @@
     }
   },
   "placementPlace": "Place life here",
-  "a11yRegionStart": "{region}, you can start here, {temperature}, {terrain}, food {food} of 5",
+  "a11yRegionStart": "{region}, you can start here{best, select, true{, good first start} other{}}, {temperature}, {terrain}, {fit}, food {food} of 5, {pct} within reach",
   "@a11yRegionStart": {
     "placeholders": {
       "region": {
+        "type": "String"
+      },
+      "best": {
         "type": "String"
       },
       "temperature": {
@@ -130,11 +163,20 @@
       "terrain": {
         "type": "String"
       },
+      "fit": {
+        "type": "String"
+      },
       "food": {
+        "type": "String"
+      },
+      "pct": {
         "type": "String"
       }
     }
   },
+  "a11yFitGood": "fits well",
+  "a11yFitHot": "too hot",
+  "a11yFitCold": "too cold",
   "a11yRegionNotStart": "{region}, you can't start here",
   "@a11yRegionNotStart": {
     "placeholders": {

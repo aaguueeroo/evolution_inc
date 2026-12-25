@@ -21,15 +21,11 @@ final class LandSpots {
     // Beside its chip, a row of marks still stands under the name.
     final underName = name.dy + nameLines * MapSize.nameLineHalf * textScale + MapSize.maxMarkRadius + MapSize.ringGap;
     final underChip = chip.dy + MapSize.chipToMarks + (textScale - 1) * MapSize.chipHeight / 2;
-    // «Start here» may be wide enough to reach a chip at its side, so it stays under it.
-    final start = camera.toScreen(land.food - const Offset(0, MapSize.startChipLift));
-    final clearOfChip = chip.dy + (MapSize.chipHeight + MapSize.startChipHeight) / 2 * textScale + MapSize.chipGap;
     return LandSpots._(
       name: name,
       chip: chip,
       marks: Offset(marksAnchor.dx, math.max(marksAnchor.dy, beside ? underName : underChip)),
       food: camera.toScreen(land.food),
-      start: Offset(start.dx, math.max(start.dy, clearOfChip)),
       badge: camera.toScreen(land.badge),
     );
   }
@@ -39,11 +35,46 @@ final class LandSpots {
     required this.chip,
     required this.marks,
     required this.food,
-    required this.start,
     required this.badge,
   });
 
-  final Offset name, chip, marks, food, start, badge;
+  final Offset name, chip, marks, food, badge;
+
+  /// The place of a start tag of size [tag]: where the first circle will be,
+  /// under the land's [name] if it clears the chips there, or under its
+  /// [chips]. With large text that can reach the next land's labels or the
+  /// edge of the world: then it steps aside, the least it can, so that it is
+  /// [within] the world and covers none of [labels]. It never leaves the
+  /// circle's place: a tag far from its land would tell nothing.
+  Rect startTag(
+    Size tag, {
+    required Rect name,
+    required Rect chips,
+    required Iterable<Rect> labels,
+    required Rect within,
+  }) {
+    const gap = MapSize.chipGap;
+    final center = marks.dx - tag.width / 2;
+    Rect place(double left, Rect under) => Offset(left, math.max(marks.dy - tag.height / 2, under.bottom + gap)) & tag;
+    // Less than the whole gap: sums of doubles are not exact.
+    final nearChips = chips.inflate(gap * 0.9);
+    bool fits(Rect at) =>
+        at.bottom <= within.bottom &&
+        at.left >= within.left &&
+        at.right <= within.right &&
+        !at.overlaps(nearChips) &&
+        !labels.any(at.overlaps);
+
+    final lefts = [
+      center,
+      for (final label in labels) ...[label.left - gap - tag.width, label.right + gap],
+    ].where((left) => (left - center).abs() <= tag.width / 2).toList()
+      ..sort((a, b) => (a - center).abs().compareTo((b - center).abs()));
+    final places = [
+      for (final left in lefts) ...[place(left, name), place(left, chips)],
+    ];
+    return places.firstWhere(fits, orElse: () => place(center, chips));
+  }
 }
 
 /// The lines a land's name takes, and their size.
